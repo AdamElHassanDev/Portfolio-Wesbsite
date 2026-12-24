@@ -127,25 +127,24 @@ export interface Mesh {
   vao: WebGLVertexArrayObject;
   count: number;
   buffers: WebGLBuffer[];
-  /** What is still on its way to the graphics card. Empty for small meshes. */
-  rest: (() => void)[];
 }
 
-/** Bytes that are sent at once. More than this in one go is felt on a phone. */
+/** More bytes than this in one go are felt on a phone. */
 const SLICE = 1 << 18;
 
-export function mesh(gl: GL, attributes: Attribute[], index?: Uint32Array<ArrayBuffer>): Mesh {
+/** Sends everything at once. With a list for `later`, big data goes there instead: one task for every slice of it. */
+export function mesh(gl: GL, attributes: Attribute[], index?: Uint32Array<ArrayBuffer>, later?: (() => void)[]): Mesh {
   const vao = gl.createVertexArray();
-  const made: Mesh = { vao, count: index?.length ?? 0, buffers: [], rest: [] };
+  const made: Mesh = { vao, count: index?.length ?? 0, buffers: [] };
   const fill = (target: number, data: ArrayBufferView<ArrayBuffer>) => {
     const buffer = gl.createBuffer();
     made.buffers.push(buffer);
     gl.bindBuffer(target, buffer);
-    if (data.byteLength <= SLICE) return gl.bufferData(target, data, gl.STATIC_DRAW);
+    if (!later || data.byteLength <= SLICE) return gl.bufferData(target, data, gl.STATIC_DRAW);
     gl.bufferData(target, data.byteLength, gl.STATIC_DRAW);
     const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
     for (let at = 0; at < bytes.length; at += SLICE)
-      made.rest.push(() => {
+      later.push(() => {
         gl.bindBuffer(target, buffer);
         gl.bufferSubData(target, at, bytes, at, Math.min(SLICE, bytes.length - at));
       });
@@ -160,15 +159,6 @@ export function mesh(gl: GL, attributes: Attribute[], index?: Uint32Array<ArrayB
   if (index) fill(gl.ELEMENT_ARRAY_BUFFER, index);
   gl.bindVertexArray(null);
   return made;
-}
-
-/** Sends the rest of big meshes, slice by slice. */
-export async function filled(meshes: Mesh[]) {
-  for (const { rest } of meshes)
-    for (const send of rest.splice(0)) {
-      await breathe();
-      send();
-    }
 }
 
 /** Gives everything back at once. Waiting for the garbage collector would keep the memory for minutes. */

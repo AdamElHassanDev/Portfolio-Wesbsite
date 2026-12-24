@@ -26,7 +26,6 @@ import {
   breathe,
   compile,
   drop,
-  filled,
   isSoftware,
   mesh,
   ready,
@@ -197,11 +196,16 @@ export class Renderer {
   private shadowView: Matrix = UNCHANGED;
   private block?: Block;
 
-  private constructor(gl: WebGL2RenderingContext, parts: Parts, programs: Record<Name, Program>) {
+  private constructor(
+    gl: WebGL2RenderingContext,
+    parts: Parts,
+    programs: Record<Name, Program>,
+    later: (() => void)[],
+  ) {
     this.gl = gl;
     this.parts = parts;
     this.programs = programs;
-    this.meshes = createMeshes(gl, parts);
+    this.meshes = createMeshes(gl, parts, later);
     createTextures(gl, parts);
     this.setLight(null);
   }
@@ -231,9 +235,13 @@ export class Renderer {
         await breathe();
         programs[name as Name] = compile(gl, shader);
       }
-      const renderer = new Renderer(gl, await coming, programs);
+      const later: (() => void)[] = [];
+      const renderer = new Renderer(gl, await coming, programs, later);
       renderer.setShadowSize(options.shadowSize ?? 2048);
-      await filled(Object.values(renderer.meshes));
+      for (const send of later) {
+        await breathe();
+        send();
+      }
       await ready(gl, Object.values(programs));
       return renderer;
     } catch (reason) {
@@ -585,7 +593,8 @@ export class Renderer {
   }
 }
 
-function createMeshes(gl: WebGL2RenderingContext, parts: Parts): Record<string, Mesh> {
+/** The two big meshes are sent `later`, piece by piece. */
+function createMeshes(gl: WebGL2RenderingContext, parts: Parts, later: (() => void)[]): Record<string, Mesh> {
   const { solid, panels, glass, leaves, glows } = parts;
   const corner = { data: new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), size: 2 };
   const letters = (s: {
@@ -611,6 +620,7 @@ function createMeshes(gl: WebGL2RenderingContext, parts: Parts): Record<string, 
         { data: solid.light, size: 2 },
       ],
       solid.index,
+      later,
     ),
     panels: mesh(
       gl,
@@ -630,15 +640,20 @@ function createMeshes(gl: WebGL2RenderingContext, parts: Parts): Record<string, 
       ],
       glass.index,
     ),
-    leaves: mesh(gl, [
-      corner,
-      { data: leaves.centre, size: 4, instanced: true },
-      { data: leaves.right, size: 3, instanced: true },
-      { data: leaves.up, size: 3, instanced: true },
-      { data: leaves.normal, size: 4, type: gl.BYTE, instanced: true },
-      { data: leaves.colour, size: 4, type: gl.UNSIGNED_BYTE, normalized: true, instanced: true },
-      { data: leaves.light, size: 2, instanced: true },
-    ]),
+    leaves: mesh(
+      gl,
+      [
+        corner,
+        { data: leaves.centre, size: 4, instanced: true },
+        { data: leaves.right, size: 3, instanced: true },
+        { data: leaves.up, size: 3, instanced: true },
+        { data: leaves.normal, size: 4, type: gl.BYTE, instanced: true },
+        { data: leaves.colour, size: 4, type: gl.UNSIGNED_BYTE, normalized: true, instanced: true },
+        { data: leaves.light, size: 2, instanced: true },
+      ],
+      undefined,
+      later,
+    ),
     glow: mesh(gl, [
       corner,
       { data: glows.at, size: 4, instanced: true },
