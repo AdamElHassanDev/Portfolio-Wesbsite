@@ -3,15 +3,15 @@
 // --from  the folder with the finished films, default ../private/website/films
 //
 // Every film is made in several sizes and cut into pieces of two seconds. HLS and DASH use the same files, in
-// media/<film>-<shape>-<content>/. Also writes the list in src/content/films.ts and the first picture of each film in
-// src/assets/posters/. Needs ffmpeg with libx264 and libwebp.
+// media/<film>-<shape>-<content>/. Also writes the list in src/content/films.ts, and the first and the last picture of
+// each film in src/assets/posters/. Needs ffmpeg with libx264 and libwebp.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { format, resolveConfig } from 'prettier';
 import { FILMS, type FilmName, type Shape } from '../src/content/films.ts';
-import { encode, open, poster, type Source } from './films/ffmpeg.ts';
+import { encode, open, picture, type Source } from './films/ffmpeg.ts';
 import { ladder } from './films/ladder.ts';
 import { manifest, master, peakOf, playlist, secondsOf, type Track } from './films/manifests.ts';
 import { cut } from './films/pieces.ts';
@@ -87,9 +87,11 @@ for (const name of names) {
   if ((source.width > source.height ? 'wide' : 'tall') !== shape)
     throw new Error(`${name} has the wrong name: it is ${source.width}x${source.height}.`);
   const { files, tracks } = await make(source);
-  mkdirSync(POSTERS, { recursive: true });
-  await poster(source, join(POSTERS, `${name}.webp`));
   const seconds = secondsOf(tracks[0]);
+  const last = Math.round((seconds * source.rate[0]) / source.rate[1]) - 1;
+  mkdirSync(POSTERS, { recursive: true });
+  await picture(source, 0, join(POSTERS, `${name}.webp`));
+  await picture(source, last, join(POSTERS, `${name}-last.webp`));
   FILMS[film][shape] = {
     folder: store(name, files),
     seconds: Number(seconds.toFixed(2)),

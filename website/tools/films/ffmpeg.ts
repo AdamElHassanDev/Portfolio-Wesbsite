@@ -58,10 +58,15 @@ export function encode({ file, rate }: Source, { width, height, crf, limit }: Si
   ]);
 }
 
-/** The first picture of the film. The film takes its place on the page, so both must have the same colours. */
-export const poster = ({ file }: Source, to: string) =>
-  run('ffmpeg', [
+/**
+ * One picture of the finished film, counted from 0. On the page it changes places with the film, so both must have the
+ * same colours.
+ */
+export function picture({ file, rate }: Source, number: number, to: string) {
+  const colours = 'scale=in_color_matrix=bt709:in_range=tv:out_range=pc,format=bgra';
+  return run('ffmpeg', [
     ...['-v', 'error', '-y', '-i', file, '-map', '0:v:0', '-map_metadata', '-1', '-frames:v', '1'],
-    ...['-vf', 'scale=in_color_matrix=bt709:in_range=tv:out_range=pc,format=bgra'],
+    ...['-vf', `fps=${rate.join('/')},trim=start_frame=${number},${colours}`],
     ...['-c:v', 'libwebp', '-quality', '90', to],
   ]);
+}
