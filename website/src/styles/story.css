@@ -13,8 +13,9 @@
 
 /* The opening: words on the picture, together as high as the window. */
 :where([data-chapter='open']) {
-  min-block-size: calc(100vh - var(--header) - var(--bar));
-  min-block-size: calc(100svh - var(--header) - var(--bar));
+  /* No screen is higher than 2.4 times its width, only the windows of programs that look at the whole page at once. */
+  min-block-size: min(100vh - var(--header) - var(--bar), 240vw);
+  min-block-size: min(100svh - var(--header) - var(--bar), 240vw);
 }
 
 :where([data-chapter='open'] > *) {
@@ -104,7 +105,7 @@
     margin: 0;
   }
 
-  /* About 24svh for every second in story/pace.ts, so that a turn of the wheel moves the day equally far everywhere. */
+  /* In the services about 24svh for every second in story/pace.ts, so that a turn of the wheel moves the day equally far. */
   [data-mode='live'] [data-chapter='open'] {
     --length: 170svh;
   }
@@ -186,21 +187,40 @@
     transition: opacity 0.8s;
   }
 
+  /* While the day leaves something out there are two of them. */
   [data-stage] canvas {
+    position: absolute;
+    inset: 0;
     inline-size: 100%;
     block-size: 100%;
   }
+
+  /* A finger stops the day, lets it go on and runs through it: see scripts/stage/press.ts. Two quick taps are two
+     wishes, and a long press is not for the words. When the day is stopped they can be selected as always. */
+  [data-mode='live'] :is([data-stage], [data-chapter]) {
+    touch-action: manipulation;
+  }
+
+  [data-mode='live'] [data-stage] {
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  @media (pointer: coarse) {
+    [data-mode='live'][data-play='playing'] [data-chapter] {
+      user-select: none;
+    }
+  }
 }
 
-/* Beside the pictures: a column from the bar to the bottom of the window. The control takes a corner of the picture. */
+/* Beside the pictures: a column from the bar to the bottom of the window. The control stands on the edge of the picture. */
 @media (min-height: 32rem) and (min-width: 20rem) and (orientation: landscape) {
   [data-mode='live'] {
     --foot: var(--bar);
   }
 
   [data-mode='live'] [data-player] {
-    inset-inline-start: auto;
-    inline-size: 24rem;
+    inset-inline-start: var(--column);
   }
 
   [data-mode='live'] [data-chapter]:not([data-chapter='open']) > [data-panel] {
