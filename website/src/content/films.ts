@@ -1,0 +1,125 @@
+// The films of our jobs. tools/films.ts writes the list at the end of this file.
+
+/** Lying or upright. */
+export type Shape = 'wide' | 'tall';
+
+/** One size of a film. */
+export interface Quality {
+  /** Its folder. */
+  name: string;
+  width: number;
+  height: number;
+  /** Bytes a second where the film needs most. */
+  peak: number;
+}
+
+export interface Film {
+  /** In media/. The end of the name changes with the content, so browsers may keep the files for a year. */
+  folder: string;
+  seconds: number;
+  /** All sizes together. */
+  bytes: number;
+  /** Smallest first. */
+  qualities: Quality[];
+}
+
+/** The name of the finished film without its shape: roof-wide.mp4 and roof-tall.mp4 are the film "roof". */
+export type FilmName = 'roof' | 'house' | 'battery' | 'cupboard' | 'building' | 'sunset';
+
+export const FILMS: Record<FilmName, Partial<Record<Shape, Film>>> = {
+  roof: {
+    wide: {
+      folder: 'roof-wide-ef69b88b',
+      seconds: 3.34,
+      bytes: 2922473,
+      qualities: [
+        { name: '240', width: 426, height: 240, peak: 28837 },
+        { name: '360', width: 640, height: 360, peak: 68962 },
+        { name: '540', width: 960, height: 540, peak: 143007 },
+        { name: '720', width: 1280, height: 720, peak: 281864 },
+        { name: '1080', width: 1920, height: 1080, peak: 563004 },
+      ],
+    },
+    tall: {
+      folder: 'roof-tall-b1917617',
+      seconds: 3.34,
+      bytes: 2482079,
+      qualities: [
+        { name: '358', width: 286, height: 358, peak: 29175 },
+        { name: '538', width: 430, height: 538, peak: 67822 },
+        { name: '806', width: 644, height: 806, peak: 145381 },
+        { name: '1072', width: 858, height: 1072, peak: 286821 },
+        { name: '1350', width: 1080, height: 1350, peak: 399957 },
+      ],
+    },
+  },
+  house: {
+    wide: {
+      folder: 'house-wide-19899675',
+      seconds: 5.31,
+      bytes: 4507551,
+      qualities: [
+        { name: '240', width: 426, height: 240, peak: 23624 },
+        { name: '360', width: 640, height: 360, peak: 60190 },
+        { name: '540', width: 960, height: 540, peak: 126749 },
+        { name: '720', width: 1280, height: 720, peak: 271543 },
+        { name: '1080', width: 1920, height: 1080, peak: 561182 },
+      ],
+    },
+    tall: {
+      folder: 'house-tall-6a6a88ea',
+      seconds: 3.87,
+      bytes: 2860907,
+      qualities: [
+        { name: '358', width: 286, height: 358, peak: 23477 },
+        { name: '538', width: 430, height: 538, peak: 61912 },
+        { name: '806', width: 644, height: 806, peak: 128363 },
+        { name: '1072', width: 858, height: 1072, peak: 261652 },
+        { name: '1350', width: 1080, height: 1350, peak: 368245 },
+      ],
+    },
+  },
+  battery: {
+    tall: {
+      folder: 'battery-tall-f1330a28',
+      seconds: 8.1,
+      bytes: 6667741,
+      qualities: [
+        { name: '426', width: 240, height: 426, peak: 24084 },
+        { name: '640', width: 360, height: 640, peak: 53484 },
+        { name: '960', width: 540, height: 960, peak: 108897 },
+        { name: '1280', width: 720, height: 1280, peak: 222908 },
+        { name: '1920', width: 1080, height: 1920, peak: 469414 },
+      ],
+    },
+  },
+  cupboard: {
+    tall: {
+      folder: 'cupboard-tall-44c8dbcf',
+      seconds: 5.63,
+      bytes: 4097862,
+      qualities: [
+        { name: '426', width: 240, height: 426, peak: 19866 },
+        { name: '640', width: 360, height: 640, peak: 41000 },
+        { name: '960', width: 540, height: 960, peak: 100649 },
+        { name: '1280', width: 720, height: 1280, peak: 212135 },
+        { name: '1920', width: 1080, height: 1920, peak: 414084 },
+      ],
+    },
+  },
+  building: {},
+  sunset: {
+    tall: {
+      folder: 'sunset-tall-4fb5b43f',
+      seconds: 3.47,
+      bytes: 2419958,
+      qualities: [
+        { name: '426', width: 240, height: 426, peak: 20045 },
+        { name: '640', width: 360, height: 640, peak: 42155 },
+        { name: '960', width: 540, height: 960, peak: 97782 },
+        { name: '1280', width: 720, height: 1280, peak: 198495 },
+        { name: '1920', width: 1080, height: 1920, peak: 427039 },
+      ],
+    },
+  },
+};
