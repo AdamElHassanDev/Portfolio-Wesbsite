@@ -7,7 +7,7 @@ export interface ServiceMessages {
   name: string;
   /** What we do, in one sentence. */
   sentence: string;
-  /** Everyday situations that end the line "Talk to us if …". No technical words. */
+  /** What people need, each named in a few words, without a full stop. They stand under the line "We can help with". */
   needs: [string, string, string];
   /** The button that opens WhatsApp, with the word WhatsApp in it, and the message it starts with. */
   ask: string;
@@ -52,7 +52,7 @@ export interface Messages {
   /** The first message on WhatsApp when no service was chosen. */
   message: string;
   open: { title: string; text: string; scroll: string; swipe: string; picture: string };
-  /** Comes before the three needs of a service. */
+  /** Stands above the three needs of a service. */
   needs: string;
   services: Record<Service, ServiceMessages>;
   films: {
