@@ -17,13 +17,15 @@ vec3 air(vec3 d) { vec3 c = skyLight(d); return max(mix(vec3(dot(c, LUMA)), c, u
 vec3 clouds(vec3 d, vec3 c) {
   if (d.y < .004) return c;
   vec2 p = mat2(.86, .5, -.5, .86) * (d.xz / (d.y + .075)); p.x *= .32; p += uTime * .0016;
-  float warp = n2(p * .035 + .1); vec2 w = p + vec2(warp * 5., warp * 2.2);
-  float a = n2(w * .047) * .5 + n2(w * .11 + .3) * .27 + n2(w * vec2(.21, .33)) * .15 + n2(w * vec2(.5, .8)) * .08;
-  float m = smoothstep(uCloud.x, uCloud.x + .15, a) * uCloud.y * smoothstep(.004, .07, d.y) * smoothstep(1.3, .35, d.y);
+  float warp = n2(p * .035 + .1), day = daylight(); vec2 w = p + vec2(warp * 5., warp * 2.2);
+  float fine = n2(w * vec2(.5, .8)), a = n2(w * .047) * .5 + n2(w * .11 + .3) * .27 + n2(w * vec2(.21, .33)) * .15 + fine * .08, from = uCloud.x + .04 * day;
+  float m = smoothstep(from, from + mix(.15, .30, day), a) * uCloud.y * smoothstep(.004, .07, d.y) * smoothstep(1.3, .35, d.y);
   if (m <= 0.) return c;
   float near = max(dot(d, uSunDir), 0.), thick = smoothstep(uCloud.x + .05, uCloud.x + .34, a);
-  vec3 warm = air(normalize(vec3(uSunSide.x, .03, uSunSide.y))) * (pow(near, 4.) * .5 + .06);
-  return mix(c, mix(uAmbient * .42, c, .3) + warm * (1. - thick * .85) + uSunColour * mix(.055, .42 - .2 * thick, daylight()), m * .9);
+  vec3 warm = air(normalize(vec3(uSunSide.x, .03, uSunSide.y))) * (pow(near, 4.) * .5 + .06), dusk = mix(uAmbient * .42, c, .3) + warm * (1. - thick * .85) + uSunColour * .055;
+  // By day they are thin and white: the sky shines through, and nowhere are they darker than it. The side of the sun is the brightest.
+  vec3 white = max(c * 1.1, dot(uSunColour, LUMA) * vec3(.96, 1.02, 1.03) * (.95 + .5 * pow(near, 3.) - .15 * thick));
+  return mix(c, mix(dusk, white, day), m * mix(.9, .45 + .6 * fine, day));
 }
 
 vec3 stars(vec3 d) {
