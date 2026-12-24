@@ -64,8 +64,8 @@ export class Picture {
     const { chapter, t } = split(moment, this.names.length);
     const name = this.names[chapter];
     const place: Place = { width: room.width, height: room.height, free: room.freeAt(moment), language };
-    // The last chapter is the building at night once more, with the phone number in its windows.
-    const frame = name === 'contact' ? CHAPTERS.software(1, place, clock) : CHAPTERS[name](t, place, clock);
+    // The building of the software goes on, from 1 to 2, and writes the phone number beside the contact details.
+    const frame = name === 'contact' ? CHAPTERS.software(1 + t, place, clock) : CHAPTERS[name](t, place, clock);
     // Leaves go and come one after the other, so nobody sees it happen.
     renderer.leaves += clamp(present.leaves - renderer.leaves, -0.01, 0.01);
     renderer.window = seen ? this.pixels(seen) : null;

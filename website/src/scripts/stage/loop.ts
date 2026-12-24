@@ -1,8 +1,7 @@
 // Decides when a picture is drawn: quickly while something moves, calmly for the wind, and never without a reason.
-import { BUSINESS } from '../../content/business.ts';
 import type { Chapters } from './chapters.ts';
 import type { Movement } from './clock.ts';
-import { follow, isJump, split } from './day.ts';
+import { follow, isJump } from './day.ts';
 import type { Films } from './films.ts';
 import type { Picture } from './picture.ts';
 import type { Room } from './room.ts';
@@ -62,8 +61,6 @@ export class Loop {
   /** Tells whether there was something to draw: a film can hide everything. */
   draw() {
     const { chapters, room, movement, films, picture } = this.scene;
-    const { chapter } = split(this.shown, chapters.names.length);
-    movement.write(chapters.names[chapter] === 'contact' ? BUSINESS.phoneShown : movement.typed);
     films.update(this.shown, movement.runs);
     const seen = room.seenAt(chapters.y);
     if (films.hide(seen)) return false;

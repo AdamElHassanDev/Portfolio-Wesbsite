@@ -20,9 +20,8 @@ export class Movement implements Clock {
   time = 0;
   intro = OVER;
   pointer: [number, number] = [0, 0];
-  writing = { text: '', since: OVER };
-  /** What somebody has typed. */
-  typed = '';
+  /** `before` is what the windows wrote until now. */
+  writing = { text: '', since: OVER, before: '' };
   private mouse: [number, number] = [0, 0];
   private stopped = false;
 
@@ -43,14 +42,17 @@ export class Movement implements Clock {
 
     const form = document.querySelector('[data-naming]');
     const input = form?.querySelector('input');
-    const type = (text = '') => {
-      this.typed = lettersOf(text);
+    const type = (typed = '') => {
+      const { text: before } = this.writing;
+      const text = lettersOf(typed);
+      if (text === before) return;
+      this.writing = { text, since: this.stopped ? OVER : 0, before };
       onchange();
     };
     input?.addEventListener('input', () => type(input.value), { signal });
     form?.addEventListener('reset', () => type(), { signal });
     // After a reload the browser may have kept the name.
-    this.typed = lettersOf(input?.value ?? '');
+    this.writing.text = lettersOf(input?.value ?? '');
   }
 
   /** The film at the beginning. It runs once. */
@@ -64,11 +66,6 @@ export class Movement implements Clock {
     if (!stopped) return;
     this.intro = this.writing.since = OVER;
     this.pointer = this.mouse = [0, 0];
-  }
-
-  /** What the windows write now. */
-  write(text: string) {
-    if (text !== this.writing.text) this.writing = { text, since: this.stopped ? OVER : 0 };
   }
 
   advance(seconds: number) {
