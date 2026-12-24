@@ -11,9 +11,10 @@ export const HOOKS = {
   /** Leads to the next chapter: with still pictures at the end of every chapter, otherwise in the control of the scene. */
   next: '[data-next]',
   player: '[data-player]',
-  /** The line of the control, and the way of the dot on it. */
+  /** The line of the control, and the handle on it. */
   line: '[data-line]',
-  dot: '[data-dot]',
+  handle: '[data-dot]',
+  hint: '[data-hint]',
   ahead: '[data-ahead]',
   back: '[data-back]',
   /** Leads from the bar to a chapter: data-to="solar". */
@@ -21,8 +22,10 @@ export const HOOKS = {
   themes: '[data-themes]',
   /** system, light or dark */
   choice: '[data-choice]',
-  /** Pause and Play. */
+  /** Pause and Play: "on" while the day goes on, and "off" while it stands still. */
   move: '[data-move]',
+  /** The sign that answers a tap on the picture: pause, play or run. */
+  answer: '[data-answer]',
   naming: '[data-naming] input',
   whatsapp: 'a[href^="https://wa.me/"]',
   /** Waits above the screen until somebody comes to it with the keyboard. */
