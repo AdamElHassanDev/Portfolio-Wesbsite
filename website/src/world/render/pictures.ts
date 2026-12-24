@@ -1,5 +1,5 @@
 // Small textures drawn in code: noise for surfaces, leaves and grass, and pictures of words.
-import { random } from '../math.ts';
+import { TAU, random } from '../math.ts';
 import type { Word } from '../lettering/alphabet.ts';
 import { SHEET, drawLeaves } from './leafSheet.ts';
 
@@ -15,37 +15,60 @@ function board(width: number, height: number) {
   return g;
 }
 
-/** Four channels of cloudy noise that repeats without a seam. */
+/**
+ * Four channels of soft noise. It is made of waves of every length and direction, so it repeats without a seam
+ * and no grid shows in it. One transform gives two channels: the real and the imaginary part.
+ */
 export function noisePicture(size = 256): Picture {
   const data = new Uint8Array(size * size * 4);
   const r = random(5);
-  for (let c = 0; c < 4; c++) {
-    const sum = new Float32Array(size * size);
-    for (let octave = 0; octave < 5; octave++) {
-      const n = 6 << octave;
-      const grid = Float32Array.from({ length: n * n }, () => r());
-      const power = 0.55 ** octave;
-      const cell = (i: number) => {
-        const f = (i * n) / size;
-        const t = f - Math.floor(f);
-        return [Math.floor(f) % n, (Math.floor(f) + 1) % n, t * t * (3 - 2 * t)];
-      };
-      const across = Array.from({ length: size }, (_, x) => cell(x));
-      for (let y = 0; y < size; y++) {
-        const [j0, j1, v] = across[y];
-        for (let x = 0; x < size; x++) {
-          const [i0, i1, u] = across[x];
-          const low = grid[j0 * n + i0] * (1 - u) + grid[j0 * n + i1] * u;
-          const high = grid[j1 * n + i0] * (1 - u) + grid[j1 * n + i1] * u;
-          sum[y * size + x] += power * (low * (1 - v) + high * v);
-        }
-      }
+  for (const first of [0, 2]) {
+    const waves = [new Float32Array(size * size), new Float32Array(size * size)];
+    const wave = (k: number) => (k < size / 2 ? k : k - size);
+    for (let i = 0; i < size * size; i++) {
+      const length = Math.hypot(wave(i % size), wave(Math.floor(i / size)));
+      if (length < 1 || length > 100) continue;
+      // Long waves are the strongest. The two numbers of a wave are its strength and its place, both by chance.
+      const strength = (length * length + 14) ** -1.22 * Math.sqrt(-2 * Math.log(1 - r()));
+      const place = r() * TAU;
+      waves[0][i] = strength * Math.cos(place);
+      waves[1][i] = strength * Math.sin(place);
     }
-    let [low, high] = [Infinity, -Infinity];
-    for (const s of sum) [low, high] = [Math.min(low, s), Math.max(high, s)];
-    for (let i = 0; i < sum.length; i++) data[i * 4 + c] = ((sum[i] - low) / (high - low)) * 255;
+    for (let line = 0; line < size; line++) transform(waves, line * size, 1, size);
+    for (let line = 0; line < size; line++) transform(waves, line, size, size);
+    waves.forEach((channel, k) => {
+      const spread = Math.sqrt(channel.reduce((sum, v) => sum + v * v, 0) / channel.length);
+      channel.forEach((v, i) => (data[i * 4 + first + k] = Math.min(255, Math.max(0, 128 + (44 * v) / spread))));
+    });
   }
   return { data, width: size, height: size };
+}
+
+/** Adds up waves (a fast Fourier transform) along one line of a picture; `size` is a power of two. */
+function transform([re, im]: Float32Array[], start: number, step: number, size: number) {
+  for (let i = 1, j = 0; i < size; i++) {
+    let bit = size >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i >= j) continue;
+    const [a, b] = [start + i * step, start + j * step];
+    [re[a], re[b], im[a], im[b]] = [re[b], re[a], im[b], im[a]];
+  }
+  for (let half = 1; half < size; half *= 2)
+    for (let k = 0; k < half; k++) {
+      const c = Math.cos((Math.PI * k) / half);
+      const s = Math.sin((Math.PI * k) / half);
+      for (let i = k; i < size; i += 2 * half) {
+        const a = start + i * step;
+        const b = a + half * step;
+        const x = re[b] * c - im[b] * s;
+        const y = re[b] * s + im[b] * c;
+        re[b] = re[a] - x;
+        im[b] = im[a] - y;
+        re[a] += x;
+        im[a] += y;
+      }
+    }
 }
 
 /** Reads the shapes of a canvas as one grey channel, upside down as WebGL wants it. */
