@@ -69,7 +69,8 @@ export class Windows implements Trick {
     this.idle = 0;
   }
 
-  private cellAt(aim: Aim, { columns, rows, at }: Block): Cell | null {
+  private cellAt(aim: Aim, { columns, rows, at, isFixed }: Block): Cell | null {
+    if (isFixed) return null;
     // Between the wall and the bays that stand in front of it.
     const place = aim.on(2, at[2] + 0.5);
     if (!place) return null;
@@ -101,7 +102,7 @@ export class Windows implements Trick {
 
   dress(frame: Frame): Frame {
     const { block } = frame;
-    if (!block || !this.lamps.size) return this.forget(frame);
+    if (!block || block.isFixed || !this.lamps.size) return this.forget(frame);
     if (this.own?.length === block.light.length)
       this.own.forEach((v, i) => (this.gone += v > LIT && block.light[i] <= LIT ? 1 : 0));
     else if (this.own) return this.forget(frame);

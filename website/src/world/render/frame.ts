@@ -69,6 +69,7 @@ export interface Frame extends Camera {
   board: number;
   /** Strength, movement, distance between rings, how far they have come; where the word stands on the screen of `view`. */
   wave?: { now: number[]; from: Vec; box: number[]; view: Matrix };
-  block?: { columns: number; rows: number; at: Vec; light: Uint8Array<ArrayBuffer> };
+  /** `isFixed`: nobody may play with the windows, because they show the phone number. */
+  block?: { columns: number; rows: number; at: Vec; light: Uint8Array<ArrayBuffer>; isFixed?: boolean };
   touched?: Partial<Touched>;
 }
