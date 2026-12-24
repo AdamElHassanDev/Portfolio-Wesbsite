@@ -2,11 +2,11 @@ import type { Messages } from './messages.ts';
 
 export const ar: Messages = {
   meta: {
-    title: 'ElHassan Services: solar, electrical, networks and software in Lebanon',
+    title: 'ElHassan Services: solar, electrical, networks, software',
     description:
-      'Solar systems, electrical work, home and office networks, and software made to order. Based in North Lebanon, working all over the country. Write on WhatsApp.',
+      'Solar systems, house wiring, internet and Wi-Fi, and software made to order. Based in North Lebanon, working across the country. Write on WhatsApp.',
   },
-  skip: 'Skip to the text',
+  skip: 'Skip to content',
   header: {
     home: 'ElHassan Services, home page',
     services: 'Services',
@@ -25,7 +25,7 @@ export const ar: Messages = {
   message: 'Hello, I have a question.',
   open: {
     title: 'The sun goes down. The lights stay on.',
-    text: 'Solar, electrical work, networks and software. Based in North Lebanon, working all over the country.',
+    text: 'Solar, electrical, networks and software. Based in North Lebanon, working across the country.',
     scroll: 'Scroll down to see what we do',
     swipe: 'Swipe up to see what we do',
     picture:
@@ -36,7 +36,7 @@ export const ar: Messages = {
     solar: {
       name: 'Solar',
       sentence: 'Panels, hybrid inverters and lithium batteries, for homes and small businesses.',
-      needs: ['the power cuts every day', 'the generator bill is too high', 'you have panels and want a battery'],
+      needs: ['the power goes out every day', 'your generator bill is too high', 'you have panels and want a battery'],
       ask: 'Ask about solar on WhatsApp',
       message: 'Hello, I have a question about solar.',
       more: 'How solar works',
@@ -55,7 +55,7 @@ export const ar: Messages = {
     networks: {
       name: 'Networks',
       sentence: 'Fiber and DSL up to your router, then Wi-Fi and cabling that reach the whole place.',
-      needs: ['the Wi-Fi does not reach the bedroom', 'your building needs internet lines', 'every desk needs a cable'],
+      needs: ['the Wi-Fi does not reach every room', 'your building needs internet lines', 'every desk needs a cable'],
       ask: 'Ask about networks on WhatsApp',
       message: 'Hello, I have a question about internet and Wi-Fi.',
       more: 'More about networks',
@@ -79,34 +79,30 @@ export const ar: Messages = {
   films: {
     play: 'Play the film',
     pause: 'Stop the film',
-    failed: 'The film did not load. The picture shows the same place.',
+    failed: 'The film did not load.',
     roof: {
       label: 'Film: solar panels on a real roof, seen from the air',
-      caption: 'The house above is a drawing. This is one of our roofs.',
+      caption: 'One of our roofs',
     },
     cupboard: {
       label: 'Film: two breaker boxes in a cupboard',
-      caption: 'The wall was a drawing. This is one of our breaker boxes.',
+      caption: 'One of our breaker boxes',
     },
   },
   naming: {
     label: 'Type the name of your business',
-    hint: 'The building writes it in its windows.',
-    clear: 'Start again',
+    hint: 'Watch the building.',
+    clear: 'Clear',
   },
   contact: {
     title: 'Tell us what you need.',
-    text: [
-      'You talk to the owner directly. When a job is big, a team comes along.',
-      'There is no shop to visit: we come to you.',
-    ],
-    photo: 'A photo helps: your roof, your breaker box or your router.',
+    text: ['You deal directly with the owner.', 'We come to you, with a team when the job needs one.'],
+    photo: 'A photo helps: the roof, the breaker box, the router.',
     phone: 'Phone and WhatsApp',
     email: 'Email',
   },
   jobs: {
-    title: 'Real jobs',
-    text: 'Photos of our own work.',
+    title: 'Our work',
     items: {
       roof: {
         caption: 'Ten panels above a flat roof',
@@ -139,13 +135,12 @@ export const ar: Messages = {
     },
   },
   footer: {
-    note: 'The house on this page is drawn by code. The photos and films show our own work.',
     privacy: 'Privacy',
     rights: (year) => `© ${year} ElHassan Services`,
   },
   missing: {
-    title: 'This page is not here.',
-    text: 'The address may have a typing mistake, or the page has moved.',
+    title: 'Page not found',
+    text: 'The address may be wrong, or the page has moved.',
     home: 'Go to the home page',
   },
 };

@@ -51,7 +51,7 @@ export interface Messages {
   };
   naming: { label: string; hint: string; clear: string };
   contact: { title: string; text: string[]; photo: string; phone: string; email: string };
-  jobs: { title: string; text: string; items: Record<Job, { caption: string; alt: string }> };
-  footer: { note: string; privacy: string; rights: (year: number) => string };
+  jobs: { title: string; items: Record<Job, { caption: string; alt: string }> };
+  footer: { privacy: string; rights: (year: number) => string };
   missing: { title: string; text: string; home: string };
 }
