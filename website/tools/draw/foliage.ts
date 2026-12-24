@@ -106,8 +106,9 @@ function crown(plant: Puff[], view: View, seed: number): Flat | null {
 
   const edge = around(discs);
   // About fifteen bows go around a small bush.
-  const bow = Math.min(BOW[1] * pixel, Math.max(...discs.map((d) => d.r)), sizeOf(edge, view.sheet) / 4.5);
-  const leaves = leafy(edge, Math.max(BOW[0] * pixel, bow), seed);
+  const most = Math.min(BOW[1] * pixel, Math.max(...discs.map((d) => d.r)), sizeOf(edge, view.sheet) / 4.5);
+  const bow = Math.max(BOW[0] * pixel, most);
+  const leaves = leafy(bridged(edge, bow), bow, seed);
   return leaves && { ...leaves, near: Math.max(...discs.map((d) => d.near)) };
 }
 
@@ -127,24 +128,50 @@ export function leafy(edge: Point[], bump: number, seed: number) {
   };
 }
 
-/** The outline of all discs together, seen from their middle. */
+/** One step along an outline, in units of the drawing. */
+const STEP = 2;
+
+/** The outline of all discs that hang together with the highest one, clockwise on the sheet. */
 function around(discs: Disc[]): Point[] {
-  const weight = discs.reduce((sum, d) => sum + d.r, 0);
-  const [cx, cy] = [
-    discs.reduce((sum, d) => sum + d.x * d.r, 0) / weight,
-    discs.reduce((sum, d) => sum + d.y * d.r, 0) / weight,
-  ];
-  return Array.from({ length: 240 }, (_, i): Point => {
-    const a = (i / 240) * TAU;
-    const [ux, uy] = [Math.cos(a), Math.sin(a)];
-    let far = 0;
-    for (const { x, y, r } of discs) {
-      const along = (x - cx) * ux + (y - cy) * uy;
-      const off = (x - cx) * uy - (y - cy) * ux;
-      if (Math.abs(off) < r) far = Math.max(far, along + Math.sqrt(r * r - off * off));
+  let disc = discs.reduce((a, b) => (b.y - b.r < a.y - a.r ? b : a));
+  let turn = -TAU / 4;
+  const line: Point[] = [[disc.x, disc.y - disc.r]];
+  const most = (discs.reduce((sum, d) => sum + d.r, 0) * TAU) / STEP;
+  while (line.length < most) {
+    turn += STEP / disc.r;
+    const [x, y] = [disc.x + Math.cos(turn) * disc.r, disc.y + Math.sin(turn) * disc.r];
+    // Where the way leads into another disc, it goes on along that one.
+    const inside = (d: Disc) => (d === disc ? 0 : d.r - Math.hypot(x - d.x, y - d.y));
+    const next = discs.reduce((a, b) => (inside(b) > inside(a) ? b : a), disc);
+    if (next !== disc) [disc, turn] = [next, Math.atan2(y - next.y, x - next.x)];
+    if (line.length > 4 && Math.hypot(x - line[0][0], y - line[0][1]) < STEP) break;
+    line.push([x, y]);
+  }
+  return line;
+}
+
+/** Steps over the gaps in an outline that are narrower than `width`, as an eye does that sees the whole tree. */
+function bridged(line: Point[], width: number): Point[] {
+  const out: Point[] = [];
+  for (let i = 0; i < line.length; i++) {
+    out.push(line[i]);
+    for (let k = Math.min(line.length - 1, i + (line.length >> 1)); k > i + 1; k--) {
+      if (Math.hypot(line[k][0] - line[i][0], line[k][1] - line[i][1]) > width || !isGap(line, i, k)) continue;
+      i = k - 1;
+      break;
     }
-    return [cx + ux * far, cy + uy * far];
-  });
+  }
+  return out;
+}
+
+/** Whether the outline goes inwards between two of its points, and not around the tip of a branch. */
+function isGap(line: Point[], from: number, to: number) {
+  let area = 0;
+  for (let i = from; i <= to; i++) {
+    const [a, b] = [line[i], line[i < to ? i + 1 : from]];
+    area += a[0] * b[1] - a[1] * b[0];
+  }
+  return area < 0;
 }
 
 /** Points along a closed line at uneven distances, as a hand would set them. */

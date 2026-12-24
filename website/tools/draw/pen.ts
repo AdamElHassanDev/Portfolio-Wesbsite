@@ -133,8 +133,9 @@ function state(line: Candidate, [x, y, near]: Spot, dx: number, dy: number, dept
 const hinted = (share: number, x: number, y: number, pixel: number) =>
   noise2(x / pixel / 70, y / pixel / 28 + 40) < 0.2 + share * 0.6;
 
-const covered = ([x, y]: Point, near: number, depth: DepthPicture) =>
-  x < 0 || y < 0 || x > depth.width || y > depth.height || depth.distance(depth.at(x, y), x, y) < 1 / near - 0.05;
+const outside = ([x, y]: Point, { width, height }: DepthPicture) => x < 0 || y < 0 || x > width || y > height;
+const hidden = ([x, y]: Point, near: number, depth: DepthPicture) =>
+  depth.distance(depth.at(x, y), x, y) < 1 / near - 0.05;
 
 /** The same for a line that was drawn directly on the sheet. */
 export function visibleFlat(points: Point[], near: number, look: Look, depth: DepthPicture): Piece[] {
@@ -144,7 +145,8 @@ export function visibleFlat(points: Point[], near: number, look: Look, depth: De
     const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
     for (let k = i === 1 ? 0 : 1; k <= steps; k++) {
       const at: Point = [a[0] + ((b[0] - a[0]) * k) / steps, a[1] + ((b[1] - a[1]) * k) / steps];
-      samples.push({ at, state: covered(at, near, depth) ? null : (look.weight ?? 'detail'), corner: k === steps });
+      const seen = !outside(at, depth) && !hidden(at, near, depth);
+      samples.push({ at, state: seen ? (look.weight ?? 'detail') : null, corner: k === steps });
     }
   }
   const { round = false, rank = 0, loose } = look;
@@ -155,7 +157,9 @@ export function visibleFlat(points: Point[], near: number, look: Look, depth: De
 export function visibleArcs(arcs: Arc[], near: number, depth: DepthPicture): Arc[][] {
   const rows: Arc[][] = [];
   for (const arc of arcs) {
-    if ([0.15, 0.5, 0.85].some((t) => covered(along(arc, t), near, depth))) continue;
+    // At the edge of the sheet the paper ends, not the leaf.
+    const inside = [0.15, 0.5, 0.85].map((t) => along(arc, t)).filter((p) => !outside(p, depth));
+    if (!inside.length || inside.some((p) => hidden(p, near, depth))) continue;
     const row = rows[rows.length - 1];
     if (row?.at(-1)?.[2] === arc[0]) row.push(arc);
     else rows.push([arc]);
@@ -262,7 +266,7 @@ export function choose(pieces: Piece[], { pixel }: Sheet, hands: Hand[]): Piece[
       // A line that is shorter than the gap only leads to another one that had no room.
       const least = (complete ? gap : shortest) * pixel;
       if (long < least || (!complete && piece.size < smallest * pixel)) continue;
-      for (const points of placed.free(piece.points, gap * pixel)) {
+      for (const points of whole(piece, placed.free(piece.points, gap * pixel))) {
         // The end of a line that otherwise runs beside another one looks like a slip of the pen.
         const rest = length(points);
         if (rest < least || (rest < long * 0.3 && rest < 3 * shortest * pixel)) continue;
@@ -274,6 +278,14 @@ export function choose(pieces: Piece[], { pixel }: Sheet, hands: Hand[]): Piece[
     }
     return out;
   });
+}
+
+/** Most of a ring that is free makes a whole ring, and the rest makes none. Other lines may be drawn in parts. */
+function whole({ points, round }: Piece, free: Point[][]): Point[][] {
+  const [first, last] = [points[0], points[points.length - 1]];
+  if (!round || Math.hypot(first[0] - last[0], first[1] - last[1]) > 1) return free;
+  const share = free.reduce((sum, part) => sum + length(part), 0) / length(points);
+  return share > 0.6 ? [points] : [];
 }
 
 /** Knows which lines are already on the sheet around a place. */

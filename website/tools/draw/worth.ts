@@ -17,12 +17,13 @@ function worth(stroke: Stroke, pixel: number) {
   return says * (stroke.weight === 'outline' ? 1.4 : 1) * 2 ** stroke.rank;
 }
 
-/** Leaves out whatever says less than `least`. A set counts by its average. */
+/** Leaves out whatever says less than `least`. What belongs together counts by its average: a set, or a small shape. */
 export function without({ levels, crowns }: Picture, least: number, { pixel }: Sheet): Picture {
-  const sets = new Map<string, number[]>();
-  for (const s of levels.flat()) if (s.set) sets.set(s.set, [...(sets.get(s.set) ?? []), worth(s, pixel)]);
+  const family = (s: Stroke) => s.set ?? (s.size < SMALL * pixel ? s.solids[0] : undefined) ?? s;
+  const families = new Map<ReturnType<typeof family>, number[]>();
+  for (const s of levels.flat()) families.set(family(s), [...(families.get(family(s)) ?? []), worth(s, pixel)]);
   const says = (s: Stroke) => {
-    const all = (s.set && sets.get(s.set)) || [worth(s, pixel)];
+    const all = families.get(family(s))!;
     return all.reduce((sum, w) => sum + w, 0) / all.length;
   };
   const standing = crowns.filter((c) => isWorth(c.size, least));

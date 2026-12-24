@@ -2,6 +2,7 @@
 import { lerp, type Vec } from '../../src/world/math.ts';
 import { isRoad, ground } from '../../src/world/scene/land.ts';
 import { MATERIAL } from '../../src/world/scene/materials.ts';
+import { simple } from './curve.ts';
 import { edges } from './edges.ts';
 import { field, fields, isIn, opening } from './flats.ts';
 import { forest } from './foliage.ts';
@@ -23,19 +24,24 @@ export function survey({ shapes, glass, panels, trees }: World, view: View): { m
     const window = shape.part === 'house' ? glass.findIndex((pane) => isIn(pane, faces.flat())) : -1;
     const tree = shape.part === 'plants' && shape.path ? treeOn(shape.path) : undefined;
     // A trunk without its leaves looks like a post.
-    if (tree !== null) add(model, shape, faces, view, window < 0 ? tree : `window ${window}`);
+    if (tree !== null) add(model, shape, faces, view, window < 0 ? (tree ?? seat(shape)) : `window ${window}`);
   }
   road(model);
   return { model, flats: [...hills(view), ...crowns] };
 }
 
+/** Chairs are placed as wholes, like the houses of the neighbours. */
+const seat = ({ placed, part }: Shape) => (placed && part === 'terrace' ? 'chairs' : undefined);
+
 /** The stones of the garden wall and its fence are drawn where a metre is longer than this, in pixels. */
 const CLOSE = 32;
+/** Ribs and rims of a round thing that stand out less than this, in pixels, are too fine for the pen. */
+const FINE = 2.5;
 /** What surrounds the house gives way to it. */
 const RANK: Record<string, number> = { neighbours: -1, garden: -1 };
 
 function add(model: Model, shape: Shape, faces: Vec[][], view: View, set?: string) {
-  const { part, kind, style, crease, path, thick = 0, wall } = shape;
+  const { part, kind, style, crease, path, thick = 0, wall, turned } = shape;
   const { inside, bulb, roof, stone, ground: soil, farWindow } = MATERIAL;
   const material = style.material;
   if (material === inside || material === bulb || (part === 'house' && kind === 'surface')) return;
@@ -54,7 +60,7 @@ function add(model: Model, shape: Shape, faces: Vec[][], view: View, set?: strin
   if (part === 'garden' && path && thick < 0.04 && view.scale(lerp(path[0], path[1], 0.5)) / view.sheet.pixel < CLOSE)
     return;
 
-  const round = (path?.length ?? 0) > 2 || kind === 'turned' || kind === 'surface';
+  const round = (path?.length ?? 0) > 2 || !!turned || kind === 'surface';
   if (path && thick * metre < 4) {
     // A branch inside a crown.
     if (part === 'plants') return;
@@ -64,7 +70,10 @@ function add(model: Model, shape: Shape, faces: Vec[][], view: View, set?: strin
   }
   if (material === roof && part === 'house') return model.solid(faces, { crease, hint: 0.4 });
   if (material === farWindow) return model.solid(faces, { crease, rank: -3 });
-  model.solid(faces, { crease, round, rank: RANK[part] ?? 0, set });
+  const look = { crease, round, rank: RANK[part] ?? 0, set };
+  if (!turned) return model.solid(faces, look);
+  const profile = simple(turned.profile, (FINE * view.sheet.pixel) / view.scale(turned.centre));
+  model.turned(turned.centre, profile, look, turned.sides);
 }
 
 /** Parts of the breaker box larger than this, in pixels, are all drawn: it is small, but one chapter is about it. */

@@ -7,6 +7,8 @@ export interface Shape {
   kind: 'box' | 'face' | 'bar' | 'tube' | 'turned' | 'surface' | 'loose';
   /** The part of the scene it belongs to, for example 'terrace'. */
   part: string;
+  /** The scene places it together with others as one thing, for example as a chair. */
+  placed: boolean;
   style: Style;
   /** Three numbers of points for each triangle. */
   triangles: number[];
@@ -15,6 +17,8 @@ export interface Shape {
   thick?: number;
   /** The corners of a wall that has openings. */
   wall?: Vec[];
+  /** Foot, radius and height of its rings, and the number of its sides, if it is turned around an upright axis. */
+  turned?: { centre: Vec; profile: [number, number][]; sides: number };
   /** Bends under this angle, in degrees, only make the shape look round. */
   crease: number;
 }
@@ -26,6 +30,7 @@ export class Recorder extends Builder {
   private loose: Shape | null = null;
   private last: Style = {};
   private moved = (p: Vec) => p;
+  private placed = false;
 
   /** All corner points in the scene, by number. */
   points(): Vec[] {
@@ -37,15 +42,17 @@ export class Recorder extends Builder {
     const before = this.moved;
     const [c, s] = [Math.cos(angle), Math.sin(angle)];
     this.moved = (p) => add([p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c], origin);
+    this.placed = true;
     super.within(origin, angle, draw);
     this.moved = before;
+    this.placed = false;
   }
 
   /** Shapes are made of simpler ones; only the one that was asked for is remembered. */
-  private remember(shape: Omit<Shape, 'part' | 'triangles'>, build: () => void) {
+  private remember(shape: Omit<Shape, 'part' | 'placed' | 'triangles'>, build: () => void) {
     if (this.open) return build();
     this.loose = null;
-    this.open = { ...shape, part: this.part, triangles: [] };
+    this.open = { ...shape, part: this.part, placed: this.placed, triangles: [] };
     this.shapes.push(this.open);
     build();
     this.open = null;
@@ -54,7 +61,14 @@ export class Recorder extends Builder {
   private get current() {
     if (this.open) return this.open;
     if (!this.loose) {
-      this.loose = { kind: 'loose', part: this.part, style: this.last, triangles: [], crease: 25 };
+      this.loose = {
+        kind: 'loose',
+        part: this.part,
+        placed: this.placed,
+        style: this.last,
+        triangles: [],
+        crease: 25,
+      };
       this.shapes.push(this.loose);
     }
     return this.loose;
@@ -102,7 +116,8 @@ export class Recorder extends Builder {
   }
 
   override turned(centre: Vec, profile: [number, number][], sides: number, style: Style, size?: [number, number]) {
-    this.remember({ kind: 'turned', style, crease: Math.max(35, 360 / sides + 5) }, () =>
+    const turned = { centre: this.moved(centre), profile, sides };
+    this.remember({ kind: 'turned', style, turned, crease: Math.max(35, 360 / sides + 5) }, () =>
       super.turned(centre, profile, sides, style, size),
     );
   }
