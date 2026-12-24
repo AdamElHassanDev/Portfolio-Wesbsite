@@ -32,8 +32,9 @@ export async function readPictures(page: Page, themes: ('light' | 'dark')[] = ['
     await down(page, async () => {
       await page.waitForFunction(() =>
         [...document.images].every((image) => {
-          const { top, bottom, width } = image.getBoundingClientRect();
-          return !width || bottom < 0 || top > innerHeight || image.complete;
+          const { top, bottom, left, right, width } = image.getBoundingClientRect();
+          const isHidden = !width || bottom < 0 || top > innerHeight || right < 0 || left > innerWidth;
+          return isHidden || image.complete;
         }),
       );
       const lines = await colours.evaluate((all) => all.onPictures());
