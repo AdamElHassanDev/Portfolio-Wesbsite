@@ -21,6 +21,31 @@ const isNear = (a: number, b: number) => Math.abs(a - b) <= 1;
 test.use({ living: true });
 test.skip(!SCENE.length, 'this build has no 3D scene');
 
+test.describe('in every width', () => {
+  test.use({ ...DEVICES[0].use, living: false });
+
+  for (const { path } of HOMES)
+    test(`the control has room for its words on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      for (const width of [320, 340, 352, 360, 375, 390, 430, 600, 768, 1024]) {
+        await page.setViewportSize({ width, height: 700 });
+        const cut = await page.locator(HOOKS.player).evaluate((control) => {
+          const box = control.getBoundingClientRect();
+          const range = document.createRange();
+          return [...control.querySelectorAll('p, a > span:not(.unseen)')]
+            .filter((words) => words.checkVisibility())
+            .filter((words) => {
+              range.selectNodeContents(words);
+              const { left, right, top, bottom } = range.getBoundingClientRect();
+              return left < box.left || right > box.right || top < box.top || bottom > box.bottom;
+            })
+            .map((words) => words.textContent);
+        });
+        expect(cut, `${width} px`).toEqual([]);
+      }
+    });
+});
+
 for (const { name, size, use } of DEVICES)
   test.describe(name, () => {
     test.use(use);

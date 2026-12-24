@@ -44,7 +44,7 @@ export interface Messages {
     /** Stops and starts everything that moves by itself. */
     pause: string;
     play: string;
-    /** Stands in the opening, where nothing lies behind. */
+    /** Stands in the opening, where nothing lies behind. On a phone it has room for two short lines. */
     hint: string;
     /** Name of the opening. */
     start: string;

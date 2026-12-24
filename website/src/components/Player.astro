@@ -256,7 +256,8 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
   }
 
   @container player (max-width: 22rem) {
-    .word {
+    .word,
+    [data-hint] {
       display: none;
     }
   }
