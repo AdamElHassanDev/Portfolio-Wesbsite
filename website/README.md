@@ -55,13 +55,14 @@ src/
   pages/[...lang] one file per page, built once for each language
   scripts/        what runs in the browser, except the 3D scene; boot.js runs first
   story/          which picture belongs to which scroll position; pure functions, no page
+  tricks/         things in the scene that answer a touch: each changes a finished picture of the story; no page
   world/          the 3D scene: shapes, letters, light and shaders; no page, no text
   assets/         fonts, photos, drawings, stills, baked light, surfaces
 tools/            programs run by hand: light, stills, drawings, photos, films, preview, size limits
 tests/            unit/ for functions, built/ for the files of a build, e2e/ for the site in a browser
 ```
 
-No page waits for `world/` and `story/`: `scripts/stage.ts` loads them when everything else is there. Where they do not arrive, the site shows its still pictures.
+No page waits for `world/`, `story/` and `tricks/`: `scripts/stage.ts` loads them when everything else is there. Where they do not arrive, the site shows its still pictures.
 
 ## How the home page works
 
@@ -72,6 +73,7 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 - **Two pictures of the opening.** At sunset its film begins, so that picture stands there until the scene goes on from it. Without the scene there is the night, when the sign shines. Only the one that is seen is loaded.
 - **The day.** `scripts/stage.ts` turns the scroll position into a chapter and its progress from 0 to 1. `story/` turns that into a `Frame`, and `world/` draws it.
 - **Playing.** The day plays by itself, because the script moves the page: `story/pace.ts` says at which second it reaches which picture. Links, the address and a reload work as on every page. Only Pause, or a tap on the picture, stops it: after scrolling, a link or a press on the line it goes on from there. Whoever holds a side of the picture runs ahead or back. It waits while somebody writes, chooses, or reads with the keyboard, and a text whose button is under the mouse stays until the mouse leaves. `components/Player.astro` has a line to pull it to any moment, Back, Pause or Play, and Next.
+- **Things that answer.** The breakers, the windows of the block, the letters of the sign, the panels, the net and some things around the house answer a tap themselves (`tricks/`), and the day goes on meanwhile. A tap beside them stops it. No text says so: over such a thing the mouse is a hand, and on a phone one thing in a chapter moves once by itself. After a while everything is as it was. `src/tricks/aim.ts` finds what lies under a finger.
 - **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen.
 - **Loading.** Text first, then a tiny picture out of focus, then the still, then the 3D scene. Each step is optional.
 
