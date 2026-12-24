@@ -79,8 +79,47 @@ export const FILMS: Record<FilmName, Partial<Record<Shape, Film>>> = {
       ],
     },
   },
-  battery: {},
-  cupboard: {},
+  battery: {
+    tall: {
+      folder: 'battery-tall-f1330a28',
+      seconds: 8.1,
+      bytes: 6667741,
+      qualities: [
+        { name: '426', width: 240, height: 426, peak: 24084 },
+        { name: '640', width: 360, height: 640, peak: 53484 },
+        { name: '960', width: 540, height: 960, peak: 108897 },
+        { name: '1280', width: 720, height: 1280, peak: 222908 },
+        { name: '1920', width: 1080, height: 1920, peak: 469414 },
+      ],
+    },
+  },
+  cupboard: {
+    tall: {
+      folder: 'cupboard-tall-44c8dbcf',
+      seconds: 5.63,
+      bytes: 4097862,
+      qualities: [
+        { name: '426', width: 240, height: 426, peak: 19866 },
+        { name: '640', width: 360, height: 640, peak: 41000 },
+        { name: '960', width: 540, height: 960, peak: 100649 },
+        { name: '1280', width: 720, height: 1280, peak: 212135 },
+        { name: '1920', width: 1080, height: 1920, peak: 414084 },
+      ],
+    },
+  },
   building: {},
-  sunset: {},
+  sunset: {
+    tall: {
+      folder: 'sunset-tall-4fb5b43f',
+      seconds: 3.47,
+      bytes: 2419958,
+      qualities: [
+        { name: '426', width: 240, height: 426, peak: 20045 },
+        { name: '640', width: 360, height: 640, peak: 42155 },
+        { name: '960', width: 540, height: 960, peak: 97782 },
+        { name: '1280', width: 720, height: 1280, peak: 198495 },
+        { name: '1920', width: 1080, height: 1920, peak: 427039 },
+      ],
+    },
+  },
 };
