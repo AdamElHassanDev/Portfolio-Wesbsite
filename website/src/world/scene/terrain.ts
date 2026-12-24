@@ -39,8 +39,14 @@ export const southBend = bend([
 const toEastRoad = (x: number, turn: number) => Math.abs(x - 17.7 - turn);
 const toSouthRoad = (z: number, turn: number) => Math.abs(z - 22.3 - turn);
 
-export const isRoad = (x: number, z: number) =>
-  (toEastRoad(x, eastBend(z)) < ROAD && z < 22.3 + ROAD) || (toSouthRoad(z, southBend(x)) < ROAD && x < 17.7 + ROAD);
+/** Metres from the edge of the nearer road, below zero on it. */
+export const roadside = (x: number, z: number) =>
+  Math.min(
+    z < 22.3 + ROAD ? toEastRoad(x, eastBend(z)) : Infinity,
+    x < 17.7 + ROAD ? toSouthRoad(z, southBend(x)) : Infinity,
+  ) - ROAD;
+
+export const isRoad = (x: number, z: number) => roadside(x, z) < 0;
 
 /** The land on the other side of the garden walls: both roads and what lies beyond them. */
 export const isBelow = (x: number, z: number) => (x > PLOT.x1 && z > PLOT.z0) || z > PLOT.z1 + southBend(x);

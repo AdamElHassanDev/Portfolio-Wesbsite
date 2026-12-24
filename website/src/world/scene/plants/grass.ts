@@ -11,7 +11,7 @@ const FRESH: Vec = [0.94, 1.03, 0.78];
 const DRY: Vec = [1.1, 1.05, 0.86];
 
 /** Winter grass: green tufts after the first rain between the dry stalks of the summer, in drifts, never in rows. */
-export function grass(scene: Scene) {
+export function grass(scene: Scene, trees: { x: number; z: number }[]) {
   const r = random(33);
   const charts = new Map<string, number>();
   const chartAt = (x: number, z: number) => {
@@ -20,11 +20,7 @@ export function grass(scene: Scene) {
     charts.set(key, chart);
     return chart;
   };
-  for (let tuft = 0; tuft < 1500; tuft++) {
-    const a = r() * TAU;
-    const d = 9 + r() ** 1.5 * 44;
-    const [cx, cz] = [Math.cos(a) * d, Math.sin(a) * d - 2];
-    if (noise2(cx * 0.22 + 3, cz * 0.22) < 0.4) continue;
+  const tuft = (cx: number, cz: number) => {
     const dry = noise2(cx * 0.09, cz * 0.09 + 7) + r.between(-0.2, 0.2) > 0.55;
     const kind = dry ? DRY : FRESH;
     const earth = soil(cx, cz).map((c, k) => c * kind[k]);
@@ -50,7 +46,16 @@ export function grass(scene: Scene) {
         },
       );
     }
+  };
+  for (let i = 0; i < 1500; i++) {
+    const a = r() * TAU;
+    const d = 9 + r() ** 1.5 * 44;
+    const [x, z] = [Math.cos(a) * d, Math.sin(a) * d - 2];
+    if (noise2(x * 0.22 + 3, z * 0.22) >= 0.4) tuft(x, z);
   }
+  // Nobody mows around the foot of a tree.
+  for (const { x, z } of trees)
+    for (let a = r(); a < TAU; a += TAU / 5) tuft(x + Math.cos(a) * 0.55, z + Math.sin(a) * 0.55);
 }
 
 /** Never on the road, and in the garden only at the foot of the walls, where nobody mows. */
