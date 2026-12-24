@@ -108,32 +108,32 @@ export const en: Messages = {
     title: 'Our work',
     items: {
       roof: {
-        caption: 'Ten panels above a flat roof',
-        alt: 'Two rows of dark solar panels on a steel frame above a flat roof, seen from the air.',
+        caption: 'Panels raised above a flat roof',
+        alt: 'Three groups of dark blue solar panels, seen from the air.',
       },
       battery: {
         caption: 'Inverter and battery side by side',
-        alt: 'A white Deye inverter on a wall with its cables in grey conduits, and a white Dyness battery standing next to it.',
-      },
-      corner: {
-        caption: 'Inverter, breakers and a wall battery',
-        alt: 'A Growatt inverter between a breaker box and a large flat battery, with short, tidy cables.',
-      },
-      basement: {
-        caption: 'Battery under the inverter',
-        alt: 'A white Dyness battery on wheels under a Growatt inverter, with a small breaker box beside them.',
+        alt: 'A white Deye inverter on a wall with its breaker boxes below it, and a white Dyness battery on the right.',
       },
       hallway: {
         caption: 'A whole system on one narrow wall',
-        alt: 'On a tiled wall: an inverter on top, breakers under it and a slim battery on the floor.',
+        alt: 'On a tiled wall, a Deye inverter at the top, breakers under it and a Dyness battery at the bottom.',
       },
-      terminals: {
-        caption: 'Connecting an inverter',
-        alt: 'A hand guides a grey cable into the open terminals of a Deye inverter.',
+      basement: {
+        caption: 'Battery under the inverter',
+        alt: 'A white Dyness battery under a Growatt inverter, with a small breaker box on the right.',
       },
       breakers: {
         caption: 'Two breaker boxes in a cupboard',
         alt: 'Two breaker boxes with clear doors in a grey cupboard. Red digits show the voltage.',
+      },
+      corner: {
+        caption: 'Inverter, breakers and a wall battery',
+        alt: 'A Growatt inverter between a breaker box and a large flat Felicity battery.',
+      },
+      terminals: {
+        caption: 'Connecting an inverter',
+        alt: 'A hand guides a grey cable to the open terminals of a Deye inverter.',
       },
     },
   },

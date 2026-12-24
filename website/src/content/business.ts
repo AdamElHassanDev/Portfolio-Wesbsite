@@ -15,8 +15,8 @@ export const BUSINESS = {
 export const SERVICES = ['solar', 'electrical', 'networks', 'software'] as const;
 export type Service = (typeof SERVICES)[number];
 
-/** Photos of real jobs: the names of the files in src/assets/jobs. */
-export const JOBS = ['roof', 'battery', 'corner', 'basement', 'hallway', 'terminals', 'breakers'] as const;
+/** Photos of real jobs, in the order of the page: the names of the files in src/assets/jobs. */
+export const JOBS = ['roof', 'battery', 'hallway', 'basement', 'breakers', 'corner', 'terminals'] as const;
 export type Job = (typeof JOBS)[number];
 
 /** Opens WhatsApp with the first message already written. */
