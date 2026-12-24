@@ -33,11 +33,14 @@ export const isQuickScene = (size: object, { language }: Address) => language ==
 export const settle = (page: Page) =>
   page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
 
+/** The same with scripts switched off, where nothing in the page can wait: a photo, however small, needs a new drawing. */
+const settleWithoutScripts = (page: Page) => page.screenshot({ clip: { x: 0, y: 0, width: 1, height: 1 } });
+
 /** Goes down a page step by step. `look` hears at every stop how far down it is. */
 export async function down(page: Page, look: (place: string) => Promise<void>, scripts = true) {
   for (let share = 0, isEnd = false; !isEnd; share += STEP) {
     await page.evaluate((part) => scrollTo({ top: part * innerHeight, behavior: 'instant' }), share);
-    if (scripts) await settle(page);
+    await (scripts ? settle(page) : settleWithoutScripts(page));
     const { place, rest } = await page.evaluate(() => ({
       place: Math.round(scrollY),
       rest: document.documentElement.scrollHeight - innerHeight - scrollY,

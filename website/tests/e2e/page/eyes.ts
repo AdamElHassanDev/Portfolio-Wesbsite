@@ -18,6 +18,8 @@ export interface Line extends Box {
 /** Runs inside the page, so it uses nothing from outside. */
 function open(skip: string) {
   const PICTURES = 'img, video, canvas, iframe, object';
+  /** Why words cannot be read that come or go with the scrolling. They are there, but not for reading at this moment. */
+  const FADING = 'always fading in or out';
   const range = document.createRange();
   const solid = new CSSStyleSheet();
   solid.replaceSync('*, *::before, *::after { pointer-events: auto !important }');
@@ -107,6 +109,18 @@ function open(skip: string) {
   const above = (element: Element): Element[] =>
     element.parentElement ? [element.parentElement, ...above(element.parentElement)] : [];
 
+  /** True while the way down the page fades an element in or out. Afterwards it is as solid as it stays. */
+  const isFading = (element: Element) =>
+    [element, ...above(element)].some(
+      (part) =>
+        getComputedStyle(part).opacity !== '1' &&
+        part.getAnimations().some(({ timeline, effect }) => {
+          if (timeline instanceof DocumentTimeline || !(effect instanceof KeyframeEffect)) return false;
+          const progress = effect.getComputedTiming().progress ?? 0;
+          return progress > 0 && progress < 1 && effect.getKeyframes().some((frame) => 'opacity' in frame);
+        }),
+    );
+
   /** Why a line cannot be read at this moment, or nothing if it can. */
   function obstacle(line: Line): string | undefined {
     if (!onScreen(line)) return 'never on the screen';
@@ -129,7 +143,7 @@ function open(skip: string) {
       );
       return `cut off by ${describe(edge ?? front)}`;
     }
-    return undefined;
+    return isFading(line.element) ? FADING : undefined;
   }
 
   /** Scrolls until an element stands in the middle of the screen, but only as far as a visitor could. */
@@ -140,7 +154,7 @@ function open(skip: string) {
         part.scrollTo(0, 0);
   }
 
-  return { describe, shown, alpha, isPicture, paints, openly, hides, lines, inside, onScreen, obstacle, bring };
+  return { FADING, describe, shown, alpha, isPicture, paints, openly, hides, lines, inside, onScreen, obstacle, bring };
 }
 
 export type Eyes = ReturnType<typeof open>;

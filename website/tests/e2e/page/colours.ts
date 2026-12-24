@@ -9,14 +9,20 @@ export function startColours(eyes: Eyes) {
   const luminance = (r: number, g: number, b: number) =>
     0.2126 * bright(r / 255) + 0.7152 * bright(g / 255) + 0.0722 * bright(b / 255);
 
-  /** Paints colours over each other, the last one on top, and says how bright the result is. */
-  function mixed(colours: string[], opacity = 1) {
+  /** Paints colours over each other, the last one on top. Returns red, green, blue and how solid the result is. */
+  function paint(colours: string[], opacity = 1) {
+    point.clearRect(0, 0, 1, 1);
     colours.forEach((colour, i) => {
       point.globalAlpha = i === colours.length - 1 ? opacity : 1;
       point.fillStyle = colour;
       point.fillRect(0, 0, 1, 1);
     });
-    const [r, g, b] = point.getImageData(0, 0, 1, 1).data;
+    const [r, g, b, a] = point.getImageData(0, 0, 1, 1).data;
+    return { r, g, b, solid: a / 255 };
+  }
+
+  function mixed(colours: string[], opacity = 1) {
+    const { r, g, b } = paint(colours, opacity);
     return luminance(r, g, b);
   }
 
@@ -70,7 +76,7 @@ export function startColours(eyes: Eyes) {
         .map(({ element, text, left, top, right, bottom }) => ({
           text,
           box: { x: left, y: top, width: right - left, height: bottom - top },
-          brightness: mixed([getComputedStyle(element).color]),
+          letters: paint([getComputedStyle(element).color], opacity(element)),
           least: needed(element),
         })),
     );
@@ -81,11 +87,16 @@ export function startColours(eyes: Eyes) {
     const image = await createImageBitmap(new Blob([bytes]));
     const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
     canvas.drawImage(image, 0, 0);
-    return lines.flatMap(({ text, box, brightness, least }) => {
+    return lines.flatMap(({ text, box, letters, least }) => {
       const { data } = canvas.getImageData(box.x - photo.x, box.y - photo.y, box.width, box.height);
+      const over = (letter: number, behind: number) => behind + (letter - behind) * letters.solid;
       const contrasts: number[] = [];
-      for (let i = 0; i < data.length; i += 4)
-        contrasts.push(ratio(brightness, luminance(data[i], data[i + 1], data[i + 2])));
+      for (let i = 0; i < data.length; i += 4) {
+        const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+        contrasts.push(
+          ratio(luminance(r, g, b), luminance(over(letters.r, r), over(letters.g, g), over(letters.b, b))),
+        );
+      }
       // A few single points, a star or the edge of a leaf, make no letter hard to read.
       const contrast = contrasts.sort((a, b) => a - b)[Math.floor(contrasts.length * 0.05)];
       return contrast < least ? [{ text, contrast }] : [];

@@ -19,12 +19,22 @@ const page = (
   .cover { position: absolute; inset: 0; background: #ccc }
   ${style}</style>${body}`;
 
+/** Text that is held in place and gets paler with the scrolling. */
+const fade = (range: string, frames: string) => `
+  .long { height: 300vh; view-timeline: --long block }
+  .held { position: sticky; top: 0; animation: away linear both; animation-timeline: --long; animation-range: ${range} }
+  @keyframes away { ${frames} }`;
+
 const RIGHT: Record<string, string> = {
   'a plain page': page(`<p>Text with <a href="#">a link</a> in the middle of it.</p>${FILLER}<p>The end</p>`),
   'text that passes below a bar on its way': page(`<div class="bar">Bar</div>${FILLER}<p>Text</p>${FILLER}`),
   'text that is held in place and fits': page(
     `<div class="long"><div class="held"><p>One</p><p>Two</p></div></div>${FILLER}`,
     '.long { height: 300vh } .held { position: sticky; top: 0 }',
+  ),
+  'text that fades before it leaves': page(
+    `<div class="long"><div class="held"><a class="button" href="#">Press</a><p>Text</p></div></div>${FILLER}`,
+    fade('contain 50% contain 100%', 'to { opacity: 0 }'),
   ),
   'text only for screen readers': page(
     '<p class="unseen">Not drawn</p>',
@@ -132,6 +142,27 @@ const WRONG: Record<string, [html: string, fault: RegExp]> = {
     /<a\.button> "Two" stands too close to <a\.button> "One"/,
   ],
   'pale text': [page('<p>Text</p>', 'p { color: #999 }'), /"Text" is pale: 2\.8 to 1/],
+  'text that is never done with fading': [
+    page(
+      `<div class="long"><p class="held">Text</p></div>${FILLER}`,
+      fade('cover -50% cover 150%', 'from { opacity: 0.9 } to { opacity: 0.6 }'),
+    ),
+    /"Text" cannot be read: always fading in or out/,
+  ],
+  'text that stays pale after fading': [
+    page(
+      `<div class="long"><p class="held">Text</p></div>${FILLER}`,
+      fade('contain 0% contain 50%', 'to { opacity: 0.3 }'),
+    ),
+    /"Text" is pale: 2\.0 to 1/,
+  ],
+  'fading text on other text': [
+    page(
+      `<div class="long"><p class="held">Old</p><p class="new">New</p></div>${FILLER}`,
+      `${fade('contain 0% contain 100%', 'to { opacity: 0 }')} .new { position: sticky; top: 0; margin-top: 60vh }`,
+    ),
+    /"New" lies on "Old"/,
+  ],
   'text that is pale only in the dark theme': [
     page('<p>Text</p>', '@media (prefers-color-scheme: dark) { body { background: #222; color: #555 } }'),
     /"Text" is pale: .*\(dark/,
@@ -180,15 +211,19 @@ for (const [what, [html, fault]] of Object.entries(HIDDEN))
   });
 
 test('words on a picture are compared with what is behind them', async ({ page: tab }) => {
-  const photo = (colours: string) =>
+  const photo = (colours: string, style = '') =>
     page(
       '<div class="photo"><p>White on a photo</p></div>',
-      `.photo { background: linear-gradient(${colours}); color: #fff }`,
+      `.photo { background: linear-gradient(${colours}); color: #fff } ${style}`,
     );
   await tab.setContent(photo('#000, #555'));
   expect(await readPictures(tab)).toEqual({ faults: [], seen: 2 });
   await tab.setContent(photo('#888, #ccc'));
   expect((await readPictures(tab)).faults.join()).toMatch(/"White on a photo" is pale on its picture: [12]\.\d to 1/);
+  for (const style of ['p { opacity: 0.3 }', 'p { color: rgb(255 255 255 / 0.3) }']) {
+    await tab.setContent(photo('#000, #111', style));
+    expect((await readPictures(tab)).faults.join(), style).toMatch(/pale on its picture: 2\.\d to 1/);
+  }
 });
 
 for (const [where, options] of Object.entries({
@@ -196,6 +231,7 @@ for (const [where, options] of Object.entries({
   'on a phone': { javaScriptEnabled: true, viewport: PHONE, isMobile: true, hasTouch: true },
 }))
   test(`the same checks work ${where}`, async ({ browser }) => {
+    test.slow();
     const context = await browser.newContext(options);
     const tab = await context.newPage();
     const faults = async (html: string) => {

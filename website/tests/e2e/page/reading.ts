@@ -57,7 +57,8 @@ export function startReading(eyes: Eyes) {
         if (!why || !known.get(number)?.read) known.set(number, { line, read: !why, why });
         const part = holder(line);
         if (part) whole.set(part, (whole.get(part) ?? true) && !why);
-        if (box || why) continue;
+        // Fading words still must not lie on others.
+        if (box || (why && why !== eyes.FADING)) continue;
         const other = readable.find((before) => crossing(before, line));
         if (other) faults.push(`"${line.text}" lies on "${other.text}"`);
         readable.push(line);
