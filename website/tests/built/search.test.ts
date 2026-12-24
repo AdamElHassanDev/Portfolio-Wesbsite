@@ -183,7 +183,8 @@ test('every link has words of its own, also for readers without styles', () => {
       const described = find(link, 'img').some(({ attributes }) => attributes.alt);
       assert.ok(words(link) || described, `${place}: nothing says where ${link.attributes.href} leads`);
     }
-    assert.doesNotMatch(words(marked(find(document, 'body')[0])), /[\p{L}\p{N}]\|+[\p{L}\p{N}+]/u, place);
+    const touching = words(marked(find(document, 'body')[0])).match(/[^|]*[\p{L}\p{N}]\|+[\p{L}\p{N}+][^|]*/gu);
+    assert.deepEqual(touching ?? [], [], `${place}: put {' '} between these`);
     assert.doesNotMatch(text, /\p{L}\+\d/u, `${place}: a word touches the phone number`);
   }
 });
