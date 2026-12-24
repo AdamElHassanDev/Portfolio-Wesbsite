@@ -1,0 +1,75 @@
+---
+import { BUSINESS } from '../content/business.ts';
+import { messages, path, type Language } from '../i18n/index.ts';
+import Logo from './Logo.astro';
+
+interface Props {
+  language: Language;
+}
+const { language } = Astro.props;
+const { footer } = messages(language);
+---
+
+<footer>
+  <Logo {language} />
+  <p class="reach">
+    <a href={`tel:${BUSINESS.phone}`}>
+      <bdi dir="ltr">{BUSINESS.phoneShown}</bdi>
+    </a>
+    <a href={`mailto:${BUSINESS.email}`}>
+      <bdi>{BUSINESS.email}</bdi>
+    </a>
+  </p>
+  <p class="small">
+    <a href={path(language, 'privacy')}>{footer.privacy}</a>
+    <span>{footer.rights(new Date().getFullYear())}</span>
+  </p>
+</footer>
+
+<style>
+  footer {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-5) var(--space-6);
+    padding: var(--space-6) var(--edge);
+    background: var(--paper);
+    --mark: var(--dot);
+  }
+
+  footer > :global(svg) {
+    inline-size: auto;
+    block-size: 3rem;
+  }
+
+  :global([lang='ar']) footer > :global(svg) {
+    block-size: 4rem;
+  }
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.75rem;
+  }
+
+  a,
+  span {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch);
+  }
+
+  .small {
+    color: var(--soft);
+    font-size: var(--text-small);
+  }
+
+  @media (max-width: 47.5rem) {
+    footer {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+  }
+</style>

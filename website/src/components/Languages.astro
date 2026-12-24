@@ -1,0 +1,50 @@
+---
+import { LANGUAGES, NAMES, direction, messages, path, type Language } from '../i18n/index.ts';
+
+interface Props {
+  language: Language;
+  /** The page to show in the other language. */
+  page: string;
+}
+const { language, page } = Astro.props;
+const others = LANGUAGES.filter((other) => other !== language);
+---
+
+<nav aria-label={messages(language).header.language}>
+  {others.map((other) => (
+    <a href={path(other, page)} lang={other} hreflang={other} dir={direction(other)} data-language={other}>
+      {NAMES[other]}
+    </a>
+  ))}
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    color: var(--band-soft);
+    font-size: 0.9375rem;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--touch);
+    min-block-size: var(--touch);
+    padding-inline: clamp(0.3125rem, 0.6vw, 0.5rem);
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  /* On pages that do not load the Arabic font, seven letters of it are enough. */
+  :global(:root:not([lang='ar'])) a:lang(ar) {
+    font-family: 'EH Sans Arabic Name', var(--font);
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      color: var(--band-ink);
+      text-decoration: underline;
+    }
+  }
+</style>

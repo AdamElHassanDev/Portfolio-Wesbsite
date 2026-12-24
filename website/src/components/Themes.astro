@@ -1,0 +1,119 @@
+---
+import { messages, type Language } from '../i18n/index.ts';
+
+interface Props {
+  language: Language;
+}
+const { theme, themes } = messages(Astro.props.language).header;
+const choices = [
+  ['system', themes.system],
+  ['light', themes.light],
+  ['dark', themes.dark],
+];
+---
+
+<details data-themes>
+  <summary>
+    <span class="unseen">{theme}</span>
+    <span class="dot now" aria-hidden="true"></span>
+  </summary>
+  <div role="group" aria-label={theme}>
+    {choices.map(([name, label]) => (
+      <button type="button" data-choice={name} aria-pressed={name === 'system' ? 'true' : 'false'}>
+        <span class="dot" data-shows={name} aria-hidden="true" />
+        {label}
+      </button>
+    ))}
+  </div>
+</details>
+
+<style>
+  details {
+    position: relative;
+  }
+
+  /* Without scripts the page follows the device, and there is nothing to choose. */
+  :global(:root:not([data-mode])) details {
+    display: none;
+  }
+
+  summary {
+    display: grid;
+    place-items: center;
+    inline-size: var(--touch);
+    block-size: var(--touch);
+    list-style: none;
+    color: var(--band-soft);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* The dot of the logo as a lamp: half on for the choice of the device, empty for light, full for dark. */
+  .dot {
+    display: block;
+    flex: none;
+    inline-size: calc(0.875rem * var(--pebble));
+    block-size: 0.875rem;
+    border: 0.125rem solid currentColor;
+    border-radius: 1rem;
+    background: linear-gradient(to right, currentColor 50%, transparent 50%);
+  }
+
+  .dot[data-shows='light'],
+  :global([data-theme='light']) .now {
+    background: none;
+  }
+
+  .dot[data-shows='dark'],
+  :global([data-theme='dark']) .now {
+    background: currentColor;
+  }
+
+  div {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-end: 0;
+    min-inline-size: 11rem;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    --focus: var(--ink);
+    --focus-gap: var(--paper);
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    inline-size: 100%;
+    min-block-size: 3rem;
+    padding-inline: 1rem;
+    text-align: start;
+  }
+
+  button + button {
+    border-block-start: 1px solid var(--line);
+  }
+
+  button[aria-pressed='true'] {
+    font-weight: var(--bold);
+  }
+
+  button:focus-visible {
+    outline-offset: -0.1875rem;
+    box-shadow: none;
+  }
+
+  @media (hover: hover) {
+    summary:hover {
+      color: var(--band-ink);
+    }
+
+    button:hover {
+      background: var(--red);
+      color: var(--on-red);
+    }
+  }
+</style>

@@ -1,0 +1,81 @@
+---
+import { SERVICES } from '../content/business.ts';
+import { messages, path, type Language } from '../i18n/index.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  language: Language;
+  /** On the home page the links lead to the chapters, everywhere else to the pages of the services. */
+  page: string;
+}
+const { language, page } = Astro.props;
+const { header, services } = messages(language);
+const home = page === '';
+---
+
+<nav aria-label={header.services}>
+  {SERVICES.map((service) => (
+    <a
+      href={home ? `#${service}` : path(language, service)}
+      data-to={home ? service : undefined}
+      aria-current={page === service ? 'page' : undefined}
+    >
+      <Icon name={service} small />
+      {services[service].name}
+    </a>
+  ))}
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--between);
+  }
+
+  a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.375rem;
+    min-inline-size: var(--touch);
+    font-weight: var(--bold);
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    --mark: var(--band-idle);
+  }
+
+  /* The dot of the icon is the only sign for "you are here", as in the logo. */
+  a[aria-current] {
+    --mark: var(--band-dot);
+  }
+
+  /* How far this chapter has come, on the edge of the bar. scripts/stage.ts knows it. */
+  a[data-to]::after {
+    content: '';
+    position: absolute;
+    inset-block: var(--progress-at, auto 0);
+    inset-inline-start: 0;
+    inline-size: calc(100% * var(--progress, 0));
+    block-size: 0.1875rem;
+    background: currentColor;
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      --mark: var(--band-dot);
+    }
+  }
+
+  a :global(svg) {
+    inline-size: auto;
+    block-size: var(--icon);
+    align-self: start;
+  }
+
+  a :global(path) {
+    transition: fill 0.2s;
+  }
+</style>

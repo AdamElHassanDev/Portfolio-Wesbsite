@@ -1,0 +1,43 @@
+---
+import { BUSINESS } from '../content/business.ts';
+import { messages, type Language } from '../i18n/index.ts';
+
+interface Props {
+  language: Language;
+  /** Shows the number too. Not needed where it already stands beside the button. */
+  number?: boolean;
+}
+const { language, number } = Astro.props;
+---
+
+<a class="call" href={`tel:${BUSINESS.phone}`}>
+  <span class={number ? 'small' : undefined}>{messages(language).actions.call}</span>
+  {number && <bdi dir="ltr">{BUSINESS.phoneShown}</bdi>}
+</a>
+
+<style>
+  .call {
+    display: grid;
+    place-content: center;
+    min-block-size: var(--button-height);
+    padding: 0.25rem 1rem;
+    border: 0.125rem solid currentColor;
+    font-size: 1.125rem;
+    font-weight: var(--bold);
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .small {
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+
+  @media (hover: hover) {
+    .call:hover {
+      background: var(--white-button);
+      color: var(--white-button-ink);
+    }
+  }
+</style>
