@@ -103,7 +103,7 @@ export const fr: Messages = {
     failed: 'La vidéo ne s’est pas chargée.',
   },
   naming: {
-    label: 'Écrivez votre nom sur la façade',
+    label: 'Affichez le nom de votre entreprise',
     clear: 'Effacer',
   },
   contact: {
