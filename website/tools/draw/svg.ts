@@ -35,7 +35,7 @@ function trace(from: Point, moves: Move[]): Trace {
 function ofStroke({ parts }: Stroke, slack: number): Trace {
   const moves = parts.flatMap(({ points, round }): Move[] =>
     round && points.length > 2
-      ? curves(points, slack).map(([, a, b, c]) => ({ letter: 'c', points: [a, b, c] }))
+      ? curves(points, slack).map(([, ...next]): Move => ({ letter: next.length > 1 ? 'c' : 'l', points: next }))
       : points.slice(1).map((p) => ({ letter: 'l', points: [p] })),
   );
   return trace(parts[0].points[0], moves);

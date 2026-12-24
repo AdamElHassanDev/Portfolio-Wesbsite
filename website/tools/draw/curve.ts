@@ -4,6 +4,9 @@ import type { Point } from './model.ts';
 /** Start, two handles and end. */
 export type Curve = [Point, Point, Point, Point];
 
+/** A step between two points that is longer than this and than its neighbours is a straight side, in units. */
+const STRAIGHT = 9;
+
 const minus = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1]];
 const plus = (a: Point, b: Point, k = 1): Point => [a[0] + b[0] * k, a[1] + b[1] * k];
 const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1];
@@ -13,15 +16,39 @@ const unit = (a: Point): Point => {
   return [a[0] / l, a[1] / l];
 };
 
-/** The curves never leave the points by more than `slack`. */
-export function curves(points: Point[], slack: number): Curve[] {
-  const line = close(points);
+/** Curves never leave the points by more than `slack`. The straight sides of a round shape stay straight lines. */
+export function curves(points: Point[], slack: number): (Curve | Point[])[] {
+  const line = points.filter((p, i) => !i || size(minus(p, points[i - 1])) > 1e-3);
   if (line.length < 2) return [];
-  const closed = size(minus(line[0], line[line.length - 1])) < 1e-3 && line.length > 3;
-  const start = closed ? unit(minus(line[1], line[line.length - 2])) : unit(minus(line[1], line[0]));
-  const end = closed
-    ? unit(minus(line[line.length - 2], line[1]))
-    : unit(minus(line[line.length - 2], line[line.length - 1]));
+  const sides = line.slice(1).map((p, i) => minus(p, line[i]));
+  const straight = sides.map((side, i) => {
+    const beside = [sides[i - 1], sides[i + 1]].filter((s) => s !== undefined).map(size);
+    return size(side) > STRAIGHT && beside.length > 0 && size(side) > 2.5 * Math.max(...beside);
+  });
+  const out: (Curve | Point[])[] = [];
+  let from = 0;
+  const bend = (to: number) => {
+    if (to === from) return;
+    const [before, after] = [sides[from - 1], sides[to]];
+    out.push(...smooth(line.slice(from, to + 1), slack, before && unit(before), after && unit([-after[0], -after[1]])));
+  };
+  straight.forEach((is, i) => {
+    if (!is) return;
+    bend(i);
+    out.push([line[i], line[i + 1]]);
+    from = i + 1;
+  });
+  bend(line.length - 1);
+  return out;
+}
+
+/** One bend. Where nothing else is given, its ends point where the line goes; a closed line has no corner there. */
+function smooth(points: Point[], slack: number, before?: Point, after?: Point): Curve[] {
+  const line = close(points);
+  const [first, second, last, previous] = [line[0], line[1], line[line.length - 1], line[line.length - 2]];
+  const closed = !before && !after && size(minus(first, last)) < 1e-3 && line.length > 3;
+  const start = before ?? unit(minus(second, closed ? previous : first));
+  const end = after ?? unit(minus(previous, closed ? second : last));
   return fit(line, start, end, slack);
 }
 
