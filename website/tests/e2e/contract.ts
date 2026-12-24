@@ -1,0 +1,67 @@
+// Everything the tests know about the pages. When a hook or a name changes, only this file has to follow.
+import { BUSINESS, SERVICES } from '../../src/content/business.ts';
+
+export const HOOKS = {
+  chapter: '[data-chapter]',
+  still: '[data-still]',
+  panel: '[data-panel]',
+  canvas: '[data-stage] canvas',
+  next: '[data-next]',
+  move: '[data-move]',
+  naming: '[data-naming] input',
+  film: 'figure[data-film]',
+  whatsapp: 'a[href^="https://wa.me/"]',
+  /** Waits above the screen until somebody comes to it with the keyboard. */
+  skip: 'a[href="#content"]',
+} as const;
+
+/** The chapters of the home page, in their order. */
+export const CHAPTERS = ['open', ...SERVICES, 'contact'];
+
+/** The app, written in the letters of each language. */
+export const WHATSAPP = 'WhatsApp|واتساب';
+export const WHATSAPP_ADDRESS = `https://wa.me/${BUSINESS.phone.slice(1)}`;
+
+/** Names and terms that stay in Latin letters, also in Arabic. Anything else there is a forgotten translation. */
+export const NAMES = [
+  BUSINESS.name,
+  BUSINESS.email,
+  'English',
+  'Français',
+  'Cloudflare',
+  ...['Longi', 'Deye', 'Dyness', 'Growatt', 'Cudy'],
+  ...['DSL', 'IP'],
+];
+
+/** The two ways the home page can be. boot.js chooses before the first picture, scripts/stage.ts may change it later. */
+export const MODE = 'data-mode';
+/** Is there from the moment the 3D scene is drawn. */
+export const READY = 'data-ready';
+
+export interface Size {
+  width: number;
+  height: number;
+  /** A phone or a tablet: fingers instead of a mouse. */
+  touch?: boolean;
+}
+
+/** From an old small phone to a 4K monitor, a phone on its side, and a laptop page enlarged to 400 %. */
+export const SIZES: Size[] = [
+  { width: 320, height: 568, touch: true },
+  { width: 360, height: 740, touch: true },
+  { width: 390, height: 844, touch: true },
+  { width: 430, height: 932, touch: true },
+  { width: 600, height: 960, touch: true },
+  { width: 768, height: 1024, touch: true },
+  { width: 1024, height: 768, touch: true },
+  { width: 1280, height: 720 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+  { width: 2560, height: 1440 },
+  { width: 3840, height: 2160 },
+  { width: 844, height: 390, touch: true },
+  { width: 320, height: 256 },
+];
+
+export const PHONE = SIZES[2];
+export const LAPTOP = SIZES[8];

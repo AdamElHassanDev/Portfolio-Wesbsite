@@ -1,0 +1,97 @@
+// The whole page can be used with the keyboard alone, and one can always see where one is.
+import type { Page } from '@playwright/test';
+import { HOOKS, LAPTOP, PHONE } from './contract.ts';
+import { expect, test } from './fixtures.ts';
+import { openEyes } from './page/eyes.ts';
+import { HOMES, PAGES, SCENE } from './site.ts';
+import { openLiving } from './visit.ts';
+
+/** Waits until the page stands still after it moved to something. */
+const still = (page: Page) =>
+  page.evaluate(async () => {
+    for (let same = 0, before = -1; same < 4;) {
+      await new Promise(requestAnimationFrame);
+      same = scrollY === before ? same + 1 : 0;
+      before = scrollY;
+    }
+  });
+
+/** Goes from the first to the last control of a page. Returns a list of faults. */
+async function walk(page: Page) {
+  const eyes = await openEyes(page);
+  const seen = await page.evaluateHandle(() => new Set<Element>());
+  const faults: string[] = [];
+  for (let step = 0; step < 200; step++) {
+    await page.keyboard.press('Tab');
+    await still(page);
+    const found = await page.evaluate(
+      ({ look, before, skip }) => {
+        const here = document.activeElement!;
+        if (here === document.body || before.has(here)) return undefined;
+        const last = [...before].at(-1);
+        before.add(here);
+        const name = look.describe(here);
+        const wrong: string[] = [];
+        if (last && !(last.compareDocumentPosition(here) & Node.DOCUMENT_POSITION_FOLLOWING))
+          wrong.push(`${name} comes too late`);
+        const { left, right, top, bottom } = here.getBoundingClientRect();
+        const front = look.openly(() => look.hides(here, (left + right) / 2, (top + bottom) / 2));
+        if (front && !here.matches(skip)) wrong.push(`${name} has the focus behind ${look.describe(front)}`);
+        const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(here);
+        if ((outlineStyle === 'none' || parseFloat(outlineWidth) < 2) && boxShadow === 'none')
+          wrong.push(`${name} does not show that it has the focus`);
+        return wrong;
+      },
+      { look: eyes, before: seen, skip: HOOKS.skip },
+    );
+    if (!found) break;
+    faults.push(...found);
+  }
+  const left = await page.evaluate(
+    ({ look, reached }) =>
+      [...document.querySelectorAll('a[href], button, input, select, textarea, summary')]
+        .filter((control) => look.shown(control) && !reached.has(control))
+        .map((control) => `${look.describe(control)} is never reached`),
+    { look: eyes, reached: seen },
+  );
+  return [...faults, ...left];
+}
+
+for (const size of [PHONE, LAPTOP])
+  test.describe(`${size.width} x ${size.height}`, () => {
+    test.use({ viewport: size });
+    const some = PAGES.filter(({ page }) => ['', 'solar', '404'].includes(page));
+
+    test.describe('the first key leads past the bar', () => {
+      for (const { path } of some)
+        test(path, async ({ page }) => {
+          await page.goto(path);
+          await page.keyboard.press('Tab');
+          const skip = page.locator(HOOKS.skip);
+          await expect(skip).toBeFocused();
+          await expect(skip).toBeInViewport({ ratio: 1 });
+          await page.keyboard.press('Enter');
+          await page.keyboard.press('Tab');
+          const inside = await page.evaluate(() => !!document.activeElement?.closest('main'));
+          expect(inside, 'the next key reaches the content').toBe(true);
+        });
+    });
+
+    test.describe('from the first to the last link', { tag: '@full' }, () => {
+      for (const { path } of some)
+        test(path, async ({ page }) => {
+          await page.goto(path);
+          expect(await walk(page)).toEqual([]);
+        });
+    });
+
+    test.describe('from the first to the last link of the living page', () => {
+      test.use({ living: true });
+      test.skip(!SCENE.length, 'this build has no 3D scene');
+      for (const { path } of HOMES)
+        test(path, async ({ page }) => {
+          await openLiving(page, path);
+          expect(await walk(page)).toEqual([]);
+        });
+    });
+  });
