@@ -86,6 +86,7 @@ export async function sharpen({ picture, room, wake, arrange, signal }: Scene) {
       await rest();
       signal.throwIfAborted();
       await picture.enrich(signal);
+      await rest();
       arrange();
       // The edges of the shadows follow by themselves, a little with every picture.
       await fade(() => {});
