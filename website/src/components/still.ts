@@ -30,7 +30,8 @@ const OPENING = {
   tall: {
     media: '(orientation: portrait), (min-width: 48rem) and (max-aspect-ratio: 11/10)',
     widths: [480, 720, 1080, 1440],
-    sizes: 'max(100vw, calc(56vh - 4rem))',
+    // Four fifths of its real size: nobody sees more on a phone, and many who get this picture have a poor line.
+    sizes: 'max(80vw, calc(45vh - 3.25rem))',
   },
   wide: {
     media: '(orientation: landscape)',
@@ -40,7 +41,7 @@ const OPENING = {
 };
 /** Until the scene goes on from there. On phones it draws two pixels where the screen has three, so less is enough. */
 const SUNSET = {
-  tall: { ...OPENING.tall, sizes: 'max(70vw, calc(39vh - 3rem))' },
+  tall: { ...OPENING.tall, widths: [720, 1080, 1440], sizes: 'max(60vw, calc(33vh - 3.5rem))' },
   wide: { ...OPENING.wide, sizes: 'max(100vw, calc(220vh - 11rem))' },
 };
 
