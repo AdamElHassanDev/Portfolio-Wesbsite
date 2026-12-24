@@ -221,25 +221,23 @@ const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder)
   }
 
   button {
-    display: grid;
     min-block-size: var(--button-height);
     padding-inline: var(--space-3) var(--space-4);
     font-weight: var(--bold);
     text-align: start;
   }
 
+  /* Only as wide as the one word in it, because on phones a film is hardly wider than two buttons. */
   [data-sign] {
-    grid-area: 1 / 1;
-    display: flex;
+    display: none;
     align-items: center;
     gap: var(--space-2);
-    visibility: hidden;
   }
 
   :is([data-state='poster'], [data-state='loading'], [data-state='paused'], [data-state='failed']) [data-sign='play'],
   [data-state='playing'] [data-sign='pause'],
   [data-state='ended'] [data-sign='again'] {
-    visibility: visible;
+    display: flex;
   }
 
   svg {

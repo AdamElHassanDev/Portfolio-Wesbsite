@@ -85,9 +85,9 @@ export const fr: Messages = {
     },
   },
   films: {
-    play: 'Lancer la vidéo',
-    pause: 'Arrêter la vidéo',
-    again: 'Revoir la vidéo',
+    play: 'Lecture',
+    pause: 'Pause',
+    again: 'Revoir',
     failed: 'La vidéo ne s’est pas chargée.',
     roof: {
       label: 'Vidéo : des panneaux solaires sur un toit, vus du ciel',

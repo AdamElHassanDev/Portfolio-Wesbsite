@@ -80,9 +80,9 @@ export const en: Messages = {
     },
   },
   films: {
-    play: 'Play the video',
-    pause: 'Pause the video',
-    again: 'Play it again',
+    play: 'Play',
+    pause: 'Pause',
+    again: 'Play again',
     failed: 'The video did not load.',
     roof: {
       label: 'Video: three groups of solar panels above a flat roof, filmed from the air',
