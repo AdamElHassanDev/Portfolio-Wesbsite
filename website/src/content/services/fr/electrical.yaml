@@ -1,43 +1,46 @@
 service: electrical
 title: Électricien et travaux d’électricité au Liban | ElHassan Services
-description: Installation électrique, tableaux, pompes triphasées et recherche de pannes, pour maisons, commerces et industrie. Partout au Liban.
-heading: Chaque câble à sa place
-intro: ElHassan Services fait tous les travaux d’électricité, pour les maisons, les commerces et l’industrie, partout au Liban.
+description: 'Installations électriques pour les maisons, les commerces et l’industrie, partout au Liban : câblage, tableaux électriques, triphasé et réparations.'
+heading: Des installations sûres, de la maison à l’industrie
+intro: ElHassan Services réalise des installations électriques pour les maisons, les commerces et l’industrie, partout au Liban. Chaque câble et chaque disjoncteur est calculé pour le courant qu’il doit supporter.
+
 work:
-  title: Ce que nous faisons
+  title: Nos prestations
   items:
     - title: Installation électrique
-      text: Câbles, prises et éclairage d’une maison ou d’un commerce, dans le neuf comme dans l’ancien.
-    - title: Tableau électrique
-      text: Un tableau neuf, ou l’ancien remis en ordre.
+      text: Câbles, prises, interrupteurs et éclairage, dans le neuf comme en rénovation.
+    - title: Tableaux électriques
+      text: Nous montons des tableaux neufs et mettons les anciens en sécurité.
     - title: Pompes triphasées
-      text: Le raccordement, et la protection qui empêche la pompe de griller.
+      text: Nous raccordons et protégeons les pompes qui fonctionnent avec trois fils sous tension au lieu d’un.
     - title: Ateliers et industrie
-      text: Le courant amené jusqu’aux machines, triphasé compris.
-    - title: Recherche de panne
-      text: 'Une lampe qui clignote, une pièce sans courant : nous cherchons la cause et nous réparons.'
+      text: Câbles et disjoncteurs calculés pour les gros moteurs et les machines.
+    - title: Recherche de panne et réparation
+      text: 'Une lampe qui clignote, une pièce sans courant : nous trouvons la cause et nous réparons.'
+
 parts:
-  title: Le chemin du courant
-  text: De la rue jusqu’à vos prises.
+  title: L’installation électrique d’une maison
+  text: De la rue à chaque prise.
   items:
-    - title: La ligne de la rue
-      text: Elle amène l’électricité de l’État ou du générateur jusqu’à la maison.
-    - title: Le tableau électrique
-      text: Il partage le courant entre les pièces et coupe en cas de danger.
-    - title: Les câbles
-      text: Dans les murs, ils vont aux prises et aux lampes. Trop fins, ils chauffent.
-    - title: La pompe
-      text: Elle monte l’eau au réservoir et a sa propre ligne.
+    - title: Arrivée du courant
+      text: L’électricité de l’État et celle du générateur entrent ici.
+    - title: Tableau électrique
+      text: Chaque disjoncteur coupe son circuit avant que le câble ne surchauffe. Un interrupteur différentiel protège les personnes contre les décharges électriques.
+    - title: Câbles dans les murs
+      text: Ils alimentent les prises et l’éclairage. Les gros appareils, comme le chauffe-eau, ont chacun leur propre circuit.
+    - title: Pompe à eau
+      text: C’est au démarrage que son moteur demande le plus de courant. Elle a donc son propre câble et son propre disjoncteur.
+
 questions:
-  title: Vos questions
+  title: Questions fréquentes
   items:
-    - question: Pourquoi le disjoncteur saute-t-il ?
-      answer: 'Trop d’appareils sur la même ligne, ou un défaut dans un appareil ou un câble. S’il saute encore, laissez-le coupé et appelez-nous. N’en mettez surtout pas un plus fort : le câble pourrait brûler.'
+    - question: Pourquoi mon disjoncteur saute-t-il sans cesse ?
+      answer: 'Soit le circuit est surchargé, soit un appareil ou un câble est défectueux. Laissez le disjoncteur coupé et appelez-nous. Ne le remplacez pas par un modèle plus fort : le câble pourrait surchauffer et prendre feu.'
     - question: Quand faut-il appeler un électricien ?
-      answer: Quand une prise chauffe, que ça sent le brûlé ou qu’un appareil donne de petites décharges. N’y touchez plus, coupez la ligne au tableau et appelez-nous.
-    - question: Comment protéger le frigo quand le courant revient ?
-      answer: Nous ajoutons un petit appareil dans le tableau. Il coupe le courant tant que la tension est trop haute ou trop basse.
-    - question: La maison peut-elle passer toute seule au générateur ?
-      answer: Oui, avec un commutateur automatique. Il branche l’électricité de l’État ou le générateur, jamais les deux à la fois.
-    - question: Quand faut-il du triphasé ?
-      answer: 'Pour les gros moteurs : une pompe de puits, un ascenseur, des machines d’atelier. Le courant arrive alors par trois fils sous tension au lieu d’un. Une maison s’en passe le plus souvent.'
+      answer: Quand une prise est chaude, qu’une odeur de brûlé se dégage ou qu’un appareil donne de petites décharges. N’y touchez plus, coupez le disjoncteur et appelez-nous.
+    - question: Comment protéger mes appareils au retour du courant ?
+      answer: Avec un protecteur de tension dans le tableau électrique. Il coupe le courant tant que la tension est trop haute ou trop basse.
+    - question: La maison peut-elle passer automatiquement au générateur ?
+      answer: Oui, avec un commutateur automatique. Il bascule sur le générateur à chaque coupure, et revient à l’électricité de l’État dès qu’elle est rétablie.
+    - question: Ai-je besoin du triphasé ?
+      answer: 'La plupart des maisons n’en ont pas besoin. Le triphasé sert aux gros moteurs : pompes de puits, ascenseurs, machines d’atelier.'
