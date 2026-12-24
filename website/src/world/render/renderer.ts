@@ -27,6 +27,7 @@ import {
   compile,
   drop,
   filled,
+  isSoftware,
   mesh,
   ready,
   release,
@@ -205,8 +206,11 @@ export class Renderer {
     this.setLight(null);
   }
 
-  /** Returns null where WebGL2 is missing. Rejects when the graphics driver refuses a program. */
-  static async create(canvas: HTMLCanvasElement, parts: Parts | Promise<Parts>, options: RendererOptions = {}) {
+  /**
+   * Returns null where WebGL2 or the graphics card is missing. Rejects when the graphics driver refuses a program.
+   * Parts that still have to be made are asked for only when there is a graphics card for them.
+   */
+  static async create(canvas: HTMLCanvasElement, parts: Parts | (() => Promise<Parts>), options: RendererOptions = {}) {
     const gl = canvas.getContext('webgl2', {
       antialias: true,
       alpha: false,
@@ -214,14 +218,20 @@ export class Renderer {
       preserveDrawingBuffer: options.keep ?? false,
     });
     if (!gl) return null;
+    // A page never draws with the processor alone. A tool that keeps its picture has time for that.
+    if (!options.keep && isSoftware(gl)) {
+      release(gl);
+      return null;
+    }
     try {
       // The driver can work on the programs while the parts are still being calculated.
+      const coming = typeof parts === 'function' ? parts() : parts;
       const programs = {} as Record<Name, Program>;
       for (const [name, shader] of Object.entries(SHADERS)) {
         await breathe();
         programs[name as Name] = compile(gl, shader);
       }
-      const renderer = new Renderer(gl, await parts, programs);
+      const renderer = new Renderer(gl, await coming, programs);
       renderer.setShadowSize(options.shadowSize ?? 2048);
       await filled(Object.values(renderer.meshes));
       await ready(gl, Object.values(programs));

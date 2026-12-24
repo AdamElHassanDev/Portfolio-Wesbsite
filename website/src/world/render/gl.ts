@@ -39,6 +39,15 @@ export function compile(gl: GL, { attributes, vertex, fragment }: Shader): Progr
   return { program, uniforms: {} };
 }
 
+/** Without a graphics card some browsers draw with the processor, which can take a second for one picture. */
+export function isSoftware(gl: GL) {
+  const name = gl.getParameter(gl.RENDERER) as string;
+  // Most browsers hide the real name behind this one.
+  const info = name.startsWith('WebKit') && gl.getExtension('WEBGL_debug_renderer_info');
+  const card = info ? (gl.getParameter(info.UNMASKED_RENDERER_WEBGL) as string) : name;
+  return /swiftshader|llvmpipe|basic render|software/i.test(card);
+}
+
 const pause = (ms = 0) => new Promise<void>((done) => setTimeout(done, ms));
 
 let started = 0;

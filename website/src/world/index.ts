@@ -27,13 +27,17 @@ function build(language: Language, signal: AbortSignal) {
 
 /** Rejects when anything is missing: WebGL2, a readable canvas, or one of the files. */
 export async function openWorld(canvas: HTMLCanvasElement, language: Language, signal: AbortSignal) {
-  const built = build(language, signal);
-  const parts = built.then(({ parts }) => parts);
-  // The renderer can fail before it looks at the parts. Then nobody is interested in them any more.
-  parts.catch(() => undefined);
+  let light: Promise<Built['light']> | undefined;
   await breathe();
-  const renderer = await Renderer.create(canvas, parts);
-  if (!renderer) throw new Error('WebGL2 is missing');
-  renderer.setLight((await built).light);
+  const renderer = await Renderer.create(canvas, () => {
+    const built = build(language, signal);
+    light = built.then(({ light }) => light);
+    const parts = built.then(({ parts }) => parts);
+    // The renderer can fail before it looks at the parts. Then nobody is interested in them any more.
+    for (const promise of [light, parts]) promise.catch(() => undefined);
+    return parts;
+  });
+  if (!renderer || !light) throw new Error('there is no graphics card for WebGL2');
+  renderer.setLight(await light);
   return renderer;
 }
