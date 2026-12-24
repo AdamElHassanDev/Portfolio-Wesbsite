@@ -120,7 +120,7 @@ export const en: Messages = {
       },
       hallway: {
         caption: 'Compact wall installation',
-        detail: 'Deye inverter, distribution boards and Dyness battery.',
+        detail: 'Deye inverter, breaker boxes and Dyness battery.',
         alt: 'On a tiled wall, a Deye inverter at the top, breaker boxes in the middle and a Dyness battery at the bottom.',
       },
       house: {
