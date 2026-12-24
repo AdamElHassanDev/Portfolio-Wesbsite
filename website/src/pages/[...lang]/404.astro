@@ -46,7 +46,7 @@ const { missing } = messages(language);
   }
 
   h1 {
-    font-size: min(13vw, var(--title-large));
+    font-size: calc(min(13vw, var(--title-large)) - 1.5 * var(--grown));
   }
 
   p {
@@ -73,7 +73,7 @@ const { missing } = messages(language);
   }
 
   :global([dir='rtl']) .house > :global(svg) {
-    scale: -1 1;
+    transform: scaleX(-1);
   }
 
   /* Exactly over the window in assets/dark-house.svg. */
@@ -85,10 +85,13 @@ const { missing } = messages(language);
     place-items: center;
     inline-size: 38%;
     block-size: calc(100% * 144 / 640);
+    padding: 0.25rem 0.5rem;
     padding: 1cqi 2cqi;
     background: var(--lamp);
     color: var(--lamp-ink);
-    font-size: clamp(1rem, 4.4cqi, 1.75rem);
+    /* The window does not grow with the text size of the device. */
+    font-size: calc(clamp(1rem, 4.4vw, 1.5rem) - 0.5 * var(--grown));
+    font-size: calc(clamp(1rem, 4.4cqi, 1.75rem) - 0.5 * var(--grown));
     font-weight: var(--bold);
     line-height: 1.15;
     text-align: center;

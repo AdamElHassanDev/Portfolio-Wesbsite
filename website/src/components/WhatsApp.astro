@@ -104,10 +104,11 @@ const short = place === 'header' || place === 'bar';
   .whatsapp[data-place='bar'] {
     flex-direction: column;
     gap: 0.25rem;
+    padding-inline: 0.5rem;
   }
 
   .whatsapp[data-place='bar'] .label {
-    font-size: 0.9375rem;
+    font-size: calc(0.9375rem - 0.25 * var(--grown));
   }
 
   .whatsapp[data-place='bar'] :global(svg) {
