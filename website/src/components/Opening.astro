@@ -180,6 +180,29 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     display: block;
   }
 
+  /* "The lights stay on." takes the colour of the lamps when they go on in the house, at the second of
+     story/evening.ts, and keeps it. Without the scene these words may stand on paper, so there they stay as they are. */
+  @keyframes lamp {
+    to {
+      color: var(--lamp);
+    }
+  }
+
+  @media (min-height: 32rem) and (min-width: 20rem) {
+    :global([data-mode='live'][data-ready]) h1 span:last-child {
+      animation: lamp 0.8s 5s both;
+    }
+
+    :global([data-mode='live'][data-play='paused']) h1 span:last-child {
+      animation-play-state: paused;
+    }
+
+    :global([data-mode='live'][data-lit]) h1 span:last-child {
+      color: var(--lamp);
+      animation: none;
+    }
+  }
+
   p {
     max-inline-size: 32rem;
     font-size: clamp(1rem, 1.6svh + 0.4375rem, var(--text-large));
