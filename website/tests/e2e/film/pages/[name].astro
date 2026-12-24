@@ -1,0 +1,37 @@
+---
+// One film in an ordinary page, with more than a screen of nothing above and below it.
+import Film from '../../../../src/components/Film.astro';
+import { FILMS, type FilmName } from '../../../../src/content/films.ts';
+import '../../../../src/styles/tokens.css';
+import '../../../../src/styles/base.css';
+
+export const getStaticPaths = () => Object.keys(FILMS).map((name) => ({ params: { name } }));
+
+const name = Astro.params.name as FilmName;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A film</title>
+  </head>
+  <body>
+    <div class="empty"></div>
+    <div class="place">
+      <Film {name} label={name} language="en" height="60vh" />
+    </div>
+    <div class="empty"></div>
+  </body>
+</html>
+
+<style>
+  .empty {
+    block-size: 250vh;
+  }
+
+  .place {
+    block-size: 60vh;
+  }
+</style>
