@@ -1,14 +1,17 @@
 // Turns many pieces into few long strokes: ends that nearly touch are closed, straight runs become one line.
 import { simple } from './curve.ts';
-import type { Point, Weight } from './model.ts';
+import type { Point, Solid, Weight } from './model.ts';
 import type { Piece } from './pen.ts';
 
 /** One movement of the pen: straight and round parts in a row. */
 export interface Stroke {
   weight: Weight;
-  /** The highest rank and the largest size of its pieces. */
+  /** The highest rank and the largest sizes of its pieces. */
   rank: number;
   size: number;
+  whole: number;
+  /** The shapes whose edges it draws. */
+  solids: Solid[];
   parts: Part[];
 }
 
@@ -169,15 +172,17 @@ function chain(list: Piece[], corners: End[][]): Stroke[] {
       at = { piece: before.piece, side: before.side ? 0 : 1 };
     }
     const parts: Part[] = [];
-    let [rank, size] = [-Infinity, 0];
+    const solids: Solid[] = [];
+    let [rank, size, whole] = [-Infinity, 0, 0];
     for (let here: End | undefined = at; here && !used.has(here.piece);) {
-      const { points, round, ...own } = list[here.piece];
-      [rank, size] = [Math.max(rank, own.rank), Math.max(size, own.size)];
+      const { points, round, solid, ...own } = list[here.piece];
+      [rank, size, whole] = [Math.max(rank, own.rank), Math.max(size, own.size), Math.max(whole, own.whole)];
+      if (solid) solids.push(solid);
       used.add(here.piece);
       parts.push({ points: here.side ? [...points].reverse() : points, round });
       here = next.get(`${here.piece},${here.side ? 0 : 1}`);
     }
-    return { rank, size, parts: merge(parts) };
+    return { rank, size, whole, solids, parts: merge(parts) };
   };
   return list.flatMap((piece, i): Stroke[] =>
     used.has(i) ? [] : [{ weight: piece.weight, ...walk({ piece: i, side: 0 }) }],

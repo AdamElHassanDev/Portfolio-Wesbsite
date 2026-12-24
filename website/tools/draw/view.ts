@@ -64,14 +64,16 @@ export class View {
 
   /** How large a shape looks on the sheet, from corner to corner. Parts outside the sheet do not count. */
   extent(points: Vec[]) {
-    const spots = points.map((p) => this.spot(p)).filter((s) => s !== null);
-    if (!spots.length) return 0;
     const { width, height } = this.sheet;
-    const reach = (k: 0 | 1, limit: number) => {
-      const all = spots.map((s) => Math.min(limit, Math.max(0, s[k])));
-      return Math.max(...all) - Math.min(...all);
-    };
-    return Math.hypot(reach(0, width), reach(1, height));
+    let [left, right, top, bottom] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const p of points) {
+      const spot = this.spot(p);
+      if (!spot) continue;
+      const [x, y] = [Math.min(width, Math.max(0, spot[0])), Math.min(height, Math.max(0, spot[1]))];
+      [left, right] = [Math.min(left, x), Math.max(right, x)];
+      [top, bottom] = [Math.min(top, y), Math.max(bottom, y)];
+    }
+    return left > right ? 0 : Math.hypot(right - left, bottom - top);
   }
 
   /** How long one metre is on the sheet at a point of the scene. */

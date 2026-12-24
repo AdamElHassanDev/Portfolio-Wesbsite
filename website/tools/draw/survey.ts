@@ -1,5 +1,5 @@
 // The world of the story as an architect would draw it: what is drawn fully, what is only hinted at, what is left out.
-import type { Vec } from '../../src/world/math.ts';
+import { cross, dot, len, lerp, norm, sub, type Vec } from '../../src/world/math.ts';
 import { garden } from '../../src/world/scene/garden.ts';
 import { house } from '../../src/world/scene/house.ts';
 import { createScene } from '../../src/world/scene/index.ts';
@@ -66,17 +66,43 @@ const corners = ({ origin, u, v }: Quad): Vec[] =>
     [0, 1],
   ].map(([s, t]) => origin.map((x, k) => x + u[k] * s + v[k] * t));
 
+/** Panels that lie side by side in one plane. */
+function fields(panels: Quad[]): Quad[][] {
+  const groups: Quad[][] = [];
+  for (const panel of panels) {
+    const up = norm(cross(panel.u, panel.v));
+    const beside = groups.find(([{ u, v, origin }]) => {
+      return dot(norm(cross(u, v)), up) > 0.9999 && Math.abs(dot(sub(origin, panel.origin), up)) < 0.02;
+    });
+    if (beside) beside.push(panel);
+    else groups.push([panel]);
+  }
+  return groups;
+}
+
+/** A field of panels is one surface with a thin line between two panels. */
+function field(model: Model, panels: Quad[]) {
+  const [{ origin, u, v }] = panels;
+  const place = (p: Vec, along: Vec) => dot(sub(p, origin), along) / len(along) ** 2;
+  const at = (s: number, t: number): Vec => origin.map((x, k) => x + u[k] * s + v[k] * t);
+  const starts = (along: Vec) => {
+    const all = panels.map((p) => place(p.origin, along)).sort((a, b) => a - b);
+    return all.filter((s, i) => !i || s - all[i - 1] > 0.5);
+  };
+  const [columns, rows] = [starts(u), starts(v)];
+  const [left, right] = [columns[0], columns[columns.length - 1] + 1];
+  const [low, high] = [rows[0], rows[rows.length - 1] + 1];
+  model.solid([[at(left, low), at(right, low), at(right, high), at(left, high)]]);
+  for (const s of columns.slice(1)) model.line([at(s, low), at(s, high)], { rank: 1 });
+  for (const t of rows.slice(1)) model.line([at(left, t), at(right, t)], { rank: 1 });
+}
+
 /** Everything one camera sees, ready to be drawn. */
 export function survey(world: World, view: View): { model: Model; flats: Flat[] } {
   const model = new Model();
   // Nobody looks into the rooms: the glass is an even surface.
   for (const pane of world.glass) model.solid([corners(pane)], { silent: true });
-  for (const panel of world.panels) {
-    const [a, b, c, d] = corners(panel);
-    model.solid([[a, b, c, d]]);
-    model.line([b, c], { rank: 1 });
-    model.line([c, d], { rank: 1 });
-  }
+  for (const group of fields(world.panels)) field(model, group);
   for (const { shape, faces } of world.shapes) add(model, shape, faces, view);
   road(model);
 
@@ -89,25 +115,31 @@ export function survey(world: World, view: View): { model: Model; flats: Flat[] 
   return { model, flats: [...hills(view), ...flats.filter((f) => sizeOf(f.shape) > 26 * pixel)] };
 }
 
+/** The stones of the garden wall and its fence are drawn where a metre is longer than this, in pixels. */
+const CLOSE = 32;
+
 function add(model: Model, shape: Shape, faces: Vec[][], view: View) {
   const { part, kind, style, crease, path, thick = 0 } = shape;
   const { inside, bulb, roof, stone, ground: soil, farWindow } = MATERIAL;
   const material = style.material;
   if (material === inside || material === bulb || (part === 'house' && kind === 'surface')) return;
+  // The frames of the single panels: the whole field is drawn instead.
+  if (part === 'solar' && kind === 'face') return;
   if (part === 'land' || material === soil) return model.solid(faces, { silent: true });
-  if (material === stone && kind === 'loose') return pebble(model, faces, view);
+  const size = Math.max(...faces.flat().map((p) => view.scale(p))) / view.sheet.pixel;
+  if (material === stone && kind === 'loose') return size > CLOSE ? pebble(model, faces, view) : undefined;
+  if (part === 'garden' && path && thick < 0.04 && view.scale(lerp(path[0], path[1], 0.5)) / view.sheet.pixel < CLOSE)
+    return;
 
   const round = (path?.length ?? 0) > 2 || kind === 'turned' || kind === 'surface';
-  const size = Math.max(...faces.flat().map((p) => view.scale(p))) / view.sheet.pixel;
   if (path && thick * size < 4) {
     if (part === 'house' && thick < 0.017) return;
     if (part === 'garden' && thick < 0.02) return bars(model, path);
-    if (kind === 'box') model.solid(faces, { silent: true });
     return model.line(path, { round, rank: thick < 0.017 && path.length < 5 ? -1 : 0 });
   }
   if (material === roof && part === 'house') return model.solid(faces, { crease, hint: 0.4 });
   if (material === farWindow) return model.solid(faces, { crease, rank: -3 });
-  model.solid(faces, { crease, round, rank: part === 'neighbours' || part === 'garden' || part === 'plants' ? -1 : 0 });
+  model.solid(faces, { crease, round, rank: part === 'neighbours' || part === 'garden' ? -1 : 0 });
 }
 
 /** One bar of a fence in five. */

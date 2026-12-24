@@ -7,7 +7,10 @@ export type Weight = 'outline' | 'detail';
 export interface Look {
   /** For the lines around the shape; those inside it are always fine. Without it, the depth behind a line decides. */
   weight?: Weight;
-  /** 0 is normal. Lower ones give way to others and are left out first; from 2 on nothing is left out, however small. */
+  /**
+   * 0 is normal. Lower ones give way to others and are left out first. From 2 on nothing is left out for being small,
+   * from 3 on not even for running close to another line.
+   */
   rank?: number;
   /** Follows a round shape, so it is drawn as a curve. */
   round?: boolean;

@@ -3,7 +3,7 @@ import { DepthPicture } from './depth.ts';
 import { edges } from './edges.ts';
 import { join, type Stroke } from './join.ts';
 import type { Look, Model, Point } from './model.ts';
-import { choose, visible, visibleArcs, visibleFlat, type Arc, type Hand, type Piece } from './pen.ts';
+import { COMPLETE, choose, visible, visibleArcs, visibleFlat, type Arc, type Hand, type Piece } from './pen.ts';
 import type { View } from './view.ts';
 
 /** Something drawn directly on the sheet: its outline hides what is behind it. */
@@ -28,17 +28,22 @@ export function sizeOf(shape: Point[]) {
 }
 
 /** The first of the `hands` draws the picture; every other one adds what the one before had no room for. */
-export function draw(model: Model, view: View, hands: Hand[], flats: Flat[] = []): Picture {
+export function draw(model: Pick<Model, 'solids' | 'lines'>, view: View, hands: Hand[], flats: Flat[] = []): Picture {
+  // What is too small for all hands must not hide anything either.
+  const smallest = Math.min(...hands.map((h) => h.smallest ?? 0)) * view.sheet.pixel;
+  const solids = model.solids
+    .map((solid) => ({ solid, size: view.extent(solid.faces.flat()) }))
+    .filter(({ solid: { silent, rank = 0 }, size }) => size && (silent || size >= smallest || rank >= COMPLETE));
   const depth = new DepthPicture(view.sheet);
-  model.solids.forEach(({ faces }, i) => faces.forEach((face) => depth.add(view, face, i)));
+  solids.forEach(({ solid }, i) => solid.faces.forEach((face) => depth.add(view, face, i)));
   for (const { shape, near } of flats) depth.addFlat(shape, near);
 
   const pieces: Piece[] = [];
-  for (const { faces, crease = 25, silent, ...look } of model.solids) {
-    const size = silent ? 0 : view.extent(faces.flat());
-    if (!size) continue;
+  for (const { solid, size } of solids) {
+    const { faces, crease = 25, silent, ...look } = solid;
+    if (silent) continue;
     for (const points of edges(faces, view.eye, crease))
-      pieces.push(...visible({ points, edge: true, size, ...look }, view, depth));
+      pieces.push(...visible({ points, edge: true, size, solid, ...look }, view, depth));
   }
   for (const line of model.lines)
     pieces.push(...visible({ edge: false, size: view.extent(line.points), ...line }, view, depth));

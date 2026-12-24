@@ -2,17 +2,21 @@
 import { dot, noise2, type Vec } from '../../src/world/math.ts';
 import type { DepthPicture } from './depth.ts';
 import { simple } from './curve.ts';
-import type { Look, Point, Weight } from './model.ts';
+import type { Look, Point, Solid, Weight } from './model.ts';
 import type { Sheet, Spot, View } from './view.ts';
 
 /** A visible piece of a line on the sheet. */
 export interface Piece {
   points: Point[];
   weight: Weight;
+  /** Length of the visible line it is a part of. That line may go on in the other weight. */
+  whole: number;
   round: boolean;
   rank: number;
   /** How large the shape is that it belongs to, in units of the drawing. */
   size: number;
+  /** The shape itself, if it is an edge of one. */
+  solid?: Solid;
 }
 
 /** A swelling line, as for leaves: its start, the point it leans towards, and its end. */
@@ -32,13 +36,16 @@ export interface Hand {
 }
 
 /** Shapes from this rank on are always complete. */
-const COMPLETE = 2;
+export const COMPLETE = 2;
+/** From this one on, no line gives way to another one that runs close beside it. */
+const EXACT = 3;
 
 /** A line that may be drawn. An edge shows only where the picture really changes beside it, a stroke wherever nothing hides it. */
 export interface Candidate extends Look {
   points: Vec[];
   edge: boolean;
   size: number;
+  solid?: Solid;
 }
 
 /** How far beside a line the pen looks, in units of the drawing. */
@@ -46,10 +53,14 @@ const BESIDE = 0.8;
 /** Two surfaces with less than this angle between them (as a cosine) look like one. */
 const FLAT = 0.985;
 
+/** An edge that shows only in several pieces shorter than this, in pixels, lies in a crack narrower than the pen. */
+const CRACK = 14;
+
 /** A line is an outline when what lies behind it is farther away by at least this share. */
 const STEP = 0.06;
 
-type State = Weight | null;
+/** 'quiet' is a place where nothing hides an edge, but the two sides look alike. */
+type State = Weight | 'quiet' | null;
 
 interface Sample {
   at: Point;
@@ -60,10 +71,11 @@ interface Sample {
 /** Everything of a line that can be seen, cut where its weight changes. */
 export function visible(line: Candidate, view: View, depth: DepthPicture): Piece[] {
   const pieces: Piece[] = [];
+  const { rank = 0, size, solid } = line;
   let run: Sample[] = [];
   const close = () => {
     for (const part of runs(run))
-      pieces.push({ ...part, round: !!line.round && !straight(part.points), rank: line.rank ?? 0, size: line.size });
+      pieces.push({ ...part, round: !!line.round && !straight(part.points), rank, size, solid });
     run = [];
   };
   for (let i = 1; i < line.points.length; i++) {
@@ -93,7 +105,8 @@ export function visible(line: Candidate, view: View, depth: DepthPicture): Piece
     if (inside[1] !== segment[1]) close();
   }
   close();
-  return pieces;
+  const flickers = pieces.length > 1 && line.hint === undefined;
+  return flickers && pieces.every((p) => length(p.points) < CRACK * view.sheet.pixel) ? [] : pieces;
 }
 
 function state(line: Candidate, [x, y, near]: Spot, dx: number, dy: number, depth: DepthPicture, pixel: number): State {
@@ -107,8 +120,8 @@ function state(line: Candidate, [x, y, near]: Spot, dx: number, dy: number, dept
   if ((inner || !line.edge) && line.hint !== undefined && !hinted(line.hint, x, y, pixel)) return null;
   const step = Math.abs(a - b);
   if (line.edge && step < slack) {
-    if (left === right || left < 0 || right < 0) return null;
-    if (Math.abs(dot(depth.normal(left), depth.normal(right))) > FLAT) return null;
+    if (left === right || left < 0 || right < 0) return 'quiet';
+    if (Math.abs(dot(depth.normal(left), depth.normal(right))) > FLAT) return 'quiet';
   }
   if (line.weight) return inner ? 'detail' : line.weight;
   return line.edge && step > distance * STEP ? 'outline' : 'detail';
@@ -148,31 +161,36 @@ export function visibleArcs(arcs: Arc[], near: number, depth: DepthPicture): Arc
   return rows;
 }
 
-/** Cuts a row of samples into visible pieces of one weight. Very short breaks are drawn over. */
+/** Breaks up to these lengths are drawn over: where something hides the line, and where it is only hard to see. */
+const [HIDDEN, QUIET] = [4, 14];
+
+/** Cuts a row of samples into visible pieces of one weight. */
 function runs(samples: Sample[]) {
-  const out: { points: Point[]; weight: Weight }[] = [];
-  let [from, to] = [-1, -1];
+  const out: Pick<Piece, 'points' | 'weight' | 'whole'>[] = [];
+  let [from, to, hidden] = [-1, -1, false];
   const close = () => {
     if (from >= 0 && to > from)
       for (const { first, last, weight } of stretches(samples.slice(from, to + 1))) {
         const part = samples.slice(from + first, from + last + 1);
         const points = part.filter((s, k) => k === 0 || k === part.length - 1 || s.corner).map((s) => s.at);
-        out.push({ points, weight });
+        out.push({ points, weight, whole: to - from });
       }
     from = -1;
   };
   samples.forEach(({ state }, i) => {
-    if (!state) return;
-    if (from >= 0 && i - to > 4) close();
+    hidden ||= !state;
+    if (!state || state === 'quiet') return;
+    if (from >= 0 && i - to > (hidden ? HIDDEN : QUIET)) close();
     if (from < 0) from = i;
-    to = i;
+    [to, hidden] = [i, false];
   });
   close();
   return out;
 }
 
-/** A line does not change its weight for less than this many samples, which lie one unit apart. */
+/** A line does not change its weight for less than this many samples, which lie one unit apart, or this share of it. */
 const STEADY = 14;
+const SHARE = 0.2;
 
 /** Where a visible line is an outline, and where it is not. Neighbours share the sample between them. */
 function stretches(samples: Sample[]) {
@@ -182,11 +200,12 @@ function stretches(samples: Sample[]) {
     if (before?.weight === weight) before.last = last;
     else list.push({ first: before ? before.last : first, last, weight });
   };
-  samples.forEach(({ state }, i) => add(i, i, state ?? list[list.length - 1].weight));
+  samples.forEach(({ state }, i) => add(i, i, !state || state === 'quiet' ? list[list.length - 1].weight : state));
   const long = ({ first, last }: { first: number; last: number }) => last - first;
+  const least = Math.max(STEADY, samples.length * SHARE);
   for (;;) {
     const short = list.reduce((a, b) => (long(b) < long(a) ? b : a));
-    if (list.length === 1 || long(short) >= STEADY) return list;
+    if (list.length === 1 || long(short) >= least) return list;
     short.weight = short.weight === 'outline' ? 'detail' : 'outline';
     const all = list;
     list = [];
@@ -227,12 +246,15 @@ const length = (points: Point[]) =>
 export function choose(pieces: Piece[], { pixel }: Sheet, hands: Hand[]): Piece[][] {
   const placed = new Neighbours(Math.max(...hands.map((h) => h.gap)) * pixel);
   const heavy = (p: Piece) => (p.weight === 'outline' ? 1 : 0);
+  const exact = pieces.filter((p) => p.rank >= EXACT);
+  for (const { points } of exact) placed.add(points);
   const order = pieces
+    .filter((p) => p.rank < EXACT)
     .map((piece) => ({ piece, long: length(piece.points) }))
     .sort((a, b) => heavy(b.piece) - heavy(a.piece) || b.piece.rank - a.piece.rank || b.long - a.long);
 
-  return hands.map(({ gap, shortest, smallest = 0 }) => {
-    const out: Piece[] = [];
+  return hands.map(({ gap, shortest, smallest = 0 }, i) => {
+    const out = i ? [] : exact;
     for (const { piece, long } of order) {
       const complete = piece.rank >= COMPLETE;
       // A line that is shorter than the gap only leads to another one that had no room.
