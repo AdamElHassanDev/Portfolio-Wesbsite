@@ -1,16 +1,16 @@
 ---
-import type { Service } from '../content/business.ts';
 import type { Language } from '../i18n/index.ts';
+import type { StillName } from './still.ts';
 
 /**
  * The drawing one sees while the picture beside it still loads. Both show the same view, line for line. It lies over
  * the last picture of its parent and needs no place of its own. Without scripts there is only the picture.
  */
 interface Props {
-  chapter: 'open' | Service;
+  name: StillName;
   /** The scene has its words in the language of the page. */
   language: Language;
-  /** When the upright shape is shown: the same rule as that of the picture. */
+  /** In which windows the picture has its tall shape. Without this rule it always has the wide one. */
   tall?: string;
   class?: string;
 }
@@ -22,9 +22,9 @@ const FILES = import.meta.glob<string>('../assets/drawings/sketches/*.svg', {
   eager: true,
 });
 
-const { chapter, language, tall = '(orientation: portrait)', class: className } = Astro.props;
+const { name, language, tall, class: className } = Astro.props;
 const [wide, upright] = ['wide', 'tall'].map(
-  (shape) => FILES[`../assets/drawings/sketches/${chapter}-${shape}-${language}.svg`],
+  (shape) => FILES[`../assets/drawings/sketches/${name}-${shape}-${language}.svg`],
 );
 ---
 
@@ -37,7 +37,7 @@ const [wide, upright] = ['wide', 'tall'].map(
   data-rule={tall}
 >
   <svg>
-    <use></use>
+    <use width="100%" height="100%"></use>
   </svg>
 </div>
 
@@ -56,23 +56,35 @@ const [wide, upright] = ['wide', 'tall'].map(
     },
     { rootMargin: '50% 0px' },
   );
-  for (const sketch of document.querySelectorAll('[data-sketch]')) near.observe(sketch);
+  // Browsers without these units could not lay the lines on the picture.
+  if (CSS.supports('width: 1cqi'))
+    for (const sketch of document.querySelectorAll('[data-sketch]')) near.observe(sketch);
 
   function draw(sketch: HTMLElement, picture: HTMLImageElement) {
     if (picture.complete) return;
     const { wide, tall, rule } = sketch.dataset;
-    const file = matchMedia(rule!).matches ? tall! : wide!;
+    const file = rule && matchMedia(rule).matches ? tall! : wide!;
     // The pen starts when all lines are there.
     const lines = new Image();
     lines.fetchPriority = 'high';
     lines.onload = () => {
       if (picture.complete) return;
-      sketch.querySelector('use')!.setAttribute('href', `${file}#sketch`);
+      const svg = sketch.querySelector('svg')!;
+      svg.style.setProperty('--ratio', String(lines.naturalWidth / lines.naturalHeight));
+      svg.style.translate = place(getComputedStyle(picture).objectPosition);
+      svg.querySelector('use')!.setAttribute('href', `${file}#sketch`);
       sketch.dataset.sketch = 'drawn';
       // A picture that never comes leaves the drawing in its place.
       picture.addEventListener('load', () => (sketch.dataset.sketch = 'gone'), { once: true });
     };
     lines.src = file;
+  }
+
+  /** The page decides which part of its picture one sees, in percent of what does not fit. The lines follow it. */
+  function place(position: string) {
+    const [, x, y] = /^(.+) (\S+)$/.exec(position)!;
+    const lengths = (value: string, percent: string) => value.replace(/(-?[\d.]+)%/g, `calc($1 * var(${percent}))`);
+    return `${lengths(x, '--percent-x')} ${lengths(y, '--percent-y')}`;
   }
 </script>
 
@@ -86,12 +98,21 @@ const [wide, upright] = ['wide', 'tall'].map(
     color: var(--on-picture);
     visibility: hidden;
     pointer-events: none;
+    container-type: size;
+    overflow: clip;
+    /* A picture is measured from the left in every language. */
+    direction: ltr;
   }
 
+  /* As large as the picture with `object-fit: cover`. The script tells its ratio, width by height. */
   svg {
+    --ratio: 1;
+    --percent-x: (100cqi - 100%) / 100;
+    --percent-y: (100cqb - 100%) / 100;
     display: block;
-    inline-size: 100%;
-    block-size: 100%;
+    inline-size: max(100cqi, 100cqb * var(--ratio));
+    max-inline-size: none;
+    aspect-ratio: var(--ratio);
   }
 
   [data-sketch='drawn'] {
