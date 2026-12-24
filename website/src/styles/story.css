@@ -102,12 +102,17 @@
     margin: 0;
   }
 
+  /* About 24svh for every second in story/pace.ts, so that a turn of the wheel moves the day equally far everywhere. */
   [data-mode='live'] [data-chapter='open'] {
     --length: 170svh;
   }
 
-  [data-mode='live'] :is([data-chapter='solar'], [data-chapter='electrical']) {
-    --length: 420svh;
+  [data-mode='live'] [data-chapter='solar'] {
+    --length: 340svh;
+  }
+
+  [data-mode='live'] [data-chapter='electrical'] {
+    --length: 380svh;
   }
 
   [data-mode='live'] :is([data-chapter='networks'], [data-chapter='software']) {
