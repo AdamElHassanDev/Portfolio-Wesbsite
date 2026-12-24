@@ -20,16 +20,21 @@ function canRead() {
 }
 
 /** Mixes the order of the leaves, so drawing only some of them makes every tree thinner instead of losing the last trees. */
-function scatter({ centre, right, up, normal, colour, light, casting }: CardArrays) {
+function scatter({ centre, right, up, normal, colour, light, casting, count }: CardArrays) {
   const r = random(3);
-  const order = Array.from({ length: casting }, (_, i) => i);
-  for (let i = casting - 1; i > 0; i--) {
-    const other = Math.floor(r() * (i + 1));
-    [order[i], order[other]] = [order[other], order[i]];
-  }
+  const order = Array.from({ length: count }, (_, i) => i);
+  // The grass throws no shadow and stays behind the leaves that do.
+  for (const [from, to] of [
+    [0, casting],
+    [casting, count],
+  ])
+    for (let i = to - 1; i > from; i--) {
+      const other = from + Math.floor(r() * (i - from + 1));
+      [order[i], order[other]] = [order[other], order[i]];
+    }
   for (const list of [centre, right, up, normal, colour, light]) {
-    const size = list.length / (centre.length / 4);
-    const before = list.slice(0, casting * size);
+    const size = list.length / count;
+    const before = list.slice();
     order.forEach((from, to) => {
       for (let k = 0; k < size; k++) list[to * size + k] = before[from * size + k];
     });
@@ -52,8 +57,6 @@ async function build(language: Language) {
   postMessage(built, { transfer: [...buffers(parts), ...built.light.map((layer) => layer.buffer)] });
 }
 
-addEventListener('message', ({ data }: MessageEvent<Language>) => void build(data));
-// The page hears about an error only when it is thrown outside of a promise.
-addEventListener('unhandledrejection', ({ reason }) => {
-  throw reason;
+addEventListener('message', ({ data }: MessageEvent<Language>) => {
+  build(data).catch((reason: unknown) => postMessage(String(reason)));
 });
