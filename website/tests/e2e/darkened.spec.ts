@@ -33,3 +33,9 @@ for (const path of ['/solar/', '/ar/solar/'])
     expect(await contrast(page.locator('footer > svg')), 'the logo at the end').toBeGreaterThan(0.1);
     expect(await contrast(page.locator('svg[role="img"]')), 'the drawing').toBeGreaterThan(0.05);
   });
+
+test('the light that somebody has chosen stays light', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.goto('/privacy/');
+  expect(groundOf(await light(await page.screenshot()))).toBe(255);
+});
