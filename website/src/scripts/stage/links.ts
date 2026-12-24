@@ -4,6 +4,8 @@ import { isNear, travel, travelTime } from './day.ts';
 
 /** Whoever touches the page during a journey wants to go somewhere else. */
 const INTERRUPTIONS = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+/** So far from its readable moment, in chapters, the text of a chapter comes or goes. */
+const ASIDE = 0.35;
 
 /** `runs` tells whether things may move. */
 export function guide(chapters: Chapters, runs: () => boolean, signal: AbortSignal) {
@@ -41,13 +43,13 @@ export function guide(chapters: Chapters, runs: () => boolean, signal: AbortSign
     { signal },
   );
 
-  // Whoever moves with the Tab key gets the chapter around the link that has the focus.
+  // Browsers show a link that gets the focus at the very edge of its chapter. This goes on to where it can be read.
   window.addEventListener(
     'keyup',
     ({ key }) => {
       if (key !== 'Tab' || !chapters.live) return;
       const chapter = chapters.sections.findIndex((section) => section.contains(document.activeElement));
-      if (chapter >= 0 && chapter !== Math.floor(chapters.moment)) chapters.land(chapter);
+      if (chapter >= 0 && Math.abs(chapters.moment - chapters.readable(chapter)) > ASIDE) chapters.land(chapter);
     },
     { signal },
   );
