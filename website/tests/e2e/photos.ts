@@ -22,14 +22,14 @@ function around(boxes: { x: number; y: number; width: number; height: number }[]
 }
 
 /** Goes down a page. Returns the lines on pictures that are too pale, and how many lines on pictures it has seen. */
-export async function readPictures(page: Page, themes: ('light' | 'dark')[] = ['light', 'dark']) {
+export async function readPictures(page: Page, themes: ('light' | 'dark')[] = ['light', 'dark'], walk = down) {
   const colours = await page.evaluateHandle(startColours, await openEyes(page));
   /** The least contrast every pale line had on the way down. */
   const worst = new Map<string, number>();
   let seen = 0;
   for (const theme of themes) {
     await page.emulateMedia({ colorScheme: theme });
-    await down(page, async () => {
+    await walk(page, async () => {
       await page.waitForFunction(() =>
         [...document.images].every((image) => {
           const { top, bottom, width } = image.getBoundingClientRect();
