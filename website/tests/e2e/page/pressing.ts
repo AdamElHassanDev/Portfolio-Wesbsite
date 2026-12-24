@@ -23,6 +23,18 @@ export function startPressing(eyes: Eyes) {
     return [left + 1, right - 1].every((x) => [top + 1, bottom - 1].every((y) => !eyes.hides(element, x, y)));
   }
 
+  /** What one sees of a sign. A link can cut off what reaches over its edge. */
+  function visible(sign: Element, control: Element): Box {
+    const [box, edge] = [sign.getBoundingClientRect(), control.getBoundingClientRect()];
+    if (getComputedStyle(control).overflow === 'visible') return box;
+    return {
+      left: Math.max(box.left, edge.left),
+      top: Math.max(box.top, edge.top),
+      right: Math.min(box.right, edge.right),
+      bottom: Math.min(box.bottom, edge.bottom),
+    };
+  }
+
   /** The names of two neighbours that nearly touch. */
   function crowded(controls: Element[]) {
     const lines = eyes.lines();
@@ -32,7 +44,7 @@ export function startPressing(eyes: Eyes) {
         control,
         boxes: [
           ...lines.filter(({ element }) => control.contains(element)),
-          ...[...control.querySelectorAll('svg, img')].filter(eyes.shown).map((sign) => sign.getBoundingClientRect()),
+          ...[...control.querySelectorAll('svg, img')].filter(eyes.shown).map((sign) => visible(sign, control)),
         ] as Box[],
       }));
     const near = (a: Box, b: Box) =>
