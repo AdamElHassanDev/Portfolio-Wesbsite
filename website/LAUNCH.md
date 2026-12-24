@@ -1,6 +1,6 @@
 # Be found
 
-What to do once the site is online, so that search engines and assistants know it and name it. Start when everything in `README.md`, "Put it online", is done and `pnpm deploy --check` finds nothing wrong. Every step is free and done once, in this order. The menus come from the official help pages, read on 24 December 2026. If one has moved, look for the name in quotes.
+What to do once the site is online, so that search engines and assistants know it and name it. Start when everything in `README.md`, "Put it online", is done and `pnpm deploy --check` finds nothing wrong. Every step is free. Do them once, in this order; only step 5 comes back after every change of a text. The menus come from the official help pages, read on 24 December 2026. If one has moved, look for the name in quotes.
 
 ## 1. Let every program read the site
 
@@ -8,7 +8,7 @@ What to do once the site is online, so that search engines and assistants know i
 
 1. Set Search, Agent and Training to "Allow (do not block)". Training too, because some programs read for both.
 2. "Enable Bot Preference Sync": off. It would write lines of its own into our robots.txt.
-3. Save, then run `node tools/announce.ts`. It says if Cloudflare still shuts somebody out.
+3. Save, then run `node tools/announce.ts`. It asks for the home page under the names of three such programs and says who is refused.
 
 _Why: whoever cannot read the site cannot name it. A new domain should have these settings already, but Cloudflare's own pages disagree about that._
 
@@ -26,7 +26,7 @@ _Why: only here Google tells which pages it knows, what people typed to find us,
 
 In Search Console open Sitemaps, paste `https://elhassanservices.com/sitemap.xml` under "Add a new sitemap" and submit. The status must become "Success".
 
-Then paste these addresses one by one into the field at the top, and press "Test live URL" and "Request indexing":
+Then paste these addresses one by one into the field at the top and press "Test live URL". The answer should be "URL is available to Google". Then press "Request indexing":
 
 - `https://elhassanservices.com/`
 - `https://elhassanservices.com/ar/`
@@ -55,7 +55,7 @@ _Why: Bing and others hear of a change at once instead of finding it some day. G
 
 Open [search.brave.com/submit-url](https://search.brave.com/submit-url) and hand in the three addresses of step 3.
 
-_Why: Brave has an index of its own, and some assistants search with it. There is no other way to tell it about a site._
+_Why: Brave has an index of its own, and some assistants search with it. This form is all it offers to owners of websites._
 
 ## 7. The entry on Google Maps
 
@@ -101,5 +101,5 @@ _Why: companies that assistants recommend have one thing in common more than any
 **Every month**
 
 - Search Console > Performance: the words people typed. Words that bring people belong in our texts, above all the Arabic ones.
-- Cloudflare > AI Crawl Control: who came to read. Answers like 403 mean that somebody is shut out.
+- [dash.cloudflare.com](https://dash.cloudflare.com) > elhassanservices.com > AI Crawl Control > Metrics: who came to read. Answers like 403 mean that somebody is shut out.
 - Ask three assistants in Arabic, English and French: "Who installs solar panels with batteries in North Lebanon?" Write down who is named and which sites they quote. Those are the sites where we should be named too.

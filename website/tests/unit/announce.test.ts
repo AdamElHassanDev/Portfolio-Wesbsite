@@ -13,8 +13,8 @@ function world(others: Record<string, Response> = {}) {
   const sent: { host: string; key: string; urlList: string[] }[] = [];
   const lines: string[] = [];
   const fetch = async (to: string, options?: RequestInit) => {
-    const name = new Headers(options?.headers).get('User-Agent') ?? '';
-    if (others[name]) return others[name];
+    const [, name] = /compatible; ([\w-]+)/.exec(new Headers(options?.headers).get('User-Agent') ?? '') ?? [];
+    if (name && others[name]) return others[name];
     if (others[to]) return others[to].clone();
     if (options?.method === 'POST') {
       sent.push(JSON.parse(String(options.body)));
@@ -69,10 +69,14 @@ test('a site that is not ready is not announced', async () => {
   await stops({ [`${HOME}${INDEXNOW_KEY}.txt`]: new Response('A page') }, /another key/);
 });
 
-test('whoever is shut out by name is reported', async () => {
+test('a program that is refused because of its name is reported', async () => {
   const { lines, ...rest } = world({ GPTBot: new Response('', { status: 403 }) });
   await announce({ ...rest, announced: everything });
-  assert.match(lines.join(), /shuts out GPTBot\./);
+  assert.match(lines[0], /Programs like GPTBot are refused/);
+
+  const open = world();
+  await announce({ ...open, announced: everything });
+  assert.deepEqual(open.lines, ['Nothing has changed since the last time.']);
 });
 
 test('a sitemap without dates needs --all', async () => {
