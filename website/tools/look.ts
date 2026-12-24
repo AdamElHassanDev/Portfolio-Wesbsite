@@ -5,6 +5,7 @@
 // --clock   JSON with parts of Clock, for example {"intro":3}
 // --frame   JSON with parts of Frame that replace those of the chapter
 // --text    shows where the text of the page will stand
+// --first   the scene as it appears, before its surfaces, shadows and edges become clearer
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { openPage } from './lib/browser.ts';
@@ -21,13 +22,14 @@ const { values, positionals } = parseArgs({
     clock: { type: 'string', default: '{}' },
     frame: { type: 'string', default: '{}' },
     text: { type: 'boolean', default: false },
+    first: { type: 'boolean', default: false },
   },
 });
 const [chapter, moments = '0.5'] = positionals;
 const [width, height] = values.size.split('x').map(Number);
 const server = await serve();
 const { page, close } = await openPage(
-  `${server.origin}/tools/scene/index.html?lang=${values.lang}`,
+  `${server.origin}/tools/scene/index.html?lang=${values.lang}${values.first ? '&first' : ''}`,
   { width, height },
   Number(values.scale),
 );
