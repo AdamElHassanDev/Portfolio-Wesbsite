@@ -15,6 +15,9 @@ const level =
 const RED: Style = { colour: '#6e1d18', material: MATERIAL.metal };
 const CLEAR: Style = { colour: '#c9cdca', material: MATERIAL.metal };
 const PLATE: Style = { colour: '#d9d7ce' };
+/** The joints are wider than real ones and not as dark: a fine black line would break into dots a few metres away. */
+const JOINT: Style = { colour: '#343a3e' };
+const GAP = 0.013;
 
 /** The right half of lamps, grilles, plates and joints, a mirror and two handles. All flat ones are pieces of the skin that lie a little outside of it. */
 export function details(b: Builder, paint: Style) {
@@ -41,18 +44,18 @@ export function details(b: Builder, paint: Style) {
   // Joints around the doors and the tailgate.
   const joint = (from: number, low: number) =>
     piece(
-      TRIM,
+      JOINT,
       1,
       14,
-      (u) => beside(from + 0.007 * u),
+      (u) => beside(from + GAP * u),
       level(low),
-      (u) => belt(x(beside(from + 0.007 * u))) - 0.01,
+      (u) => belt(x(beside(from + GAP * u))) - 0.01,
       0.009,
     );
   joint(0.72, 0.29);
   joint(-0.37, 0.29);
   joint(-1.06, RADIUS + Math.sqrt(ARCH ** 2 - (AXLES[0] + 1.06) ** 2) + 0.004);
-  piece(TRIM, 6, 1, back(0.7), level(0.568), level(0.577), 0.009);
+  piece(JOINT, 6, 1, back(0.7), level(0.566), level(0.566 + GAP), 0.009);
   const part: Style = { ...paint, light: LIGHT.one };
   for (const [from, y] of [
     [-0.27, 0.815],
