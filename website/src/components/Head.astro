@@ -1,0 +1,39 @@
+---
+// Everything in <head> that is not for the page itself: the browser around it, home screens, search engines and chats.
+import { known } from '../content/site.ts';
+import { path, type Language } from '../i18n/index.ts';
+import tokens from '../styles/tokens.css?raw';
+import { colour } from '../styles/tokens.ts';
+import Listing from './Listing.astro';
+
+interface Props {
+  language: Language;
+  /** The page without its language, as in path(). '404' is the page for addresses that do not exist. */
+  page?: string;
+  title: string;
+  description: string;
+}
+const { language, page = '', title, description } = Astro.props;
+
+/**
+ * The bar of the browser takes the colour of our own bar. data-theme tells the script behind the theme switch
+ * which of the two colours to keep when a visitor picks a theme by hand.
+ */
+const bars = (['light', 'dark'] as const).map((theme) => ({ theme, band: colour(tokens, 'band', theme) }));
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="format-detection" content="telephone=no" />
+{bars.map(({ theme, band }) => (
+  <meta name="theme-color" media={`(prefers-color-scheme: ${theme})`} content={band} data-theme={theme} />
+))}
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href={`${path(language)}site.webmanifest`} />
+{page === '404' ? (
+  <meta name="robots" content="noindex" />
+) : (
+  <Listing {language} page={known(page)} {title} {description} />
+)}
