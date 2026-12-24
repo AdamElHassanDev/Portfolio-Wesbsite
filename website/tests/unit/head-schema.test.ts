@@ -69,7 +69,7 @@ test('only the home page describes the business, with our photos once there are 
   assert.deepEqual(home.image, photos);
   assert.ok(!('image' in find(make('en', ''), 'Electrician')!));
   const other = find(make('en', 'solar', { photos }), 'Electrician')!;
-  for (const part of ['description', 'image', 'makesOffer']) assert.ok(!(part in other), part);
+  for (const part of ['description', 'areaServed', 'image', 'makesOffer']) assert.ok(!(part in other), part);
 });
 
 test('a service is described in the words of its own page', () => {

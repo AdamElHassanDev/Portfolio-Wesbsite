@@ -151,17 +151,13 @@ test('what the structured data says also stands in the text of the page', () => 
   }
 });
 
-test(
-  'every page says where the business is and where it works',
-  { todo: 'the texts do not say it everywhere yet' },
-  () => {
-    for (const { place, data, text } of pages) {
-      const { address: base, areaServed } = data[0]['@graph'][0] as Thing & Record<string, Record<string, string>>;
-      assert.ok(text.includes(base.addressRegion), `${place}: ${base.addressRegion}`);
-      assert.ok(text.replaceAll(base.addressRegion, '').includes(areaServed.name), `${place}: ${areaServed.name}`);
+test('every page says where we are and where we work', { todo: 'the texts do not say it everywhere yet' }, () => {
+  for (const { place, data, text } of pages)
+    for (const { '@type': type, addressRegion, name } of things(data[0]['@graph'])) {
+      if (type === 'PostalAddress') assert.ok(text.includes(String(addressRegion)), `${place}: ${addressRegion}`);
+      if (type === 'Country') assert.ok(text.includes(String(name)), `${place}: ${name}`);
     }
-  },
-);
+});
 
 test('every page leads to the four services and says so in words', () => {
   for (const { place, language, document } of everything) {

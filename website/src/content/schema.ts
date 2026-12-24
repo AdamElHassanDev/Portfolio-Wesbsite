@@ -67,7 +67,6 @@ function business(language: Language): Thing {
       availableLanguage: ['ar', 'en'],
     },
     address: { '@type': 'PostalAddress', addressRegion: REGION[language], addressCountry: 'LB' },
-    areaServed: lebanon(language),
     knowsLanguage: ['ar', 'en'],
     ...(BUSINESS.profiles.length > 0 && { sameAs: BUSINESS.profiles }),
   };
@@ -76,6 +75,7 @@ function business(language: Language): Thing {
 /** What only the home page says about the business: everything it does, in one sentence, in pictures and as a list. */
 const portrait = (language: Language, photos: string[]) => ({
   description: messages(language).open.text,
+  areaServed: lebanon(language),
   ...(photos.length > 0 && { image: photos }),
   makesOffer: SERVICES.map((name): Thing => ({ '@type': 'Offer', itemOffered: service(language, name) })),
 });
