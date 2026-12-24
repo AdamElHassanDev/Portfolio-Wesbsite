@@ -4,7 +4,7 @@ import type { Language } from '../../src/i18n/languages.ts';
 import { droneView } from '../../src/story/drone.ts';
 import { FILMS } from '../../src/story/films.ts';
 import { afternoon, night } from '../../src/story/handover.ts';
-import type { Place } from '../../src/story/place.ts';
+import type { Clock, Place } from '../../src/story/place.ts';
 import { LETTERS, shadowOf, thinLetters } from '../../src/story/shadowWord.ts';
 import { solar } from '../../src/story/solar.ts';
 import { spell } from '../../src/world/lettering/alphabet.ts';
@@ -28,10 +28,11 @@ test('begins with the night and ends with the afternoon', () => {
   }
 });
 
-test('the word stays inside the free part of every screen while it can be read', () => {
-  for (const place of PLACES)
-    for (const t of READABLE) {
-      const frame = at(t, place);
+test('the word stays inside the free part of every screen while it can be read, wherever the mouse is', () => {
+  for (const [i, place] of PLACES.entries())
+    for (const [k, t] of READABLE.entries()) {
+      const pointer: Clock['pointer'] = [((i + k) % 3) - 1, (k % 2) * 2 - 1];
+      const frame = solar(t, place, { ...CLOCK, pointer });
       const view = viewOf(frame, place.width / place.height);
       const [left, bottom, right, top] = place.free;
       for (const corner of shadowOf(place.language, frame.sun)) {

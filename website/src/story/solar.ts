@@ -38,7 +38,7 @@ const AZIMUTH = track([
   [0.09, 102],
   [0.14, 108],
   [0.2, 118],
-  [WRITTEN, 171],
+  [WRITTEN, 173.5],
   [LEAVE, 184],
   [ARRIVE, FILM_SUN.azimuth],
 ]);

@@ -12,14 +12,14 @@ interface Letters {
 }
 
 export const LETTERS: Record<Language, Letters> = {
-  en: { width: 32.02, low: -0.14, high: 7.14, size: 0.385 },
-  fr: { width: 42.6, low: -0.14, high: 7.32, size: 0.29 },
-  ar: { width: 52.23, low: -2.15, high: 8.22, size: 0.236 },
+  en: { width: 32.02, low: -0.14, high: 7.14, size: 0.35 },
+  fr: { width: 42.6, low: -0.14, high: 7.32, size: 0.276 },
+  ar: { width: 52.23, low: -2.15, high: 8.22, size: 0.212 },
 };
 
 /** The shadow of the parapet lies in front of the word, with a strip of light between the two. */
 const PARAPET_TOP = TERRACE + 0.93;
-const STRIP = 0.3;
+const STRIP = 0.2;
 
 const letters = (language: Language) => {
   const { width, low, high, size } = LETTERS[language];
