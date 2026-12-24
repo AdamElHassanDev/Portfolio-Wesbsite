@@ -1,5 +1,5 @@
 // Two cars for the road: the family car of the scene in another colour, and the pickup of somebody who mounts solar panels.
-import { mix, type Matrix, type Vec } from '../math.ts';
+import { dot, mix, multiply, type Matrix, type Vec } from '../math.ts';
 import { paint, type Model } from '../render/bodies.ts';
 import { Shapes, type Shape } from '../render/shapes.ts';
 import { joint } from './figure.ts';
@@ -214,6 +214,35 @@ export const cars = (lent: Lent): Car[] => [
     ...FRONT,
   },
 ];
+
+/** What stands in the way of the sun: layers of a car, one above the other, each as long and wide as the car is there. */
+const LAYERS: [height: number, back: number, front: number, half: number][] = [
+  [0.3, -2.1, 2.1, 0.78],
+  [0.62, -2.1, 2.1, 0.8],
+  [0.94, -2.05, 2, 0.78],
+  [1.22, -1.4, 0.85, 0.7],
+  [1.46, -1, 0.4, 0.62],
+];
+
+/**
+ * The shadow of a car on the road. The shadow map does not reach that far. It has the colour of the road, and because it
+ * looks away from the sun, only the light of the sky falls on it.
+ */
+export const SHADE: Model = {
+  make: () => {
+    const s = new Shapes();
+    const road = paint('#62605c');
+    for (const [y, back, front, half] of LAYERS) s.box([back, y, -half], [front, y, half], road, ['top']);
+    return s.finish();
+  },
+  reach: 12,
+};
+
+/** Its joint: every layer of the car at `place` slides along the light until it lies on the road. */
+export function fallen(place: Matrix, sun: Vec): Matrix {
+  const [x, y, z] = [0, 4, 8].map((axis) => dot(place.slice(axis, axis + 3), sun));
+  return multiply(place, [1, 0, 0, 0, -x / y, 0, -z / y, 0, 0, 0, 1, 0, 0, 0.04, 0, 1]);
+}
 
 /** All joints of a car that has come so many metres. The front wheels turn to the left by `steers`. */
 export const rolling = (place: Matrix, metres: number, steers: number): Matrix[] => [

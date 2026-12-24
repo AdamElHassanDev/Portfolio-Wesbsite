@@ -1,6 +1,6 @@
 // Now and then a car comes along the road past the house. In the dark its lamps light the way.
-import { placed, dot, mul, norm, smooth, sub, transform, type Vec } from '../../world/math.ts';
-import { cars, rolling, type Car, type Lent } from '../../world/life/cars.ts';
+import { compass, dot, mul, norm, placed, smooth, sub, transform, type Vec } from '../../world/math.ts';
+import { SHADE, cars, fallen, rolling, type Car, type Lent } from '../../world/life/cars.ts';
 import { drive } from '../../world/life/road.ts';
 import { joint } from '../../world/life/figure.ts';
 import type { Beam, Flare } from '../../world/render/frame.ts';
@@ -28,13 +28,14 @@ const ROUND = 96;
 export function createTraffic(lent: Lent) {
   const all: Car[] = cars(lent);
   const ways = { 1: drive(1), [-1]: drive(-1) } as Record<1 | -1, ReturnType<typeof drive>>;
-  const models = all.flatMap(({ body, lamps }) => [body, lamps]);
+  const models = [SHADE, ...all.flatMap(({ body, lamps }) => [body, lamps])];
 
   function traffic({ frame, time }: Now): Life {
     const bodies: Body[] = [];
     const glints: Flare[] = [];
     const beams: Beam[] = [];
-    const dark = smooth(3, -2.5, frame.sun.height);
+    const { azimuth, height } = frame.sun;
+    const dark = smooth(3, -2.5, height);
     for (const { car, way, at } of TRIPS) {
       const now = since(time, at, ROUND);
       if (now > ways[way].long) continue;
@@ -42,6 +43,8 @@ export function createTraffic(lent: Lent) {
       const body = joint(placed(place, angle, 1), [0, 0, 0], pitch);
       const { body: model, lamps, nose, tail } = all[car];
       bodies.push({ model, joints: rolling(body, metres, steers) }, { model: lamps, joints: [body], shine: dark });
+      if (height > 5)
+        bodies.push({ model: SHADE, joints: [fallen(body, compass(azimuth, height))], seen: smooth(5, 11, height) });
       if (dark <= 0) continue;
       const on = (p: Vec) => transform(body, p).slice(0, 3);
       const ahead = norm(sub(on([1, 0, 0]), on([0, 0, 0])));
