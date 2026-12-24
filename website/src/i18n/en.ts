@@ -94,7 +94,7 @@ export const en: Messages = {
     title: 'Tell us what you need.',
     text: [
       'The owner is your direct contact from start to finish.',
-      'From North Lebanon we work on site across the country, with a team for larger projects.',
+      'Based in North Lebanon, we work on site across the country, with a team for larger projects.',
     ],
     photo: 'A photo of the roof, breaker box or router helps us assess the work.',
     phone: 'Phone and WhatsApp',
