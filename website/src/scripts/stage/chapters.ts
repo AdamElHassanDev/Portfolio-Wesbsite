@@ -25,6 +25,8 @@ export class Chapters {
   readonly names: Name[];
   /** Upper edge of every chapter on the page, and the end of the last one, which is reached with the end of the page. */
   tops: number[] = [];
+  /** Lower edge of the last chapter on the page. What follows hides the stage. */
+  bottom = 0;
   windows = { small: 0, large: 0 };
   /** 2.4 is a little before the middle of the third chapter. */
   moment = 0;
@@ -37,8 +39,6 @@ export class Chapters {
   private marked = -1;
   /** How far below the upper edge of the window a chapter begins to be the present one: at the edge of the stage. */
   private line = 0;
-  /** Lower edge of the last chapter. What follows on the page hides the stage. */
-  private bottom = 0;
 
   constructor(stage: HTMLElement, sections: HTMLElement[], signal: AbortSignal) {
     this.stage = stage;

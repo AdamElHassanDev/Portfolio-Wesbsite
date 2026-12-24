@@ -1,6 +1,6 @@
 // Where the text stands on the stage. Measured after every change of the layout, and never while the page scrolls.
 import type { Area } from '../../story/place.ts';
-import { mix, smooth } from '../../world/math.ts';
+import { clamp, mix, smooth } from '../../world/math.ts';
 import type { Chapters } from './chapters.ts';
 import { split } from './day.ts';
 import { atLeast, beside, covers, freeOf, toArea, type Box } from './place.ts';
@@ -41,6 +41,7 @@ export class Room {
   width = 1;
   height = 1;
   private readonly chapters: Chapters;
+  /** For every chapter, and for the end of the page. */
   private free: Area[] = [];
   private turns: number[] = [];
   private quiet: Quiet[] = [];
@@ -50,7 +51,7 @@ export class Room {
   }
 
   measure() {
-    const { stage, sections, tops, windows } = this.chapters;
+    const { stage, sections, tops, bottom, windows } = this.chapters;
     const { small, large } = windows;
     const box = stage.getBoundingClientRect();
     const whole: Box = { left: 0, top: 0, right: box.width, bottom: box.height };
@@ -63,8 +64,12 @@ export class Room {
       const text = standing(panel, box, small);
       return toArea(atLeast(freeOf(shown, isClear(panel) ? wordsOf(panel, text) : text), shown), whole);
     });
+    this.free.push(this.freeAtEnd(shown.bottom - (bottom - tops[sections.length])));
     // The end of a chapter enters the stage from below at this progress.
-    this.turns = sections.map((_, i) => Math.max(0, 1 - shown.bottom / Math.max(1, tops[i + 1] - tops[i])));
+    const ends = [...tops.slice(1, -1), bottom];
+    this.turns = ends.map((end, i) =>
+      clamp((end - shown.bottom - tops[i]) / Math.max(1, tops[i + 1] - tops[i]), 0, 0.99),
+    );
 
     // The lowest place a panel can have hides the least, so nothing is missing when the bars of the browser slide away.
     const seen = panels.map((panel) => panel && !isClear(panel) && beside(whole, standing(panel, box, large)));
@@ -83,10 +88,18 @@ export class Room {
     });
   }
 
+  /** What comes after the last chapter rises into the stage. Where it takes nearly everything, the picture stays as it is. */
+  private freeAtEnd(rise: number): Area {
+    const last = this.free[this.free.length - 1];
+    const [left, bottom, right, top] = last;
+    const raised = bottom + (Math.max(0, rise) / this.height) * 2;
+    return top - raised > (top - bottom) / 2 ? [left, raised, right, top] : last;
+  }
+
   /** The part without text at a moment. While a chapter leaves, it turns into that of the next one. */
   freeAt(moment: number): Area {
-    const { chapter, t } = split(moment, this.free.length);
-    const next = this.free[Math.min(chapter + 1, this.free.length - 1)];
+    const { chapter, t } = split(moment, this.turns.length);
+    const next = this.free[chapter + 1];
     const k = smooth(this.turns[chapter], 1, t);
     const [left, bottom, right, top] = this.free[chapter].map((edge, i) => mix(edge, next[i], k));
     return [left, bottom, right, top];
