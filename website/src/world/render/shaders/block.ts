@@ -36,7 +36,7 @@ void main() {
   if (vKind == 7) { vKind = 0; if (abs(vQ.x) > uCells.x * 1.2 + 19.) gl_Position = vec4(2., 2., 2., 1.); }
 }`,
   fragment: `${COMMON}${STREET}${TRAFFIC}
-in vec3 vP, vQ, vN, vC; in float vX; flat in int vKind; out vec4 o; uniform sampler2D uNoise, uGrid; uniform vec3 uAmbient, uGlow; uniform vec4 uLamp;
+in vec3 vP, vQ, vN, vC; in float vX; flat in int vKind; out vec4 o; uniform sampler2D uNoise, uGrid; uniform vec3 uAmbient, uGlow; uniform vec4 uLamp; uniform float uSeen;
 const vec2 CELL = vec2(2.4, 3.);
 float line(float x, float half_, float px) { return clamp((half_ - abs(x)) / px + .5, 0., 1.) * min(1., 2. * half_ / px); }
 float area(vec2 p, vec2 lo, vec2 hi, vec2 px) { vec2 a = clamp((p - lo) / px + .5, 0., 1.) * clamp((hi - p) / px + .5, 0., 1.); return a.x * a.y; }
@@ -122,7 +122,7 @@ void main() {
   } else if (vKind == 6) {
     vec2 k = vec2((vQ.x + vQ.z) / 2.9, vQ.y / 3.), w = floor(k); float lit = step(.80, hash(w + 11.)); c = mix(c, mix(uAmbient * .2, WARM * .30 * (.5 + .5 * hash(w)), lit), area((fract(k) - .5) * vec2(2.9, 3.), vec2(-.55, -.75), vec2(.55, .65), px));
   }
-  o = finish(haze(c, vP), 1.);
+  o = finish(haze(c, vP), uSeen);
 }`,
 };
 
@@ -139,14 +139,14 @@ void main() {
   vP = at + (uRight * k.x + uUp * k.y) * size; vQ = vP - uBlock; vU = aCorner; gl_Position = uView * vec4(vP, 1.);
 }`,
   fragment: `${COMMON}${STREET}
-in vec2 vU; in vec3 vP, vQ; flat in vec4 vS; out vec4 o; uniform sampler2D uNoise; uniform vec3 uAmbient;
+in vec2 vU; in vec3 vP, vQ; flat in vec4 vS; out vec4 o; uniform sampler2D uNoise; uniform vec3 uAmbient; uniform float uSeen;
 void main() {
   float r = dot(vU, vU); if (r > 1.) discard;
-  if (vS.x > 2.5) { o = vec4(film((vS.z > 0. ? vec3(1., .86, .66) : vec3(1., .07, .03)) * abs(vS.z) * (pow(1. - r, 5.) * .25 + pow(max(1. - r * 9., 0.), 2.) * 1.1)), 0.); return; }
-  if (vS.x > .5) { o = vec4(film(WARM * vec3(1., 1.12, 1.35) * vS.z * (vS.x > 1.5 ? smoothstep(1., .1, r) * .5 : pow(1. - r, 4.) * .13 + pow(max(1. - r * 14., 0.), 2.) * .8)), 0.); return; }
+  if (vS.x > 2.5) { o = vec4(film((vS.z > 0. ? vec3(1., .86, .66) : vec3(1., .07, .03)) * abs(vS.z) * (pow(1. - r, 5.) * .25 + pow(max(1. - r * 9., 0.), 2.) * 1.1)) * uSeen, 0.); return; }
+  if (vS.x > .5) { o = vec4(film(WARM * vec3(1., 1.12, 1.35) * vS.z * (vS.x > 1.5 ? smoothstep(1., .1, r) * .5 : pow(1. - r, 4.) * .13 + pow(max(1. - r * 14., 0.), 2.) * .8)) * uSeen, 0.); return; }
   vec4 leaf = texture(uNoise, vU * vec2(.17, .17 * vS.w) + vS.y); float a = smoothstep(.50, .62, leaf.g + .34 * leaf.a - .62 * r * r); if (a < .02) discard;
   vec3 c = vec3(.075, .095, .045) * (.35 + 1.1 * leaf.b) * vS.z * (uAmbient * 1.1 + street(vQ, normalize(vec3(vU * .5, .6))) * 1.4);
-  o = vec4(finish(haze(c, vP), 1.).rgb * a, a);
+  o = vec4(finish(haze(c, vP), 1.).rgb, 1.) * a * uSeen;
 }`,
 };
 
@@ -154,5 +154,5 @@ void main() {
 export const BLOCK_GLOW: Shader = {
   attributes: ['aCorner'],
   vertex: `in vec2 aCorner; uniform mat4 uView; uniform vec3 uBlock; uniform vec2 uCells; out vec2 vU; void main() { vU = aCorner * .5 + .5; gl_Position = uView * vec4(uBlock + vec3(aCorner.x * uCells.x * 1.2, vU.y * uCells.y * 3., 1.7), 1.); }`,
-  fragment: `in vec2 vU; out vec4 o; uniform sampler2D uGrid; void main() { o = vec4(vec3(1., .66, .33) * texture(uGrid, vU).g * .10, 0.); }`,
+  fragment: `in vec2 vU; out vec4 o; uniform sampler2D uGrid; uniform float uSeen; void main() { o = vec4(vec3(1., .66, .33) * texture(uGrid, vU).g * .10 * uSeen, 0.); }`,
 };
