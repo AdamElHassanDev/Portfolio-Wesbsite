@@ -1,0 +1,93 @@
+/* Made by tools/fonts.py, which also prints the numbers of the stand-ins.
+   A stand-in is a font of the device, scaled until its lines are as long as ours: nothing moves when ours arrives. */
+
+@font-face {
+  font-family: 'EH Sans';
+  src: url('../assets/fonts/eh-sans.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'EH Sans Arabic';
+  src: url('../assets/fonts/eh-sans-arabic-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'EH Sans Arabic';
+  src: url('../assets/fonts/eh-sans-arabic-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* Only the seven letters of the link to the Arabic page. */
+@font-face {
+  font-family: 'EH Sans Arabic Name';
+  src: url('../assets/fonts/eh-sans-arabic-name.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Windows, Apple, Linux */
+@font-face {
+  font-family: 'EH Sans Arial';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  font-weight: 400;
+  size-adjust: 100.1%;
+  ascent-override: 102.4%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'EH Sans Arial';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 600;
+  size-adjust: 96.9%;
+  ascent-override: 105.8%;
+  descent-override: 28.4%;
+  line-gap-override: 0%;
+}
+
+/* Android */
+@font-face {
+  font-family: 'EH Sans Roboto';
+  src: local('Roboto'), local('Roboto-Regular');
+  font-weight: 400;
+  size-adjust: 101.4%;
+  ascent-override: 101%;
+  descent-override: 27.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'EH Sans Roboto';
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  font-weight: 600;
+  size-adjust: 102.9%;
+  ascent-override: 99.6%;
+  descent-override: 26.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'EH Sans Naskh';
+  src: local('Noto Naskh Arabic'), local('NotoNaskhArabic-Regular'), local('Noto Naskh Arabic UI');
+  font-weight: 400;
+  size-adjust: 101.4%;
+  ascent-override: 107%;
+  descent-override: 40.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'EH Sans Naskh';
+  src: local('Noto Naskh Arabic Bold'), local('NotoNaskhArabic-Bold'), local('Noto Naskh Arabic UI Bold');
+  font-weight: 600;
+  size-adjust: 103.9%;
+  ascent-override: 104.5%;
+  descent-override: 40%;
+  line-gap-override: 0%;
+}
