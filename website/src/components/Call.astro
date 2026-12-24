@@ -12,7 +12,7 @@ const { language, number } = Astro.props;
 
 <a class="call" href={`tel:${BUSINESS.phone}`}>
   <span class={number ? 'small' : undefined}>{messages(language).actions.call} </span>
-  {number && <bdi dir="ltr">{BUSINESS.phoneShown}</bdi>}
+  {number && <bdi dir="ltr">{BUSINESS.phoneShown} </bdi>}
 </a>
 
 <style>

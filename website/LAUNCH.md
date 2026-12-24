@@ -68,13 +68,13 @@ Open [business.google.com/add](https://business.google.com/add) with the account
 - **Phone and website:** +961 3 601 360 and `https://elhassanservices.com/`.
 - **Proof:** Google chooses the way. With the account of step 2 it may accept the website, or it sends a code. If it wants a video, record it with the phone inside the entry, at least 30 seconds without a cut: a street sign near the base, the tools, and a job being done or an invoice with the name of the business. No faces, no bank or identity numbers. The answer can take 5 working days.
 
-Then add this under "Edit profile":
+Then search Google for the name and the town, with the same account. The entry comes up with its menu:
 
-- **Description:** the text below, in both languages. Google allows 750 letters and no links.
-- **Opening hours:** only if they are really kept. Who comes by appointment should leave them out.
-- **Services:** if "Edit services" is there: Solar panels and batteries. House wiring. Three-phase pumps. Fiber, DSL and Wi-Fi. Custom software and websites.
-- **Chat:** "Contact" > "Chat" > WhatsApp, with `https://wa.me/9613601360`. Not every country has it.
-- **Photos:** Google takes JPG and PNG, ours are WebP. The command below puts copies into the folder Pictures.
+- **"Edit profile", description:** the text below, in both languages. Google allows 750 letters and no links.
+- **"Edit profile", opening hours:** only if they are really kept. Who comes by appointment should leave them out.
+- **"Edit profile", chat:** WhatsApp, with `https://wa.me/9613601360`. Not every country has it.
+- **"Edit services" > "Add custom service":** Solar panels and batteries. House wiring. Three-phase pumps. Fiber, DSL and Wi-Fi. Custom software and websites.
+- **"Photos" > "Add photos":** Google takes JPG and PNG, ours are WebP. The command below puts copies into the folder Pictures. Never upload an original: it says where the house stands.
 
 ```
 نركّب أنظمة طاقة شمسية مع بطاريات ليثيوم للبيوت والشركات الصغيرة. ننفّذ تمديدات الكهرباء ولوحاتها ومضخّات 3 فاز. نمدّ خطوط إنترنت فايبر وDSL ونركّب الواي فاي. ونبني برامج ومواقع إلكترونية حسب طريقة عملكم. تتعاملون مباشرةً مع من ينفّذ العمل. نحن في شمال لبنان ونأتي إليكم في كل المناطق، ومعنا فريق عند الحاجة.
@@ -98,7 +98,7 @@ _Why: "electrician near me" is answered by the map, not by websites. Lebanon is 
 Write the name, the phone number and the website everywhere exactly as here.
 
 1. A page on Facebook and one on Instagram, with the website in the profile. Copy both addresses into `profiles` too.
-2. The films of our jobs on YouTube, with the website in the text below each one. Google shows a film among its videos only if the page is about nothing else, so those on our own pages do not come up.
+2. The films of our jobs on YouTube, with the website in the text below each one. Take those in `../private/website/films`, never an original: it says where the house stands. Google shows a film among its videos only if the page is about nothing else, so those on our own pages do not come up.
 3. Lists that came up in searches for our trades: [OLX](https://www.olx.com.lb/services/home-improvements-repair/) for electricians and solar, [ENF](https://www.enfsolar.com/member/register) for solar, [Kompass](https://lb.kompass.com/) for companies, [Clutch](https://clutch.co/get-listed) for software. Read their terms first and pay for nothing.
 4. Worth a look, though it is not known whether they accept Lebanon: [Bing Places](https://www.bing.com/forbusiness/), which can take over the entry from Google, and [ChatGPT](https://chatgpt.com/business-hub). Apple Maps does not fit: it wants a place that customers can visit.
 

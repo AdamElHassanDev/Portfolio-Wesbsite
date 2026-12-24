@@ -1,6 +1,5 @@
 ---
 // How a page stands elsewhere: in search results, in the answers of assistants and in chats.
-import { getImage } from 'astro:assets';
 import { SERVICES } from '../content/business.ts';
 import { modified } from '../content/dates.ts';
 import { jobsOf, photoOf } from '../content/jobs.ts';
@@ -8,7 +7,7 @@ import { graph, toScript, type PageFacts } from '../content/schema.ts';
 import { absolute, address, alternates, chatTitle, siteName, type PageName } from '../content/site.ts';
 import { serviceText } from '../content/texts.ts';
 import { messages, type Language } from '../i18n/index.ts';
-import { photo } from './photo.ts';
+import { photo, sources } from './photo.ts';
 
 interface Props {
   language: Language;
@@ -27,8 +26,9 @@ const picture = pictures[`../assets/share/${file}`]?.default;
 if (!picture) throw new Error(`src/assets/share/${file} is missing. Run node tools/share.ts`);
 const image = absolute(picture.src);
 
-/** The photos on the home page. */
-const jobs = page === '' ? jobsOf().filter(photoOf).map(photo) : [];
+/** The photos on this page, each under the one address that the page itself uses. */
+const jobs = page === '' || service ? jobsOf(service).filter(photoOf) : [];
+const files = await Promise.all(jobs.map((job) => sources(photo(job))));
 
 const facts: PageFacts = {
   language,
@@ -38,7 +38,7 @@ const facts: PageFacts = {
   image,
   modified: modified(language, page),
   intro: service && (await serviceText(language, service)).intro,
-  photos: await Promise.all(jobs.map(async (src) => absolute((await getImage({ src, width: 1200 })).src))),
+  photos: files.map((formats) => absolute(formats.at(-1)!.largest)),
 };
 
 /** The names of the languages at Meta, which reads the card for WhatsApp, Facebook and Instagram. */
