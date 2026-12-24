@@ -1,0 +1,315 @@
+// The moving day behind the home page: it starts late, follows the page, and goes away without a trace when it must.
+import { expect, test, type Page } from '@playwright/test';
+import { FILMS } from '../../src/story/films.ts';
+import { READABLE } from '../../src/story/readable.ts';
+
+const LAPTOP = { viewport: { width: 1440, height: 900 } };
+const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+const DEVICES = {
+  laptop: { device: LAPTOP, others: ['1100x700', '2560x1300', '1440x900'] },
+  phone: { device: PHONE, others: ['360x640', '768x1024', '390x844'] },
+};
+
+// The server chooses a free port. playwright.config.ts reads it from its first line.
+test.use({ baseURL: `http://127.0.0.1:${process.env.SITE_PORT}`, ...LAPTOP });
+
+const isReady = (page: Page) => expect(page.locator('html')).toHaveAttribute('data-ready', '', { timeout: 30_000 });
+const isStill = (page: Page) => expect(page.locator('html')).toHaveAttribute('data-mode', 'still', { timeout: 30_000 });
+
+async function open(page: Page, path = '/') {
+  await page.goto(path);
+  await isReady(page);
+}
+
+/** Where the page is in its day: 2.5 is the middle of the third chapter. */
+const moment = (page: Page) =>
+  page.evaluate(() => {
+    const top = document.querySelector<HTMLElement>('[data-stage]')!.offsetTop;
+    const boxes = [...document.querySelectorAll('[data-chapter]')].map((section) => section.getBoundingClientRect());
+    const now = boxes.findLastIndex((box) => box.top <= top + 1);
+    return now + (top - boxes[now].top) / boxes[now].height;
+  });
+
+/** Moves the page to a moment, as a visitor with a very quick finger. */
+const scrollToMoment = (page: Page, chapter: string, t: number) =>
+  page.evaluate(
+    ({ chapter, t }) => {
+      const top = document.querySelector<HTMLElement>('[data-stage]')!.offsetTop;
+      const box = document.querySelector(`[data-chapter="${chapter}"]`)!.getBoundingClientRect();
+      scrollBy({ top: box.top - top + box.height * t, behavior: 'instant' });
+    },
+    { chapter, t },
+  );
+
+/** Counts what is drawn, from the first moment on. */
+async function countPictures(page: Page) {
+  await page.addInitScript(() => {
+    const { clear } = WebGL2RenderingContext.prototype;
+    Object.assign(window, { pictures: 0 });
+    WebGL2RenderingContext.prototype.clear = function (mask) {
+      (window as unknown as { pictures: number }).pictures++;
+      clear.call(this, mask);
+    };
+  });
+  return () => page.evaluate(() => (window as unknown as { pictures: number }).pictures);
+}
+
+/** Tells the page that nobody looks at its tab, or that somebody does again. */
+const setHidden = (page: Page, hidden: boolean) =>
+  page.evaluate((hidden) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+
+test('nothing of the scene is asked for before the page is complete', async ({ page }) => {
+  let loaded = false;
+  const early: string[] = [];
+  const later: string[] = [];
+  page.on('load', () => (loaded = true));
+  page.on('request', (request) => (loaded ? later : early).push(new URL(request.url()).pathname));
+  await open(page);
+  const isScene = (name: string) => /show|worker|light/.test(name);
+  expect(early.filter(isScene)).toEqual([]);
+  expect(later.filter(isScene)).toHaveLength(4);
+});
+
+for (const [name, { device, others }] of Object.entries(DEVICES))
+  test.describe(name, () => {
+    test.use(device);
+
+    test('every chapter is reached at the moment when its word can be read', async ({ page }) => {
+      await open(page);
+      for (const [i, chapter] of (['solar', 'electrical', 'networks', 'software'] as const).entries()) {
+        await page.locator(`[data-to="${chapter}"]:visible`).click();
+        await expect(page).toHaveURL(new RegExp(`#${chapter}$`));
+        await expect.poll(() => moment(page)).toBeCloseTo(i + 1 + READABLE[chapter], 2);
+        await expect(page.locator('[aria-current="true"]:visible')).toHaveAttribute('data-to', chapter);
+      }
+      await page.locator('[data-next][href="#contact"]').click();
+      await expect.poll(() => moment(page)).toBeCloseTo(5, 2);
+      await expect(page.locator('[data-to][aria-current]')).toHaveCount(0);
+    });
+
+    test('a chapter in the address opens at that moment', async ({ page }) => {
+      await page.goto('/#networks');
+      await expect.poll(() => moment(page)).toBeCloseTo(3 + READABLE.networks, 2);
+      await isReady(page);
+      expect(await moment(page)).toBeCloseTo(3 + READABLE.networks, 2);
+    });
+
+    test('a long jump ends with a complete picture', async ({ page }) => {
+      await open(page);
+      await page.locator('[data-to="software"]:visible').click();
+      await expect.poll(() => moment(page)).toBeCloseTo(4 + READABLE.software, 2);
+      const canvas = page.locator('[data-stage] canvas');
+      await expect.poll(() => canvas.evaluate((element) => element.getAnimations().length)).toBe(0);
+      expect(await canvas.evaluate((element) => getComputedStyle(element).opacity)).toBe('1');
+    });
+
+    test('a window of another size shows the same moment', async ({ page }) => {
+      await open(page);
+      await scrollToMoment(page, 'electrical', 0.3);
+      await expect(page.locator('[aria-current="true"]:visible')).toHaveAttribute('data-to', 'electrical');
+      for (const size of others) {
+        const [width, height] = size.split('x').map(Number);
+        await page.setViewportSize({ width, height });
+        await expect.poll(() => moment(page)).toBeCloseTo(2.3, 2);
+        // The canvas has the shape of the stage, so nothing is stretched.
+        const [picture, stage] = await page.locator('[data-stage] canvas').evaluate((canvas: HTMLCanvasElement) => {
+          return [canvas.width / canvas.height, canvas.clientWidth / canvas.clientHeight];
+        });
+        expect(picture).toBeCloseTo(stage, 1);
+      }
+      await isReady(page);
+    });
+  });
+
+test.describe('a phone', () => {
+  test.use(PHONE);
+
+  test('that is turned and turned back stays in its chapter', async ({ page }) => {
+    await open(page, '/#electrical');
+    await page.setViewportSize({ width: 844, height: 390 });
+    // There is no room for a stage. The chapter is a picture with its text.
+    await expect(page.locator('[data-stage]')).toBeHidden();
+    await expect(page.locator('#electrical h2')).toBeInViewport();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => moment(page)).toBeCloseTo(2 + READABLE.electrical, 2);
+    await expect(page.locator('[data-stage] canvas')).toBeVisible();
+  });
+});
+
+test('whoever moves with the Tab key sees the chapter of the link that has the focus', async ({ page }) => {
+  await open(page);
+  await page.locator('[data-chapter="solar"] [data-next]').focus();
+  await page.keyboard.press('Tab');
+  await expect.poll(() => moment(page)).toBeCloseTo(2 + READABLE.electrical, 2);
+});
+
+test('when less movement is wanted while the page is open, the text stays where it is', async ({ page }) => {
+  await open(page);
+  await scrollToMoment(page, 'networks', 0.4);
+  // The line in the middle of the window is probably the one that is being read.
+  const line = await page.evaluateHandle(() => {
+    const away = (text: Element) => {
+      const { top, bottom } = text.getBoundingClientRect();
+      return Math.abs(top + bottom - innerHeight);
+    };
+    const lines = document.querySelectorAll('[data-chapter="networks"] [data-panel] :is(h2, p, li)');
+    return [...lines].sort((a, b) => away(a) - away(b))[0];
+  });
+  const top = () => line.evaluate((text) => text.getBoundingClientRect().top);
+  const before = await top();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await isStill(page);
+  await expect(page.locator('html')).not.toHaveAttribute('data-ready');
+  await expect(page.locator('[data-stage]')).toBeHidden();
+  await page.waitForTimeout(300);
+  expect(Math.abs((await top()) - before)).toBeLessThan(2);
+});
+
+test('after the graphics card has lost the scene it is opened once more, and then the still pictures stay', async ({
+  page,
+}) => {
+  await open(page);
+  await scrollToMoment(page, 'electrical', 0.5);
+  const lose = () =>
+    page
+      .locator('[data-stage] canvas')
+      .evaluate((canvas: HTMLCanvasElement) =>
+        canvas.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext(),
+      );
+  await lose();
+  await expect(page.locator('html')).not.toHaveAttribute('data-ready');
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'live');
+  await isReady(page);
+  expect(await moment(page)).toBeCloseTo(2.5, 2);
+  await lose();
+  await isStill(page);
+  await expect(page.locator('#electrical')).toBeInViewport();
+});
+
+test('a graphics card that refuses gets still pictures', async ({ page }) => {
+  // boot.js finds WebGL2 in the browser, but nothing stands behind it.
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto('/');
+  await isStill(page);
+  await expect(page.locator('[data-stage]')).toBeHidden();
+});
+
+for (const [what, file] of Object.entries({
+  'its program': /\/show\.[^/]*\.js$/,
+  'its builder': /\/parts\.worker[^/]*\.js$/,
+  'the light for it': /\/light[^/]*\.webp$/,
+}))
+  test(`without ${what} the still pictures stay, in the same chapter`, async ({ page }) => {
+    await page.route(file, (route) => route.abort('failed'));
+    await page.goto('/#electrical');
+    await isStill(page);
+    await expect(page.locator('#electrical h2')).toBeInViewport();
+    await expect(page.locator('#electrical [data-still] img').last()).toBeVisible();
+  });
+
+test('a browser that answers with noise when a canvas is read gets still pictures', async ({ page, context }) => {
+  // Against tracking, some browsers change the pixels a page reads. A page cannot reach into its worker from outside.
+  await context.route(/\/parts\.worker[^/]*\.js$/, async (route) => {
+    const answer = await route.fetch();
+    const noise = `const read = OffscreenCanvasRenderingContext2D.prototype.getImageData;
+      OffscreenCanvasRenderingContext2D.prototype.getImageData = function (...a) {
+        const image = read.apply(this, a);
+        for (let i = 0; i < image.data.length; i++) image.data[i] ^= 37;
+        return image;
+      };`;
+    await route.fulfill({ response: answer, body: noise + (await answer.text()) });
+  });
+  await page.goto('/');
+  await isStill(page);
+});
+
+test('nothing is drawn for a tab that nobody sees', async ({ page }) => {
+  const pictures = await countPictures(page);
+  await open(page);
+  await expect.poll(pictures).toBeGreaterThan(100);
+  await setHidden(page, true);
+  await page.waitForTimeout(200);
+  const before = await pictures();
+  await page.waitForTimeout(600);
+  expect(await pictures()).toBe(before);
+  await setHidden(page, false);
+  await expect.poll(pictures).toBeGreaterThan(before + 10);
+});
+
+test('nothing is drawn while everything stands still, but scrolling still moves the picture', async ({ page }) => {
+  const pictures = await countPictures(page);
+  await open(page);
+  await page.locator('[data-move]').click();
+  await page.waitForTimeout(400);
+  const before = await pictures();
+  await page.waitForTimeout(600);
+  expect(await pictures()).toBe(before);
+  await page.mouse.wheel(0, 400);
+  await expect.poll(pictures).toBeGreaterThan(before);
+});
+
+test('a name on the windows is drawn, and never leaves the browser', async ({ page }) => {
+  const pictures = await countPictures(page);
+  await open(page, '/#software');
+  await page.locator('[data-move]').click();
+  await page.waitForTimeout(400);
+  const before = await pictures();
+  const address = page.url();
+  const asked: string[] = [];
+  page.on('request', (request) => asked.push(request.url()));
+  await page.locator('[data-naming] input').fill('Hotel Sannine');
+  await expect.poll(pictures).toBeGreaterThan(before);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  expect(page.url()).toBe(address);
+  expect(asked.filter((url) => /Sannine/.test(decodeURIComponent(url)))).toEqual([]);
+});
+
+test('a film lies over the drawing only during its part of the chapter', async ({ page }) => {
+  await open(page);
+  const film = page.locator(`[data-film="${FILMS.solar.name}"]`);
+  test.skip(!(await film.count()), 'this page has no film');
+  const { from, to } = FILMS.solar;
+  await scrollToMoment(page, 'solar', from - 0.05);
+  await expect(page.locator('[aria-current="true"]:visible')).toHaveAttribute('data-to', 'solar');
+  await expect(film).not.toHaveAttribute('data-shown');
+  await scrollToMoment(page, 'solar', (from + to) / 2);
+  await expect(film).toHaveAttribute('data-shown');
+  await scrollToMoment(page, 'solar', to + 0.02);
+  await expect(film).not.toHaveAttribute('data-shown');
+});
+
+test('while everything stands still, a film shows its first picture and waits', async ({ page }) => {
+  await open(page);
+  const film = page.locator(`[data-film="${FILMS.solar.name}"]`);
+  test.skip(!(await film.count()), 'this page has no film');
+  await page.locator('[data-move]').click();
+  await scrollToMoment(page, 'solar', (FILMS.solar.from + FILMS.solar.to) / 2);
+  await expect(film).toHaveAttribute('data-shown');
+  await page.waitForTimeout(500);
+  await expect(film).toHaveAttribute('data-state', 'poster');
+  // Its own button is a wish, and wishes come true.
+  await film.getByRole('button').click();
+  await expect(film).toHaveAttribute('data-state', 'playing', { timeout: 15_000 });
+  await scrollToMoment(page, 'solar', 0.4);
+  await expect(film).toHaveAttribute('data-state', 'paused');
+});
+
+test('the memory goes back when nobody has looked for a minute, and the scene comes back with the visitor', async ({
+  page,
+}) => {
+  await open(page);
+  await page.clock.install();
+  await setHidden(page, true);
+  await page.clock.fastForward(61_000);
+  await expect(page.locator('html')).not.toHaveAttribute('data-ready');
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'live');
+  await setHidden(page, false);
+  await page.clock.resume();
+  await isReady(page);
+});
