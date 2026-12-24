@@ -45,7 +45,14 @@ function begin(stage: HTMLElement, sections: HTMLElement[]) {
   calm.addEventListener('change', () => calm.matches && fail('less movement is wanted'), { signal });
 
   if (!('OffscreenCanvas' in globalThis)) return fail('the scene cannot be built beside the page');
+  /** Resolves when the window has room for a stage. A phone on its side asks for nothing. */
+  const roomy = () =>
+    new Promise<void>((done) => {
+      chapters.onlayout = () => chapters.live && done();
+      chapters.onlayout();
+    });
   usable()
+    .then(roomy)
     .then(() => (signal.aborted ? undefined : import('./stage/show.ts')))
     .then((module) => module?.show(chapters, button, fail, signal))
     .catch(fail);

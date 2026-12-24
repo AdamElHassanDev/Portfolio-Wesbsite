@@ -21,6 +21,8 @@ export class Chapters {
   onlayout: (() => void) | null = null;
   private readonly links = [...document.querySelectorAll<HTMLElement>('[data-to]')];
   private marked = -1;
+  /** How far below the upper edge of the window a chapter begins to be the present one: at the edge of the stage. */
+  private line = 0;
 
   constructor(stage: HTMLElement, sections: HTMLElement[], signal: AbortSignal) {
     this.stage = stage;
@@ -37,13 +39,9 @@ export class Chapters {
     addEventListener('scroll', () => this.read(), { passive: true, signal });
   }
 
-  /** The line on the page that a chapter has to reach to be the present one: the upper edge of the stage. */
+  /** Height on the page of the line that a chapter has to reach. */
   get y() {
     return scrollY + this.line;
-  }
-
-  private get line() {
-    return this.live ? this.stage.offsetTop : innerHeight * 0.4;
   }
 
   /** The moment at which the word of a chapter can be read. */
@@ -65,6 +63,7 @@ export class Chapters {
   /** Finds the chapters again. Tells whether they have moved. */
   measure() {
     this.live = root.dataset.mode === 'live' && this.stage.clientHeight > 0;
+    this.line = this.live ? this.stage.offsetTop : innerHeight * 0.4;
     const boxes = this.sections.map((section) => section.getBoundingClientRect());
     const tops = [...boxes.map(({ top }) => top), boxes[boxes.length - 1].bottom].map((top) => top + scrollY);
     const moved = tops.some((top, i) => !(Math.abs(top - this.tops[i]) < 0.5));
