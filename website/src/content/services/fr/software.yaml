@@ -1,43 +1,46 @@
 service: software
 title: Logiciels et sites web sur mesure au Liban | ElHassan Services
-description: 'Commandes, factures, stock : un logiciel fait pour votre façon de travailler, et un site web pour qu’on vous trouve. Au Liban et à l’étranger.'
-heading: Du cahier au logiciel
-intro: ElHassan Services crée des logiciels et des sites web sur mesure pour les commerces et les entreprises, au Liban et à l’étranger. Nous regardons d’abord comment vous travaillez.
+description: Logiciels sur mesure pour commandes, factures, stock et réservations, sites web et applications mobiles. Développés au Liban, pour tous les pays.
+heading: Commandes et stock dans un seul logiciel
+intro: ElHassan Services développe des logiciels, sites web et applications sur mesure pour les entreprises, au Liban et à l’étranger. Vous travaillez directement avec l’ingénieur logiciel qui les réalise.
+
 work:
-  title: Ce que nous faisons
+  title: Ce que nous développons
   items:
     - title: Commandes et factures
-      text: Écrites une seule fois, faciles à retrouver.
-    - title: Stock et achats
-      text: Ce qui reste, et ce qu’il faut racheter.
-    - title: Comptes des clients
-      text: Qui vous doit combien, sans feuilleter le cahier.
-    - title: Rendez-vous et réservations
-      text: Vos clients choisissent une heure libre, et elle n’est jamais prise deux fois.
-    - title: Site web
-      text: Pour qu’on vous trouve et qu’on voie ce que vous proposez.
-    - title: Application mobile
-      text: Pour votre équipe sur la route, avec les téléphones qu’elle a déjà.
+      text: Les commandes prises par téléphone, à la caisse ou en tournée sont réunies dans une seule liste, chacune avec sa facture.
+    - title: Gestion de stock
+      text: Un seul inventaire à jour pour le magasin, le dépôt et la camionnette.
+    - title: Comptes clients
+      text: Ce que chaque client a acheté, ce qu’il a payé et ce qu’il doit encore.
+    - title: Réservations en ligne
+      text: Vos clients choisissent un horaire libre, et aucun horaire n’est réservé deux fois.
+    - title: Sites web
+      text: Vos services et vos coordonnées, faciles à lire sur téléphone comme sur ordinateur.
+    - title: Applications mobiles
+      text: Pour vos équipes en déplacement, sur les téléphones qu’elles ont déjà.
+
 parts:
-  title: Le chemin d’une commande
-  text: Vous voyez tout, où que vous soyez.
+  title: Le parcours d’une commande
+  text: Du client au dépôt.
   items:
-    - title: Le téléphone du client
-      text: Pour choisir et commander, même quand le magasin est fermé.
-    - title: La caisse
-      text: La commande s’affiche et la facture est prête.
-    - title: Le dépôt
-      text: Le stock se met à jour tout seul.
+    - title: Téléphone du client
+      text: Le client choisit les articles et envoie sa commande.
+    - title: Caisse
+      text: La commande arrive complète, et il suffit d’une touche pour créer la facture.
+    - title: Dépôt
+      text: Le stock se met à jour automatiquement. Vous voyez ce qui va bientôt manquer.
+
 questions:
-  title: Vos questions
+  title: Questions fréquentes
   items:
     - question: Combien coûte un logiciel ou un site web ?
-      answer: Le prix dépend de ce qu’il vous faut. Dites-nous comment vous travaillez aujourd’hui, et nous faisons le calcul. Le plus souvent, un ordinateur ordinaire ou un téléphone suffit.
-    - question: Pourquoi ne pas prendre un logiciel tout prêt ?
-      answer: S’il vous convient, prenez-le. S’il vous oblige à changer votre façon de travailler, mieux vaut en créer un pour vous.
-    - question: Faut-il s’y connaître en informatique ?
-      answer: Non. Montrez-nous le cahier ou la liste que vous utilisez aujourd’hui, et nous partons de là.
-    - question: Peut-on compter en dollars et en livres ?
-      answer: Oui. Chaque montant garde sa monnaie et le taux du jour où il a été noté.
-    - question: Et si internet est coupé ?
-      answer: Le logiciel peut continuer, puis tout envoyer quand internet revient. Il faut le prévoir dès le début.
+      answer: Le prix dépend de ce qu’il doit faire. Décrivez-nous votre façon de travailler, et nous vous préparerons un devis. Un ordinateur ou un téléphone ordinaire suffit en général pour l’utiliser.
+    - question: Pourquoi ne pas prendre un logiciel existant ?
+      answer: S’il vous convient, prenez-le. Le sur-mesure répond aux besoins qu’aucun logiciel existant ne couvre.
+    - question: Faut-il arriver avec un plan précis ?
+      answer: Non. Montrez-nous le cahier ou la liste que vous utilisez aujourd’hui, et nous établirons le plan.
+    - question: Le logiciel peut-il gérer les dollars et les livres ?
+      answer: Oui. Chaque montant est enregistré avec sa devise et le taux de change du jour.
+    - question: Que se passe-t-il si internet est coupé ?
+      answer: Si cela est prévu dès le départ, la caisse continue de fonctionner et envoie ses données au retour de la connexion.
