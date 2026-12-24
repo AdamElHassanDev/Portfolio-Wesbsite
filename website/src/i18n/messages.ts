@@ -9,7 +9,7 @@ export interface ServiceMessages {
   sentence: string;
   /** Everyday situations that end the line "Write to us if …". No technical words. */
   needs: [string, string, string];
-  /** The button that opens WhatsApp, and the message it starts with. */
+  /** The button that opens WhatsApp, with the word WhatsApp in it, and the message it starts with. */
   ask: string;
   message: string;
   /** The link to the page about this service. */
