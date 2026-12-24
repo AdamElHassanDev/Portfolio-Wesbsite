@@ -6,7 +6,7 @@ import type { Model } from '../model.ts';
 /** Seen from the side the word cannot be read. This is the least share of its width one has to see. */
 const READABLE = 0.25;
 
-/** One line for each cable. Where two of them cross, the upper one hides the lower one, and the wall hides both inside it. */
+/** One line for each cable. Where two of them cross, the upper one hides the lower one, and the wall hides both. */
 export function cables(model: Model, eye: Vec, word: string) {
   const { lanes, radius, corners } = route(word);
   const middle = corners.reduce(add).map((x) => x / corners.length);

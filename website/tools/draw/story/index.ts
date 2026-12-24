@@ -17,10 +17,12 @@ export function addStory(model: Model, view: View, frame: Frame, language: Langu
   if (frame.word) shadow(model, frame, frame.word, language);
   if (frame.cable) cables(model, frame.eye, WORDS[language].cable);
   if (frame.wave) signal(model, frame, frame.wave, language);
-  if (frame.sign) sign(model, frame.sign.matrix, language);
   if (frame.block) front(model, frame.block);
   for (const { matrix } of frame.dots) dot(model, matrix);
-  return frame.block ? street(model, view, frame.block) : [];
+  return [
+    ...(frame.sign ? sign(model, view, frame.sign.matrix, language) : []),
+    ...(frame.block ? street(model, view, frame.block) : []),
+  ];
 }
 
 /** The dot of the logo: 2.24 wide and 1.4 high. */

@@ -1,4 +1,4 @@
-// The sea and the hills far away. The sky shader makes them (render/shaders/air.ts); `ridge` and `crest` say the same here.
+// The sea and the hills far away. The sky shader (render/shaders/air.ts) makes them; `ridge` and `crest` say the same.
 import { RAD, mix, smooth, type Vec } from '../../src/world/math.ts';
 import { noisePicture } from '../../src/world/render/pictures.ts';
 import type { Point } from './model.ts';
@@ -37,7 +37,7 @@ function crest(side: Point, k: number) {
 /** Where the sea ends. */
 const SEA = -0.012;
 const ROWS = 4;
-/** Degrees between two points of a line, and how many of them to each side the pen looks at: it ignores every small bump. */
+/** Degrees between two points of a line, and how many of them to each side the pen looks at to ignore small bumps. */
 const [STEP, CALM] = [1.5, 2];
 
 /** The sea and the rows of hills as shapes on the sheet, the farthest first. */
@@ -68,5 +68,5 @@ function row(view: View, top: (angle: number) => number, near: number): Flat[] {
   if (points.length < 2) return [];
   points.sort((a, b) => a[0] - b[0]);
   const shape: Point[] = [...points, [width * 1.2, height * 2], [-width * 0.2, height * 2]];
-  return [{ shape, near, strokes: [points], round: true, loose: 2, rank: 1 }];
+  return [{ shape, near, strokes: [points], round: true, loose: 4, rank: 1 }];
 }

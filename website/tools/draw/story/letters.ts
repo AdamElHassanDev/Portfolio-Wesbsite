@@ -104,7 +104,7 @@ function covers(shape: Point[], [x, y]: Point) {
 /** So finely an outline is looked at, and so far beside it, in metres. */
 const [FINE, BESIDE] = [0.03, 0.02];
 
-/** The outline of a whole word. Letters that are joined, as in Arabic, overlap: what lies inside the word is left out. */
+/** The outline of a whole word. Joined letters, as in Arabic, overlap: what lies inside the word is left out. */
 function around(letters: Ring[][]): Side[] {
   const shapes = letters.map(filled);
   const covered = (p: Point) => shapes.some((shape) => covers(shape, p));
@@ -146,7 +146,7 @@ function around(letters: Ring[][]): Side[] {
   });
 }
 
-/** Writes a word: `place` says where a point of it stands. Letters are exact and strong, and hide what is behind them. */
+/** Writes a word: `place` says where a point of it stands. Letters are exact and strong, and hide all behind them. */
 export function letters(model: Model, list: Letter[], place: (p: Point) => Vec) {
   const all = list.map(([path, right, down]) => rings(path, right, down));
   for (const letter of all) model.solid([filled(letter).map(place)], { silent: true });
