@@ -34,7 +34,6 @@ import {
   texture,
   type Mesh,
   type Program,
-  type Shader,
   type Value,
 } from './gl.ts';
 import { FLARE, GLOW, SKYDOME } from './shaders/air.ts';
@@ -42,12 +41,12 @@ import { BLOCK, BLOCK_CARDS, BLOCK_GLOW } from './shaders/block.ts';
 import { CABLE, CABLE_DEPTH, CABLE_SHADE } from './shaders/cable.ts';
 import { DEPTH, LEAVES, LEAVES_DEPTH } from './shaders/leaves.ts';
 import { DOT, HALO, LETTERS } from './shaders/sign.ts';
-import { GLASS, PANEL, solid } from './shaders/surfaces.ts';
+import { GLASS, LAYERS, PANEL, SOLID } from './shaders/surfaces.ts';
 import type { Shape } from './shapes.ts';
 import { CELL } from './storey.ts';
 
 const SHADERS = {
-  solid: solid(),
+  solid: SOLID,
   panel: PANEL,
   glass: GLASS,
   leaves: LEAVES,
@@ -81,6 +80,7 @@ const UNIT = {
   uPath: 8,
   uWord: 9,
   uGrid: 10,
+  uGrain: 11,
 };
 
 /** Straight lines between points, for values chosen by eye. */
@@ -189,8 +189,8 @@ export class Renderer {
   leaves = 1;
   /** The least softness of the edge of a shadow, as a share of the shadow map. It is never less than two of its pixels. */
   softest = 0;
-  /** Values for programs that have come later. */
-  more: Record<string, Value> = {};
+  /** How much of every fine surface is in the picture, from 0 to 1. They come later, see finer.ts. */
+  readonly fine = LAYERS.map(() => 0);
   private readonly programs: Record<Name, Program>;
   private readonly meshes: Record<string, Mesh>;
   private shadowSize = 0;
@@ -306,15 +306,6 @@ export class Renderer {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.shadowMap, 0);
     gl.drawBuffers([gl.NONE]);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  }
-
-  /** Draws with another program from now on. The one before stays until the graphics card has made it. */
-  async replace(name: Name, shader: Shader) {
-    const { gl, programs } = this;
-    const program = compile(gl, shader);
-    await ready(gl, [program]);
-    gl.deleteProgram(programs[name].program);
-    programs[name] = program;
   }
 
   private use(name: Name, values: Record<string, Value>) {
@@ -488,6 +479,7 @@ export class Renderer {
         smooth(26, 38, height),
       ],
       uShadowView: this.shadowView,
+      uFine: this.fine,
       uShadowSoft: Math.max(f.shadow.blur / (2 * f.shadow.reach), this.softest, 2 / this.shadowSize),
       uLightSize: this.parts.lightSize,
       uTown: [f.village[0], f.village[1], 0, 0],
@@ -495,7 +487,6 @@ export class Renderer {
       ...this.signal(f),
       uWind: 1,
       uPixel: (2 * Math.tan((f.fov * RAD) / 2)) / this.gl.drawingBufferHeight,
-      ...this.more,
     };
   }
 
@@ -757,4 +748,8 @@ function createTextures(gl: WebGL2RenderingContext, parts: Parts) {
     smooth: false,
   });
   texture(gl, UNIT.uWord, { ...parts.rings, inside: gl.R8, format: gl.RED, mip: true });
+  // One pixel that nobody looks at holds the place of the fine surfaces until they come.
+  gl.activeTexture(gl.TEXTURE0 + UNIT.uGrain);
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture());
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, 1, 1, 1);
 }

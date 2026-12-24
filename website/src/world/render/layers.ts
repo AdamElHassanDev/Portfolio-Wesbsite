@@ -22,8 +22,6 @@ void main() {
 };
 
 export class Layers {
-  /** The unit of the picture, for the shaders that read it. */
-  readonly unit = LAYERS;
   private readonly gl: WebGL2RenderingContext;
   private readonly size: number;
   private readonly program: Program;

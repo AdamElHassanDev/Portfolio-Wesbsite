@@ -1,0 +1,80 @@
+// The second step. Once the scene stands, its surfaces, shadows and edges become clearer, like a lens that finds its
+// focus. Whoever has a slow line, saves data or has a slow graphics card keeps the scene as it is.
+import type { Picture } from './picture.ts';
+import { PHONE } from './quality.ts';
+import type { Room } from './room.ts';
+
+/** Milliseconds until a new surface is clear. */
+const FADE = 700;
+/** Millions of bits in a second. A browser that does not know the line yet says about 1.6, and then the pictures find out. */
+const LINE = 1.4;
+
+/** What some browsers tell about the line. */
+export interface Line {
+  saveData?: boolean;
+  effectiveType?: string;
+  downlink?: number;
+}
+
+/** Which pictures of the surfaces this visit gets. `area` is the size of the stage in pixels of the page. */
+export function surfacesFor(area: number, isFinest: boolean, line: Line = {}) {
+  const { saveData = false, effectiveType = '4g', downlink = LINE } = line;
+  if (!isFinest || saveData || effectiveType !== '4g' || downlink < LINE) return null;
+  return area < PHONE ? 'small' : 'large';
+}
+
+const rest = () =>
+  new Promise<unknown>((done) => {
+    if ('requestIdleCallback' in globalThis) requestIdleCallback(done, { timeout: 2000 });
+    else setTimeout(done, 200);
+  });
+
+interface Scene {
+  picture: Picture;
+  room: Room;
+  /** Draws soon, if anybody can see it. */
+  wake: () => void;
+  /** Fits the picture to the page again and draws it at once. */
+  arrange: () => void;
+  /** Aborted when the scene is closed. */
+  signal: AbortSignal;
+}
+
+/** Afterwards `data-sharp` says how many surfaces have become clear, for the tests and tools that wait for it. */
+export async function sharpen({ picture, room, wake, arrange, signal }: Scene) {
+  const { dataset } = document.documentElement;
+  signal.addEventListener('abort', () => delete dataset.sharp);
+  const { connection } = navigator as { connection?: Line };
+  const size = surfacesFor(room.width * room.height, picture.isFinest, connection);
+  let clear = 0;
+
+  /** Goes from 0 to 1, with pictures in between even when nothing else moves. */
+  const fade = (show: (share: number) => void) =>
+    new Promise<void>((done) => {
+      const start = performance.now();
+      const next = () => {
+        const x = Math.min(1, (performance.now() - start) / FADE);
+        show(x * x * (3 - 2 * x));
+        wake();
+        if (x < 1 && !signal.aborted) requestAnimationFrame(next);
+        else done();
+      };
+      next();
+    });
+
+  try {
+    if (size) {
+      const fades: Promise<void>[] = [];
+      const { refine } = await import('../../world/finer.ts');
+      await refine(picture.renderer, { size, signal, rest, arrived: (show) => fades.push(fade(show)) });
+      await Promise.all(fades);
+      clear = fades.length;
+      await rest();
+      await picture.enrich(signal);
+      arrange();
+    }
+  } catch (reason) {
+    if (!signal.aborted) console.info('The scene stays as it is:', reason);
+  }
+  if (!signal.aborted) dataset.sharp = String(clear);
+}

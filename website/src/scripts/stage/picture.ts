@@ -7,7 +7,7 @@ import type { Frame } from '../../world/render/frame.ts';
 import type { Name } from './chapters.ts';
 import { split } from './day.ts';
 import type { Box } from './place.ts';
-import { Pace, choose, levels, type Quality } from './quality.ts';
+import { Pace, PLENTY, choose, levels, type Quality } from './quality.ts';
 import type { Room } from './room.ts';
 import { Stopwatch } from './stopwatch.ts';
 
@@ -24,16 +24,22 @@ const placeAt = (room: Room, moment: number): Place => ({
 });
 
 export class Picture {
-  private readonly renderer: Renderer;
+  readonly renderer: Renderer;
   private readonly room: Room;
   private readonly names: Name[];
   private readonly watch: Stopwatch;
   private list: Quality[] = [];
   private pace = new Pace(0, 0);
-  private present: Quality = { ratio: 1, shadow: 0, leaves: 1 };
+  private present: Quality = { ratio: 1, shadow: 2048, leaves: 1 };
   /** Pixels this graphics card draws in time. */
   private budget = Infinity;
+  /** Pixels it draws with much time left. It is asked when everything is loaded. */
+  private plenty = 0;
+  /** Milliseconds for a picture at the beginning. */
+  private taken = Infinity;
   private measured = '';
+  /** Draws what was drawn last. */
+  private repeat = () => {};
 
   /** Rejects when something is missing, when the graphics card is too slow, and when `signal` says stop. */
   static async open(
@@ -67,7 +73,8 @@ export class Picture {
 
   /** Draws the part `seen` of the stage, or all of it. */
   draw(moment: number, clock: Clock, seen?: Box) {
-    this.watch.measure(() => this.paint(this.frameAt(moment, clock), seen));
+    this.repeat = () => this.paint(this.frameAt(moment, clock), seen);
+    this.watch.measure(this.repeat);
   }
 
   private frameAt(moment: number, clock: Clock) {
@@ -82,6 +89,8 @@ export class Picture {
     const { renderer, present } = this;
     // Leaves go and come one after the other, so nobody sees it happen.
     renderer.leaves += clamp(present.leaves - renderer.leaves, -0.01, 0.01);
+    // The same for the edges of the shadows on a finer map.
+    renderer.softest = Math.max(renderer.softest - 1.5e-5, 2 / present.shadow);
     renderer.window = seen ? this.pixels(seen) : null;
     renderer.draw(frame);
   }
@@ -96,14 +105,28 @@ export class Picture {
   /** After a change of the window. The canvas may be empty afterwards, so a picture has to follow at once. */
   fit() {
     const { width, height } = this.room;
-    const size = [width, height, devicePixelRatio].join();
+    const size = [width, height, devicePixelRatio, this.plenty].join();
     if (size === this.measured) return;
     this.measured = size;
-    this.list = levels(width, height, devicePixelRatio);
+    this.list = levels(width, height, devicePixelRatio, this.plenty);
     const last = this.list.length - 1;
     const level = this.list.findIndex(({ ratio }) => ratio ** 2 * width * height <= this.budget);
     this.pace = new Pace(level < 0 ? last : level, last);
     this.apply(this.list[this.pace.level]);
+  }
+
+  /** Whether this graphics card draws the scene as finely as the screen can show it. */
+  get isFinest() {
+    return this.pace.level === 0;
+  }
+
+  /** Looks how much time is left when everything is loaded. The next `fit` makes use of it. */
+  async enrich(signal: AbortSignal) {
+    if (!this.isFinest || this.taken > PLENTY) return;
+    const { width, height } = this.room;
+    let taken = Infinity;
+    for (let i = 0; i < 3; i++) taken = Math.min(taken, await this.time(this.repeat, signal));
+    this.plenty = (this.present.ratio ** 2 * width * height * PLENTY) / taken;
   }
 
   close() {
@@ -141,14 +164,12 @@ export class Picture {
     }
   }
 
-  /** Milliseconds for one picture as the canvas is now. */
-  private async time(moment: number, clock: Clock, signal: AbortSignal) {
-    const { watch } = this;
+  /** Milliseconds for one picture as the canvas is now. `draw` gets the number of the picture, from 0 to 3. */
+  private async time(draw: (i: number) => void, signal: AbortSignal) {
+    const watch = new Stopwatch(this.renderer.gl);
     const start = performance.now();
-    watch.taken = Infinity;
-    // The sun moves a little every time, so each picture draws its own shadows, as while scrolling.
     watch.measure(() => {
-      for (let i = 0; i < 4; i++) this.paint(this.frameAt(moment + i / 100, clock));
+      for (let i = 0; i < 4; i++) draw(i);
     });
     await settled(this.renderer.gl);
     signal.throwIfAborted();
@@ -162,10 +183,12 @@ export class Picture {
     const { width, height } = this.room;
     const area = width * height;
     const list = levels(width, height, devicePixelRatio);
-    const level = await choose(list, area, await this.time(moment, clock, signal), (quality) => {
+    // The sun moves a little every time, so each picture draws its own shadows, as while scrolling.
+    const draw = (i: number) => this.paint(this.frameAt(moment + i / 100, clock));
+    const level = await choose(list, area, await this.time(draw, signal), async (quality) => {
       this.apply(quality);
       this.renderer.leaves = quality.leaves;
-      return this.time(moment, clock, signal);
+      return (this.taken = await this.time(draw, signal));
     });
     if (level < 0) throw new Error('the graphics card is too slow');
     // Whoever reaches the finest level here can do more in a larger window.

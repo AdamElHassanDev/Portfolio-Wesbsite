@@ -1,9 +1,8 @@
 // What makes the picture clearer once it stands: photo scans of grass, sand, stone, earth and wood for its surfaces.
 // It comes as a script of its own with its own pictures, so the first picture does not wait for any of it.
-import { breathe } from './render/gl.ts';
 import { Layers } from './render/layers.ts';
 import type { Renderer } from './render/renderer.ts';
-import { FINE_SOLID, LAYERS } from './render/shaders/grain.ts';
+import { LAYERS } from './render/shaders/surfaces.ts';
 
 type Surface = (typeof LAYERS)[number];
 
@@ -30,6 +29,8 @@ const PICTURES: Record<Surface, { large: URL; small: URL }> = {
   },
 };
 const PIXELS = { large: 1024, small: 512 };
+/** A line that needs more milliseconds than this for one picture has better things to do. The others are not asked for. */
+const PATIENCE = 1000;
 
 export interface Wish {
   size: 'large' | 'small';
@@ -50,21 +51,20 @@ async function load(url: URL, signal: AbortSignal) {
 export async function refine(renderer: Renderer, { size, signal, rest, arrived }: Wish) {
   await rest();
   const layers = await Layers.create(renderer.gl, PIXELS[size], LAYERS.length);
-  await breathe();
-  signal.throwIfAborted();
-  const shares = LAYERS.map(() => 0);
-  await renderer.replace('solid', FINE_SOLID);
-  renderer.more = { uGrain: layers.unit, uFine: shares };
+  let longest = 0;
   for (const [i, name] of LAYERS.entries()) {
     await rest();
     signal.throwIfAborted();
+    if (longest > PATIENCE) break;
     try {
+      const start = performance.now();
       const image = await load(PICTURES[name][size], signal);
+      longest = Math.max(longest, performance.now() - start);
       await rest();
       signal.throwIfAborted();
       await layers.put(i, image);
       image.close();
-      arrived((share) => (shares[i] = share));
+      arrived((share) => (renderer.fine[i] = share));
     } catch (reason) {
       signal.throwIfAborted();
       console.info(`The ${name} stays as it is:`, reason);
