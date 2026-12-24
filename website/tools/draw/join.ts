@@ -33,11 +33,17 @@ const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const lengthOf = ({ parts }: Stroke) =>
   parts.reduce((sum, { points }) => sum + points.reduce((s, p, i) => (i ? s + distance(p, points[i - 1]) : s), 0), 0);
 
-export function join(pieces: Piece[], reach: number): Stroke[] {
+/** Ends closer to each other than this, in pixels, are meant to meet. */
+const REACH = 2;
+/** Shapes up to this size, in pixels, are drawn completely or not at all, so their lines are not mixed with others. */
+export const SMALL = 100;
+
+export function join(pieces: Piece[], pixel: number): Stroke[] {
+  const reach = REACH * pixel;
   const list = pieces.map((p) => ({ ...p, points: p.points.map((q): Point => [...q]) }));
   const corners = meet(list, reach);
   rest(list, corners, reach);
-  return chain(list, corners);
+  return chain(list, corners, pixel);
 }
 
 const tip = (p: Piece, side: 0 | 1) => p.points[side ? p.points.length - 1 : 0];
@@ -142,8 +148,12 @@ function rest(list: Piece[], corners: End[][], reach: number) {
   }
 }
 
+/** Whether one stroke may draw both. */
+const together = (a: Piece, b: Piece, pixel: number) =>
+  a.weight === b.weight && a.set === b.set && (a.solid === b.solid || Math.min(a.size, b.size) > SMALL * pixel);
+
 /** Goes from piece to piece as long as there is one that continues, the straightest one first. */
-function chain(list: Piece[], corners: End[][]): Stroke[] {
+function chain(list: Piece[], corners: End[][], pixel: number): Stroke[] {
   const home = new Map<string, End[]>();
   for (const corner of corners) for (const e of corner) home.set(`${e.piece},${e.side}`, corner);
   const next = new Map<string, End>();
@@ -151,8 +161,9 @@ function chain(list: Piece[], corners: End[][]): Stroke[] {
     const pairs: { a: End; b: End; turn: number }[] = [];
     corner.forEach((a, i) =>
       corner.slice(i + 1).forEach((b) => {
-        if (list[a.piece].weight !== list[b.piece].weight) return;
-        const [u, v] = [outward(list[a.piece], a.side), outward(list[b.piece], b.side)];
+        const [one, other] = [list[a.piece], list[b.piece]];
+        if (!together(one, other, pixel)) return;
+        const [u, v] = [outward(one, a.side), outward(other, b.side)];
         pairs.push({ a, b, turn: u[0] * v[0] + u[1] * v[1] });
       }),
     );
@@ -176,19 +187,17 @@ function chain(list: Piece[], corners: End[][]): Stroke[] {
     const parts: Part[] = [];
     const solids: Solid[] = [];
     let [rank, size, whole] = [-Infinity, 0, 0];
-    let set: string | undefined;
     let loose: number | undefined;
     for (let here: End | undefined = at; here && !used.has(here.piece);) {
       const { points, round, solid, ...own } = list[here.piece];
       [rank, size, whole] = [Math.max(rank, own.rank), Math.max(size, own.size), Math.max(whole, own.whole)];
-      set ??= own.set;
       loose ??= own.loose;
       if (solid) solids.push(solid);
       used.add(here.piece);
       parts.push({ points: here.side ? [...points].reverse() : points, round });
       here = next.get(`${here.piece},${here.side ? 0 : 1}`);
     }
-    return { rank, size, whole, loose, set, solids, parts: merge(parts) };
+    return { rank, size, whole, loose, set: list[start.piece].set, solids, parts: merge(parts, REACH * pixel) };
   };
   return list.flatMap((piece, i): Stroke[] =>
     used.has(i) ? [] : [{ weight: piece.weight, ...walk({ piece: i, side: 0 }) }],
@@ -196,22 +205,23 @@ function chain(list: Piece[], corners: End[][]): Stroke[] {
 }
 
 /** Neighbouring parts of the same kind become one, without points that lie on a straight line anyway. */
-function merge(parts: Part[]): Part[] {
+function merge(parts: Part[], reach: number): Part[] {
   const out: Part[] = [];
   for (const { points, round } of parts) {
     const last = out[out.length - 1];
-    if (last && last.round === round && (!round || smoothly(last.points, points))) last.points.push(...points.slice(1));
+    if (last && last.round === round && (!round || smoothly(last.points, points, reach)))
+      last.points.push(...points.slice(1));
     else out.push({ points: [...points], round });
   }
-  return out.map((p) => ({ ...p, points: p.round ? p.points : simple(p.points, 0.45) }));
+  return out.map((p) => ({ ...p, points: p.round ? p.points : simple(p.points, reach * 0.4) }));
 }
 
-function smoothly(a: Point[], b: Point[]) {
-  const [p, q] = a.slice(-2);
-  const [r, s] = b;
-  const [u, v] = [
-    [q[0] - p[0], q[1] - p[1]],
-    [s[0] - r[0], s[1] - r[1]],
-  ];
-  return u[0] * v[0] + u[1] * v[1] > 0.7 * Math.hypot(...u) * Math.hypot(...v);
+/** Whether one line goes on where the other one ends. Their very last steps may have been bent to make them meet. */
+function smoothly(a: Point[], b: Point[], reach: number) {
+  const way = (line: Point[]) => {
+    const far = line.find((p) => distance(p, line[0]) > reach * 2) ?? line[line.length - 1];
+    return [far[0] - line[0][0], far[1] - line[0][1]];
+  };
+  const [u, v] = [way([...a].reverse()), way(b)];
+  return -(u[0] * v[0] + u[1] * v[1]) > 0.7 * Math.hypot(...u) * Math.hypot(...v);
 }

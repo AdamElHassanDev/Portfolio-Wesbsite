@@ -2,32 +2,42 @@
 import { viewOf } from '../../src/world/render/renderer.ts';
 import type { Look, Model, Weight } from './model.ts';
 import type { Motif } from './moments.ts';
-import { draw, sizeOf, type Flat, type Picture } from './paper.ts';
+import { draw, type Flat, type Picture } from './paper.ts';
 import type { Hand } from './pen.ts';
 import { addStory } from './story/index.ts';
 import { survey } from './survey.ts';
 import { growingPath } from './svg.ts';
 import { View, type Sheet } from './view.ts';
 import type { World } from './world.ts';
-import { isWorth, without } from './worth.ts';
+import { without } from './worth.ts';
 
 /** Bytes of a file before it is compressed. */
 const LIMIT = 6000;
 const HANDS: Hand[] = [{ gap: 3.5, shortest: 3, smallest: 12 }];
-/** The edges of walls often lie on those of other shapes. From this size on, in pixels, a shape hides things in any case. */
-const LARGE = 300;
+/** What says less than a line of this length, in pixels, is always left out. */
+const SMALLEST = 6;
+/** The edges of walls often lie on those of other shapes. From this size on, in pixels, a shape hides in any case. */
+const LARGE = 100;
 
 export function sketch(world: World, { frame, sheet, language, anchor }: Motif) {
   const view = new View(viewOf(frame, sheet.width / sheet.height), frame.eye, sheet);
   const { model, flats } = survey(world, view);
   let scene: Scene = { ...model, flats: [...flats, ...addStory(model, view, frame, language)] };
+  let all = draw(scene, view, HANDS, scene.flats);
+  // Whatever goes makes room for the rest, so in the end far less has to go than it seems at first.
+  let least = Math.max(SMALLEST * sheet.pixel, fitting(all, sheet, anchor) / 2);
   for (;;) {
-    const all = draw(scene, view, HANDS, scene.flats);
-    const found = fitting(all, sheet, anchor);
-    // What is left out must not hide anything either, so the picture is drawn again without it.
-    const rest = remaining(scene, view, all, found);
-    if (count(rest) === count(scene)) return found.text;
-    scene = rest;
+    const picture = without(all, least, sheet);
+    const rest = remaining(scene, view, all, picture);
+    if (count(rest) < count(scene)) {
+      // What is left out must not hide anything either, so the picture is drawn again without it.
+      scene = rest;
+      all = draw(scene, view, HANDS, scene.flats);
+      continue;
+    }
+    const text = write(picture, sheet, anchor);
+    if (text.length <= LIMIT) return text;
+    least *= text.length > LIMIT * 1.1 ? 1.08 : 1.02;
   }
 }
 
@@ -36,32 +46,23 @@ interface Scene extends Pick<Model, 'solids' | 'lines'> {
 }
 const count = ({ solids, lines, flats }: Scene) => solids.length + lines.length + flats.length;
 
-interface Fitting {
-  picture: Picture;
-  text: string;
-  least: number;
-}
-
-/** The lines that say the least go first, until the file is small enough. */
-function fitting(all: Picture, sheet: Sheet, anchor: string): Fitting {
-  for (let least = 6 * sheet.pixel; ; least *= 1.1) {
-    const picture = without(all, least, sheet);
-    const text = write(picture, sheet, anchor);
-    if (text.length <= LIMIT) return { picture, text, least };
-  }
+/** How much a line has to say at least, so that the file is small enough. */
+function fitting(all: Picture, sheet: Sheet, anchor: string) {
+  let least = SMALLEST * sheet.pixel;
+  while (write(without(all, least, sheet), sheet, anchor).length > LIMIT) least *= 1.1;
+  return least;
 }
 
 /** The scene without what was drawn at first and then left out. */
-function remaining({ lines, solids, flats }: Scene, view: View, all: Picture, { picture, least }: Fitting): Scene {
-  const stands = (flat: Flat) => !flat.arcs || isWorth(sizeOf(flat.shape, view.sheet), least);
-  const fallen = new Set(flats.filter((flat) => !stands(flat)).map((flat) => flat.set));
-  const belongs = ({ set }: Look) => set !== undefined && fallen.has(set);
+function remaining({ lines, solids, flats }: Scene, view: View, all: Picture, picture: Picture): Scene {
+  const [before, after] = [all, picture].map((p) => new Set([...p.levels.flat(), ...p.crowns].map((s) => s.set)));
+  const fallen = ({ set }: Look) => set !== undefined && before.has(set) && !after.has(set);
   const [known, drawn] = [all, picture].map((p) => new Set(p.levels.flat().flatMap((stroke) => stroke.solids)));
   return {
-    flats: flats.filter(stands),
-    lines: lines.filter((line) => !belongs(line)),
+    flats: flats.filter((flat) => !flat.arcs || after.has(flat.set)),
+    lines: lines.filter((line) => !fallen(line)),
     solids: solids.filter((solid) => {
-      if (belongs(solid)) return false;
+      if (fallen(solid)) return false;
       return !known.has(solid) || drawn.has(solid) || view.extent(solid.faces.flat()) > LARGE * view.sheet.pixel;
     }),
   };

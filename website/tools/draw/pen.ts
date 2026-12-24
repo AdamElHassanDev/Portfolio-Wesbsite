@@ -9,7 +9,7 @@ import type { Sheet, Spot, View } from './view.ts';
 export interface Piece {
   points: Point[];
   weight: Weight;
-  /** Length of the visible line it is a part of. That line may go on in the other weight. */
+  /** Length of the visible line it is a part of. The rest of it may lie too close to another line. */
   whole: number;
   round: boolean;
   rank: number;
@@ -42,7 +42,7 @@ export const COMPLETE = 2;
 /** From this one on, no line gives way to another one that runs close beside it. */
 const EXACT = 3;
 
-/** A line that may be drawn. An edge shows only where the picture really changes beside it, a stroke wherever nothing hides it. */
+/** A line that may be drawn. An edge shows only where the picture changes beside it, others where nothing hides them. */
 export interface Candidate extends Look {
   points: Vec[];
   edge: boolean;
@@ -70,7 +70,7 @@ interface Sample {
   corner: boolean;
 }
 
-/** Everything of a line that can be seen, cut where its weight changes. */
+/** Everything of a line that can be seen. */
 export function visible(line: Candidate, view: View, depth: DepthPicture): Piece[] {
   const pieces: Piece[] = [];
   const { rank = 0, loose, set, size, solid } = line;
@@ -170,17 +170,17 @@ export function visibleArcs(arcs: Arc[], near: number, depth: DepthPicture): Arc
 /** Breaks up to these lengths are drawn over: where something hides the line, and where it is only hard to see. */
 const [HIDDEN, QUIET] = [4, 14];
 
-/** Cuts a row of samples into visible pieces of one weight. */
+/** Cuts a row of samples into visible pieces. A pen keeps its weight on the way, so the larger part decides. */
 function runs(samples: Sample[]) {
   const out: Pick<Piece, 'points' | 'weight' | 'whole'>[] = [];
   let [from, to, hidden] = [-1, -1, false];
   const close = () => {
-    if (from >= 0 && to > from)
-      for (const { first, last, weight } of stretches(samples.slice(from, to + 1))) {
-        const part = samples.slice(from + first, from + last + 1);
-        const points = part.filter((s, k) => k === 0 || k === part.length - 1 || s.corner).map((s) => s.at);
-        out.push({ points, weight, whole: to - from });
-      }
+    if (from >= 0 && to > from) {
+      const part = samples.slice(from, to + 1);
+      const count = (weight: Weight) => part.filter((s) => s.state === weight).length;
+      const points = part.filter((s, k) => k === 0 || k === part.length - 1 || s.corner).map((s) => s.at);
+      out.push({ points, weight: count('outline') > count('detail') ? 'outline' : 'detail', whole: to - from });
+    }
     from = -1;
   };
   samples.forEach(({ state }, i) => {
@@ -192,31 +192,6 @@ function runs(samples: Sample[]) {
   });
   close();
   return out;
-}
-
-/** A line does not change its weight for less than this many samples, which lie one unit apart, or this share of it. */
-const STEADY = 14;
-const SHARE = 0.2;
-
-/** Where a visible line is an outline, and where it is not. Neighbours share the sample between them. */
-function stretches(samples: Sample[]) {
-  let list: { first: number; last: number; weight: Weight }[] = [];
-  const add = (first: number, last: number, weight: Weight) => {
-    const before = list[list.length - 1];
-    if (before?.weight === weight) before.last = last;
-    else list.push({ first: before ? before.last : first, last, weight });
-  };
-  samples.forEach(({ state }, i) => add(i, i, !state || state === 'quiet' ? list[list.length - 1].weight : state));
-  const long = ({ first, last }: { first: number; last: number }) => last - first;
-  const least = Math.max(STEADY, samples.length * SHARE);
-  for (;;) {
-    const short = list.reduce((a, b) => (long(b) < long(a) ? b : a));
-    if (list.length === 1 || long(short) >= least) return list;
-    short.weight = short.weight === 'outline' ? 'detail' : 'outline';
-    const all = list;
-    list = [];
-    for (const { first, last, weight } of all) add(first, last, weight);
-  }
 }
 
 /** The part of a segment on the sheet. Nearness is a straight function along it, so cutting is safe. */

@@ -1,4 +1,4 @@
-// Lays smooth curves through many points (after Philip J. Schneider, "An algorithm for automatically fitting digitized curves").
+// Lays smooth curves through many points: P. J. Schneider, "An algorithm for automatically fitting digitized curves".
 import type { Point } from './model.ts';
 
 /** Start, two handles and end. */
@@ -18,7 +18,8 @@ const unit = (a: Point): Point => {
 
 /** Curves never leave the points by more than `slack`. The straight sides of a round shape stay straight lines. */
 export function curves(points: Point[], slack: number): (Curve | Point[])[] {
-  const line = points.filter((p, i) => !i || size(minus(p, points[i - 1])) > 1e-3);
+  // Without points that say nothing new, straight sides are one step each.
+  const line = simple(points, slack / 4).filter((p, i, all) => !i || size(minus(p, all[i - 1])) > 1e-3);
   if (line.length < 2) return [];
   const sides = line.slice(1).map((p, i) => minus(p, line[i]));
   const straight = sides.map((side, i) => {
@@ -150,16 +151,21 @@ function farthest(line: Point[], share: number[], curve: Curve) {
   return worst;
 }
 
+/** How far a point lies from the straight way between two others. */
+function beside(p: Point, a: Point, b: Point) {
+  const [x, y] = [b[0] - a[0], b[1] - a[1]];
+  const along = ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1);
+  const at = Math.min(1, Math.max(0, along));
+  return Math.hypot(a[0] + x * at - p[0], a[1] + y * at - p[1]);
+}
+
 /** Leaves out points that move the line by less than `slack`. */
 export function simple(points: Point[], slack: number): Point[] {
   if (points.length < 3) return points;
   const [a, b] = [points[0], points[points.length - 1]];
-  const long = size(minus(a, b));
   let [far, at] = [0, 0];
   for (let i = 1; i < points.length - 1; i++) {
-    const p = points[i];
-    const off =
-      long < 1e-6 ? size(minus(p, a)) : Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / long;
+    const off = beside(points[i], a, b);
     if (off > far) [far, at] = [off, i];
   }
   if (far <= slack) return [a, b];

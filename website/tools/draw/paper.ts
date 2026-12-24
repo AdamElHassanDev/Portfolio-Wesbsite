@@ -17,7 +17,7 @@ export interface Flat extends Look {
 export interface Picture {
   /** One list of strokes for each hand that drew. */
   levels: Stroke[][];
-  /** Trees and bushes: rows of arcs. */
+  /** Trees and bushes: rows of arcs. Their size is that of the part one can see. */
   crowns: { size: number; rows: Arc[][]; set?: string }[];
 }
 
@@ -54,9 +54,10 @@ export function draw(model: Pick<Model, 'solids' | 'lines'>, view: View, hands: 
     for (const points of strokes) pieces.push(...visibleFlat(points, near, look, depth));
 
   return {
-    levels: choose(pieces, view.sheet, hands).map((level) => join(level, 2 * view.sheet.pixel)),
-    crowns: flats.flatMap(({ arcs, near, shape, set }) => {
-      return arcs ? [{ size: sizeOf(shape, view.sheet), rows: visibleArcs(arcs, near, depth), set }] : [];
+    levels: choose(pieces, view.sheet, hands).map((level) => join(level, view.sheet.pixel)),
+    crowns: flats.flatMap(({ arcs, near, set }) => {
+      const rows = arcs ? visibleArcs(arcs, near, depth) : [];
+      return rows.length ? [{ size: sizeOf(rows.flat(2), view.sheet), rows, set }] : [];
     }),
   };
 }
