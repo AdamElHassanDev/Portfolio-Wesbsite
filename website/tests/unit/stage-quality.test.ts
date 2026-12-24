@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Pace, climb, levels, type Quality } from '../../src/scripts/stage/quality.ts';
+
+const SCREENS = [
+  { name: 'cheap phone', width: 360, height: 736, density: 2 },
+  { name: 'phone', width: 393, height: 788, density: 3 },
+  { name: 'small phone at density 1', width: 320, height: 500, density: 1 },
+  { name: 'laptop', width: 1440, height: 812, density: 1 },
+  { name: 'laptop with a fine screen', width: 1512, height: 860, density: 2 },
+  { name: '4K without scaling', width: 3840, height: 2072, density: 1 },
+  { name: '4K with scaling', width: 1920, height: 992, density: 2 },
+];
+
+for (const { name, width, height, density } of SCREENS)
+  test(`levels for a ${name}`, () => {
+    const list = levels(width, height, density);
+    const pixels = list.map(({ ratio }) => width * height * ratio ** 2);
+    assert.ok(list.length >= 2);
+    assert.deepEqual(list[0], { ratio: list[0].ratio, shadow: 2048, leaves: 1 });
+    assert.ok(list[0].ratio <= Math.min(density, 2) + 1e-9, 'never more pixels than the screen has');
+    assert.ok(pixels[0] <= 8.3e6 + 1);
+    assert.ok(Math.min(...pixels) >= Math.min(width * height, 0.6e6) - 1, 'never so few that it looks bad');
+    for (let i = 1; i < list.length; i++) {
+      assert.ok(pixels[i] <= pixels[i - 1] && pixels[i] >= pixels[i - 1] * 0.7, 'no visible leap between two levels');
+      assert.ok(list[i].shadow <= list[i - 1].shadow && list[i].leaves <= list[i - 1].leaves);
+    }
+  });
+
+/** The level a graphics card ends with that needs some time for every picture and more for every million pixels. */
+function climbed(always: number, million: number) {
+  const [width, height] = [1920, 992];
+  const list = levels(width, height, 2);
+  const time = ({ ratio }: Quality) => Promise.resolve(always + (million * width * height * ratio ** 2) / 1e6);
+  return climb(list, time).then((level) => ({ level, last: list.length - 1 }));
+}
+
+test('the first level follows from what the graphics card can do', async () => {
+  const strong = await climbed(0.3, 0.3);
+  assert.equal(strong.level, 0, 'a strong card draws every pixel');
+  const weak = await climbed(1.5, 7);
+  assert.ok(weak.level > 0 && weak.level < weak.last, 'a weak one draws fewer');
+  const poor = await climbed(5, 13);
+  assert.equal(poor.level, poor.last, 'a very weak one the fewest');
+  assert.equal((await climbed(90, 300)).level, -1, 'a processor alone cannot do it');
+});
+
+/** Lets a pretended graphics card draw: `cost` gives the milliseconds for a level, the screen shows 60 pictures a second. */
+function play(pace: Pace, pictures: number, cost: (level: number) => number, refresh = 1000 / 60) {
+  const seen: number[] = [];
+  for (let i = 0; i < pictures; i++) {
+    pace.note(Math.max(1, Math.ceil(cost(pace.level) / refresh - 0.01)) * refresh);
+    if (seen[seen.length - 1] !== pace.level) seen.push(pace.level);
+  }
+  return seen;
+}
+
+test('nothing changes while pictures come in time', () => {
+  assert.deepEqual(
+    play(new Pace(1, 6), 5000, () => 9),
+    [1],
+  );
+});
+
+test('late pictures lead to a quicker level, step by step, until they come in time', () => {
+  const pace = new Pace(0, 6);
+  assert.deepEqual(
+    play(pace, 200, (level) => 45 * 0.75 ** level),
+    [0, 1, 2, 3, 4],
+  );
+});
+
+test('a single hiccup changes nothing', () => {
+  const pace = new Pace(0, 6);
+  for (let i = 0; i < 400; i++) pace.note(i % 60 === 0 ? 250 : 1000 / 60);
+  assert.equal(pace.level, 0);
+});
+
+test('a phone that shows 30 pictures a second keeps its quality', () => {
+  const pace = new Pace(2, 8);
+  play(pace, 300, () => 5, 1000 / 30);
+  assert.equal(pace.level, 2);
+});
+
+test('after the heat is over the quality comes back, but only to where it began', () => {
+  const pace = new Pace(1, 6);
+  play(pace, 200, (level) => 30 * 0.75 ** level);
+  assert.ok(pace.level > 1);
+  play(pace, 6000, () => 6);
+  assert.equal(pace.level, 1);
+});
+
+test('a finer level that fails is tried less and less often', () => {
+  const pace = new Pace(0, 6);
+  const changes = play(pace, 20_000, (level) => (level < 2 ? 20 : 10)).length;
+  assert.ok(changes < 14, `${changes} changes in five minutes of scrolling`);
+  assert.equal(pace.level, 2);
+});
