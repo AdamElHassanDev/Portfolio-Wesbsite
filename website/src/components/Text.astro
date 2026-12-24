@@ -1,0 +1,15 @@
+---
+interface Props {
+  text: string;
+}
+// A line may end after a hyphen, but not in the middle of this name.
+const parts = Astro.props.text.split(/(Wi-Fi)/);
+---
+
+{parts.map((part, i) => (i % 2 ? <span>{part}</span> : part))}
+
+<style>
+  span {
+    white-space: nowrap;
+  }
+</style>
