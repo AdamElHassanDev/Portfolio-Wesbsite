@@ -5,20 +5,19 @@ export const fr: Messages = {
   meta: {
     title: 'ElHassan Services, Liban : solaire, électricité, réseaux, logiciels',
     description:
-      'Installations solaires, câblage de maisons, internet et Wi-Fi, logiciels sur mesure. Au Liban-Nord et dans tout le pays. Écrivez-nous sur WhatsApp.',
+      'Panneaux solaires, travaux d’électricité, internet et Wi-Fi, logiciels sur mesure. Au Liban-Nord et dans tout le pays. Écrivez-nous sur WhatsApp.',
   },
   skip: 'Aller au contenu',
   header: {
     home: 'ElHassan Services, accueil',
     services: 'Services',
     theme: 'Thème',
-    themes: { system: 'Système', light: 'Clair', dark: 'Sombre' },
+    themes: { system: 'Automatique', light: 'Clair', dark: 'Sombre' },
     language: 'Langue',
   },
   actions: {
     whatsapp: 'Écrire sur WhatsApp',
     call: 'Appeler',
-    email: 'Envoyer un e-mail',
     next: (name) => `Suite\u00A0: ${name}`,
     stop: 'Arrêter l’animation',
     move: 'Relancer l’animation',
@@ -27,8 +26,8 @@ export const fr: Messages = {
   open: {
     title: 'Le soleil se couche. La lumière reste.',
     text: 'Solaire, électricité, réseaux et logiciels. Au Liban-Nord et dans tout le pays.',
-    scroll: 'Faites défiler vers le bas',
-    swipe: 'Glissez vers le haut',
+    scroll: 'Descendez pour voir nos services',
+    swipe: 'Glissez le doigt vers le haut',
     picture:
       'Au crépuscule, une maison éclairée dans les collines du Liban-Nord. Derrière elle brille l’enseigne ElHassan Services.',
   },
@@ -36,8 +35,12 @@ export const fr: Messages = {
   services: {
     solar: {
       name: 'Solaire',
-      sentence: 'Panneaux, onduleurs hybrides et batteries lithium, pour maisons et petites entreprises.',
-      needs: ['le courant est coupé chaque jour', 'le générateur coûte trop cher', 'la batterie ne tient plus la nuit'],
+      sentence: 'Panneaux solaires, onduleurs et batteries au lithium, pour maisons et petites entreprises.',
+      needs: [
+        'le courant est coupé tous les jours',
+        'le générateur vous coûte trop cher',
+        'votre batterie ne tient plus la nuit',
+      ],
       ask: 'Parler du solaire sur WhatsApp',
       message: 'Bonjour, j’ai une question sur le solaire.',
       more: 'Le solaire en détail',
@@ -45,8 +48,8 @@ export const fr: Messages = {
     },
     electrical: {
       name: 'Électricité',
-      sentence: 'Câblage de maisons, pompes triphasées et tout autre travail électrique, de la maison à l’industrie.',
-      needs: ['vous construisez ou rénovez', 'le disjoncteur saute souvent', 'vous avez une pompe triphasée'],
+      sentence: 'Tous les travaux d’électricité, de la maison à l’industrie, pompes triphasées comprises.',
+      needs: ['vous construisez ou rénovez', 'le disjoncteur saute tout le temps', 'vous avez une pompe à brancher'],
       ask: 'Parler d’électricité sur WhatsApp',
       message: 'Bonjour, j’ai une question sur des travaux d’électricité.',
       more: 'L’électricité en détail',
@@ -55,8 +58,12 @@ export const fr: Messages = {
     },
     networks: {
       name: 'Réseaux',
-      sentence: 'Fibre et DSL jusqu’au routeur, puis Wi-Fi et câblage dans tout le bâtiment.',
-      needs: ['le Wi-Fi n’arrive pas partout', 'votre immeuble passe à la fibre', 'vous équipez un bureau'],
+      sentence: 'Fibre ou DSL jusqu’au routeur, puis internet dans tout le bâtiment, par Wi-Fi ou par câble.',
+      needs: [
+        'le Wi-Fi n’arrive pas partout',
+        'votre immeuble passe à la fibre',
+        'vous ouvrez un bureau ou un magasin',
+      ],
       ask: 'Parler d’internet sur WhatsApp',
       message: 'Bonjour, j’ai une question sur internet et le Wi-Fi.',
       more: 'Les réseaux en détail',
@@ -66,7 +73,11 @@ export const fr: Messages = {
     software: {
       name: 'Logiciels',
       sentence: 'Logiciels, sites web et applications sur mesure pour votre entreprise.',
-      needs: ['vous notez tout dans un cahier', 'vous comptez le stock à la main', 'on ne vous trouve pas en ligne'],
+      needs: [
+        'vous notez tout dans un cahier',
+        'vous comptez le stock à la main',
+        'on ne vous trouve pas sur internet',
+      ],
       ask: 'Parler d’un logiciel sur WhatsApp',
       message: 'Bonjour, j’ai une question sur un logiciel pour mon entreprise.',
       more: 'Les logiciels en détail',
@@ -79,7 +90,7 @@ export const fr: Messages = {
     failed: 'La vidéo ne s’est pas chargée.',
     roof: {
       label: 'Vidéo : des panneaux solaires sur un toit, vus du ciel',
-      caption: 'Un de nos toits solaires',
+      caption: 'Une de nos installations solaires',
     },
     cupboard: {
       label: 'Vidéo : deux tableaux électriques dans un placard',
@@ -88,13 +99,13 @@ export const fr: Messages = {
   },
   naming: {
     label: 'Tapez le nom de votre entreprise',
-    hint: 'Regardez l’immeuble.',
     clear: 'Effacer',
   },
   contact: {
+    name: 'Contact',
     title: 'Dites-nous ce qu’il vous faut.',
     text: [
-      'Vous parlez à la personne qui fait le travail. En arabe ou en anglais.',
+      'Vous parlez directement à la personne qui fait le travail. Nous répondons en arabe ou en anglais.',
       'Nous venons chez vous depuis le Liban-Nord, en équipe s’il le faut.',
     ],
     photo: 'Une photo nous aide : le toit, le tableau électrique, le routeur.',
@@ -106,32 +117,32 @@ export const fr: Messages = {
     close: 'Fermer',
     items: {
       roof: {
-        caption: 'Panneaux au-dessus d’un toit plat',
-        alt: 'Vues du ciel, des rangées de panneaux solaires sur une structure en acier, au-dessus d’un toit plat.',
+        caption: 'Panneaux surélevés sur un toit plat',
+        alt: 'Trois groupes de panneaux solaires bleu foncé, vus du ciel.',
       },
       battery: {
         caption: 'Onduleur et batterie côte à côte',
-        alt: 'Au mur, un onduleur Deye blanc et ses câbles sous gaine. À droite, une batterie Dyness blanche.',
+        alt: 'Un onduleur Deye blanc au mur, avec les tableaux électriques dessous. À droite, une batterie Dyness blanche.',
       },
-      corner: {
-        caption: 'Onduleur, disjoncteurs et batterie murale',
-        alt: 'Un onduleur Growatt entre un tableau électrique et une grande batterie plate.',
+      hallway: {
+        caption: 'Système complet sur un mur étroit',
+        alt: 'Sur un mur carrelé, un onduleur Deye en haut, les disjoncteurs au milieu et une batterie Dyness en bas.',
       },
       basement: {
         caption: 'La batterie sous l’onduleur',
         alt: 'Une batterie Dyness blanche sous un onduleur Growatt. À droite, un petit tableau électrique.',
       },
-      hallway: {
-        caption: 'Tout le système sur un petit mur',
-        alt: 'Sur un mur carrelé, l’onduleur en haut, les disjoncteurs au milieu et la batterie en bas.',
+      breakers: {
+        caption: 'Deux tableaux électriques dans un placard',
+        alt: 'Deux tableaux électriques à porte transparente dans un placard gris. Des chiffres rouges indiquent la tension.',
+      },
+      corner: {
+        caption: 'Onduleur, disjoncteurs et batterie murale',
+        alt: 'Un onduleur Growatt entre un tableau électrique et une grande batterie murale Felicity.',
       },
       terminals: {
         caption: 'Raccordement d’un onduleur',
         alt: 'Une main guide un câble gris vers les bornes d’un onduleur Deye ouvert.',
-      },
-      breakers: {
-        caption: 'Deux tableaux dans un placard',
-        alt: 'Deux tableaux électriques à porte transparente dans un placard gris. Des chiffres rouges indiquent la tension.',
       },
     },
   },

@@ -1,0 +1,95 @@
+---
+interface Props {
+  href: string;
+  /** The dot sinks again and again, for the first picture of the page. */
+  moving?: boolean;
+}
+const { href, moving } = Astro.props;
+---
+
+<a data-next href={href}>
+  <span class:list={['line', { moving }]} aria-hidden="true"></span>
+  <span>
+    <slot />
+  </span>
+</a>
+
+<style>
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: var(--touch);
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  /* The dot of the logo goes down along a line, as the page does. */
+  .line {
+    position: relative;
+    flex: none;
+    inline-size: calc(0.5rem * var(--pebble));
+    block-size: 1.875rem;
+  }
+
+  .line::before,
+  .line::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+
+  .line::before {
+    inset-block: 0 0.5rem;
+    inline-size: 0.125rem;
+    background: currentColor;
+  }
+
+  .line::after {
+    inset-block-end: 0;
+    block-size: 0.5rem;
+    border-radius: 0.5rem;
+    background: var(--mark, var(--dot));
+  }
+
+  @media (hover: hover) {
+    a:hover > span:last-child {
+      text-decoration: underline;
+      text-decoration-thickness: 0.0625em;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .moving::after,
+    a:hover .line::after {
+      animation: sink 2.6s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+    }
+
+    /* The button that stops the scene stops the dot too. */
+    :global(:root:has([data-move='off'])) .line::after {
+      animation: none;
+    }
+  }
+
+  @keyframes sink {
+    0% {
+      translate: 0 -1.375rem;
+      opacity: 0;
+    }
+    15% {
+      translate: 0 -1.375rem;
+      opacity: 1;
+    }
+    60%,
+    88% {
+      translate: 0 0;
+      opacity: 1;
+    }
+    100% {
+      translate: 0 0;
+      opacity: 0;
+    }
+  }
+</style>

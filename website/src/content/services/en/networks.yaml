@@ -1,22 +1,22 @@
 service: networks
-title: Fiber, DSL and Wi-Fi in Lebanon | ElHassan Services
-description: Fiber and DSL lines up to your router, then Wi-Fi and cabling inside, for homes, buildings and businesses across Lebanon.
+title: Fiber, DSL and Wi-Fi installation in Lebanon | ElHassan Services
+description: Fiber or DSL internet lines to your router, then Wi-Fi and cabling inside, for homes, buildings and businesses across Lebanon.
 heading: Internet in every room
-intro: 'ElHassan Services connects homes, offices and whole buildings across Lebanon: the line from the street, the cables inside and the Wi-Fi.'
+intro: ElHassan Services installs internet lines, cables and Wi-Fi for homes, offices and whole buildings across Lebanon.
 
 work:
   title: What we do
   items:
     - title: Fiber and DSL lines
-      text: 'Up to your router: fiber through a thin glass cable, DSL through the telephone wire.'
+      text: 'We bring the line to your router: fiber through a thin glass cable, DSL through the telephone wire.'
     - title: Lines for whole buildings
       text: Building owners get a line to every apartment.
-    - title: Wi-Fi planned for your walls
-      text: Each Wi-Fi point goes where the signal would otherwise end.
+    - title: Wi-Fi that reaches everywhere
+      text: We add a Wi-Fi point wherever the signal gets weak.
     - title: Offices and shops
-      text: A cable to every desk, and separate Wi-Fi for your guests.
+      text: A cable to every desk, and separate Wi-Fi for visitors.
     - title: Equipment that suits you
-      text: Mostly Cudy, but we are not tied to a brand. Every device has its factory warranty.
+      text: We mostly install Cudy, but other brands too, each with its factory warranty.
 
 parts:
   title: How the internet reaches you
@@ -27,7 +27,7 @@ parts:
     - title: Router
       text: It shares the line between all your devices. Its own Wi-Fi reaches only the rooms around it.
     - title: A Wi-Fi point on each floor
-      text: A small box (access point) that gives out the signal, linked to the router by cable.
+      text: A small box (access point) that sends out the signal, linked to the router by cable.
     - title: Cables
       text: For the TV, the desk and the cameras. A cable is steadier than Wi-Fi.
 
@@ -35,12 +35,12 @@ questions:
   title: Questions
   items:
     - question: Why is the Wi-Fi weak in one room?
-      answer: Walls and floors hold the signal back, stone and concrete most of all. A Wi-Fi point near that room helps more than a stronger router.
-    - question: Is a plug-in repeater enough?
-      answer: Rarely. It passes on the signal it gets, and loses speed on the way.
+      answer: Walls and floors weaken the signal, stone and concrete most of all. A Wi-Fi point near that room, connected by cable, helps more than an extender or a stronger router.
     - question: Can you make my internet faster?
       answer: Inside the house, often. The line itself is as fast as your provider makes it.
-    - question: Fiber or DSL?
-      answer: Fiber, where it has reached your street. DSL gets slower the farther you are from the telephone exchange.
+    - question: Do you have to open the walls?
+      answer: Not always. Cables can go through pipes that are already in the walls, or in a slim channel on the wall.
     - question: Does the internet stay on when the power goes out?
       answer: Yes, with a small battery for the router, as long as your provider has power too.
+    - question: Fiber or DSL?
+      answer: Fiber, if it has reached your street. DSL gets slower the farther you are from the telephone exchange.

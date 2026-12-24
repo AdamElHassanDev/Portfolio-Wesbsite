@@ -1,8 +1,8 @@
 service: software
 title: Logiciels et sites web sur mesure au Liban | ElHassan Services
-description: 'Commandes, factures, stock ou site web : des logiciels écrits pour votre façon de travailler. Au Liban ou à distance.'
+description: 'Commandes, factures, stock : un logiciel fait pour votre façon de travailler, et un site web pour qu’on vous trouve. Au Liban et à l’étranger.'
 heading: Du cahier au logiciel
-intro: ElHassan Services crée des logiciels et des sites web sur mesure pour votre entreprise, au Liban ou à distance. Nous regardons d’abord comment se passe votre journée.
+intro: ElHassan Services crée des logiciels et des sites web sur mesure pour les commerces et les entreprises, au Liban et à l’étranger. Nous regardons d’abord comment vous travaillez.
 work:
   title: Ce que nous faisons
   items:
@@ -10,28 +10,34 @@ work:
       text: Écrites une seule fois, faciles à retrouver.
     - title: Stock et achats
       text: Ce qui reste, et ce qu’il faut racheter.
+    - title: Comptes des clients
+      text: Qui vous doit combien, sans feuilleter le cahier.
+    - title: Rendez-vous et réservations
+      text: Vos clients choisissent une heure libre, et elle n’est jamais prise deux fois.
     - title: Site web
       text: Pour qu’on vous trouve et qu’on voie ce que vous proposez.
-    - title: Votre propre application
-      text: Un outil qui n’existe pas encore, écrit pour votre équipe.
+    - title: Application mobile
+      text: Pour votre équipe sur la route, avec les téléphones qu’elle a déjà.
 parts:
   title: Le chemin d’une commande
   text: Vous voyez tout, où que vous soyez.
   items:
     - title: Le téléphone du client
       text: Pour choisir et commander, même quand le magasin est fermé.
-    - title: Le comptoir
+    - title: La caisse
       text: La commande s’affiche et la facture est prête.
     - title: Le dépôt
       text: Le stock se met à jour tout seul.
 questions:
   title: Vos questions
   items:
+    - question: Combien coûte un logiciel ou un site web ?
+      answer: Le prix dépend de ce qu’il vous faut. Dites-nous comment vous travaillez aujourd’hui, et nous faisons le calcul. Le plus souvent, un ordinateur ordinaire ou un téléphone suffit.
     - question: Pourquoi ne pas prendre un logiciel tout prêt ?
-      answer: S’il vous convient, prenez-le. S’il vous oblige à changer votre façon de travailler, mieux vaut en écrire un pour vous.
+      answer: S’il vous convient, prenez-le. S’il vous oblige à changer votre façon de travailler, mieux vaut en créer un pour vous.
     - question: Faut-il s’y connaître en informatique ?
-      answer: Non. Vous expliquez votre travail, nous faisons le reste.
-    - question: Mes listes sont dans Excel. Faut-il tout retaper ?
-      answer: Non. Clients, articles et prix peuvent être repris de vos fichiers.
+      answer: Non. Montrez-nous le cahier ou la liste que vous utilisez aujourd’hui, et nous partons de là.
+    - question: Peut-on compter en dollars et en livres ?
+      answer: Oui. Chaque montant garde sa monnaie et le taux du jour où il a été noté.
     - question: Et si internet est coupé ?
       answer: Le logiciel peut continuer, puis tout envoyer quand internet revient. Il faut le prévoir dès le début.

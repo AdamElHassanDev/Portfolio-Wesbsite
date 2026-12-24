@@ -1,6 +1,13 @@
 ---
-import { direction, type Language } from '../i18n/index.ts';
+import arabicFont from '../assets/fonts/eh-sans-arabic-600.woff2?url';
+import latinFont from '../assets/fonts/eh-sans.woff2?url';
+import BottomBar from '../components/BottomBar.astro';
+import Footer from '../components/Footer.astro';
+import Head from '../components/Head.astro';
+import Header from '../components/Header.astro';
+import { direction, messages, type Language } from '../i18n/index.ts';
 import '../styles/tokens.css';
+import '../styles/fonts.css';
 import '../styles/base.css';
 
 interface Props {
@@ -10,7 +17,7 @@ interface Props {
   title: string;
   description: string;
 }
-const { language, title, description } = Astro.props;
+const { language, page = '', title, description } = Astro.props;
 ---
 
 <!doctype html>
@@ -18,10 +25,56 @@ const { language, title, description } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <script is:inline src="/boot.js"></script>
+    <Head {language} {page} {title} {description} />
+    <link
+      rel="preload"
+      href={language === 'ar' ? arabicFont : latinFont}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <slot name="head" />
   </head>
   <body>
-    <slot />
+    <a class="skip" href="#content">
+      {messages(language).skip}
+    </a>
+    <Header {language} {page} />
+    <div id="content" tabindex="-1">
+      <slot />
+    </div>
+    <Footer {language} />
+    <BottomBar {language} {page} />
+    <script>
+      import '../scripts/theme.ts';
+      import '../scripts/language.ts';
+    </script>
   </body>
 </html>
+
+<style>
+  .skip {
+    position: fixed;
+    z-index: 20;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    padding: 1rem 1.5rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: var(--bold);
+  }
+
+  .skip:not(:focus) {
+    translate: 0 -110%;
+  }
+
+  #content {
+    flex: 1 0 auto;
+  }
+
+  #content:focus {
+    outline: none;
+    box-shadow: none;
+  }
+</style>

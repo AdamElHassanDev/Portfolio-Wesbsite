@@ -12,13 +12,15 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "node tools/preview.ts",
     "format": "prettier --write .",
-    "lint": "eslint .",
+    "lint": "prettier --check . && eslint .",
     "types": "astro check && tsc --noEmit",
     "test": "node --test \"tests/unit/*.test.ts\"",
-    "e2e": "playwright test",
-    "check": "prettier --check . && eslint . && astro check && tsc --noEmit && node --test \"tests/unit/*.test.ts\" && astro build && node tools/budget.ts"
+    "e2e": "playwright test --grep-invert @full",
+    "e2e:full": "playwright test",
+    "check": "pnpm lint && pnpm types && pnpm test && pnpm build && node tools/budget.ts && node --test \"tests/built/*.test.ts\"",
+    "deploy": "node tools/deploy.ts"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

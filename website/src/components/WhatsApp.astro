@@ -1,0 +1,140 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Glyph from '../assets/icons/whatsapp.svg';
+import { whatsapp, type Service } from '../content/business.ts';
+import { messages, type Language } from '../i18n/index.ts';
+
+interface Props extends HTMLAttributes<'a'> {
+  language: Language;
+  /** The first message asks about this service. Without it the message stays general. */
+  service?: Service;
+  /** Where the button stands: it has the colours that are strongest there. */
+  place?: 'panel' | 'picture' | 'header' | 'bar';
+}
+const { language, service, place = 'panel', ...rest } = Astro.props;
+const { actions, message, services } = messages(language);
+const label = service ? services[service].ask : actions.whatsapp;
+const first = service ? services[service].message : message;
+
+// The name of the app stands large, on a line of its own. In the bars it stands alone, but the whole label is read aloud.
+const [, before, name, after] = /^(.*?)(WhatsApp|واتساب)(.*)$/.exec(label) ?? [];
+if (!name) throw new Error(`The label of a WhatsApp button must name WhatsApp: ${label}`);
+const short = place === 'header' || place === 'bar';
+---
+
+<a {...rest} class="whatsapp" data-place={place} href={whatsapp(first)}>
+  <Glyph aria-hidden="true" />
+  <span class="label">
+    <span class:list={['more', { unseen: short }]}>{before}</span>
+    {name}
+    <span class:list={{ unseen: short }}>{after}</span>
+  </span>
+</a>
+
+<style>
+  .whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-block-size: var(--button-height);
+    padding: 0.375rem 1rem;
+    background: var(--button);
+    color: var(--button-ink);
+    text-decoration: none;
+  }
+
+  .whatsapp :global(svg) {
+    flex: none;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+  }
+
+  .label {
+    font-size: 1.3125rem;
+    font-weight: var(--bold);
+    line-height: 1.15;
+  }
+
+  .more {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+
+  .whatsapp:active {
+    background: var(--button-down);
+  }
+
+  .whatsapp[data-place='picture'] {
+    --button: var(--white-button);
+    --button-ink: var(--white-button-ink);
+    --button-down: var(--white-button-down);
+  }
+
+  .whatsapp[data-place='header'],
+  .whatsapp[data-place='bar'] {
+    --button: var(--band-button);
+    --button-ink: var(--band-button-ink);
+    --button-down: var(--band-button-down);
+    block-size: 100%;
+  }
+
+  /* Flush with the edge of the screen, so its frame has to stand inside. */
+  .whatsapp[data-place='header']:focus-visible,
+  .whatsapp[data-place='bar']:focus-visible {
+    outline-color: var(--button-ink);
+    outline-offset: -0.5rem;
+    box-shadow: none;
+  }
+
+  .whatsapp[data-place='header'] {
+    padding-inline: 1.375rem;
+  }
+
+  .whatsapp[data-place='header'] .label {
+    font-size: 1.125rem;
+  }
+
+  .whatsapp[data-place='header'] :global(svg) {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+  }
+
+  .whatsapp[data-place='bar'] {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .whatsapp[data-place='bar'] .label {
+    font-size: 0.9375rem;
+  }
+
+  .whatsapp[data-place='bar'] :global(svg) {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+  }
+
+  /* Very large text in a small window. */
+  @media (max-width: 15rem) {
+    .whatsapp {
+      gap: 0.5rem;
+      padding-inline: 0.25rem;
+    }
+
+    .whatsapp :global(svg) {
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+    }
+
+    .label {
+      font-size: 1.125rem;
+    }
+  }
+
+  @media (hover: hover) {
+    .whatsapp:hover {
+      background: var(--button-down);
+    }
+  }
+</style>

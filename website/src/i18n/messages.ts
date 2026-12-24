@@ -29,7 +29,6 @@ export interface Messages {
   actions: {
     whatsapp: string;
     call: string;
-    email: string;
     /** Goes to the next chapter. */
     next: (name: string) => string;
     /** Stops and starts everything that moves by itself. */
@@ -49,8 +48,9 @@ export interface Messages {
     roof: { label: string; caption: string };
     cupboard: { label: string; caption: string };
   };
-  naming: { label: string; hint: string; clear: string };
-  contact: { title: string; text: string[]; photo: string; phone: string; email: string };
+  naming: { label: string; clear: string };
+  /** `name` is the word after "Next". `phone` and `email` stand only in llms.txt. */
+  contact: { name: string; title: string; text: string[]; photo: string; phone: string; email: string };
   /** `close` leaves the large view of a photo. */
   jobs: { title: string; close: string; items: Record<Job, { caption: string; alt: string }> };
   footer: { privacy: string; rights: (year: number) => string };

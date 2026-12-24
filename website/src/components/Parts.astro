@@ -1,4 +1,6 @@
 ---
+import Text from './Text.astro';
+
 interface Props {
   title: string;
   text: string;
@@ -10,8 +12,12 @@ const { title, text, items } = Astro.props;
 {/* The drawing goes into the slot. Its numbered dots and the list belong together. */}
 <section>
   <div class="title">
-    <h2>{title}</h2>
-    <p>{text}</p>
+    <h2>
+      <Text text={title} />
+    </h2>
+    <p>
+      <Text {text} />
+    </p>
   </div>
   <div class="drawing">
     <slot />
@@ -19,8 +25,12 @@ const { title, text, items } = Astro.props;
   <ol role="list">
     {items.map((item) => (
       <li>
-        <h3>{item.title}</h3>
-        <p>{item.text}</p>
+        <h3>
+          <Text text={item.title} />
+        </h3>
+        <p>
+          <Text text={item.text} />
+        </p>
       </li>
     ))}
   </ol>

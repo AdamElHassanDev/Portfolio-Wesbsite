@@ -20,7 +20,7 @@ import {
 import { TABLE, pose } from '../lettering/cable.ts';
 import type { Parts } from '../parts.ts';
 import { SKY, skyAt } from '../sky.ts';
-import { createBlock, spread } from './block.ts';
+import { createBlock, spread, type BlockShape } from './block.ts';
 import type { Camera, Frame } from './frame.ts';
 import {
   breathe,
@@ -206,7 +206,6 @@ export class Renderer {
     this.parts = parts;
     this.programs = programs;
     this.meshes = createMeshes(gl, parts, later);
-    createTextures(gl, parts);
     this.setLight(null);
   }
 
@@ -235,9 +234,13 @@ export class Renderer {
         await breathe();
         programs[name as Name] = compile(gl, shader);
       }
+      const made = await coming;
       const later: (() => void)[] = [];
-      const renderer = new Renderer(gl, await coming, programs, later);
-      renderer.setShadowSize(options.shadowSize ?? 2048);
+      const renderer = new Renderer(gl, made, programs, later);
+      later.push(
+        () => createTextures(gl, made),
+        () => renderer.setShadowSize(options.shadowSize ?? 2048),
+      );
       for (const send of later) {
         await breathe();
         send();
@@ -329,7 +332,7 @@ export class Renderer {
     if (state.length === this.shadowState.length && state.every((x, i) => Math.abs(x - this.shadowState[i]) < 1e-5))
       return;
     this.shadowState = state;
-    const up = Math.abs(direction[1]) > 0.95 ? [0, 0, -1] : [0, 1, 0];
+    const up = Math.abs(direction[1]) > 0.95 ? [0, 0, -1] : [0.45, 1, 0];
     const uView = multiply(orthographic(reach, 1, 130), lookAt(add(middle, mul(direction, 70)), middle, up));
     this.shadowView = uView;
 
@@ -377,23 +380,28 @@ export class Renderer {
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TABLE.width, TABLE.height, gl.RGBA, gl.FLOAT, cable.table);
   }
 
-  /** The block is built when it is first needed, and again if the screen turns. */
+  /** Puts a finished block on the graphics card, in place of an older one. */
+  putBlock({ columns, rows }: Pick<NonNullable<Frame['block']>, 'columns' | 'rows'>, shape: BlockShape) {
+    const { gl } = this;
+    if (this.block) {
+      gl.deleteTexture(this.block.grid);
+      for (const old of [this.block.storey, this.block.rest, this.block.cards]) drop(gl, old);
+    }
+    return (this.block = createBlockMeshes(gl, columns, rows, shape));
+  }
+
+  /** Lights the windows. If the screen has got another shape, the block that suits it is built first. */
   private setBlock({ columns, rows, light, at }: NonNullable<Frame['block']>): Block {
     const { gl } = this;
-    if (this.block?.columns !== columns || this.block.rows !== rows) {
-      if (this.block) {
-        gl.deleteTexture(this.block.grid);
-        for (const old of [this.block.storey, this.block.rest, this.block.cards]) drop(gl, old);
-      }
-      this.block = putBlock(gl, columns, rows, at);
-    }
-    const { grid, picture } = this.block;
+    const isHere = this.block?.columns === columns && this.block.rows === rows;
+    const block = isHere ? this.block! : this.putBlock({ columns, rows }, createBlock(columns, rows, at));
+    const { grid, picture } = block;
     spread(light, columns, rows, picture);
     gl.activeTexture(gl.TEXTURE0 + UNIT.uGrid);
     gl.bindTexture(gl.TEXTURE_2D, grid);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, columns, rows, gl.RG, gl.UNSIGNED_BYTE, picture);
-    return this.block;
+    return block;
   }
 
   /** The rings of the signal. The word fills its box, and the shader gets one matrix from the scene to the picture of it. */
@@ -501,10 +509,26 @@ export class Renderer {
     this.triangles(meshes.solid);
     use('panel');
     this.triangles(meshes.panels);
-    if (f.sign) {
+    // The hill with the sign belongs to the evening. When the night is complete it has melted into the dark land.
+    const hill = smooth(-14, -12.7, f.sun.height);
+    if (f.sign && hill > 0) {
+      const fading = hill < 1;
       gl.enable(gl.CULL_FACE);
-      use('letters', { uPlace: f.sign.matrix, uLit: f.sign.lit, uFront: f.sign.front });
+      gl.enable(fading ? gl.BLEND : gl.SAMPLE_ALPHA_TO_COVERAGE);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      const [sun] = f.flares;
+      use('letters', {
+        uPlace: f.sign.matrix,
+        uSeen: hill,
+        uLit: f.sign.lit,
+        uFront: f.sign.front,
+        uLetters: parts.sign.lamps,
+        uHaloBox: parts.haloBox,
+        uBall: sun ? [...sun.at, sun.reach] : [0, 0, 0, 1],
+        uBallColour: sun ? sun.colour : [0, 0, 0],
+      });
       this.triangles(meshes.sign);
+      gl.disable(fading ? gl.BLEND : gl.SAMPLE_ALPHA_TO_COVERAGE);
       gl.disable(gl.CULL_FACE);
     }
     const block = f.block && this.setBlock(f.block);
@@ -537,6 +561,7 @@ export class Renderer {
     const [right, up] = [common.uRight as Vec, common.uUp as Vec];
     const reach = Math.tan((f.fov * RAD) / 2);
     const [x, y] = [mul(right, reach * aspect), mul(up, reach)];
+    const town = [f.village[0], f.village[1], f.village[2] ?? 0, 0];
     const ahead = add(add(norm(sub(f.target, f.eye)), mul(x, f.shift?.[0] ?? 0)), mul(y, f.shift?.[1] ?? 0));
     use('sky', {
       uBack: [...x, 0, ...y, 0, ...ahead, 0, 0, 0, 0, 1],
@@ -544,6 +569,8 @@ export class Renderer {
       uStars: [f.stars, f.starTurn, 0, 0],
       uSunDisc: f.disc,
       uSunDir: compass(f.sun.azimuth, f.sun.height),
+      uVivid: 1 + 0.5 * smooth(9, 1, f.sun.height),
+      uTown: town,
     });
     gl.bindVertexArray(meshes.screen.vao);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -559,7 +586,7 @@ export class Renderer {
     }
     use('glass');
     this.triangles(meshes.glass);
-    use('glow');
+    use('glow', { uTown: town });
     this.cards(meshes.glow, parts.glows.count);
     if (block) {
       use('blockCards', wall);
@@ -568,15 +595,14 @@ export class Renderer {
 
     gl.blendFunc(gl.ONE, gl.ONE);
     if (f.sign && f.sign.lit.some((v) => v > 0)) {
-      const letters = parts.sign.centres.length;
-      const power = f.sign.lit.reduce((sum, v) => sum + v, 0) / letters;
-      use('halo', { uPlace: f.sign.matrix, uHaloBox: parts.haloBox, uHaloPower: power });
-      this.quad();
+      use('halo', { uPlace: f.sign.matrix, uHaloBox: parts.haloBox, uLit: f.sign.lit, uLetters: parts.sign.lamps });
+      this.cards(meshes.quad, 16 * 6);
     }
     if (block) {
       use('blockGlow', wall);
       this.quad();
     }
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     for (const flare of f.flares) {
       use('flare', { uAt: flare.at, uReach: flare.reach, uFlare: flare.colour, uHorizon: flare.horizon });
       this.quad();
@@ -668,8 +694,12 @@ function createMeshes(gl: WebGL2RenderingContext, parts: Parts, later: (() => vo
   };
 }
 
-function putBlock(gl: WebGL2RenderingContext, columns: number, rows: number, at: Vec): Block {
-  const { storey, rest, cards } = createBlock(columns, rows, at);
+function createBlockMeshes(
+  gl: WebGL2RenderingContext,
+  columns: number,
+  rows: number,
+  { storey, rest, cards }: BlockShape,
+): Block {
   const shape = (s: Shape) =>
     mesh(
       gl,

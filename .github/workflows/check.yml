@@ -1,0 +1,46 @@
+# Runs "pnpm check" on every push, and on pull requests from other copies of the project.
+# The films are not in git, so the pages are built here without them. Nothing is put online from here.
+name: Check
+
+on:
+  push:
+    paths: ['website/**', '.github/workflows/check.yml']
+  pull_request:
+    paths: ['website/**', '.github/workflows/check.yml']
+
+permissions:
+  contents: read
+
+# A newer push to the same branch makes the older run pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # A pull request from a branch of this project was already checked when it was pushed.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    # This machine has Google Chrome, which looks at the styles in tests/built.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: website
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      # The long numbers are exact versions, so nobody can change them behind our back.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Takes the version of pnpm from "packageManager" in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: website/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.13.1
+          cache: pnpm
+          cache-dependency-path: website/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check

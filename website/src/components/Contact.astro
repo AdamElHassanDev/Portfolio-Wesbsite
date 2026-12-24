@@ -1,0 +1,198 @@
+---
+import { BUSINESS } from '../content/business.ts';
+import { messages, type Language } from '../i18n/index.ts';
+import Call from './Call.astro';
+import WhatsApp from './WhatsApp.astro';
+
+interface Props {
+  language: Language;
+}
+const { contact } = messages(Astro.props.language);
+const [country, ...number] = BUSINESS.phoneShown.split(' ');
+---
+
+<section id="contact" data-chapter="contact" aria-labelledby="contact-title">
+  {/* The picture is the building of the last chapter with the number in its windows, and only the 3D scene has it. */}
+  <div data-still></div>
+  <div data-panel>
+    <div class="text">
+      <div class="reach">
+        <h2 id="contact-title">{contact.title}</h2>
+        <a class="number" href={`tel:${BUSINESS.phone}`} dir="ltr">
+          <span>{country}</span> <span>{number.join(' ')}</span>
+        </a>
+        <div class="ways">
+          <WhatsApp language={Astro.props.language} place="picture" />
+          <Call language={Astro.props.language} />
+        </div>
+        <a class="mail" href={`mailto:${BUSINESS.email}`}>
+          <bdi>{BUSINESS.email}</bdi>
+        </a>
+      </div>
+      <ul>
+        {[...contact.text, contact.photo].map((line) => (
+          <li>{line}</li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  [data-still] {
+    background: var(--night);
+  }
+
+  [data-panel] {
+    display: grid;
+    padding-inline: var(--edge);
+    background: var(--red);
+    color: var(--on-red);
+    --focus: var(--on-red);
+    --focus-gap: var(--red);
+  }
+
+  /* The number is as wide as this box, whatever its width. */
+  .text {
+    container: contact / inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: calc(0.6 * var(--beat));
+    padding-block: calc(1.1 * var(--beat));
+    font-size: clamp(0.9375rem, 1.6svh + 0.3125rem, 1.0625rem);
+  }
+
+  .reach {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: calc(0.6 * var(--beat));
+  }
+
+  h2 {
+    font-size: clamp(1.25rem, 3svh, 1.75rem);
+  }
+
+  .number {
+    min-block-size: var(--touch);
+    align-content: center;
+    font-size: 14.2cqi;
+    font-weight: var(--bold);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    justify-self: stretch;
+    gap: 0.625rem;
+  }
+
+  .ways > :global(*) {
+    flex: 1 1 auto;
+  }
+
+  /* The address stays in one line, whatever the width. */
+  .mail {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch);
+    margin-block: -0.25rem;
+    font-size: min(1em, 6.8cqi);
+    line-height: 1.3;
+  }
+
+  ul {
+    line-height: 1.4;
+  }
+
+  li {
+    text-wrap: balance;
+  }
+
+  li + li {
+    margin-block-start: 0.25rem;
+  }
+
+  @media (orientation: landscape) and (min-width: 40rem) {
+    .text {
+      gap: calc(1.5 * var(--beat));
+      padding-block: calc(1.75 * var(--beat) + 0.75rem);
+      font-size: var(--text);
+    }
+
+    .reach {
+      gap: calc(1.25 * var(--beat));
+    }
+
+    h2 {
+      font-size: min(8.2cqi, var(--title));
+    }
+  }
+
+  @media (orientation: landscape) and (min-width: 40rem) and (max-height: 40rem) {
+    .text {
+      padding-block: calc(1.5 * var(--beat));
+      font-size: 1rem;
+    }
+  }
+
+  /* In the column beside the picture the number needs two lines to be large. */
+  @container contact (max-width: 40rem) {
+    @media (orientation: landscape) and (min-width: 40rem) and (min-height: 47rem) {
+      .number {
+        font-size: min(22.5cqi, 12.5svh);
+      }
+
+      .number span {
+        display: block;
+      }
+    }
+  }
+
+  /* On a phone without the 3D scene nothing stands above it, and it has the room for two lines too. */
+  @media (orientation: portrait) and (max-width: 47.5rem) and (min-height: 40rem) {
+    :global(:root:not([data-mode='live'])) .number {
+      font-size: 22.5cqi;
+    }
+
+    :global(:root:not([data-mode='live'])) .number span {
+      display: block;
+    }
+  }
+
+  /* Across the whole page it is the largest thing of all. */
+  @container contact (min-width: 40rem) {
+    .ways {
+      justify-self: start;
+    }
+
+    .ways > :global(*) {
+      padding-inline: 2rem;
+    }
+  }
+
+  @container contact (min-width: 60rem) {
+    .text > * {
+      inline-size: 100%;
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: repeat(3, fit-content(26rem));
+      justify-content: space-between;
+      gap: var(--space-5);
+      margin-block-start: var(--space-3);
+      padding-block-start: var(--space-4);
+      border-block-start: 1px solid var(--on-red-soft);
+    }
+
+    li + li {
+      margin-block-start: 0;
+    }
+  }
+</style>

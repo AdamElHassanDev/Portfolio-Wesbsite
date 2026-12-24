@@ -1,0 +1,67 @@
+---
+import { messages, type Language } from '../i18n/index.ts';
+
+interface Props {
+  language: Language;
+}
+const { naming } = messages(Astro.props.language);
+---
+
+{/* The method "dialog" sends nothing anywhere: the name only appears in the windows of the picture. */}
+<form data-naming method="dialog">
+  <div>
+    <input id="naming" type="text" maxlength="24" placeholder=" " autocomplete="organization" enterkeyhint="done" />
+    <label for="naming">{naming.label}</label>
+    <button type="reset">{naming.clear}</button>
+  </div>
+</form>
+
+<style>
+  form {
+    grid-column: 1 / -1;
+  }
+
+  div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    border-block-end: 0.125rem solid currentColor;
+  }
+
+  input,
+  label,
+  button {
+    grid-row: 1;
+    min-block-size: var(--touch);
+  }
+
+  input {
+    grid-column: 1;
+    font-size: var(--text-large);
+    font-weight: var(--bold);
+  }
+
+  /* Stands in the field until there is a name in it. */
+  label {
+    grid-column: 1 / -1;
+    align-content: center;
+    color: var(--soft);
+    pointer-events: none;
+  }
+
+  button {
+    grid-column: 2;
+    min-inline-size: var(--touch);
+    padding-inline-start: 1rem;
+    color: var(--soft);
+    font-size: var(--text-small);
+    text-align: end;
+  }
+
+  input:not(:placeholder-shown) + label {
+    opacity: 0;
+  }
+
+  input:placeholder-shown ~ button {
+    visibility: hidden;
+  }
+</style>

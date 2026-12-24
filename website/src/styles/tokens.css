@@ -5,6 +5,7 @@
 
   --red: #8e3b22;
   --on-red: #fff;
+  --on-red-soft: #f3dcd3;
   --night: #17191a;
 
   /* Page and text panels. */
@@ -15,20 +16,45 @@
   --line: #8b9296;
   --dot: #8e3b22;
 
-  /* The bar at the top. */
+  /* The bar at the top, and the one at the bottom on phones. */
   --band: #fff;
   --band-ink: #15120f;
   --band-soft: #5b6064;
   --band-idle: #8b9296;
   --band-dot: #8e3b22;
-  --band-rule: #15120f;
+  --band-rule: #8b9296;
 
-  /* On top of the pictures, which look the same in both themes. */
+  /* On top of the pictures, which look the same in both themes. The dot shines like the one on the sign. */
   --on-picture: #fff;
+  --picture-dot: #e8623a;
+  --picture-shade: 23 25 26;
+
+  /* The house without power on the page for wrong addresses. One window has light. */
+  --night-wall: #2a2e30;
+  --night-edge: #3a3f42;
+  --night-roof: #40261d;
+  --night-glass: #111314;
+  --night-tree: #1f2325;
+  --lamp: #f7e4bd;
+  --lamp-ink: #15120f;
+  --lamp-spill: #4a4334;
+
+  /* The strongest button: red on paper, white on red and on pictures. */
+  --button: #8e3b22;
+  --button-ink: #fff;
+  --button-down: #742e19;
+  --band-button: #8e3b22;
+  --band-button-ink: #fff;
+  --band-button-down: #742e19;
+  --white-button: #fff;
+  --white-button-ink: #15120f;
+  --white-button-down: #f3dcd3;
+
   --focus: #15120f;
   --focus-gap: #fff;
 
   /* Type grows with the screen: the first size is for 320 px, the last for 1440 px. */
+  --font: 'EH Sans', 'EH Sans Arial', 'EH Sans Roboto', system-ui, sans-serif;
   --text-small: clamp(0.9375rem, 0.92rem + 0.09vw, 1rem);
   --text: clamp(1.0625rem, 1.03rem + 0.17vw, 1.1875rem);
   --text-large: clamp(1.1875rem, 1.13rem + 0.27vw, 1.375rem);
@@ -37,6 +63,8 @@
   --title-large: clamp(2.375rem, 1.77rem + 3.04vw, 4.5rem);
   --leading: 1.5;
   --leading-tight: 1.12;
+  --tracking-title: -0.015em;
+  --bold: 600;
 
   --space-1: 0.5rem;
   --space-2: 0.75rem;
@@ -45,14 +73,54 @@
   --space-5: clamp(1.75rem, 1.6rem + 0.8vw, 2.5rem);
   --space-6: clamp(2.5rem, 2.1rem + 1.8vw, 4rem);
   --space-7: clamp(4rem, 3.2rem + 3.6vw, 7rem);
-  --edge: clamp(1.25rem, 0.8rem + 2vw, 3rem);
+  /* Never closer to the side than a notch, and never a large part of a small window. */
+  --edge: max(min(6.5vw, clamp(1.25rem, 0.8rem + 2vw, 3rem)), env(safe-area-inset-left), env(safe-area-inset-right));
 
   --touch: 2.75rem;
+  --button-height: 3.5rem;
+
+  /* The frame of every page: the bar at the top, the bar at the bottom, the text column beside the pictures. */
+  --header: 5rem;
+  --bar: 0rem;
+  /* How much of the window the bar at the top hides while the page moves. */
+  --covered: var(--header);
+  --column: clamp(20rem, 34%, 34rem);
+
+  /* The dot of the logo: a lying pebble, 224 wide and 140 high. */
+  --pebble: 1.6;
 }
 
 :root[lang='ar'] {
+  --font: 'EH Sans Arabic', 'EH Sans Naskh', system-ui, sans-serif;
   --leading: 1.75;
   --leading-tight: 1.35;
+  --tracking-title: 0;
+}
+
+/* Small laptops with all the bars of their browser. */
+@media (max-height: 47rem) {
+  :root {
+    --header: 4.25rem;
+  }
+}
+
+@media (max-width: 47.5rem), (max-height: 30rem) {
+  :root {
+    --header: calc(3.5rem + env(safe-area-inset-top));
+  }
+}
+
+@media (max-width: 47.5rem) {
+  :root {
+    --bar: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Here the bar at the top moves away with the page: see components/Header.astro. */
+@media (max-width: 18.99rem), (max-width: 47.5rem) and (max-height: 31.99rem) {
+  :root {
+    --covered: 0rem;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -69,6 +137,9 @@
     --band-idle: #d6a18e;
     --band-dot: #fff;
     --band-rule: #8e3b22;
+    --band-button: #fff;
+    --band-button-ink: #15120f;
+    --band-button-down: #f3dcd3;
     --focus: #fff;
     --focus-gap: #15120f;
   }
@@ -88,6 +159,9 @@
   --band-idle: #d6a18e;
   --band-dot: #fff;
   --band-rule: #8e3b22;
+  --band-button: #fff;
+  --band-button-ink: #15120f;
+  --band-button-down: #f3dcd3;
   --focus: #fff;
   --focus-gap: #15120f;
 }
@@ -96,9 +170,10 @@
   color-scheme: light;
 }
 
-/* One rem grows on large screens, so a 4K monitor shows the same design and not a small page in the middle. */
+/* One rem grows on large screens, so a 4K monitor shows the same design and not a small page in the middle.
+   The height counts too: on a very wide and low screen the text still fits beside the pictures. */
 @media (min-width: 1440px) {
   html {
-    font-size: clamp(100%, 1.111vw, 250%);
+    font-size: clamp(100%, min(1.111vw, 1.9vh), 250%);
   }
 }

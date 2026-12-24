@@ -4,20 +4,19 @@ export const en: Messages = {
   meta: {
     title: 'ElHassan Services, Lebanon: solar, electrical, networks, software',
     description:
-      'Solar systems, house wiring, internet and Wi-Fi, and custom software. Based in North Lebanon, working across the country.',
+      'Solar panels and batteries, house wiring, internet and Wi-Fi, custom software and websites. Based in North Lebanon, working across the country.',
   },
   skip: 'Skip to content',
   header: {
     home: 'ElHassan Services, home page',
     services: 'Services',
     theme: 'Theme',
-    themes: { system: 'System', light: 'Light', dark: 'Dark' },
+    themes: { system: 'Automatic', light: 'Light', dark: 'Dark' },
     language: 'Language',
   },
   actions: {
     whatsapp: 'Chat on WhatsApp',
     call: 'Call',
-    email: 'Send an email',
     next: (name) => `Next: ${name}`,
     stop: 'Stop the animation',
     move: 'Start the animation',
@@ -29,33 +28,37 @@ export const en: Messages = {
     scroll: 'Scroll down to see what we do',
     swipe: 'Swipe up to see what we do',
     picture:
-      'A house in the hills of North Lebanon at dusk, with its lights on and the name ElHassan Services as a lit sign behind it.',
+      'A house with solar panels in the hills of North Lebanon at dusk, its lights on. Behind it, a large lit sign reads ElHassan Services.',
   },
   needs: 'Talk to us if',
   services: {
     solar: {
       name: 'Solar',
-      sentence: 'Panels, hybrid inverters and lithium batteries, for homes and small businesses.',
-      needs: ['the power goes out every day', 'your generator bill is too high', 'you have panels and want a battery'],
+      sentence: 'Solar panels, inverters and lithium batteries, for homes and small businesses.',
+      needs: ['the power goes out every day', 'your generator bill is too high', 'your battery dies before morning'],
       ask: 'Ask about solar on WhatsApp',
       message: 'Hello, I have a question about solar.',
-      more: 'How solar works',
-      picture: 'The house from above at noon. Letters over the terrace throw a shadow on the floor that reads Solar.',
+      more: 'More about solar',
+      picture: 'The terrace of the house from above, at noon. The shadow on its floor spells the word Solar.',
     },
     electrical: {
       name: 'Electrical',
       sentence: 'House wiring, three-phase pumps and any other electrical work, from homes to industry.',
-      needs: ['your new house needs wiring', 'the breaker keeps tripping', 'your pump needs three-phase power'],
+      needs: ['your new house needs wiring', 'the breaker keeps tripping', 'you have a water pump to connect'],
       ask: 'Ask about electrical work on WhatsApp',
       message: 'Hello, I have a question about electrical work.',
       more: 'More about electrical work',
       picture:
-        'The side wall of the house in the afternoon. Three cables run along it, write the word Electrical and end in the breaker box.',
+        'The side wall of the house in the afternoon. Three cables run along it, spell the word Electrical and end in a breaker box.',
     },
     networks: {
       name: 'Networks',
-      sentence: 'Fiber and DSL up to your router, then Wi-Fi and cabling for the whole place.',
-      needs: ['the Wi-Fi does not reach every room', 'your building needs internet lines', 'every desk needs a cable'],
+      sentence: 'A fiber or DSL line to your router, then internet for the whole place, by Wi-Fi or cable.',
+      needs: [
+        'the Wi-Fi does not reach every room',
+        'your building needs internet lines',
+        'you are opening a shop or an office',
+      ],
       ask: 'Ask about networks on WhatsApp',
       message: 'Hello, I have a question about internet and Wi-Fi.',
       more: 'More about networks',
@@ -81,26 +84,26 @@ export const en: Messages = {
     pause: 'Pause the video',
     failed: 'The video did not load.',
     roof: {
-      label: 'Video: solar panels on a real roof, seen from the air',
-      caption: 'One of our solar roofs',
+      label: 'Video: three groups of solar panels above a flat roof, filmed from the air',
+      caption: 'Solar panels we installed',
     },
     cupboard: {
-      label: 'Video: two breaker boxes in a cupboard',
-      caption: 'One of our breaker boxes',
+      label: 'Video: a hand opens a cupboard with a breaker box inside',
+      caption: 'A breaker box we built',
     },
   },
   naming: {
     label: 'Type the name of your business',
-    hint: 'Watch the building.',
     clear: 'Clear',
   },
   contact: {
+    name: 'Contact',
     title: 'Tell us what you need.',
     text: [
       'You deal directly with the owner.',
-      'We come to you from North Lebanon, with a team when the job needs one.',
+      'We are based in North Lebanon and come to you, with a team if the job needs one.',
     ],
-    photo: 'A photo helps: the roof, the breaker box, the router.',
+    photo: 'A photo helps: the roof, the breaker box or the router.',
     phone: 'Phone and WhatsApp',
     email: 'Email',
   },
@@ -109,32 +112,32 @@ export const en: Messages = {
     close: 'Close',
     items: {
       roof: {
-        caption: 'Panels raised above a flat roof',
+        caption: 'Panels lined up edge to edge',
         alt: 'Three groups of dark blue solar panels, seen from the air.',
       },
       battery: {
-        caption: 'Inverter and battery side by side',
-        alt: 'A white Deye inverter on a wall with its breaker boxes below it, and a white Dyness battery on the right.',
+        caption: 'The battery has its own breaker',
+        alt: 'A white Deye inverter above two breaker boxes. A small box with one breaker links it to the white Dyness battery on the right.',
       },
       hallway: {
-        caption: 'A whole system on one narrow wall',
-        alt: 'On a tiled wall, a Deye inverter at the top, breakers under it and a Dyness battery at the bottom.',
+        caption: 'Everything on one narrow wall',
+        alt: 'On a tiled wall, a Deye inverter at the top, breaker boxes in the middle and a Dyness battery at the bottom.',
       },
       basement: {
-        caption: 'Battery under the inverter',
-        alt: 'A white Dyness battery under a Growatt inverter, with a small breaker box on the right.',
+        caption: 'Cables gathered in one duct',
+        alt: 'A Growatt inverter with a small breaker box beside it, above a white Dyness battery. The cables run through a gray duct.',
       },
       breakers: {
-        caption: 'Two breaker boxes in a cupboard',
-        alt: 'Two breaker boxes with clear doors in a grey cupboard. Red digits show the voltage.',
+        caption: 'Breaker boxes hidden in a cupboard',
+        alt: 'Two white breaker boxes in a gray cupboard, one above the shelf and one below it. Red digits show the voltage.',
       },
       corner: {
-        caption: 'Inverter, breakers and a wall battery',
+        caption: 'A flat battery on the wall',
         alt: 'A Growatt inverter between a breaker box and a large flat Felicity battery.',
       },
       terminals: {
         caption: 'Connecting an inverter',
-        alt: 'A hand guides a grey cable to the open terminals of a Deye inverter.',
+        alt: 'A hand holds a thick white cable in front of an open Deye inverter. On the right is a box with breakers.',
       },
     },
   },
@@ -144,7 +147,7 @@ export const en: Messages = {
   },
   missing: {
     title: 'Page not found',
-    text: 'The address may be wrong, or the page has moved.',
+    text: 'The address may be wrong, or the page may have moved.',
     home: 'Go to the home page',
   },
 };

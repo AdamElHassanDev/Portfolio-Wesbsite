@@ -1,4 +1,6 @@
 ---
+import Text from './Text.astro';
+
 interface Props {
   title: string;
   rows: { title: string; text: string }[];
@@ -9,12 +11,18 @@ const { title, rows, large = false } = Astro.props;
 ---
 
 <section class:list={{ large }}>
-  <h2>{title}</h2>
+  <h2>
+    <Text text={title} />
+  </h2>
   <ul role="list">
     {rows.map((row) => (
       <li>
-        <h3>{row.title}</h3>
-        <p>{row.text}</p>
+        <h3>
+          <Text text={row.title} />
+        </h3>
+        <p>
+          <Text text={row.text} />
+        </p>
       </li>
     ))}
   </ul>

@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import { BUSINESS } from './src/content/business.ts';
+import { missingPages } from './tools/lib/missing.ts';
 
 export default defineConfig({
   site: BUSINESS.site,
@@ -8,4 +9,5 @@ export default defineConfig({
   // The security policy allows no code inside the page, so every script and style stays a file of its own.
   build: { inlineStylesheets: 'never' },
   vite: { build: { assetsInlineLimit: 0 } },
+  integrations: [missingPages()],
 });

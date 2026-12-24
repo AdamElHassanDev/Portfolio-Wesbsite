@@ -1,8 +1,8 @@
 service: electrical
 title: Electrician and house wiring in Lebanon | ElHassan Services
-description: House wiring, breaker boxes, three-phase pumps and any other electrical work, for homes, workshops and industry across Lebanon.
-heading: Every light, every socket, every pump
-intro: ElHassan Services does all electrical work for homes, workshops and industry across Lebanon.
+description: House wiring, breaker boxes, three-phase pumps and any other electrical work, for homes, shops and factories across Lebanon.
+heading: Every cable in its place
+intro: ElHassan Services does all kinds of electrical work for homes, shops and factories across Lebanon.
 
 work:
   title: What we do
@@ -10,37 +10,37 @@ work:
     - title: House wiring
       text: Cables, sockets, switches and lights, in a new house or an old one.
     - title: Breaker boxes
-      text: We build new ones and put old ones in order.
+      text: We build new ones, and make old ones safe and tidy.
     - title: Three-phase pumps
       text: We connect and protect large pumps, which run on three live wires instead of one.
     - title: Machines and workshops
-      text: Cables and breakers chosen for heavy motors.
-    - title: Finding faults
-      text: We find out why the lights flicker or one room stays dark.
+      text: Cables and breakers strong enough for large motors.
+    - title: Faults and repairs
+      text: We find out why the lights flicker or a room has no power, and fix it.
 
 parts:
-  title: Where the power runs
+  title: How the power reaches you
   text: From the street to every socket.
   items:
     - title: The line from the street
-      text: State power and the generator come in here. These cables carry power for the whole house.
+      text: State electricity and generator power come in here, each on its own cable.
     - title: Breaker box
-      text: Each breaker cuts its line before the cable gets too hot. A safety switch (RCD) protects people from electric shocks.
+      text: Each breaker switches its line off before the cable gets too hot. A safety switch (RCD) protects people from electric shocks.
     - title: Cables in the walls
-      text: They feed the sockets and lights. The oven and other large appliances get a line of their own.
+      text: They feed the sockets and lights. The water heater and other large appliances each get a line of their own.
     - title: Water pump
-      text: A pump pulls hardest when it starts, so it gets its own cable and breaker.
+      text: A pump needs the most power when it starts, so it gets its own cable and breaker.
 
 questions:
   title: Questions
   items:
     - question: Why does my breaker keep tripping?
-      answer: One line carries too much, or something on it is faulty. Leave it off and call us. A bigger breaker is dangerous, because the cable behind it can burn.
+      answer: 'Too much is running on that line, or something on it is faulty. Leave the breaker off and call us. Do not put in a bigger one: the cable can overheat and burn.'
     - question: When should I call an electrician?
-      answer: When a socket is warm, something smells burnt or a machine gives you a small shock. Do not touch it again. Switch off its breaker and call us.
-    - question: Do I need three-phase?
-      answer: 'Most homes do not. It is for heavy motors: a well pump, a lift, workshop machines.'
+      answer: When a socket is warm, something smells burnt or an appliance gives you a small shock. Do not touch it again. Switch off its breaker and call us.
     - question: How do I protect the fridge when the power comes back?
-      answer: We add a small device to the breaker box. It cuts the power while it is too strong or too weak.
+      answer: We add a small device to the breaker box. It cuts the power while the voltage is too high or too low.
     - question: Can the house switch to the generator by itself?
-      answer: Yes, with an automatic transfer switch. It never connects both at once.
+      answer: Yes, with an automatic transfer switch. It switches over when the power goes out, and back when it returns.
+    - question: Do I need three-phase power?
+      answer: 'Most homes do not. It is for large motors: a well pump, an elevator, workshop machines.'

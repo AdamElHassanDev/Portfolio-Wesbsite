@@ -1,0 +1,20 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Electrical from '../assets/icons/electrical.svg';
+import Networks from '../assets/icons/networks.svg';
+import Software from '../assets/icons/software.svg';
+import SolarSmall from '../assets/icons/solar-small.svg';
+import Solar from '../assets/icons/solar.svg';
+import type { Service } from '../content/business.ts';
+
+interface Props extends Omit<HTMLAttributes<'svg'>, 'name'> {
+  name: Service;
+  /** Lower than 2rem. The solar panels then need wider gaps and have a drawing of their own. */
+  small?: boolean;
+}
+const { name, small, ...rest } = Astro.props;
+const ICONS = { solar: small ? SolarSmall : Solar, electrical: Electrical, networks: Networks, software: Software };
+const Shape = ICONS[name];
+---
+
+<Shape {...rest} aria-hidden="true" />

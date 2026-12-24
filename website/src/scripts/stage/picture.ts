@@ -2,7 +2,8 @@
 import type { Language } from '../../i18n/languages.ts';
 import { CHAPTERS, type Clock, type Place } from '../../story/index.ts';
 import { clamp } from '../../world/math.ts';
-import { openWorld, settled, type Renderer } from '../../world/index.ts';
+import { breathe, openWorld, settled, type Renderer } from '../../world/index.ts';
+import type { Frame } from '../../world/render/frame.ts';
 import type { Name } from './chapters.ts';
 import { split } from './day.ts';
 import type { Box } from './place.ts';
@@ -14,6 +15,13 @@ const language = document.documentElement.lang as Language;
 
 /** Milliseconds for the rehearsal. A device that needs more is not made for this. */
 const PATIENCE = 6000;
+
+const placeAt = (room: Room, moment: number): Place => ({
+  width: room.width,
+  height: room.height,
+  free: room.freeAt(moment),
+  language,
+});
 
 export class Picture {
   private readonly renderer: Renderer;
@@ -35,7 +43,10 @@ export class Picture {
     now: { moment: number; clock: Clock },
     signal: AbortSignal,
   ) {
-    const renderer = await openWorld(canvas, language, signal);
+    await breathe();
+    // Early in its chapter the block writes only one text, so asking for it is quick.
+    const { block } = CHAPTERS.software(0.3, placeAt(room, now.moment), now.clock);
+    const renderer = await openWorld(canvas, { language, block }, signal);
     try {
       const picture = new Picture(renderer, room, names);
       await picture.rehearse(now.clock, signal);
@@ -56,16 +67,19 @@ export class Picture {
 
   /** Draws the part `seen` of the stage, or all of it. */
   draw(moment: number, clock: Clock, seen?: Box) {
-    this.watch.measure(() => this.paint(moment, clock, seen));
+    this.watch.measure(() => this.paint(this.frameAt(moment, clock), seen));
   }
 
-  private paint(moment: number, clock: Clock, seen?: Box) {
-    const { renderer, room, present } = this;
+  private frameAt(moment: number, clock: Clock) {
     const { chapter, t } = split(moment, this.names.length);
     const name = this.names[chapter];
-    const place: Place = { width: room.width, height: room.height, free: room.freeAt(moment), language };
+    const place = placeAt(this.room, moment);
     // The building of the software goes on, from 1 to 2, and writes the phone number beside the contact details.
-    const frame = name === 'contact' ? CHAPTERS.software(1 + t, place, clock) : CHAPTERS[name](t, place, clock);
+    return name === 'contact' ? CHAPTERS.software(1 + t, place, clock) : CHAPTERS[name](t, place, clock);
+  }
+
+  private paint(frame: Frame, seen?: Box) {
+    const { renderer, present } = this;
     // Leaves go and come one after the other, so nobody sees it happen.
     renderer.leaves += clamp(present.leaves - renderer.leaves, -0.01, 0.01);
     renderer.window = seen ? this.pixels(seen) : null;
@@ -110,12 +124,17 @@ export class Picture {
     return [x, y, Math.ceil((right - left) * ratio) + 4, Math.ceil((bottom - top) * ratio) + 4];
   }
 
-  /** Draws every chapter very small. The driver finishes a program at its first use, which would be felt while scrolling. */
+  /**
+   * Draws every chapter very small, in short steps. The first use is the slowest one, for the driver of the graphics card
+   * and for the browser, and would be felt while scrolling.
+   */
   private async rehearse(clock: Clock, signal: AbortSignal) {
     const start = performance.now();
     this.renderer.resize(64, 64);
     for (let moment = 0; moment < this.names.length; moment += 0.25) {
-      this.paint(moment, clock);
+      const frame = this.frameAt(moment, clock);
+      await breathe();
+      this.paint(frame);
       await settled(this.renderer.gl);
       signal.throwIfAborted();
       if (performance.now() - start > PATIENCE) throw new Error('the graphics card is much too slow');
@@ -129,7 +148,7 @@ export class Picture {
     watch.taken = Infinity;
     // The sun moves a little every time, so each picture draws its own shadows, as while scrolling.
     watch.measure(() => {
-      for (let i = 0; i < 4; i++) this.paint(moment + i / 100, clock);
+      for (let i = 0; i < 4; i++) this.paint(this.frameAt(moment + i / 100, clock));
     });
     await settled(this.renderer.gl);
     signal.throwIfAborted();

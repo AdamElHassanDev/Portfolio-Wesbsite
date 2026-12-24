@@ -1,8 +1,9 @@
 // Builds the scene and unpacks its light beside the page, so scrolling stays smooth while it happens.
 import { unfold } from './light.ts';
 import { random } from './math.ts';
-import { buffers, createParts, type CardArrays, type Language } from './parts.ts';
-import type { Built } from './index.ts';
+import { buffers, createParts, type CardArrays } from './parts.ts';
+import { createBlock } from './render/block.ts';
+import type { Built, Order } from './index.ts';
 
 const LIGHT = [
   new URL('../assets/world/light.webp', import.meta.url),
@@ -47,16 +48,20 @@ async function load(url: URL) {
   return answer.blob();
 }
 
-async function build(language: Language) {
+async function build({ language, block }: Order) {
   if (!canRead()) throw new Error('the canvas cannot be read');
   const pictures = Promise.all(LIGHT.map(load));
   const parts = createParts(language);
   scatter(parts.leaves);
   const [soft, exact] = await pictures;
-  const built: Built = { parts, light: await unfold(soft, exact, parts) };
-  postMessage(built, { transfer: [...buffers(parts), ...built.light.map((layer) => layer.buffer)] });
+  const built: Built = {
+    parts,
+    light: await unfold(soft, exact, parts),
+    block: block && createBlock(block.columns, block.rows, block.at),
+  };
+  postMessage(built, { transfer: buffers(built) });
 }
 
-addEventListener('message', ({ data }: MessageEvent<Language>) => {
+addEventListener('message', ({ data }: MessageEvent<Order>) => {
   build(data).catch((reason: unknown) => postMessage(String(reason)));
 });

@@ -1,0 +1,53 @@
+---
+import { messages, type Language } from '../i18n/index.ts';
+
+interface Props {
+  language: Language;
+}
+const { actions } = messages(Astro.props.language);
+---
+
+{/* data-move is "on" while things move. scripts/stage.ts changes it to "off" and back. */}
+<button type="button" data-move="on">
+  <span class="unseen" data-when="on">
+    {actions.stop}
+  </span>
+  <span class="unseen" data-when="off">
+    {actions.move}
+  </span>
+</button>
+
+<style>
+  /* A corner cut out of the picture. */
+  button {
+    position: fixed;
+    z-index: 2;
+    inset-block-start: var(--header);
+    inset-inline-end: 0;
+    place-items: center;
+    inline-size: var(--touch);
+    block-size: var(--touch);
+    background: var(--paper);
+  }
+
+  button::before {
+    content: '';
+    inline-size: 0.75rem;
+    block-size: 0.875rem;
+    border: solid currentColor;
+    border-width: 0 0.25rem;
+  }
+
+  /* The sign for "play" points to the right in every language. */
+  [data-move='off']::before {
+    direction: ltr;
+    border-color: transparent;
+    border-width: 0.4375rem 0 0.4375rem 0.75rem;
+    border-inline-start-color: currentColor;
+  }
+
+  [data-move='on'] [data-when='off'],
+  [data-move='off'] [data-when='on'] {
+    display: none;
+  }
+</style>

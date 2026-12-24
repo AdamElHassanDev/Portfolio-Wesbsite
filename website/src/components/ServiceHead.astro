@@ -1,8 +1,10 @@
 ---
 import type { Service } from '../content/business.ts';
 import { messages, type Language } from '../i18n/index.ts';
-import Icon from './ServiceIcon.astro';
-import WhatsApp from './WhatsAppButton.astro';
+import Icon from './Icon.astro';
+import Still from './Still.astro';
+import Text from './Text.astro';
+import WhatsApp from './WhatsApp.astro';
 
 interface Props {
   language: Language;
@@ -23,12 +25,23 @@ const phrases = heading.split(/(?<=[,،.])\s+/);
         <Icon name={service} />
         {name}
       </span>{' '}
-      <span class="heading">{phrases.map((phrase) => [<span>{phrase}</span>, ' '])}</span>
+      <span class="heading">
+        {phrases.map((phrase) => [
+          <span>
+            <Text text={phrase} />
+          </span>,
+          ' ',
+        ])}
+      </span>
     </h1>
-    <p>{intro}</p>
+    <p>
+      <Text text={intro} />
+    </p>
     <WhatsApp {language} {service} />
   </div>
-  <div class="window" role="img" aria-label={picture}></div>
+  <div class="window">
+    <Still name={service} {language} alt={picture} head />
+  </div>
 </header>
 
 <style>

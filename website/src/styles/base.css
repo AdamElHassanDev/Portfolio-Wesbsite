@@ -4,11 +4,122 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-padding-block: var(--covered) var(--bar);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  min-block-size: 100svh;
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font:
-    400 var(--text) / var(--leading) system-ui,
-    sans-serif;
+  font: 400 var(--text) / var(--leading) var(--font);
+  font-synthesis: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: var(--bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-title);
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 0.0625em;
+  text-underline-offset: 0.25em;
+}
+
+button,
+input {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+button,
+summary {
+  cursor: pointer;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-inline-size: 100%;
+}
+
+/* Numbers and addresses keep their order inside Arabic text, on its side of the page. */
+bdi {
+  unicode-bidi: isolate;
+}
+
+[dir='rtl'] bdi {
+  text-align: end;
+}
+
+:focus-visible {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.1875rem;
+  box-shadow: 0 0 0 0.1875rem var(--focus-gap);
+}
+
+::selection {
+  background: var(--red);
+  color: var(--on-red);
+}
+
+/* Read aloud, not shown. */
+.unseen {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The line under the bar. The text panels of the home page stand above it, so bar and panel are one surface.
+   A bar that moves away with the page takes its own line along. */
+body::after {
+  content: '';
+  position: fixed;
+  z-index: 1;
+  inset-block-start: var(--header);
+  inset-inline: 0;
+  block-size: min(1px, var(--covered));
+  background: var(--band-rule);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }

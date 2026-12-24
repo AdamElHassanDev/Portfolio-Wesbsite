@@ -1,31 +1,31 @@
 service: solar
 title: Solar panels and batteries in Lebanon | ElHassan Services
-description: Panels, hybrid inverters and lithium batteries for homes and small businesses across Lebanon, planned for the hours when the power is out.
+description: Solar panels, hybrid inverters and lithium batteries for homes and small businesses across Lebanon, planned for the hours when the power is out.
 heading: Sun by day, battery by night
-intro: ElHassan Services plans and installs solar systems for homes and small businesses across Lebanon, with a battery sized for your nights.
+intro: ElHassan Services installs solar systems for homes and small businesses across Lebanon. We look at how much power you use and calculate the size you need.
 
 work:
   title: What we do
   items:
     - title: Complete systems
-      text: Panels, inverter, battery and breaker box, planned as one.
-    - title: A battery for existing panels
-      text: We check your inverter first, because not every one can charge a battery.
-    - title: Less from the generator
-      text: The system is set to use the sun first and the generator last.
-    - title: Power at busy moments
-      text: When the oven and the pump run together, the battery adds what is missing.
+      text: Panels, inverter, battery and breaker box, chosen to work together.
+    - title: New battery, same panels
+      text: We check your inverter first, because not every inverter can charge a lithium battery.
+    - title: A lower generator bill
+      text: We set the system to use the sun first and the generator last.
+    - title: When everything runs at once
+      text: If the water heater and the washing machine run together, the battery adds the missing power.
     - title: Equipment that suits you
-      text: Often Longi panels, Deye inverters and Dyness batteries, sometimes Growatt or Felicity. We are not tied to a brand.
+      text: We usually install Longi panels, Deye inverters and Dyness batteries, sometimes Growatt, Felicity or another brand.
 
 parts:
   title: How solar works
   text: From the roof to your sockets.
   items:
     - title: Panels
-      text: They turn daylight into power. On a steel frame, the roof below stays free.
+      text: They turn daylight into power. With a raised metal frame, you can still use the roof below.
     - title: Hybrid inverter
-      text: 'It turns the panels’ power into the kind your sockets use. It also picks the source: sun, battery, state power or generator.'
+      text: 'It turns power from the panels into the kind your sockets use. It also chooses the source: sun, battery, state electricity or generator.'
     - title: Lithium battery
       text: It keeps the day’s power for the night. A bigger one gives you more hours.
     - title: Breaker box
@@ -34,13 +34,13 @@ parts:
 questions:
   title: Questions
   items:
-    - question: What does a solar system cost?
-      answer: That depends on the number of panels and the size of the battery. Send us your last bills, and we work it out.
-    - question: What happens when the state power goes out?
+    - question: How much does a solar system cost?
+      answer: That depends on the number of panels and the size of the battery. Send us your last electricity and generator bills, and we will calculate the price.
+    - question: Can I cancel my generator subscription?
+      answer: Yes, if the system is big enough. A small subscription is still useful on cloudy winter days, when the panels give less.
+    - question: Can the battery run the air conditioner at night?
+      answer: Yes, with a large enough battery. An air conditioner uses more power than the fridge, the lights and the TV together.
+    - question: What happens when the power goes out?
       answer: The battery takes over by itself, in less than a second. Most devices do not notice.
-    - question: Can it run the air conditioner at night?
-      answer: Yes, if we plan the battery for it. An air conditioner uses more than the fridge, the lights and the television together.
-    - question: Do I still need the generator?
-      answer: On grey winter days it helps, because the panels give less. A smaller subscription is often enough.
     - question: What if a part fails?
-      answer: Every part has its factory warranty. A part that fails within it is replaced.
+      answer: Every part comes with a factory warranty. If it fails while the warranty lasts, it is replaced.

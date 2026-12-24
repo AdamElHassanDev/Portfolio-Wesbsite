@@ -28,12 +28,12 @@ A text that is missing in one language stops the build. There is no silent fallb
 ## Where things are
 
 ```
-public/           files that are copied as they are: headers, icons, robots.txt
+public/           files that are copied as they are: headers, icons, robots.txt, and boot.js, which runs first
 media/            films as HLS and DASH, made by tools/films.ts, not in git
 src/
   content/        facts about the business and the longer pages
   i18n/           every short text, one file per language, all of the same type
-  styles/         tokens.css (all colours and sizes) and base.css
+  styles/         tokens.css (all colours and sizes), base.css, fonts.css, and story.css for the home page
   layouts/        the frame around every page
   components/     one job each; styles stand in the component they belong to
   pages/[...lang] one file per page, built once for each language
@@ -42,7 +42,7 @@ src/
   world/          the 3D scene: shapes, letters, light and shaders; no page, no text
   assets/         fonts, photos, drawings, stills, baked light
 tools/            programs run by hand: light, stills, drawings, films, preview, size limits
-tests/            unit/ for functions, e2e/ for the built site
+tests/            unit/ for functions, built/ for the files of a build, e2e/ for the site in a browser
 ```
 
 `world/` and `story/` can be deleted without breaking a page: only `scripts/stage.ts` loads them, and the site then shows its still pictures.
@@ -52,7 +52,7 @@ tests/            unit/ for functions, e2e/ for the built site
 The page is ordinary HTML: a header, one `<section data-chapter>` for the opening and for each service, then contact and photos. It is complete without scripts and without 3D.
 
 - **Layers.** Each chapter holds a still picture and a text panel, both `position: sticky` in the same grid cell. The canvas lies fixed between them: above the stills, below the text. It fades in when the first 3D picture is ready, so nothing jumps.
-- **Two modes.** `<html data-mode="live">` has tall chapters that move the story. `data-mode="still"` has short chapters with one still each. `scripts/boot.ts` chooses before the first paint: still for reduced motion, data saver, slow lines, old graphics, and whenever anything fails.
+- **Two modes.** `<html data-mode="live">` has tall chapters that move the story. `data-mode="still"` has short chapters with one still each. `public/boot.js` chooses before the first paint: still for reduced motion, data saver, slow lines, old graphics, and whenever anything fails.
 - **The day.** `scripts/stage.ts` turns the scroll position into a chapter and its progress from 0 to 1. `story/` turns that into a `Frame`, and `world/` draws it.
 - **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen.
 - **Loading.** Text first, then a line drawing as a sketch of the picture, then the still, then the 3D scene, then the film of the next chapter. Each step is optional.
@@ -66,4 +66,34 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 
 ## Put it online
 
-See the section at the end of this file once the first upload is prepared.
+The site is a free project of Cloudflare Pages. It is uploaded from this computer, because the films are not in git.
+
+### The first time
+
+1. **Upload.** Run `pnpm deploy`. It fetches the upload tool of Cloudflare, which takes some minutes on a slow line. Then Cloudflare opens in the browser: log in and allow the access. The command checks and builds the site, makes the project `elhassanservices`, uploads everything and compares every address with this computer. At the end it prints an address that ends with `.pages.dev`. Open it on a phone and look around. Search engines are told to ignore this address.
+2. **Connect the domain.** Open [dash.cloudflare.com](https://dash.cloudflare.com), then Workers & Pages > elhassanservices > Custom domains > Set up a custom domain. Type `elhassanservices.com`, select Continue and confirm the new DNS record. Do the same with `www.elhassanservices.com`. Do not change anything else under DNS: the MX and TXT records there bring the email.
+3. **Set the switches.** Open the domain `elhassanservices.com` in the dashboard and go through this list:
+
+   | Where                       | What                                                                           |
+   | --------------------------- | ------------------------------------------------------------------------------ |
+   | SSL/TLS > Edge Certificates | Always Use HTTPS: on                                                           |
+   | Rules > Overview            | Create rule > Redirect Rule, template "Redirect from WWW to root", then Deploy |
+   | Security > Settings         | Email Address Obfuscation: off. Bot fight mode: off                            |
+   | Speed > Settings            | Speed Brain: off. Rocket Loader: off                                           |
+   | Caching > Configuration     | Browser Cache TTL: Respect Existing Headers                                    |
+
+   What is off here would put code of Cloudflare into our pages, set a cookie although the privacy page promises none, or make pages slower. For the same reason leave Web Analytics off.
+
+4. **Check.** Run `pnpm deploy --check`. It compares the site on the internet with this computer and says which switch is still wrong. A new domain may need some minutes before it answers.
+5. **Be found.** Go on with [LAUNCH.md](LAUNCH.md). It says how search engines and the map get to know the site.
+
+### After every change
+
+Run `pnpm check` and `pnpm e2e`, commit, then run `pnpm deploy`. Visitors get the new version within a minute.
+
+If a text has changed, run `node tools/announce.ts --send` after that, so search engines hear of it at once.
+
+### When something is wrong
+
+- **Back to the version before:** Workers & Pages > elhassanservices > Deployments, three dots beside an older version, Rollback to this deployment.
+- **The command does not work:** run `pnpm build`, open the project in the dashboard, select Create a new deployment and drag the folder `dist` into it. This works for up to 1,000 files, and `pnpm check` counts them.
