@@ -19,7 +19,9 @@ interface Entry {
   to: number;
   film?: Film;
   asked: boolean;
-  /** When it appeared, in milliseconds. 0 while it is not shown. */
+  /** While all movement is stopped, a film waits with its first picture and its own button. */
+  state: 'hidden' | 'waits' | 'plays';
+  /** When it appeared, in milliseconds. */
   since: number;
   /** Where it lies on the stage. Unknown while it scrolls with its chapter. */
   box: Box | null;
@@ -40,9 +42,8 @@ export class Films {
       const { name: film, from, to } = FILMS[name];
       const figure = document.querySelector<HTMLElement>(`[data-film="${film}"]`);
       if (!figure || !load) return [];
-      return [
-        { figure, ahead: chapter - 1, from: chapter + from, to: chapter + to, asked: false, since: 0, box: null },
-      ];
+      const times = { ahead: chapter - 1, from: chapter + from, to: chapter + to };
+      return [{ figure, ...times, asked: false, state: 'hidden', since: 0, box: null }];
     });
   }
 
@@ -58,16 +59,17 @@ export class Films {
     }
   }
 
-  /** Shows the film that belongs to a moment and hides every other one. */
+  /** Shows the film that belongs to a moment and hides every other one. `runs` tells whether things may move. */
   update(moment: number, runs: boolean) {
     for (const entry of this.entries) {
       const { figure, ahead, from, to, film } = entry;
       if (moment >= ahead && moment < to) void this.prepare(entry);
-      const isShown = runs && !!film && moment >= from && moment < to;
-      if (isShown === entry.since > 0) continue;
-      entry.since = isShown ? performance.now() : 0;
-      figure.toggleAttribute('data-shown', isShown);
-      if (isShown) film?.play();
+      const before = entry.state;
+      entry.state = !film || moment < from || moment >= to ? 'hidden' : runs ? 'plays' : 'waits';
+      if (entry.state === before) continue;
+      if (before === 'hidden') entry.since = performance.now();
+      figure.toggleAttribute('data-shown', entry.state !== 'hidden');
+      if (entry.state === 'plays') film?.play();
       else film?.stop();
     }
   }
@@ -75,7 +77,8 @@ export class Films {
   /** True while a film hides everything that could be seen of the drawing. */
   hide(seen: Box) {
     return this.entries.some(
-      ({ since, box }) => since > 0 && performance.now() - since > FADE && box && covers(box, seen),
+      ({ state, since, box }) =>
+        state !== 'hidden' && performance.now() - since > FADE && box !== null && covers(box, seen),
     );
   }
 

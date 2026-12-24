@@ -34,6 +34,7 @@ export class Loop {
   private frame = 0;
   private timer = 0;
   private last = 0;
+  /** The picture before was drawn, and this one follows it directly. */
   private wasQuick = false;
   private isLeaping = false;
 
@@ -58,13 +59,16 @@ export class Loop {
     this.scene.films.update(this.shown, false);
   }
 
+  /** Tells whether there was something to draw: a film can hide everything. */
   draw() {
     const { chapters, room, movement, films, picture } = this.scene;
     const { chapter } = split(this.shown, chapters.names.length);
     movement.write(chapters.names[chapter] === 'contact' ? BUSINESS.phoneShown : movement.typed);
     films.update(this.shown, movement.runs);
     const seen = room.seenAt(chapters.y);
-    if (!films.hide(seen)) picture.draw(this.shown, movement, seen);
+    if (films.hide(seen)) return false;
+    picture.draw(this.shown, movement, seen);
+    return true;
   }
 
   private next(now: number) {
@@ -81,10 +85,9 @@ export class Loop {
     }
     movement.advance(seconds);
 
+    if (this.wasQuick) picture.note(passed);
     const isQuick = movement.isQuick || (!this.isLeaping && this.shown !== chapters.moment);
-    if (isQuick && this.wasQuick) picture.note(passed);
-    this.wasQuick = isQuick;
-    this.draw();
+    this.wasQuick = this.draw() && isQuick;
     if (isQuick) this.wake();
     else if (movement.runs) this.timer = window.setTimeout(() => this.wake(), REST);
   }
