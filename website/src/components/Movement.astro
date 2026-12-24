@@ -38,7 +38,9 @@ const { actions } = messages(Astro.props.language);
     border-width: 0 0.25rem;
   }
 
+  /* The sign for "play" points to the right in every language. */
   [data-move='off']::before {
+    direction: ltr;
     border-color: transparent;
     border-width: 0.4375rem 0 0.4375rem 0.75rem;
     border-inline-start-color: currentColor;
