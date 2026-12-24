@@ -18,19 +18,20 @@ mat3x4 joint() { int x = (int(aNormal.w + .5) >> 3) * 3; return mat3x4(cell(x), 
 export const BODY: Shader = {
   attributes: ['aPosition', 'aNormal', 'aColour'],
   vertex: `${JOINT}
-in vec4 aColour; out vec3 vP, vN, vC, vOwn; out vec4 vLamps; flat out int vS;
+in vec4 aColour; out vec3 vP, vN, vC; out vec4 vLamps, vOwn; flat out int vS;
 void main() {
   mat3x4 m = joint(); vP = vec4(aPosition, 1.) * m; vN = vec4(aNormal.xyz, 0.) * m; vC = pow(aColour.rgb, vec3(2.2)); vS = int(aNormal.w + .5) & 7;
-  vLamps = cell(${JOINTS * 3}); vOwn = vec3(cell(${JOINTS * 3 + 1}).xy, aColour.a); gl_Position = uView * vec4(vP, 1.);
+  vLamps = cell(${JOINTS * 3}); vOwn = vec4(cell(${JOINTS * 3 + 1}).xyz, aColour.a); gl_Position = uView * vec4(vP, 1.);
 }`,
   fragment: `${COMMON}${LIGHTING}${SHADE}
-in vec3 vP, vN, vC, vOwn; in vec4 vLamps; flat in int vS; out vec4 o;
+in vec3 vP, vN, vC; in vec4 vLamps, vOwn; flat in int vS; out vec4 o;
 void main() {
+  if (vOwn.z < fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) || vS == 3 && !gl_FrontFacing) discard; // a lamp is only seen from its front
   vec3 v = normalize(uEye - vP), n = normalize(vN) * (gl_FrontFacing ? 1. : -1.), r = reflect(-v, n);
-  float up = n.y * .5 + .5, sky = vOwn.x, extra = vOwn.z, near = length(vLamps.xyz);
+  float up = n.y * .5 + .5, sky = vOwn.x, extra = vOwn.w, near = length(vLamps.xyz);
   // From above comes the sky, from below what the ground returns of sky and sun, and from the side the glow of the horizon.
   vec3 light = uAmbient * mix(.2, 1., up) + uGlow * (.16 + .34 * max(dot(n.xz, uSunSide), 0.)) + uSunColour * vec3(1., .93, .82) * max(uSunDir.y, 0.) * .13 * (1. - up);
-  light = light * shade() * sky + uLampColour * uLamps.w * (max(dot(n, vLamps.xyz), 0.) + .12 * near + .3 * (vLamps.w - near));
+  light = light * shade() * sky + uLampColour * (max(dot(n, vLamps.xyz), 0.) + .12 * near + .3 * (vLamps.w - near));
   float d = dot(n, uSunDir), sun = d > 0. ? d : vS == 0 ? -d * extra * .6 : 0.; // thin things let the light of their other side through
   if (sun > 0. && sunny()) sun *= lit(vP, d < 0. ? -n : n); else sun = 0.;
   vec3 c = vC * (light + uSunColour * sun);

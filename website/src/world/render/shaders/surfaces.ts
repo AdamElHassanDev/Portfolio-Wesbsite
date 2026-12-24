@@ -76,7 +76,7 @@ void main() {
   gl_Position = uView * vec4(p, 1.);
 }`,
   fragment: `${COMMON}${LIGHTING}${LINE}${SHADE}${CLOSE}
-in vec3 vP, vN, vC; in vec2 vL; flat in int vM; in float vE, vGust; out vec4 o; uniform float uBoard; uniform vec4 uTown;
+in vec3 vP, vN, vC; in vec2 vL; flat in int vM; in float vE, vGust; out vec4 o; uniform float uBoard; uniform vec4 uTown, uBeamAt[2]; uniform vec3 uBeamAim[2];
 ${GRAIN}
 
 void plaster(vec2 q, vec4 fine, vec4 wide, bool upright, inout vec3 base, inout vec3 n) {
@@ -148,6 +148,16 @@ void meadow(vec4 fine, vec4 wide, inout vec3 base, inout vec3 n) {
   n = normalize(n + (tuft.rgb - .5) * .75 + (g.rgb - .5) * .25);
 }
 
+/** What the lamps of cars throw on the road, and on the walls when they come around the corner. */
+vec3 beams(vec3 n) {
+  vec3 sum = vec3(0.);
+  for (int i = 0; i < 2; i++) if (uBeamAt[i].w > 0.) {
+    vec3 d = vP - uBeamAt[i].xyz; float r = length(d);
+    sum += vec3(1., .80, .54) * 26. * uBeamAt[i].w * smoothstep(.80, .985, dot(d, uBeamAim[i]) / r) * (.25 + .75 * max(-dot(n, d) / r, 0.)) / (r * r + 16.);
+  }
+  return sum;
+}
+
 void main() {
   vec3 face = normalize(vN), n = face, v = normalize(uEye - vP), a = abs(n), base = vC, relief = vec3(0.), c;
   bool upright = a.y < .7; vec2 q = !upright ? vP.xz : a.x > a.z ? vP.zy : vP.xy;
@@ -170,6 +180,7 @@ void main() {
   // What leans up sees more of the sky. A flat sun does not reach the far side of the smallest hill, so there relief counts less.
   vec3 light = gathered(vL) * shade() * (1. + .6 * relief.y); float d = max(dot(n, uSunDir), 0.); d = max(d + dot(relief, uSunDir) * d / (d + .25), 0.);
   if (d > 0. && sunny()) light += uSunColour * d * lit(vP, face);
+  if (uBeamAt[0].w > 0.) light += beams(face);
   c = base * light;
   if (vM == 11) { // a neighbour's window: dark glass, or somebody is home
     c = base * light * .3 + skyLight(reflect(-v, n)) * (.12 + .96 * fresnel(dot(n, v))); float k = vE / 255.;

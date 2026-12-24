@@ -37,6 +37,10 @@ export interface Body {
   sky?: number;
   /** How brightly its own lamps shine, 0 if nothing is said. */
   shine?: number;
+  /** The lamps around it if they are not those of the garden: x, y, z and power of one after the other. */
+  lamps?: number[];
+  /** Below 1 it dissolves, for whatever comes or goes in front of everybody. */
+  seen?: number;
 }
 
 /** What a piece is made of, as the shader knows it. */
@@ -142,18 +146,18 @@ export class Bodies {
     this.draw(this.depth, bodies, { uView });
   }
 
-  /** Draws those that are in the picture. `values` are its uniforms, `lamps` the places and powers of the lamps that are on. */
-  show(bodies: Body[], values: Record<string, Value>, lamps: ArrayLike<number>) {
-    this.draw(this.body, this.seen(bodies, values.uView as Matrix), values, lamps);
+  /** Draws those that are in the picture. `values` are its uniforms, `garden` the lamps there, as `Body.lamps`. */
+  show(bodies: Body[], values: Record<string, Value>, garden: ArrayLike<number>) {
+    this.draw(this.body, this.seen(bodies, values.uView as Matrix), values, garden);
   }
 
-  private draw(program: Program, bodies: Body[], values: Record<string, Value>, lamps?: ArrayLike<number>) {
+  private draw(program: Program, bodies: Body[], values: Record<string, Value>, garden?: ArrayLike<number>) {
     if (!bodies.length) return;
     const { gl, table } = this;
     const models = new Map<Model, Body[]>();
     for (const body of bodies) models.set(body.model, [...(models.get(body.model) ?? []), body]);
     const list = [...models.values()].flat();
-    list.forEach((body, row) => this.write(row * TABLE.width * 4, body, lamps));
+    list.forEach((body, row) => this.write(row * TABLE.width * 4, body, garden));
     gl.activeTexture(gl.TEXTURE0 + UNIT);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TABLE.width, list.length, gl.RGBA, gl.FLOAT, table);
     gl.useProgram(program.program);
@@ -169,12 +173,14 @@ export class Bodies {
   }
 
   /** One row of the table. */
-  private write(start: number, body: Body, lamps?: ArrayLike<number>) {
+  private write(start: number, body: Body, garden?: ArrayLike<number>) {
     const { table } = this;
     body.joints.forEach((m, joint) => {
       for (let row = 0; row < 3; row++)
         for (let column = 0; column < 4; column++) table[start + joint * 12 + row * 4 + column] = m[column * 4 + row];
     });
-    if (lamps) table.set([...lampsAt(placeOf(body), lamps), body.sky ?? 1, body.shine ?? 0], start + JOINTS * 12);
+    if (!garden) return;
+    const { sky = 1, shine = 0, seen = 1 } = body;
+    table.set([...lampsAt(placeOf(body), body.lamps ?? garden), sky, shine, seen], start + JOINTS * 12);
   }
 }

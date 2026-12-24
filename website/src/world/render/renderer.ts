@@ -183,7 +183,7 @@ export interface RendererOptions {
 
 export class Renderer {
   readonly gl: WebGL2RenderingContext;
-  private readonly parts: Parts;
+  readonly parts: Parts;
   /** The part of the canvas that can be seen: left, bottom, width and height in pixels. Nothing else is drawn. */
   window: [number, number, number, number] | null = null;
   /** Pixels of the canvas for one of the screen, along one side, and at least one. Stars and far lamps need it to keep their size. */
@@ -493,6 +493,8 @@ export class Renderer {
       uTown: [f.village[0], f.village[1], 0, 0],
       uBoard: f.board,
       ...this.signal(f),
+      uBeamAt: [...(f.beams ?? []).flatMap(({ at, power }) => [...at, power]), ...Array<number>(8).fill(0)].slice(0, 8),
+      uBeamAim: [...(f.beams ?? []).flatMap(({ aim }) => aim), ...Array<number>(6).fill(0)].slice(0, 6),
       uPixel: (2 * Math.tan((f.fov * RAD) / 2) * this.samples) / this.gl.drawingBufferHeight,
     };
   }
@@ -565,7 +567,8 @@ export class Renderer {
       use('dot', { uPlace: dot.matrix, uDotColour: dot.colour, uPaint: dot.paint, uHorizon: dot.horizon });
       this.triangles(meshes.dot);
     }
-    if (f.bodies) this.bodies?.show(f.bodies, common, f.lamps[3] > 0 ? parts.lamps : []);
+    const garden = parts.lamps.map((x, i) => (i % 4 < 3 ? x : x * f.lamps[3]));
+    if (f.bodies) this.bodies?.show(f.bodies, common, garden);
     gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     use('leaves', { uCalm: 3 });
     this.cards(meshes.leaves, Math.ceil(parts.leaves.count * this.leaves));
@@ -616,8 +619,9 @@ export class Renderer {
       this.quad();
     }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    for (const flare of f.flares) {
-      use('flare', { uAt: flare.at, uReach: flare.reach, uFlare: flare.colour, uHorizon: flare.horizon });
+    use('flare');
+    for (const flare of [...f.flares, ...(f.glints ?? [])]) {
+      this.use('flare', { uAt: flare.at, uReach: flare.reach, uFlare: flare.colour, uHorizon: flare.horizon });
       this.quad();
     }
     gl.bindVertexArray(null);
