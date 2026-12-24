@@ -98,6 +98,8 @@ export const late: Handover = (place, clock, since = 0) => {
     lamps: [0.36, 0.36, 0.3, 0.6],
     village: [0.55, 1],
     stars: 0.8,
+    // The land below has hardly any lamps. On a phone in daylight nothing else would be left of it.
+    exposure: 1.6,
     cable: LIVE,
     board: 1,
     block: asleep(place, clock),
