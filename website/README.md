@@ -21,9 +21,19 @@ A static site in English, Arabic and French, in a light and a dark theme. Built 
 | Pages about a service      | `src/content/services/<language>/<service>.yaml`                 |
 | Privacy page               | `src/content/pages/<language>/privacy.md`                        |
 | Colours, type, spacing     | `src/styles/tokens.css`                                          |
-| Photos of jobs             | `src/assets/jobs/`, with their names in `src/content/business.ts` |
+| Photos of our work         | `src/content/jobs.ts`, see below                                 |
 
 A text that is missing in one language stops the build. There is no silent fallback to English.
+
+### Add a photo of our work
+
+1. Put the photo into the folder `Solar` beside `website`, as it comes from the camera.
+2. Write its entry into `src/content/jobs.ts`, at the place it should have in the row: a name, its services and its file. `frame` leaves out what stands at the edge, and `upright` chooses the part that phones show. Both can be left away.
+3. Run `node tools/jobs.ts`. It makes the files for the site, without the place and the time that the camera wrote into the photo, and says which words are missing.
+4. Write these words under `jobs.items` in `src/i18n/en.ts`, `ar.ts` and `fr.ts`: a caption that says what to notice, and a description for people who do not see the photo.
+5. Run `pnpm check`. It stops when something is missing.
+
+To take a photo away, delete its entry and its words, then run `node tools/jobs.ts`.
 
 ## Where things are
 
@@ -41,7 +51,7 @@ src/
   story/          which picture belongs to which scroll position; pure functions, no page
   world/          the 3D scene: shapes, letters, light and shaders; no page, no text
   assets/         fonts, photos, drawings, stills, baked light
-tools/            programs run by hand: light, stills, drawings, films, preview, size limits
+tools/            programs run by hand: light, stills, drawings, photos, films, preview, size limits
 tests/            unit/ for functions, built/ for the files of a build, e2e/ for the site in a browser
 ```
 
