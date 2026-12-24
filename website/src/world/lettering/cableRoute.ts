@@ -80,7 +80,9 @@ const PLACES: Record<string, Placement> = {
   كهرباء: fromBoard(1, 0.8, 1.1),
 };
 
+/** Metres between two points of a line, and the most a bend may turn from one point to the next. */
 const STEP = 0.04;
+const TURN = 0.035;
 
 /** A line through the given corners, each rounded with its own radius: points with the direction of the line. */
 function rounded(corners: Corner[]): [x: number, y: number, dx: number, dy: number][] {
@@ -114,7 +116,7 @@ function rounded(corners: Corner[]): [x: number, y: number, dx: number, dy: numb
     const start = Math.atan2(from[1] - centre[1], from[0] - centre[0]);
     const side = Math.sign(u[1] * v[0] - u[0] * v[1]);
     const turn = side * (Math.PI - 2 * half);
-    const count = Math.max(4, Math.ceil((Math.abs(turn) * bend) / STEP));
+    const count = Math.ceil(Math.max((Math.abs(turn) * bend) / STEP, Math.abs(turn) / TURN));
     for (let j = 1; j <= count; j++) {
       const a = start + (turn * j) / count;
       const [c, s] = [Math.cos(a), Math.sin(a)];
@@ -127,6 +129,7 @@ function rounded(corners: Corner[]): [x: number, y: number, dx: number, dy: numb
 
 /** The ends of a stroke bend into the wall. A cable that lies on top of another one first comes down. */
 const DIVE = 2.2;
+const DIVE_STEPS = 24;
 /** How deep in the wall the cables run from one stroke to the next, and how much cable a metre of that takes. */
 const INSIDE = -0.13;
 const UNSEEN = 0.15;
@@ -182,12 +185,12 @@ function lay(stroke: Stroke, ends: [End, End], radius: number, size: number): Sa
 function intoWall(end: Sample, way: number, radius: number): Sample[] {
   const bend = DIVE * radius;
   const [dy, dz] = [end.across[0], -end.across[1]];
-  const turn = [1, 2, 3, 4, 5, 6].map((i): Sample => {
-    const a = (i / 6) * (TAU / 4);
+  const turn = Array.from({ length: DIVE_STEPS }, (_, i): Sample => {
+    const a = ((i + 1) / DIVE_STEPS) * (TAU / 4);
     const ahead = way * Math.sin(a) * bend;
     return { ...end, z: end.z + dz * ahead, y: end.y + dy * ahead, depth: end.depth - (1 - Math.cos(a)) * bend };
   });
-  return [...turn, { ...turn[5], depth: INSIDE, hidden: true }];
+  return [...turn, { ...turn[DIVE_STEPS - 1], depth: INSIDE, hidden: true }];
 }
 
 /** The parapet of the flat roof: its top, and how far its cap stands out from the wall. */
@@ -232,7 +235,16 @@ function lane(samples: Sample[], which: number): Lane {
   return { points, used };
 }
 
+const known = new Map<string, Route>();
+
+/** The way of the cables for one of the words. The story asks for it in every picture, so it is calculated only once. */
 export function route(text: string): Route {
+  let found = known.get(text);
+  if (!found) known.set(text, (found = plan(text)));
+  return found;
+}
+
+function plan(text: string): Route {
   const { z, y, size, strokes: placed, ends } = PLACES[text];
   const word = letter(text);
   const at = ([a, b]: Flat): Flat => [z + a * size, y + b * size];

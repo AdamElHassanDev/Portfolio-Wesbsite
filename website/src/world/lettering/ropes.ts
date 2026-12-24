@@ -87,21 +87,22 @@ export class Ropes {
     for (let i = way > 0 ? from : to - 1; i >= from && i < to; i += way) {
       const j = i + 1;
       const w = free[i] + free[j];
-      if (!w) continue;
-      const dx = x[j] - x[i];
-      const dy = y[j] - y[i];
-      const dz = z[j] - z[i];
-      const long = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-9;
-      const pull = (long - step) / long / w;
-      x[i] += dx * pull * free[i];
-      y[i] += dy * pull * free[i];
-      z[i] += dz * pull * free[i];
-      x[j] -= dx * pull * free[j];
-      y[j] -= dy * pull * free[j];
-      z[j] -= dz * pull * free[j];
-      if (i === from) continue;
-
+      if (w) {
+        const dx = x[j] - x[i];
+        const dy = y[j] - y[i];
+        const dz = z[j] - z[i];
+        const long = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-9;
+        const pull = (long - step) / long / w;
+        x[i] += dx * pull * free[i];
+        y[i] += dy * pull * free[i];
+        z[i] += dz * pull * free[i];
+        x[j] -= dx * pull * free[j];
+        y[j] -= dy * pull * free[j];
+        z[j] -= dz * pull * free[j];
+      }
       const h = i - 1;
+      if (i === from || !(w + free[h])) continue;
+
       const ex = x[j] - x[h];
       const ey = y[j] - y[h];
       const ez = z[j] - z[h];

@@ -79,7 +79,7 @@ export function calculate(cables: Loose[], wall: Wall, radius: number, seed: num
   for (let s = 0; s < REST * RATE; s++) {
     for (const { cable, start, last } of chains) {
       ropes.fall(start, start + last, 5);
-      for (const way of [1, -1]) ropes.hold(start, start + last, cable.step, way);
+      for (const way of [1, -1]) ropes.hold(start, start + last + 1, cable.step, way);
     }
     if (s % 2 === 0) ropes.stack();
     ropes.land(0, count - 1);
@@ -129,7 +129,8 @@ function work(ropes: Ropes, chains: Chain[], share: number, stack: boolean) {
     const to = start + (pins[0]?.node ?? last);
     awake.fill(1, Math.max(start, from - 12), to);
     ropes.fall(from, to, 1.4);
-    for (const way of [1, -1]) ropes.hold(from - 1, to, step, way);
+    // One more than can move, so that the cable leaves the nail or the board in the direction in which it is held there.
+    for (const way of [1, -1]) ropes.hold(from - 1, to + 1, step, way);
     for (const way of [1, -1, 1, -1]) ropes.hold(from - 1, Math.min(from + BUSY, to), step, way);
     for (let i = chain.hand + 1; i <= last && i < front + AHEAD / step; i++) {
       const n = start + i;
