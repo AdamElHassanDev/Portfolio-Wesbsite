@@ -35,7 +35,7 @@ export function grass(scene: Scene, trees: { x: number; z: number }[]) {
       const grow = norm([r.between(-0.25, 0.25), 1, r.between(-0.25, 0.25)]);
       leaf(
         scene,
-        { sprite: SPRITE.grass, wide: half * 1.25, tall: half, sway: 0.2 },
+        { sprite: SPRITE.grass, wide: half * 1.25, tall: half, sway: 0.2, bend: half * 0.9 },
         {
           at: [x, ground(x, z) + half * 0.92, z] satisfies Vec,
           grow,

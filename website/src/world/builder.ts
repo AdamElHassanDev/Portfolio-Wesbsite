@@ -174,6 +174,15 @@ export class Builder {
     return this.charts.length - 1;
   }
 
+  /** Gives every corner that `draw` adds its extra number, by its place. */
+  mark(draw: () => void, extra: (x: number, y: number, z: number) => number) {
+    const first = this.corners;
+    draw();
+    const { position, colour } = this;
+    for (let i = first; i < this.corners; i++)
+      colour[i * 4 + 3] = extra(position[i * 3], position[i * 3 + 1], position[i * 3 + 2]);
+  }
+
   private widen() {
     this.position = doubled(this.position);
     this.normal = doubled(this.normal);

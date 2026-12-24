@@ -493,7 +493,6 @@ export class Renderer {
       uTown: [f.village[0], f.village[1], 0, 0],
       uBoard: f.board,
       ...this.signal(f),
-      uWind: 1,
       uPixel: (2 * Math.tan((f.fov * RAD) / 2) * this.samples) / this.gl.drawingBufferHeight,
     };
   }

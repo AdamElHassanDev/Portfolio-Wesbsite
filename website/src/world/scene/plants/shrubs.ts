@@ -3,7 +3,9 @@ import { TAU, add, noise2, norm, random, type Random, type Vec } from '../../mat
 import { ground } from '../terrain.ts';
 import { BARK, MATERIAL } from '../materials.ts';
 import { SPRITE, type Scene } from '../scene.ts';
+import { bending } from '../wind.ts';
 import { across, between, clump, leaf, tint, tones, type Tones } from './foliage.ts';
+import type { Tree } from './pine.ts';
 
 export const GREENS = {
   laurel: tones('#2f3c26', '#74824f'),
@@ -40,7 +42,9 @@ export function shrub(scene: Scene, r: Random, s: Shrub) {
 }
 
 /** Orange and lemon trees: a short stem, a dense round crown of shining leaves, and fruit. */
-export function citrus(scene: Scene, [x, z, tall]: number[], fruit: string, seed: number) {
+export const citrus = bending(growCitrus, 0.05, 1.2);
+
+function growCitrus(scene: Scene, { x, z, tall, fruit, seed }: Tree & { fruit: string }) {
   const b = scene.solid;
   const r = random(seed);
   const base = ground(x, z);

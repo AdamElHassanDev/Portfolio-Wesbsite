@@ -3,6 +3,7 @@ import { IRON, MATERIAL } from './materials.ts';
 import { EAST, NOTCH, SOUTH, TERRACE, UPPER_SOUTH, WEST } from './plan.ts';
 import { GROUP, type Scene } from './scene.ts';
 import { hanging } from './street.ts';
+import { swinging } from './wind.ts';
 
 /**
  * Bulbs on strings around three sides of the terrace, from hook to hook and out to a post in each corner.
@@ -20,8 +21,18 @@ export function strings(scene: Scene) {
   }
   run(scene, eave, 0.17, 3);
   run(scene, wall, 0.2, 4);
-  run(scene, [eave[0], west], 0.45, 9);
-  run(scene, [wall[2], east], 0.5, 10);
+  free(scene, eave[0], west, 0.45, 9);
+  free(scene, wall[2], east, 0.5, 10);
+}
+
+/** A string that hangs in the open, where the wind can swing it. */
+function free(scene: Scene, from: Vec, to: Vec, sag: number, bulbs: number) {
+  const line = (z: number) => mix(from[1], to[1], (z - from[2]) / (to[2] - from[2]));
+  swinging(
+    scene,
+    (_, y, z) => line(z) - y,
+    () => run(scene, [from, to], sag, bulbs),
+  );
 }
 
 function post(scene: Scene, top: Vec) {

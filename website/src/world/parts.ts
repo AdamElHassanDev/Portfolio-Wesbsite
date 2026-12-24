@@ -9,6 +9,7 @@ import { RAD, add, cross, mul, norm, random } from './math.ts';
 import { haloPicture, leafPicture, noisePicture, wordPicture, type Box, type Picture } from './render/pictures.ts';
 import { createScene } from './scene/index.ts';
 import { GROUP, SPRITE, type Card, type Glow, type Quad, type Scene } from './scene/scene.ts';
+import { packed } from './scene/wind.ts';
 import { createSky, type Sky } from './sky.ts';
 
 export type { Language };
@@ -153,11 +154,8 @@ function cards(scene: Scene): CardArrays {
     out.centre.set([...c.at, c.sway], i * 4);
     out.right.set(c.right, i * 3);
     out.up.set(c.up, i * 3);
-    out.normal.set(
-      c.normal.map((x) => x * 127),
-      i * 4,
-    );
-    out.colour.set([...c.colour, c.sprite], i * 4);
+    out.normal.set([c.normal[0] * 127, c.normal[1] * 127, c.normal[2] * 127, packed(c.bend ?? 0, 127)], i * 4);
+    out.colour.set([...c.colour, c.sprite + 8 * (c.rhythm ?? 0)], i * 4);
     out.light.set(scene.solid.lightPosition(c.chart, 0, 0), i * 2);
   });
   return out;
@@ -169,7 +167,7 @@ function glows(lamps: Glow[]) {
   const style: number[] = [];
   for (const g of lamps) {
     at.push(...g.at, g.size);
-    style.push(g.group, g.seed);
+    style.push(g.group, Math.sqrt(g.bend));
   }
   const r = random(77);
   for (let village = 0; village < 24; village++) {

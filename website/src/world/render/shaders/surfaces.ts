@@ -1,5 +1,6 @@
 import type { Shader } from '../gl.ts';
 import { COMMON, LIGHTING } from './common.ts';
+import { BENDING, WIND } from './wind.ts';
 
 /** Share of a pixel that a line covers. x: distance to its middle, r: half its width, w: width of a pixel. Far lines turn into an even tone and never flicker. */
 const LINE = `
@@ -56,6 +57,9 @@ void refine(vec2 q, vec3 a, bool upright, inout vec3 base, inout vec3 relief) {
   relief = !upright ? vec3(g.y, 0., g.z) : a.x > a.z ? vec3(0., g.z, g.y) : vec3(g.yz, 0.);
 }`;
 
+/** One bit for every material that gives way to the wind. */
+const BENDS = Object.values(BENDING).reduce((bits, material) => bits | (1 << material), 0);
+
 /**
  * Everything solid. The number in vM is a material from scene/materials.ts; vE is its extra number.
  * Every pattern is measured in metres and has the same brightness on average as the paint it stands on.
@@ -63,10 +67,16 @@ void refine(vec2 q, vec3 a, bool upright, inout vec3 base, inout vec3 relief) {
 export const SOLID: Shader = {
   attributes: ['aPosition', 'aNormal', 'aColour', 'aLight'],
   vertex: `
-in vec3 aPosition; in vec4 aNormal, aColour; in vec2 aLight; uniform mat4 uView; out vec3 vP, vN, vC; out vec2 vL; flat out int vM; out float vE;
-void main() { vP = aPosition; vN = aNormal.xyz / 127.; vM = int(aNormal.w + .5); vC = pow(aColour.rgb, vec3(2.2)); vE = aColour.a * 255.; vL = aLight; gl_Position = uView * vec4(aPosition, 1.); }`,
+in vec3 aPosition; in vec4 aNormal, aColour; in vec2 aLight; uniform mat4 uView; uniform float uTime; out vec3 vP, vN, vC; out vec2 vL; flat out int vM; out float vE, vGust;
+${WIND}
+void main() {
+  vP = aPosition; vN = aNormal.xyz / 127.; vM = int(aNormal.w + .5); vC = pow(aColour.rgb, vec3(2.2)); vE = aColour.a * 255.; vL = aLight; vGust = 0.;
+  int bends = (${BENDS} >> vM & 1) * (int(vE + .5) >> 3); vec3 p = vP; if (vM == 7 || bends > 0) vGust = gust(p.xz);
+  if (bends > 0) p += blown(p.xz, vGust, float(bends) / 31., float(int(vE + .5) & 7)); // wood, fruit and strings give way to the wind
+  gl_Position = uView * vec4(p, 1.);
+}`,
   fragment: `${COMMON}${LIGHTING}${LINE}${SHADE}${CLOSE}
-in vec3 vP, vN, vC; in vec2 vL; flat in int vM; in float vE; out vec4 o; uniform float uBoard; uniform vec4 uTown;
+in vec3 vP, vN, vC; in vec2 vL; flat in int vM; in float vE, vGust; out vec4 o; uniform float uBoard; uniform vec4 uTown;
 ${GRAIN}
 
 void plaster(vec2 q, vec4 fine, vec4 wide, bool upright, inout vec3 base, inout vec3 n) {
@@ -134,7 +144,7 @@ void meadow(vec4 fine, vec4 wide, inout vec3 base, inout vec3 n) {
   vec4 g = texture(uNoise, p * .31), tuft = mix(vec4(.5), mix(fine, texture(uNoise, p * 1.7 + g.xy * .12), .5), soft), blade = mix(vec4(.5), texture(uNoise, vP.xz * 5.3), close(p) * soft);
   float grown = smoothstep(.30, .62, g.g * .5 + wide.b * .5);
   base *= (.42 + .27 * g.r + .17 * wide.g + .60 * tuft.g + .29 * blade.r) * mix(vec3(1.08, 1.01, .93), vec3(.96, 1., 1.), grown);
-  base *= mix(vec3(1.), vec3(.89, .96, .84), daylight()); // the green is only seen by day
+  base *= mix(vec3(1.), vec3(.89, .96, .84), daylight()) * (1. + (.26 * vGust - .08) * grown); // the green is only seen by day; a gust lays the blades down, and they shine
   n = normalize(n + (tuft.rgb - .5) * .75 + (g.rgb - .5) * .25);
 }
 
@@ -153,7 +163,7 @@ void main() {
   else if (vM == 13) base *= .8 + .3 * mix(.5, fine.r, 1. - .6 * uFine[2]) + .1 * wide.g; // asphalt, whose stones take over from the noise
   if (isFine()) refine(q, a, upright, base, relief);
   if (vM == 10 || vM == 14) { // lamps
-    int g = int(vE + .5); float on = g == 0 ? uLamps.x : g == 1 ? uLamps.y : g == 2 ? uLamps.z : uLamps.w;
+    int g = int(vE + .5) & 7; float on = g == 0 ? uLamps.x : g == 1 ? uLamps.y : g == 2 ? uLamps.z : uLamps.w;
     o = finish(base * (uAmbient * .5 + uSunColour * .2 * daylight() + uLampColour * on * (vM == 14 ? 3.2 : 1.9)), 1.); return;
   }
   if (vM == 15) { o = finish(base * uAmbient * .4 + base * uBoard * vec3(2.6, 2.2, 2.2), 1.); return; } // signal lamps in the board

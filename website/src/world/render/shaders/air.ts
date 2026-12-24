@@ -1,5 +1,6 @@
 import type { Shader } from '../gl.ts';
 import { COMMON } from './common.ts';
+import { WIND } from './wind.ts';
 
 /** Sky, clouds, stars, the sea and the hills in between. */
 export const SKYDOME: Shader = {
@@ -92,15 +93,16 @@ void main() {
 }`,
 };
 
-/** The glow around lamps, and the far lights of the villages (group 5), which stay at least one pixel large. */
+/** The glow around lamps, which goes with them in the wind, and the far lights of the villages (group 5), which stay at least one pixel large. */
 export const GLOW: Shader = {
   attributes: ['aCorner', 'aAt', 'aStyle'],
   vertex: `
 in vec2 aCorner; in vec4 aAt; in vec2 aStyle; uniform mat4 uView; uniform vec3 uRight, uUp, uEye; uniform vec4 uLamps, uTown; uniform vec2 uSunSide; uniform float uTime, uPixel; out vec2 vU; out float vI;
+${WIND}
 void main() {
   int g = int(aStyle.x + .5); float on = g == 0 ? uLamps.x : g == 1 ? uLamps.y : g == 2 ? uLamps.z : g == 3 ? uLamps.w : 0., size = aAt.w; vec3 far = aAt.xyz; vU = aCorner; vI = on * .16;
   if (g == 5) { size *= uPixel * (uView * vec4(aAt.xyz, 1.)).w; far.y -= length(far.xz) * .045; vI = step(aStyle.y, uTown.x) * step(uTown.z, acos(clamp(dot(normalize(far.xz), uSunSide), -1., 1.))) * uTown.y * (.75 + .25 * sin(uTime * (1. + 3. * aStyle.y) + aStyle.y * 80.)) * (.35 + .9 * fract(aStyle.y * 17.)); }
-  vec3 at = g == 5 ? far : aAt.xyz + normalize(uEye - aAt.xyz) * .2; // a little in front of its lamp, never through a roof
+  vec3 at = g == 5 ? far : aAt.xyz + blown(aAt.xz, gust(aAt.xz), aStyle.y, 3.) + normalize(uEye - aAt.xyz) * .2; // a little in front of its lamp, never through a roof
   gl_Position = uView * vec4(at + (uRight * aCorner.x + uUp * aCorner.y) * size, 1.);
 }`,
   fragment: `${COMMON}
