@@ -1,6 +1,6 @@
 // The home page moves only where it can and may. Everywhere else it shows still pictures and loads nothing for 3D.
 import type { Page } from '@playwright/test';
-import { HOOKS, LAPTOP, MODE, PHONE, READY } from './contract.ts';
+import { HOOKS, LAPTOP, MODE, PHONE, PLAY, READY } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { SCENE, isFilm, isScene } from './site.ts';
 import { openLiving } from './visit.ts';
@@ -134,10 +134,11 @@ for (const size of [PHONE, LAPTOP])
     });
 
     test('its button stops everything that moves by itself', async ({ page }) => {
-      await openLiving(page, '/');
+      await openLiving(page, '/', { plays: true });
       const button = page.locator(HOOKS.move);
+      await expect(page.locator('html')).toHaveAttribute(PLAY, 'playing');
       await button.click();
-      await expect(button).toHaveAttribute('data-move', 'off');
+      await expect(page.locator('html')).toHaveAttribute(PLAY, 'paused');
       await page.waitForTimeout(1000);
       expect(await movements(page)).toEqual([]);
       const photo = () => page.locator(HOOKS.canvas).screenshot();
@@ -145,7 +146,7 @@ for (const size of [PHONE, LAPTOP])
       await page.waitForTimeout(500);
       expect(before.equals(await photo()), 'the picture stands still').toBe(true);
       await button.click();
-      await expect(button).toHaveAttribute('data-move', 'on');
+      await expect(page.locator('html')).toHaveAttribute(PLAY, 'playing');
     });
 
     test('after an accident of the graphics card it is opened once more, after a second one the stills stay', async ({

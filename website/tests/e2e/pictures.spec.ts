@@ -1,5 +1,5 @@
 // Words that stand on a picture must stand out from it, on the still pictures and on the living scene, day and night.
-import { HOOKS, LAPTOP, PHONE } from './contract.ts';
+import { LAPTOP, PHONE } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { readPictures } from './photos.ts';
 import { HOMES, PAGES, SCENE } from './site.ts';
@@ -24,7 +24,6 @@ for (const size of [PHONE, LAPTOP])
       for (const home of HOMES)
         test(home.path, { tag: isQuickScene(size, home) ? [] : ['@full'] }, async ({ page }) => {
           await openLiving(page, home.path);
-          await page.locator(HOOKS.move).click();
           // The scene looks the same in both themes.
           const { faults, seen } = await readPictures(page, ['light']);
           expect(faults).toEqual([]);

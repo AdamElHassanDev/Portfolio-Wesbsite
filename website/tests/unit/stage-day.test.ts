@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { follow, heightOf, isJump, momentAt, split, travel } from '../../src/scripts/stage/day.ts';
+import { follow, heightOf, isJump, momentAt, shareOf, split } from '../../src/scripts/stage/day.ts';
 
 /** Three chapters of different length, and the end. */
 const TOPS = [64, 1064, 4064, 5064];
@@ -67,14 +67,10 @@ test('only more than a chapter is a jump', () => {
   assert.equal(isJump(4, 0), true);
 });
 
-test('a journey starts and ends exactly', () => {
-  assert.equal(travel(1.4, 2.5, 0), 1.4);
-  assert.equal(travel(1.4, 2.5, 1), 2.5);
-  assert.equal(travel(1.4, 2.5, 7), 2.5);
-  let before = 1.4;
-  for (let k = 0.05; k <= 1; k += 0.05) {
-    const now = travel(1.4, 2.5, k);
-    assert.ok(now >= before);
-    before = now;
-  }
+test('the dot stands on a stop at its moment, and between two of them on its way', () => {
+  const stops = [0, 1.44, 2.5, 4];
+  stops.forEach((stop, i) => assert.ok(Math.abs(shareOf(stop, stops) - i / 3) < 1e-12));
+  assert.ok(Math.abs(shareOf(1.97, stops) - 0.5) < 1e-12);
+  assert.equal(shareOf(-1, stops), 0);
+  assert.equal(shareOf(9, stops), 1);
 });
