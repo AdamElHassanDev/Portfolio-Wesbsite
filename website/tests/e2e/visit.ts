@@ -1,10 +1,11 @@
 // Goes down a page as a visitor does, and collects everything that is wrong with it on the way.
 import { expect, type JSHandle, type Page } from '@playwright/test';
-import { HOOKS, READY, WHATSAPP } from './contract.ts';
+import { HOOKS, PHONE, READY, WHATSAPP } from './contract.ts';
 import { startColours } from './page/colours.ts';
 import { openEyes } from './page/eyes.ts';
 import { startPressing } from './page/pressing.ts';
 import { startReading } from './page/reading.ts';
+import type { Address } from './site.ts';
 
 interface Options {
   /** With scripts switched off, a page can only be asked, not waited for. */
@@ -24,6 +25,9 @@ export async function openLiving(page: Page, path: string) {
   await page.goto(path);
   await expect(page.locator('html')).toHaveAttribute(READY, /.*/, { timeout: 30_000 });
 }
+
+/** The living scene takes its time and is the same in every language: one language on each screen is enough for quick tests. */
+export const isQuickScene = (size: object, { language }: Address) => language === (size === PHONE ? 'ar' : 'fr');
 
 /** Waits until the page has drawn itself again. */
 export const settle = (page: Page) =>

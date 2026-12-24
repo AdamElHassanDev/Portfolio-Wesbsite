@@ -3,7 +3,7 @@ import { HOOKS, LAPTOP, PHONE } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { readPictures } from './photos.ts';
 import { HOMES, PAGES, SCENE } from './site.ts';
-import { openLiving } from './visit.ts';
+import { isQuickScene, openLiving } from './visit.ts';
 
 for (const size of [PHONE, LAPTOP])
   test.describe(`${size.width} x ${size.height}`, () => {
@@ -21,11 +21,11 @@ for (const size of [PHONE, LAPTOP])
     test.describe('on the living scene', () => {
       test.use({ living: true });
       test.skip(!SCENE.length, 'this build has no 3D scene');
-      for (const { path } of HOMES)
-        test(path, async ({ page }) => {
-          // The scene looks the same in both themes.
-          await openLiving(page, path);
+      for (const home of HOMES)
+        test(home.path, { tag: isQuickScene(size, home) ? [] : ['@full'] }, async ({ page }) => {
+          await openLiving(page, home.path);
           await page.locator(HOOKS.move).click();
+          // The scene looks the same in both themes.
           const { faults, seen } = await readPictures(page, ['light']);
           expect(faults).toEqual([]);
           expect(seen, 'the opening words stand on the scene').toBeGreaterThan(0);
