@@ -1,6 +1,7 @@
 ---
 import Chapter from '../../components/Chapter.astro';
 import Contact from '../../components/Contact.astro';
+import Jobs from '../../components/Jobs.astro';
 import Movement from '../../components/Movement.astro';
 import Naming from '../../components/Naming.astro';
 import Opening from '../../components/Opening.astro';
@@ -33,5 +34,9 @@ const { meta } = messages(language);
       <Naming slot="panel" {language} />
     </Chapter>
     <Contact {language} />
+    <Jobs {language} />
   </main>
+  <script>
+    import '../../scripts/stage.ts';
+  </script>
 </Page>
