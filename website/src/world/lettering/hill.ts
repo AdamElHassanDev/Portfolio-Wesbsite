@@ -26,6 +26,8 @@ const HOMES: [along: number, z: number, angle: number, wide: number, floors: num
   [0.37, 15, 0.2, 6.2, 2, false],
   [0.56, 19, -0.15, 6.6, 2, true],
   [0.74, 13, 0.1, 6, 1, true],
+  [0.94, 17, 0.3, 6.4, 2, true],
+  [1.24, 21, 0.2, 6.6, 2, true],
 ];
 
 /** Place in shares of the sign and metres, and size in metres. */
