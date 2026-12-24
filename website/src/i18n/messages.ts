@@ -1,0 +1,57 @@
+import type { Job, Service } from '../content/business.ts';
+
+export type Theme = 'system' | 'light' | 'dark';
+
+export interface ServiceMessages {
+  /** Short name, as in the navigation. */
+  name: string;
+  /** What we do, in one sentence the owner approved. */
+  sentence: string;
+  /** Everyday situations that end the line "Write to us if …". No technical words. */
+  needs: [string, string, string];
+  /** The button that opens WhatsApp, and the message it starts with. */
+  ask: string;
+  message: string;
+  /** The link to the page about this service. */
+  more: string;
+  /** Describes the picture of the chapter to somebody who cannot see it. */
+  picture: string;
+}
+
+/**
+ * Everything written on the home page and around every page. Each language fills in all of it:
+ * a missing or an extra line stops the build. Longer pages live in src/content.
+ */
+export interface Messages {
+  meta: { title: string; description: string };
+  skip: string;
+  header: { home: string; services: string; theme: string; themes: Record<Theme, string>; language: string };
+  actions: {
+    whatsapp: string;
+    call: string;
+    email: string;
+    /** Goes to the next chapter. */
+    next: (name: string) => string;
+    /** Stops and starts everything that moves by itself. */
+    stop: string;
+    move: string;
+  };
+  /** The first message on WhatsApp when no service was chosen. */
+  message: string;
+  open: { title: string; text: string; scroll: string; swipe: string; picture: string };
+  /** Comes before the three needs of a service. */
+  needs: string;
+  services: Record<Service, ServiceMessages>;
+  films: {
+    play: string;
+    pause: string;
+    failed: string;
+    roof: { label: string; caption: string };
+    cupboard: { label: string; caption: string };
+  };
+  naming: { label: string; hint: string; clear: string };
+  contact: { title: string; text: string[]; photo: string; phone: string; email: string };
+  jobs: { title: string; text: string; items: Record<Job, { caption: string; alt: string }> };
+  footer: { note: string; privacy: string; rights: (year: number) => string };
+  missing: { title: string; text: string; home: string };
+}

@@ -1,0 +1,27 @@
+---
+import { direction, type Language } from '../i18n/index.ts';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props {
+  language: Language;
+  /** The address of this page without its language, for example 'solar'. Empty for the home page. */
+  page?: string;
+  title: string;
+  description: string;
+}
+const { language, title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang={language} dir={direction(language)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

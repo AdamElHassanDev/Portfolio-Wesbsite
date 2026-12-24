@@ -1,0 +1,18 @@
+---
+import Page from '../../layouts/Page.astro';
+import { languagePaths, messages, type Language } from '../../i18n/index.ts';
+
+export const getStaticPaths = languagePaths;
+
+interface Props {
+  language: Language;
+}
+const { language } = Astro.props;
+const text = messages(language);
+---
+
+<Page {language} title={text.meta.title} description={text.meta.description}>
+  <main>
+    <h1>{text.open.title}</h1>
+  </main>
+</Page>

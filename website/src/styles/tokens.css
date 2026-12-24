@@ -1,0 +1,104 @@
+/* The only place for colours, type sizes and spacing. Components use these names and nothing else. */
+
+:root {
+  color-scheme: light dark;
+
+  --red: #8e3b22;
+  --on-red: #fff;
+  --night: #17191a;
+
+  /* Page and text panels. */
+  --paper: #fff;
+  --ink: #15120f;
+  --soft: #5b6064;
+  --idle: #8b9296;
+  --line: #8b9296;
+  --dot: #8e3b22;
+
+  /* The bar at the top. */
+  --band: #fff;
+  --band-ink: #15120f;
+  --band-soft: #5b6064;
+  --band-idle: #8b9296;
+  --band-dot: #8e3b22;
+  --band-rule: #15120f;
+
+  /* On top of the pictures, which look the same in both themes. */
+  --on-picture: #fff;
+  --focus: #15120f;
+  --focus-gap: #fff;
+
+  /* Type grows with the screen: the first size is for 320 px, the last for 1440 px. */
+  --text-small: clamp(0.9375rem, 0.92rem + 0.09vw, 1rem);
+  --text: clamp(1.0625rem, 1.03rem + 0.17vw, 1.1875rem);
+  --text-large: clamp(1.1875rem, 1.13rem + 0.27vw, 1.375rem);
+  --title-small: clamp(1.375rem, 1.27rem + 0.54vw, 1.75rem);
+  --title: clamp(1.875rem, 1.62rem + 1.25vw, 2.75rem);
+  --title-large: clamp(2.375rem, 1.77rem + 3.04vw, 4.5rem);
+  --leading: 1.5;
+  --leading-tight: 1.12;
+
+  --space-1: 0.5rem;
+  --space-2: 0.75rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: clamp(1.75rem, 1.6rem + 0.8vw, 2.5rem);
+  --space-6: clamp(2.5rem, 2.1rem + 1.8vw, 4rem);
+  --space-7: clamp(4rem, 3.2rem + 3.6vw, 7rem);
+  --edge: clamp(1.25rem, 0.8rem + 2vw, 3rem);
+
+  --touch: 2.75rem;
+}
+
+:root[lang='ar'] {
+  --leading: 1.75;
+  --leading-tight: 1.35;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #17191a;
+    --ink: #eef0f1;
+    --soft: #a9afb2;
+    --idle: #747b7f;
+    --line: #747b7f;
+    --dot: #d6a18e;
+    --band: #8e3b22;
+    --band-ink: #fff;
+    --band-soft: #f3dcd3;
+    --band-idle: #d6a18e;
+    --band-dot: #fff;
+    --band-rule: #8e3b22;
+    --focus: #fff;
+    --focus-gap: #15120f;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #17191a;
+  --ink: #eef0f1;
+  --soft: #a9afb2;
+  --idle: #747b7f;
+  --line: #747b7f;
+  --dot: #d6a18e;
+  --band: #8e3b22;
+  --band-ink: #fff;
+  --band-soft: #f3dcd3;
+  --band-idle: #d6a18e;
+  --band-dot: #fff;
+  --band-rule: #8e3b22;
+  --focus: #fff;
+  --focus-gap: #15120f;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* One rem grows on large screens, so a 4K monitor shows the same design and not a small page in the middle. */
+@media (min-width: 1440px) {
+  html {
+    font-size: clamp(100%, 1.111vw, 250%);
+  }
+}
