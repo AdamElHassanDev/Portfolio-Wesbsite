@@ -1,6 +1,6 @@
-// The day as a tape: it plays, it runs ahead or back while somebody holds it, it takes every push of a wheel along, it
-// rests, and it winds to a moment. There is no page and no clock in here: time comes in steps, and the answer is a
-// moment of the day. Whatever happens only changes the speed, so one movement always flows into the next.
+// The day as a tape: it plays, it runs ahead or back while somebody holds it, it takes every push of a wheel along, and
+// it winds to a moment. There is no page and no clock in here: time comes in steps, and the answer is a moment of the
+// day. Whatever happens only changes the speed, so one movement always flows into the next, and nothing stops by itself.
 import { LENGTH, momentAfter, secondOf } from '../../story/pace.ts';
 import { clamp } from '../../world/math.ts';
 
@@ -8,10 +8,6 @@ import { clamp } from '../../world/math.ts';
 export const RUN = 3;
 /** The swing of a hand is never quicker than this. */
 const FASTEST = 5;
-/** So long a picture stands still that somebody has asked for. */
-export const REST = 6;
-/** And so long after somebody has turned the day back: they want to see something once more. */
-const AGAIN = 2.5;
 /** How eagerly the tape follows a wish: 4 takes about a second and a half, 12 less than half a second. */
 const [GENTLE, QUICK, AT_ONCE] = [4, 8, 12];
 /** Seconds in which most of the push of a wheel runs off. */
@@ -36,8 +32,8 @@ const PULL: Way = { fastest: 30, eager: 36, landing: 6 };
 interface Goal {
   second: number;
   way: Way;
-  /** Seconds it rests there. */
-  rests: number;
+  /** A finger is still on it: it waits there. */
+  waits: boolean;
 }
 
 export class Tape {
@@ -48,8 +44,8 @@ export class Tape {
   private change = 0;
   /** What a wheel has given it on top of that. */
   private swing = 0;
-  /** Seconds it still rests. */
-  rests = 0;
+  /** So many seconds it still stands before it goes on. */
+  private rests = 0;
   private goal: Goal | null = null;
 
   /** Seconds of the day for every second, at this instant. */
@@ -71,12 +67,12 @@ export class Tape {
 
   /** Somebody lets go of the day at a moment, with a speed. Backwards is below 0. */
   letGo(moment: number, speed = 0) {
-    this.set(secondOf(moment), clamp(speed, -FASTEST, FASTEST), speed < 0 ? AGAIN : 0);
+    this.set(secondOf(moment), clamp(speed, -FASTEST, FASTEST), 0);
   }
 
-  /** Stands still at a moment and then goes on. */
-  rest(moment: number, seconds = REST) {
-    this.set(secondOf(moment), 0, seconds);
+  /** Starts from a moment, at once or after some seconds. */
+  start(moment: number, after = 0) {
+    this.set(secondOf(moment), 0, after);
   }
 
   /** Something has moved the day a little. It goes on from there as if nothing had happened. */
@@ -90,12 +86,12 @@ export class Tape {
     // Whoever turns round is not carried on in the old direction.
     if (seconds * this.speed < 0) this.own = this.change = this.swing = 0;
     this.swing += seconds / SWING;
-    this.rests = seconds < 0 ? AGAIN : 0;
+    this.rests = 0;
   }
 
-  /** Winds to a moment and rests there. */
+  /** Winds to a moment. There it plays on, or stands still when nothing plays. */
   windTo(moment: number) {
-    this.aim({ second: secondOf(moment), way: FLIGHT, rests: REST });
+    this.aim({ second: secondOf(moment), way: FLIGHT, waits: false });
   }
 
   /** Leaves out everything on the way, and lands softly. The day comes from before, as it does when it plays. */
@@ -106,14 +102,15 @@ export class Tape {
     this.windTo(moment);
   }
 
-  /** Comes along with somebody who pulls the line, and rests there for so many seconds. */
-  pullTo(second: number, rests: number) {
-    this.aim({ second, way: PULL, rests });
+  /** Comes along with somebody who pulls the line, and waits under their finger. */
+  pullTo(second: number, waits: boolean) {
+    this.aim({ second, way: PULL, waits });
   }
 
-  /** Stays where it is on its way, but keeps its speed. */
+  /** Forgets where it was going, and for how long it wanted to stand. It keeps its speed. */
   release() {
     this.goal = null;
+    this.rests = 0;
   }
 
   /** After an interruption it starts as softly as at the beginning. */
@@ -137,9 +134,15 @@ export class Tape {
     const { goal, second } = this;
     if (goal) {
       const left = goal.second - second;
-      if (Math.abs(left) < (goal.rests ? 0.02 : 0.4) && Math.abs(this.own) < 0.4) return this.arrive(goal);
       const { fastest, eager, landing } = goal.way;
-      return this.pass(this.follow(clamp(left * landing, -fastest, fastest), eager, seconds));
+      const aim = clamp(left * landing, -fastest, fastest);
+      if (wish === 1 && !goal.waits) {
+        // As soon as the way is no quicker than the day itself, the day takes it over. Nothing stands still in between.
+        if (Math.abs(aim) <= 1) this.goal = null;
+      } else if (Math.abs(left) < 0.02 && Math.abs(this.own) < 0.4) {
+        return this.set(goal.second, 0, goal.waits ? Infinity : 0);
+      }
+      if (this.goal) return this.pass(this.follow(aim, eager, seconds));
     }
     // Whoever holds the day does not wait.
     this.rests = wish === 0 || wish === 1 ? Math.max(0, this.rests - seconds) : 0;
@@ -171,12 +174,6 @@ export class Tape {
     this.second = clamp(second, 0, LENGTH);
     // There is nothing before the beginning and after the end.
     if (this.second !== second) this.own = this.change = this.swing = 0;
-  }
-
-  private arrive({ second, rests }: Goal) {
-    // After a rest the place has to be exact. Without one the day goes on without stopping.
-    if (rests) this.set(second, 0, rests);
-    else this.goal = null;
   }
 
   private set(second: number, speed: number, rests: number) {

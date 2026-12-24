@@ -5,6 +5,7 @@ import English from '../assets/logo/english.svg';
 import Long from '../assets/logo/long.svg';
 import type { Language } from '../i18n/index.ts';
 
+/** The place says its colour in `--ground`. */
 interface Props extends HTMLAttributes<'svg'> {
   language: Language;
   /** Both names on one line, for wide places. Never narrower than 480 px. */
@@ -15,3 +16,26 @@ const Shape = long ? Long : language === 'ar' ? Arabic : English;
 ---
 
 <Shape {...rest} aria-hidden="true" />
+
+<style>
+  /* Some browsers, above all the one of Samsung phones, darken every light page by themselves but leave drawings of this
+     size as they are. That would be black on black. An edge in the colour of the ground keeps the letters legible there,
+     and nobody can see it on the ground itself. */
+  svg {
+    overflow: visible;
+    stroke: var(--ground);
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
+  svg :global(path) {
+    stroke-width: 0.09375rem;
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media (forced-colors: active) {
+    svg {
+      stroke: none;
+    }
+  }
+</style>
