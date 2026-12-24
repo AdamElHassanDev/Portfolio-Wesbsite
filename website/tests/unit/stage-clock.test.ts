@@ -22,6 +22,8 @@ test('the picture follows the mouse equally fast at every frame rate, and arrive
     for (let i = 0; i < Math.round(rate * seconds); i++) at = drift(at, 1, 1 / rate);
     return at;
   };
+  const first = run(60, 1 / 60);
+  assert.ok(first > 0 && first < 0.2, 'softly');
   assert.ok(Math.abs(run(30, 0.4) - run(120, 0.4)) < 1e-6);
   assert.equal(run(60, 2.5), 1);
 });
