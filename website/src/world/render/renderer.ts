@@ -332,7 +332,7 @@ export class Renderer {
     if (state.length === this.shadowState.length && state.every((x, i) => Math.abs(x - this.shadowState[i]) < 1e-5))
       return;
     this.shadowState = state;
-    const up = Math.abs(direction[1]) > 0.95 ? [0, 0, -1] : [0, 1, 0];
+    const up = Math.abs(direction[1]) > 0.95 ? [0, 0, -1] : [0.45, 1, 0];
     const uView = multiply(orthographic(reach, 1, 130), lookAt(add(middle, mul(direction, 70)), middle, up));
     this.shadowView = uView;
 

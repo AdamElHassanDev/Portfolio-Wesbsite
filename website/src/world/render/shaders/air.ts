@@ -23,7 +23,7 @@ vec3 clouds(vec3 d, vec3 c) {
   if (m <= 0.) return c;
   float near = max(dot(d, uSunDir), 0.), thick = smoothstep(uCloud.x + .05, uCloud.x + .34, a);
   vec3 warm = air(normalize(vec3(uSunSide.x, .03, uSunSide.y))) * (pow(near, 4.) * .5 + .06);
-  return mix(c, mix(uAmbient * .42, c, .3) + warm * (1. - thick * .85) + uSunColour * .055, m * .9);
+  return mix(c, mix(uAmbient * .42, c, .3) + warm * (1. - thick * .85) + uSunColour * mix(.055, .42 - .2 * thick, daylight()), m * .9);
 }
 
 vec3 stars(vec3 d) {
@@ -70,12 +70,13 @@ void main() {
   vec3 d = normalize(vD), c = vec3(0.); float e = d.y, soft = fwidth(e) * .7, open = 1.;
   if (e < .19) {
     vec2 side = normalize(d.xz); float north = smoothstep(.80, .97, dot(side, vec2(.4976, -.8674))), east = smoothstep(-.15, .85, side.x);
-    vec3 mist = mix(air(normalize(vec3(d.x, .11, d.z))) * .46, uHazeColour, .35) * vec3(.94, 1., 1.);
+    float day = daylight(); vec3 mist = mix(air(normalize(vec3(d.x, .11, d.z))) * .46, uHazeColour, .35) * vec3(.94, 1., 1.);
+    if (day > 0.) mist = mix(mist, air(normalize(vec3(d.x, .05, d.z))) * vec3(.50, .555, .645), day);
     // From the nearest row to the farthest, so that hidden ones cost nothing. Each row is dark at its top and fades into the mist below.
     for (float k = 3.; k > -.5 && open > .01; k--) {
       float top = crest(side, k, north, east), m = smoothstep(top + soft + .0004, top - soft, e); if (m <= 0.) continue;
-      vec3 land = uAmbient * vec3(.060, .063, .052) * (.7 + .7 * n2(vec2(side.x - side.y, 0.) * 6. + vec2(k * .3, e * 40.))) + uSunColour * vec3(.05, .046, .032);
-      c += open * m * (mix(land, mist, clamp(exp(-(k + .35) * .72) + .22 * smoothstep(0., .05, top - e), 0., 1.) * uHaze.z) + town(side, e, k, soft * 1.4)); open *= 1. - m;
+      vec3 land = uAmbient * vec3(.060, .063, .052) * (.7 + .7 * n2(vec2(side.x - side.y, 0.) * 6. + vec2(k * .3, e * 40.))) + uSunColour * vec3(.05, .046, .032) * mix(1., .5 + 2.6 * n2(vec2(side.x - side.y, e * 4.6) * 5.) * n2(vec2((side.x - side.y) * 17. + e * 9., e * 41.)), day);
+      c += open * m * (mix(land, mist, clamp(exp(-(k + mix(.35, .15, day)) * mix(.72, .5, day)) + .22 * smoothstep(0., .05, top - e), 0., 1.) * uHaze.z) + town(side, e, k, soft * 1.4)); open *= 1. - m;
     }
   }
   if (open > .01) {
