@@ -5,6 +5,8 @@ export const HOOKS = {
   chapter: '[data-chapter]',
   still: '[data-still]',
   panel: '[data-panel]',
+  /** The photos: what comes after the last chapter. */
+  work: '[data-chapter] + section:not([data-chapter])',
   canvas: '[data-stage] canvas',
   /** Leads to the next chapter: with still pictures at the end of every chapter, otherwise in the control of the scene. */
   next: '[data-next]',

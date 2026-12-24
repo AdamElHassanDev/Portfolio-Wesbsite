@@ -1,6 +1,6 @@
 ---
 import type { Language } from '../i18n/index.ts';
-import { SHAPES, file, preview, sources, type StillName } from './still.ts';
+import { file, previews, sources, type StillName } from './still.ts';
 
 interface Props {
   name: StillName;
@@ -12,20 +12,22 @@ interface Props {
 }
 const { name, language, alt, head = false } = Astro.props;
 const all = await sources(name, language, head);
+const blurred = await previews(name, language, head);
 const wide = file(name, 'wide', language);
-const [blurredWide, blurredTall] = [await preview(name, 'wide', language), await preview(name, 'tall', language)];
-// The first picture of the page loads at once, every other one shortly before it is seen.
-const first = head || name === 'open';
-const loading = first ? 'eager' : 'lazy';
+const isOpening = name === 'open' || name === 'sunset';
+// A lazy picture is loaded shortly before it is seen, and never where it is hidden. So the opening loads one of its two.
+const loading = head ? 'eager' : 'lazy';
 ---
 
 <div class="still">
   <picture class="preview" aria-hidden="true">
-    {!head && <source media={SHAPES.tall} srcset={blurredTall.src} />}
-    <img src={blurredWide.src} width="32" height="21" alt="" {loading} decoding="async" />
+    {blurred.tall && <source media={blurred.tall.media} srcset={blurred.tall.src} />}
+    <img src={blurred.wide.src} width="32" height="21" alt="" {loading} decoding="async" />
   </picture>
   <slot />
   <picture>
+    {/* Without scripts nothing is lazy, and this one would be loaded although it is never seen. */}
+    {name === 'sunset' && <source media="(scripting: none)" srcset={blurred.wide.src} />}
     {all.map(({ media, type, srcset, sizes }) => (
       <source {media} {type} {srcset} {sizes} />
     ))}
@@ -36,7 +38,7 @@ const loading = first ? 'eager' : 'lazy';
       {alt}
       {loading}
       decoding="async"
-      fetchpriority={first ? 'high' : undefined}
+      fetchpriority={head || isOpening ? 'high' : undefined}
     />
   </picture>
 </div>
@@ -55,21 +57,7 @@ const loading = first ? 'eager' : 'lazy';
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-  }
-
-  /* In the opening the sign stands at the top, away from the words of the page. It is never cut off. */
-  :global([data-chapter='open']) img {
-    object-position: var(--sign, 100%) 0;
-  }
-
-  :global([dir='rtl'] [data-chapter='open']) {
-    --sign: 0%;
-  }
-
-  @media (orientation: portrait) {
-    :global([data-chapter='open']) img {
-      --sign: 50%;
-    }
+    object-position: var(--cut, 50% 50%);
   }
 
   .preview img {

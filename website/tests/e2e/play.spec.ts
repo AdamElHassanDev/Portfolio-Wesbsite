@@ -73,8 +73,9 @@ for (const { name, size, use } of DEVICES)
         await expect(next).toHaveAccessibleName(actions.next(jobs.title));
         await expectState(page, 'ended');
         await next.click();
-        await expect(page).toHaveURL(/#jobs$/);
-        await expect(page.getByRole('heading', { name: jobs.title })).toBeInViewport({ ratio: 1 });
+        const work = page.locator(HOOKS.work);
+        await expect(page).toHaveURL(`${path}#${await work.getAttribute('id')}`);
+        await expect(work.getByRole('heading', { name: jobs.title })).toBeInViewport({ ratio: 1 });
       });
 
     test('a press on the line goes to the nearest mark, and the dot stands there', async ({ page }) => {
@@ -295,7 +296,7 @@ test('Pause stops the day in every language until somebody presses Play', async 
 
 test('below the day nothing plays, also after coming back', async ({ page }) => {
   await open(page, '/#networks');
-  await page.evaluate(() => document.querySelector('#jobs')!.scrollIntoView({ behavior: 'instant' }));
+  await page.locator(HOOKS.work).evaluate((work) => work.scrollIntoView({ behavior: 'instant' }));
   await expectState(page, 'ended');
   await expectRest(page, 4);
   await expect(page.locator(HOOKS.player)).toBeHidden();

@@ -1,5 +1,5 @@
 // Words that stand on a picture must stand out from it, on the still pictures and on the living scene, day and night.
-import { LAPTOP, PHONE } from './contract.ts';
+import { LAPTOP, MODE, PHONE } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { readPictures } from './photos.ts';
 import { HOMES, PAGES, SCENE } from './site.ts';
@@ -15,6 +15,18 @@ for (const size of [PHONE, LAPTOP])
         test(path, { tag: name === '' ? [] : ['@full'] }, async ({ page }) => {
           await page.goto(path);
           expect((await readPictures(page)).faults).toEqual([]);
+        });
+    });
+
+    // The scene does not arrive in this test. Its first moment looks like this picture, with the sun still over the sea.
+    test.describe('until the living scene is there', () => {
+      for (const { path } of HOMES)
+        test(path, async ({ page }) => {
+          await page.goto(path);
+          await expect(page.locator('html')).toHaveAttribute(MODE, 'live');
+          const { faults, seen } = await readPictures(page, ['light'], async (_, look) => look('the first screen'));
+          expect(faults).toEqual([]);
+          expect(seen, 'the opening words stand on the sunset').toBeGreaterThan(0);
         });
     });
 

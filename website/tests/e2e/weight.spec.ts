@@ -17,11 +17,14 @@ for (const { path } of HOMES)
     );
     const guess = firstView(site.pages.find((one) => one.path === path)!);
     const pictures = await page
-      .locator(`${HOOKS.still} img`)
+      .locator(`${HOOKS.still} img:visible`)
       .evaluateAll((all: HTMLImageElement[]) =>
-        all.filter((image) => image.loading !== 'lazy').map((image) => new URL(image.currentSrc).pathname),
+        all
+          .filter(({ loading, fetchPriority }) => loading !== 'lazy' || fetchPriority === 'high')
+          .map((image) => new URL(image.currentSrc).pathname),
       );
-    expect([...pictures].sort()).toEqual([...guess.pictures].sort());
+    expect(pictures.length).toBeGreaterThan(0);
+    expect(guess.pictures).toEqual(expect.arrayContaining(pictures));
 
     const of = (pattern: RegExp) => loaded.filter((name) => pattern.test(name) && !isScene(`https://site${name}`));
     const first = [path, ...pictures, ...of(/\.(css|js|woff2)$/)];
