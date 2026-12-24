@@ -1,9 +1,104 @@
-import type { Frame } from '../world/render/frame.ts';
+// Dusk over the hills: the sun becomes the red dot of our sign, the power of the village fails, and this house stays bright.
+import { PLATES } from '../world/lettering/sign.ts';
+import {
+  RAD,
+  add,
+  clamp,
+  cross,
+  lerp,
+  lookAt,
+  mix,
+  mul,
+  multiply,
+  norm,
+  perspective,
+  smooth,
+  sub,
+  transform,
+  type Matrix,
+} from '../world/math.ts';
+import type { Camera, Frame } from '../world/render/frame.ts';
 import { blend, ease } from './blend.ts';
 import { calm } from './calm.ts';
+import { EVENING, evening } from './evening.ts';
+import { flight, pebble } from './flight.ts';
 import { night } from './handover.ts';
+import { hillside } from './hillside.ts';
 import type { Clock, Place } from './place.ts';
 
+/** This far the hill goes down, in metres, so that nothing of it is left in the picture at the end. */
+const SINK = 11;
+
+function film(second: number, place: Place, clock: Clock): Frame {
+  const setting = hillside(place);
+  const { sign, sunset } = setting;
+  const lights = evening(second, PLATES[place.language === 'ar' ? 'arabic' : 'latin']);
+  const sun = flight(second, setting, 0.036);
+  return {
+    ...calm(clock),
+    ...moved(setting.camera, second, clock),
+    sun: { height: lights.sun, azimuth: sunset.azimuth },
+    lamps: lights.lamps,
+    village: lights.village,
+    stars: lights.stars,
+    exposure: lights.exposure,
+    clouds: [0.56, 0.7],
+    disc: [1.9, 0.92, 0.36, sun.shine],
+    // The last light comes in flat, so shadows are long: the whole neighbourhood has to be in the picture of the shadows.
+    shadow: { middle: [-6, 4, -14], reach: 62, blur: 0.3 },
+    sign: { matrix: sign.matrix, front: sign.front, lit: lights.lit },
+    dots: [
+      sun.dot,
+      ...sign.dots
+        .slice(1)
+        .map((at) => pebble(at, sign.size, sign.angle, { colour: [0, 0, 0], paint: 1, horizon: -2 })),
+    ],
+    flares: [sun.glow, ...lights.doors],
+  };
+}
+
+/** The camera comes closer during the film, and leans a little after the mouse. */
+function moved({ eye, target, fov }: Camera, second: number, { pointer }: Clock): Camera {
+  const back = (1 - clamp(second / EVENING.end)) ** 2;
+  const ahead = norm(sub(target, eye));
+  const right = norm(cross(ahead, [0, 1, 0]));
+  const at = add(add(eye, mul(ahead, -3.5 * back)), [0, 0.8 * back, 0]);
+  return { eye: add(add(at, mul(right, pointer[0] * 0.8)), [0, -pointer[1] * 0.4, 0]), target, fov };
+}
+
+/** Scrolling lifts the camera first and brings it closer later: so the sign leaves over the upper edge before it grows. */
+function lifted(from: Frame, to: Frame, t: number): Pick<Frame, 'eye' | 'target'> {
+  const [up, on] = [ease(t), ease(t) ** 1.7];
+  return {
+    eye: [mix(from.eye[0], to.eye[0], on), mix(from.eye[1], to.eye[1], up), mix(from.eye[2], to.eye[2], on)],
+    target: lerp(from.target, to.target, up),
+  };
+}
+
 export function opening(t: number, place: Place, clock: Clock): Frame {
-  return blend(calm(clock), night(place, clock), ease(t));
+  const last = night(place, clock);
+  if (t >= 1) return last;
+  const intro = Math.min(clock.intro, EVENING.end);
+  // Who scrolls early sees the rest of the film on the way.
+  const first = film(intro + (EVENING.end - intro) * ease(t / 0.35), place, clock);
+  const frame = { ...blend(first, { ...last, village: [0, 0, 0] }, ease(t)), ...lifted(first, last, t) };
+  return { ...frame, ...leaving(first, frame, place, t) };
+}
+
+/** What stands on the hill goes with the sign, not with the time of day. When nobody sees the letters any more their light fades, and the hill sinks into the dark land. */
+function leaving({ sign, dots, flares }: Frame, camera: Camera, place: Place, t: number): Partial<Frame> {
+  if (!sign || t <= 0) return {};
+  const above = lowestLetter(sign.matrix, camera, place);
+  const light = smooth(1.9, 1.1, above);
+  const matrix = [...sign.matrix];
+  matrix[13] -= SINK * smooth(0.5, 0.97, t);
+  return { sign: { ...sign, matrix, lit: sign.lit.map((v) => v * light) }, dots: above < 1.4 ? dots : [], flares };
+}
+
+/** Height of the lower end of the writing on the screen: over 1 it has left the picture. */
+function lowestLetter(matrix: Matrix, camera: Camera, { width, height, language }: Place) {
+  const plate = PLATES[language === 'ar' ? 'arabic' : 'latin'];
+  const view = multiply(perspective(camera.fov * RAD, width / height, 0.1, 1000), lookAt(camera.eye, camera.target));
+  const [left, right] = [0, plate.width].map((x) => transform(multiply(view, matrix), [x, plate.low, 0])[1]);
+  return Math.min(left, right) - (camera.shift?.[1] ?? 0);
 }
