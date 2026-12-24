@@ -7,6 +7,12 @@ export const HOOKS = {
   panel: '[data-panel]',
   canvas: '[data-stage] canvas',
   next: '[data-next]',
+  /** Leads from the bar to a chapter: data-to="solar". */
+  tab: '[data-to]',
+  themes: '[data-themes]',
+  /** system, light or dark */
+  choice: '[data-choice]',
+  language: '[data-language]',
   move: '[data-move]',
   naming: '[data-naming] input',
   film: 'figure[data-film]',
