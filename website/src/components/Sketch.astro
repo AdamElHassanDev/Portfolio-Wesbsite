@@ -1,0 +1,166 @@
+---
+import type { Language } from '../i18n/index.ts';
+import type { StillName } from './still.ts';
+
+/**
+ * The drawing one sees while the picture beside it still loads. Both show the same view, line for line. It lies over
+ * the last picture of its parent and needs no place of its own. Without scripts there is only the picture.
+ */
+interface Props {
+  name: StillName;
+  /** The scene has its words in the language of the page. */
+  language: Language;
+  /** In which windows the picture has its tall shape. Without this rule it always has the wide one. */
+  tall?: string;
+  class?: string;
+}
+
+/** Made by tools/draw.ts. */
+const FILES = import.meta.glob<string>('../assets/drawings/sketches/*.svg', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
+
+const { name, language, tall, class: className } = Astro.props;
+const [wide, upright] = ['wide', 'tall'].map(
+  (shape) => FILES[`../assets/drawings/sketches/${name}-${shape}-${language}.svg`],
+);
+---
+
+<div
+  class:list={['sketch', className]}
+  aria-hidden="true"
+  data-sketch
+  data-wide={wide}
+  data-tall={upright}
+  data-rule={tall}
+>
+  <svg>
+    <use width="100%" height="100%"></use>
+  </svg>
+</div>
+
+<script>
+  /** Who waits less than this, in milliseconds, sees the picture only. */
+  const PATIENCE = 250;
+
+  const near = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        near.unobserve(target);
+        const picture = [...target.parentElement!.querySelectorAll('img')].at(-1)!;
+        setTimeout(() => draw(target as HTMLElement, picture), PATIENCE);
+      }
+    },
+    { rootMargin: '50% 0px' },
+  );
+  // Browsers without these units could not lay the lines on the picture.
+  if (CSS.supports('width: 1cqi'))
+    for (const sketch of document.querySelectorAll('[data-sketch]')) near.observe(sketch);
+
+  function draw(sketch: HTMLElement, picture: HTMLImageElement) {
+    if (picture.complete) return;
+    const { wide, tall, rule } = sketch.dataset;
+    const file = rule && matchMedia(rule).matches ? tall! : wide!;
+    // The pen starts when all lines are there.
+    const lines = new Image();
+    lines.fetchPriority = 'high';
+    lines.onload = () => {
+      if (picture.complete) return;
+      const svg = sketch.querySelector('svg')!;
+      svg.style.setProperty('--ratio', String(lines.naturalWidth / lines.naturalHeight));
+      svg.style.translate = place(getComputedStyle(picture).objectPosition);
+      svg.querySelector('use')!.setAttribute('href', `${file}#sketch`);
+      sketch.dataset.sketch = 'drawn';
+      // A picture that never comes leaves the drawing in its place.
+      picture.addEventListener('load', () => (sketch.dataset.sketch = 'gone'), { once: true });
+    };
+    lines.src = file;
+  }
+
+  /** The page decides which part of its picture one sees, in percent of what does not fit. The lines follow it. */
+  function place(position: string) {
+    const [, x, y] = /^(.+) (\S+)$/.exec(position)!;
+    const lengths = (value: string, percent: string) => value.replace(/(-?[\d.]+)%/g, `calc($1 * var(${percent}))`);
+    return `${lengths(x, '--percent-x')} ${lengths(y, '--percent-y')}`;
+  }
+</script>
+
+<style>
+  /* Above the picture, to fade away over it. The veil keeps white lines readable on the bright colours of a day. */
+  .sketch {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: color-mix(in srgb, var(--night) 45%, transparent);
+    color: var(--on-picture);
+    visibility: hidden;
+    pointer-events: none;
+    container-type: size;
+    overflow: clip;
+    /* A picture is measured from the left in every language. */
+    direction: ltr;
+  }
+
+  /* As large as the picture with `object-fit: cover`. The script tells its ratio, width by height. */
+  svg {
+    --ratio: 1;
+    --percent-x: (100cqi - 100%) / 100;
+    --percent-y: (100cqb - 100%) / 100;
+    display: block;
+    inline-size: max(100cqi, 100cqb * var(--ratio));
+    max-inline-size: none;
+    aspect-ratio: var(--ratio);
+  }
+
+  [data-sketch='drawn'] {
+    visibility: visible;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sketch='drawn'] {
+      animation: appear 0.4s;
+    }
+
+    /* Every file says how long its longest line is: a dash of 1. So the pen draws all lines at the same speed. */
+    use {
+      stroke-dasharray: 1.02;
+    }
+
+    /* Both go on while the drawing fades. */
+    [data-sketch]:not([data-sketch='']) use {
+      animation: draw 2.4s cubic-bezier(0.3, 0, 0.3, 1);
+    }
+
+    [data-sketch]:not([data-sketch='']) svg {
+      animation: breathe 3s 2.4s ease-in-out 20 alternate;
+    }
+
+    [data-sketch='gone'] {
+      opacity: 0;
+      transition:
+        opacity 0.8s,
+        visibility 0s 0.8s;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1.02;
+    }
+  }
+
+  @keyframes breathe {
+    to {
+      opacity: 0.6;
+    }
+  }
+</style>

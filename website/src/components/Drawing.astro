@@ -1,0 +1,85 @@
+---
+import type { Service } from '../content/business.ts';
+import { serviceText } from '../content/texts.ts';
+import type { Language } from '../i18n/index.ts';
+
+interface Props {
+  service: Service;
+  language: Language;
+  /** What the drawing shows, for people who cannot see it. Without it, the titles of the parts are read out. */
+  label?: string;
+}
+
+/** Made by tools/draw.ts. */
+const FILES = import.meta.glob<string>('../assets/drawings/services/*.svg', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
+
+const { service, language } = Astro.props;
+const file = FILES[`../assets/drawings/services/${service}.svg`];
+const { title, items } = (await serviceText(language, service)).parts;
+const { label = [title, ...items.map((part, i) => `${i + 1} ${part.title}`)].join('. ') } = Astro.props;
+---
+
+{/* One file for both themes and every size. Its pieces take their colours from the page, which an <img> could not do. */}
+<div>
+  <svg viewBox="0 0 1200 900" role="img" aria-label={label}>
+    <use href={`${file}#lines`}></use>
+    <use class="fine" href={`${file}#fine`}></use>
+    <use href={`${file}#way`}></use>
+    {items.map((_, i) => (
+      <use class="dot" href={`${file}#n${i + 1}`} />
+    ))}
+  </svg>
+</div>
+
+<style>
+  div {
+    container-type: inline-size;
+  }
+
+  svg {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 4 / 3;
+    color: var(--ink);
+  }
+
+  /* The dots stay readable on a phone and small on a large drawing. */
+  .dot {
+    fill: var(--dot);
+    color: var(--paper);
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: 1.42;
+  }
+
+  /* Fine lines would run into each other on a small drawing. */
+  .fine {
+    display: none;
+  }
+
+  @container (min-width: 30rem) {
+    .dot {
+      scale: 1;
+    }
+
+    .fine {
+      display: inline;
+    }
+  }
+
+  @container (min-width: 45rem) {
+    .dot {
+      scale: 0.78;
+    }
+  }
+
+  @media (forced-colors: active) {
+    svg {
+      --paper: Canvas;
+    }
+  }
+</style>
