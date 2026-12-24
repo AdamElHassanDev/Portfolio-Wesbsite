@@ -19,7 +19,7 @@
     "test": "node --test \"tests/unit/*.test.ts\"",
     "e2e": "playwright test --grep-invert @full",
     "e2e:full": "playwright test",
-    "check": "pnpm lint && pnpm types && pnpm test && pnpm build && node tools/budget.ts",
+    "check": "pnpm lint && pnpm types && pnpm test && pnpm build && node tools/budget.ts && node --test \"tests/built/*.test.ts\"",
     "deploy": "node tools/deploy.ts"
   },
   "devDependencies": {
