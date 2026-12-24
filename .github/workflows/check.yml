@@ -20,6 +20,7 @@ jobs:
   check:
     # A pull request from a branch of this project was already checked when it was pushed.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    # This machine has Google Chrome, which looks at the styles in tests/built.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
