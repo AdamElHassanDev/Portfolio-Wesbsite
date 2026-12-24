@@ -4,6 +4,8 @@ import type { Frame } from './frame.ts';
 import type { Value } from './gl.ts';
 
 const LEVERS = BREAKERS.map(() => 0);
+/** No panel. */
+const NONE = [-1, 0, 0];
 
 /** The things that move also move their shadows. */
 export const moved = ({ touched: { moved: list = [] } = {} }: Frame) => ({
@@ -15,6 +17,12 @@ export const moved = ({ touched: { moved: list = [] } = {} }: Frame) => ({
 });
 
 export const touched = (frame: Frame): Record<string, Value> => {
-  const { levers = LEVERS, rings = [] } = frame.touched ?? {};
-  return { uLevers: levers, uSent: rings.length, ...(rings.length && { uRings: rings.flat() }), ...moved(frame) };
+  const { levers = LEVERS, rings = [], gleam = NONE } = frame.touched ?? {};
+  return {
+    uLevers: levers,
+    uGleam: gleam,
+    uSent: rings.length,
+    ...(rings.length && { uRings: rings.flat() }),
+    ...moved(frame),
+  };
 };

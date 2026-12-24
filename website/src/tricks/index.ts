@@ -9,6 +9,7 @@ import { Ball } from './ball.ts';
 import { Breakers } from './breakers.ts';
 import { Car } from './car.ts';
 import { Letters } from './letters.ts';
+import { Panels } from './panels.ts';
 import { Signal } from './signal.ts';
 import { Things } from './things.ts';
 import type { Found, Trick } from './trick.ts';
@@ -28,7 +29,7 @@ export class Tricks {
     const things = new Things();
     this.ball = new Ball(things);
     const [open, electrical, networks, software] = [new Letters(language), new Breakers(), new Signal(), new Windows()];
-    this.all = [things, this.ball, open, electrical, new Car(), networks, software];
+    this.all = [things, this.ball, open, electrical, new Car(), new Panels(), networks, software];
     this.hints = { open, solar: this.ball, electrical, networks, software };
   }
 

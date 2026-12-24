@@ -39,6 +39,8 @@ export interface Touched {
   rings: number[][];
   /** Things of the still scene that move: `room` takes the room around each to the cube from -1 to 1, `place` takes it back. */
   moved: { room: Matrix; place: Matrix }[];
+  /** A solar panel over which light runs: its number, how far the light has come, and how strong it is. */
+  gleam: number[];
 }
 
 /** Everything the renderer needs to know to draw one picture. */

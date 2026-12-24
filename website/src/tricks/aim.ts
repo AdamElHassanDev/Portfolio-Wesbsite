@@ -1,5 +1,5 @@
 // From a finger or the mouse on the stage to the things of the scene that lie under it.
-import { RAD, add, lookAt, mul, sub, transform, type Matrix, type Vec } from '../world/math.ts';
+import { RAD, add, dot, lookAt, mul, sub, transform, type Matrix, type Vec } from '../world/math.ts';
 import type { Camera } from '../world/render/frame.ts';
 import { viewOf } from '../world/render/renderer.ts';
 import { EAST, LIVING_SOUTH, NORTH, PLOT, ROOF, SOUTH, TERRACE, WEST } from '../world/scene/plan.ts';
@@ -94,7 +94,16 @@ export class Aim {
 
   /** Where the look meets a plane across one axis: 0 is x, 1 is y, 2 is z. */
   on(axis: 0 | 1 | 2, value: number): Vec | null {
-    const steps = (value - this.eye[axis]) / this.along[axis];
+    return this.at((value - this.eye[axis]) / this.along[axis]);
+  }
+
+  /** Where it meets the front of any plane. `up` points away from the front. */
+  meet(corner: Vec, up: Vec): Vec | null {
+    const high = dot(sub(this.eye, corner), up);
+    return high > 0 ? this.at(-high / dot(this.along, up)) : null;
+  }
+
+  private at(steps: number) {
     return steps > 0 && Number.isFinite(steps) ? add(this.eye, mul(this.along, steps)) : null;
   }
 

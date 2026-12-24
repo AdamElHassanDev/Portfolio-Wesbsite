@@ -189,10 +189,10 @@ void main() {
 export const PANEL: Shader = {
   attributes: ['aPosition', 'aNormal', 'aPlace', 'aLight'],
   vertex: `
-in vec3 aPosition, aNormal; in vec2 aPlace, aLight; uniform mat4 uView; out vec3 vP, vN; out vec2 vU, vL;
-void main() { vP = aPosition; vN = aNormal; vU = aPlace; vL = aLight; gl_Position = uView * vec4(aPosition, 1.); }`,
+in vec3 aPosition, aNormal; in vec2 aPlace, aLight; uniform mat4 uView; out vec3 vP, vN; out vec2 vU, vL; flat out int vI;
+void main() { vP = aPosition; vN = aNormal; vU = aPlace; vL = aLight; vI = gl_VertexID / 4; gl_Position = uView * vec4(aPosition, 1.); }`,
   fragment: `${COMMON}${LIGHTING}${LINE}${SHADE}
-in vec3 vP, vN; in vec2 vU, vL; out vec4 o;
+in vec3 vP, vN; in vec2 vU, vL; flat in int vI; out vec4 o; uniform vec3 uGleam;
 void main() {
   // All lengths in metres. The two halves are mirrored: y runs from the gap in the middle to the outer edge.
   const vec2 OUTSIDE = vec2(1.134, 2.278), CELL = vec2(.1817, .092);
@@ -211,6 +211,7 @@ void main() {
   vec3 c = base * light + (1. - frame) * vec3(.0055, .0052, .0046) * light * dusty;
   c = mix(c, skyLight(normalize(r)), glass * (1. - frame * .7) * .92);
   float spark = max(dot(n, normalize(uSunDir + v)), 0.); c += uSunColour * (pow(spark, 900.) * 14. + pow(spark, 60.) * .10);
+  if (vI == int(uGleam.x)) { float band = (m.x * .5 + 2.278 - m.y) - mix(-.4, 3.2, uGleam.y); c += (uSunColour * .16 + uAmbient * .5) * uGleam.z * (exp(band * band * -14.) + .3 * exp(-pow(band + .42, 2.) * 90.)) * (1. - frame); } // wiped by a finger
   o = finish(haze(c + signal(vP, 1.), vP), 1.);
 }`,
 };
