@@ -7,7 +7,7 @@ interface Props {
   language: Language;
 }
 const { language } = Astro.props;
-const { title, close } = messages(language).jobs;
+const { title, previous, next, close } = messages(language).jobs;
 ---
 
 {/* One photo in the whole window. scripts/large.ts fills it and opens it. */}
@@ -17,10 +17,10 @@ const { title, close } = messages(language).jobs;
       <path d="m4 4 16 16M20 4 4 20"></path>
     </svg>
   </button>
-  <button type="button" data-step="-1">
+  <button type="button" data-step="-1" aria-label={previous}>
     <Arrow back />
   </button>
-  <button type="button" data-step="1">
+  <button type="button" data-step="1" aria-label={next}>
     <Arrow />
   </button>
   <div data-track tabindex="-1"></div>

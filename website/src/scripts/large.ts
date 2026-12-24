@@ -60,15 +60,14 @@ function fill() {
   );
 }
 
-/** Says which photo is shown and where the arrows lead. */
+/** Says which photo is shown. An arrow that leads nowhere goes away. */
 function announce(at: number) {
   current = at;
   caption.textContent = captions[at];
-  for (const arrow of arrows) {
-    const next = captions[at + Number(arrow.dataset.step)];
-    arrow.setAttribute('aria-label', next ?? '');
-    arrow.disabled = !next;
-  }
+  const pressed = arrows.find((arrow) => arrow === document.activeElement);
+  for (const arrow of arrows) arrow.disabled = !links[at + Number(arrow.dataset.step)];
+  // Whoever has pressed it with the keyboard goes on with the other one, and does not fall out of the view.
+  if (pressed?.disabled) arrows.find((arrow) => !arrow.disabled)?.focus();
 }
 
 const arrivals = new IntersectionObserver(
