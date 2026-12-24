@@ -4,7 +4,7 @@
 
 The website of a company in Lebanon for solar, electrical work, networks and software.
 
-It shows one house on one full day, told by scrolling. **Each service writes its own name.**
+It shows one house on one full day. The day plays by itself, and scrolling winds it forward or back. **Each service writes its own name.**
 
 <table>
   <tr>
