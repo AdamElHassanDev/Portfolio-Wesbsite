@@ -1,5 +1,5 @@
 // What somebody does, one thing after the other: they stand somewhere for a while, and go on to the next place.
-import { clamp, len, lerp, mix, smooth, sub, type Vec } from '../../world/math.ts';
+import { clamp, len, lerp, smooth, sub, type Vec } from '../../world/math.ts';
 
 /** From this second on somebody is here. If the next step is at another place, they set off at once and arrive on time. */
 export interface Step {
@@ -75,14 +75,4 @@ function evenly(now: number, long: number, soft: number) {
   if (t < soft) return (speed * t * t) / (2 * soft);
   if (t > long - soft) return 1 - (speed * (long - t) ** 2) / (2 * soft);
   return speed * (t - soft / 2);
-}
-
-/** A number that has one value at each of these seconds and goes softly from one to the next. */
-export function curve(points: [second: number, value: number][], now: number) {
-  let i = points.findLastIndex(([second]) => second <= now);
-  if (i < 0) return points[0][1];
-  if (i === points.length - 1) return points[i][1];
-  i = Math.max(0, i);
-  const [[a, from], [b, to]] = [points[i], points[i + 1]];
-  return mix(from, to, smooth(a, b, now));
 }

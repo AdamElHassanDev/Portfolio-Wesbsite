@@ -2,7 +2,7 @@
 // the wall with its shadow at the feet of the letters, jumps down, and goes on sleeping under the table.
 import { CAT, CROUCH, LEAP, LIE, SLEEP, STAND, STRETCH, between, type Stance } from '../../world/life/beast.ts';
 import { standing } from '../../world/life/stand.ts';
-import { clamp, placed, smooth, type Vec } from '../../world/math.ts';
+import { clamp, lerp, mix, placed, smooth, type Vec } from '../../world/math.ts';
 import type { Shape } from '../../world/render/shapes.ts';
 import { SOUTH, TERRACE } from '../../world/scene/plan.ts';
 import { act, type Step } from './act.ts';
@@ -55,14 +55,19 @@ export function createCat(scene: Pick<Shape, 'position' | 'index'>) {
   const going = act(list, ROUND);
   return ({ frame, time, lively }: Now): Life => {
     const now = since(time, 0, ROUND);
-    const { place, angle, metres, walks, step, share } = going(now);
+    const here = going(now);
+    const { angle, metres, walks, step, next, share } = here;
     const before = list[(list.indexOf(step) + list.length - 1) % list.length];
+    let { place } = here;
     let stance = between(before.stance, step.stance, smooth(0, step.in ?? 0.3, now - step.at));
     if (step.stance === LEAP) {
-      // It takes off, flies and lands: the way of a thrown ball between the two heights.
-      place[1] += 4 * share * (1 - share) * 0.32;
-      stance = between(stance, CROUCH, smooth(0.75, 1, share));
-    } else stance = CAT.walk(stance, metres / CAT.stride, clamp(walks) * lively);
+      // It takes off, flies and lands: the way of a thrown ball between the two heights. When everything comes to rest it
+      // lands at once.
+      const over = mix(1, share, lively);
+      place = lerp(step.place, next.place, over);
+      place[1] += 4 * over * (1 - over) * 0.32;
+      stance = between(stance, CROUCH, smooth(0.75, 1, over));
+    } else stance = CAT.walk(stance, metres, clamp(walks) * lively);
     const breath = Math.sin(time * 1.9) * 0.008;
     stance = stance.map((x, i) => (i < 2 ? x + breath : x));
     stance[12] += 0.7 * smooth(0.5, 1, walks);

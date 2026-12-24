@@ -1,6 +1,6 @@
 // What lives around the house. It is a script of its own, which comes when the first picture is there, and adds to every
 // picture what moves by itself: all of it follows the seconds of the clock, so the same second shows the same picture.
-import { CAT } from '../../world/life/beast.ts';
+import { CAT, DOG } from '../../world/life/beast.ts';
 import { HENS } from '../../world/life/hen.ts';
 import { PIGEONS } from '../../world/life/pigeon.ts';
 import { WASHING } from '../../world/life/washing.ts';
@@ -11,6 +11,7 @@ import type { Renderer } from '../../world/render/renderer.ts';
 import type { Clock, Place } from '../place.ts';
 import { RESIDENTS, balconies } from './balconies.ts';
 import { createCat } from './cat.ts';
+import { dog } from './dog.ts';
 import { flock } from './flock.ts';
 import { hens } from './hens.ts';
 import { laundry } from './laundry.ts';
@@ -28,9 +29,9 @@ const ARRIVING = 1.2;
 /** Makes everything ready. Until then the pictures stay as they are. `born` says at which second it begins to appear. */
 export async function settle(renderer: Renderer, born: () => number): Promise<Inhabit> {
   const { models, traffic, all: cars } = createTraffic(renderer.parts.car);
-  await prepare(renderer, [...PIGEONS, WASHING, CAT.model, ...HENS, ...PEOPLE, ...models, ...RESIDENTS]);
+  await prepare(renderer, [...PIGEONS, WASHING, CAT.model, DOG.model, ...HENS, ...PEOPLE, ...models, ...RESIDENTS]);
   const cat = createCat(renderer.parts.solid);
-  const near: ((now: Now) => Life)[] = [cat, hens, laundry, people, traffic, flock];
+  const near: ((now: Now) => Life)[] = [cat, hens, laundry, people, traffic, dog, flock];
   /** What is small and far away. The weakest devices, which draw fewer leaves, do without it. */
   const far: ((now: Now) => Life)[] = [balconies, (now) => street(cars, now)];
   const start = born();

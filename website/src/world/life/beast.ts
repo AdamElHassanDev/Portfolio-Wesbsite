@@ -1,6 +1,6 @@
 // Cats and dogs: a body in two halves, a head, four legs and a tail. A stance is a list of numbers, so that one can turn
 // into another; what they do with it stands in the story.
-import { TAU, clamp, lerp, mix, type Matrix, type Vec } from '../math.ts';
+import { TAU, clamp, lerp, type Matrix, type Vec } from '../math.ts';
 import { paint, type Model } from '../render/bodies.ts';
 import { Shapes } from '../render/shapes.ts';
 import { joint, limb, type Ring } from './figure.ts';
@@ -13,9 +13,8 @@ import { joint, limb, type Ring } from './figure.ts';
 export type Stance = number[];
 
 export const STAND: Stance = [0.93, 0.95, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-export const SIT: Stance = [0.36, 0.98, 0.1, 0, 0.1, 0, 0.55, 0, 0.55, 0, -0.5, 0, 0.5, 0.2, 0.5];
-export const LIE: Stance = [0.36, 0.42, 0.62, 0, 0.5, 0, 0.42, 0, 0.42, 0, 0, 0, -0.1, 0, 0.9];
-export const SLEEP: Stance = [0.34, 0.34, 0.6, 0, 0.45, 0, 0.42, 0, 0.42, 0, -0.75, 0.5, -0.1, 0, 1];
+export const LIE: Stance = [0.36, 0.42, 0.88, 0, 0.78, 0, 0.12, 0, 0.12, 0, 0, 0, -0.1, 0, 0.9];
+export const SLEEP: Stance = [0.34, 0.34, 0.9, 0, 0.78, 0, 0.12, 0, 0.12, 0, -0.75, 0.5, -0.1, 0, 1];
 export const STRETCH: Stance = [1.06, 0.42, 0.95, 0, 0.85, 0, -0.15, 0, -0.2, 0, 0.5, 0, 1.2, 0.35, 0];
 export const CROUCH: Stance = [0.6, 0.55, 0.3, 0, 0.25, 0, 0.3, 0, 0.3, 0, -0.1, 0, -0.2, 0, 0];
 export const LEAP: Stance = [0.95, 0.95, 0.75, 0.25, 0.65, 0.3, -0.75, 0.15, -0.7, 0.2, -0.15, 0, 0.7, -0.2, 0];
@@ -61,7 +60,7 @@ function shape({ long, leg, wide, body, head, tail, ears, coat, marks, light }: 
     const [x, y, z, tall] = [ears[0] + long, ears[1] + leg, ears[2] * side, ears[3]];
     const foot = [0, 1, 2].map((k): Vec => {
       const a = (k / 3) * TAU;
-      return [x + tall * 0.22 * Math.cos(a), y, z + tall * 0.42 * Math.sin(a)];
+      return [x + tall * 0.34 * Math.cos(a), y, z + tall * 0.42 * Math.sin(a)];
     });
     const tip: Vec = [x - tall * 0.1, y + tall, z + side * tall * 0.15];
     foot.forEach((corner, k) => s.polygon([foot[(k + 1) % 3], corner, tip], paint(k ? coat : marks, 'matt', 2, 0.3)));
@@ -111,29 +110,37 @@ function reach(x: number, y: number, long: number) {
   return [down - upper, upper + lower];
 }
 
+/** When each foot sets off in a round (left and right in front, left and right behind), how long it stands, and how far it goes in lengths of a leg. */
+interface Gait {
+  after: number[];
+  stands: number;
+  long: number;
+}
+
+/** One foot after the other, first both on one side. */
+export const WALK: Gait = { after: [0.25, 0.75, 0, 0.5], stands: 0.62, long: 2.1 };
+/** Two feet at a time, those that stand across from each other. */
+export const TROT: Gait = { after: [0, 0.5, 0.5, 0], stands: 0.48, long: 2.6 };
+
 export class Beast {
   readonly model: Model;
-  /** Metres that it walks in one round of its four legs. */
-  readonly stride: number;
   private readonly breed: Breed;
 
   constructor(breed: Breed) {
     const { long, leg, tail } = breed;
     this.breed = breed;
-    this.stride = leg * 2.1;
     this.model = { make: () => shape(breed), reach: long + leg + tail[0] };
   }
 
-  /** The same stance while the feet walk: `phase` counts rounds, `far` is the length of a step, 1 for its own stride. */
-  walk(stance: Stance, phase: number, far: number): Stance {
+  /** The same stance after so many metres. `far` is the length of a step: 1 on the way, 0 when it stands. */
+  walk(stance: Stance, metres: number, far: number, { after, stands, long }: Gait = WALK): Stance {
     const out = [...stance];
-    // One foot after the other, first both on one side. Each stands for a little more than half of the time.
-    [0.25, 0.75, 0, 0.5].forEach((after, i) => {
-      const u = (((phase - after) % 1) + 1) % 1;
-      const stands = 0.62;
+    const phase = metres / (this.breed.leg * long);
+    after.forEach((from, i) => {
+      const u = (((phase - from) % 1) + 1) % 1;
       const swings = (u - stands) / (1 - stands);
       const x = u < stands ? 0.5 - u / stands : (1 - Math.cos(swings * Math.PI)) / 2 - 0.5;
-      out[2 + i * 2] += x * far * 2.1 * stands;
+      out[2 + i * 2] += x * far * long * stands;
       out[3 + i * 2] += u < stands ? 0 : Math.sin(swings * Math.PI) * 0.2 * far;
     });
     out[0] += Math.sin(phase * TAU * 2) * 0.018 * far;
@@ -205,10 +212,10 @@ export const CAT = new Beast({
   light: '#e9e2d8',
 });
 
-/** A village dog: long legs, short sandy hair. */
+/** A village dog with short sandy hair. */
 export const DOG = new Beast({
   long: 0.44,
-  leg: 0.4,
+  leg: 0.36,
   wide: 0.15,
   body: [
     [-0.13, 0.05, 0.02, 0.02],
@@ -222,24 +229,18 @@ export const DOG = new Beast({
     [0.575, 0.04, 0.001, 0.001],
   ],
   head: [
-    [0, 0, 0.07, 0.06],
-    [0.09, 0.1, 0.062, 0.052],
-    [0.15, 0.19, 0.068, 0.062],
-    [0.21, 0.22, 0.066, 0.064],
-    [0.26, 0.205, 0.05, 0.045],
-    [0.33, 0.185, 0.036, 0.032],
-    [0.375, 0.18, 0.026, 0.024],
-    [0.385, 0.178, 0.001, 0.001],
+    [0, 0, 0.075, 0.065],
+    [0.07, 0.08, 0.064, 0.056],
+    [0.12, 0.14, 0.068, 0.062],
+    [0.18, 0.16, 0.066, 0.064],
+    [0.23, 0.145, 0.05, 0.046],
+    [0.285, 0.125, 0.037, 0.034],
+    [0.325, 0.12, 0.027, 0.026],
+    [0.335, 0.118, 0.001, 0.001],
   ],
   tail: [0.3, 0.02],
-  ears: [0.17, 0.27, 0.05, 0.07],
+  ears: [0.14, 0.21, 0.05, 0.075],
   coat: '#b08a5c',
   marks: '#a57d50',
   light: '#e6d8c0',
 });
-
-/** How far somebody has come between two moments of time, softly at both ends. */
-export const softly = (from: number, to: number, at: number) => {
-  const t = clamp((at - from) / (to - from));
-  return mix(t, t * t * (3 - 2 * t), 0.6);
-};
