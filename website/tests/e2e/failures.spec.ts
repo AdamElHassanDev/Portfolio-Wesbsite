@@ -1,9 +1,8 @@
 // Files may get lost on a bad line. The page must stay complete, whichever they are.
 import type { Request } from '@playwright/test';
-import { messages } from '../../src/i18n/index.ts';
-import { HOOKS, MODE, PHONE } from './contract.ts';
+import { MODE, PHONE } from './contract.ts';
 import { expect, test } from './fixtures.ts';
-import { HOMES, SCENE, hasFilms, isFilm, isLight, isScene } from './site.ts';
+import { SCENE, isFilm, isLight, isScene } from './site.ts';
 import { visit } from './visit.ts';
 
 test.use({ viewport: PHONE, isMobile: true, hasTouch: true, allowed: /ERR_FAILED|Failed to fetch|status of 500/ });
@@ -39,26 +38,4 @@ test('the server has a bad day', async ({ page }) => {
   );
   await page.goto('/');
   expect(await visit(page)).toEqual([]);
-});
-
-// With still pictures the films stand in the page, each with its own button.
-test.describe('films', () => {
-  test.use({ reducedMotion: 'reduce' });
-  test.skip(!hasFilms, 'the films are not on this computer');
-
-  for (const { path, language } of HOMES)
-    test(`a film that does not arrive says so on ${path}`, async ({ page }) => {
-      await page.route(
-        ({ href }) => isFilm(href),
-        (route) => route.abort('failed'),
-      );
-      await page.goto(path);
-      const films = page.locator(HOOKS.film).filter({ has: page.locator('video') });
-      await expect(films).not.toHaveCount(0);
-      for (const film of await films.all()) {
-        await film.getByRole('button').click();
-        await expect(film).toHaveAttribute('data-state', 'failed', { timeout: 20_000 });
-        await expect(film.getByText(messages(language).films.failed)).toBeVisible();
-      }
-    });
 });

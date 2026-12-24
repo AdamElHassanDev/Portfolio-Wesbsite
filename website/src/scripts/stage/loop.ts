@@ -2,7 +2,6 @@
 import type { Chapters } from './chapters.ts';
 import type { Movement } from './clock.ts';
 import { follow, isJump } from './day.ts';
-import type { Films } from './films.ts';
 import type { Picture } from './picture.ts';
 import type { Room } from './room.ts';
 
@@ -20,7 +19,6 @@ export interface Scene {
   chapters: Chapters;
   room: Room;
   movement: Movement;
-  films: Films;
   picture: Picture;
   /** Aborted when the scene is closed. */
   signal: AbortSignal;
@@ -55,17 +53,11 @@ export class Loop {
     clearTimeout(this.timer);
     this.frame = 0;
     this.wasQuick = false;
-    this.scene.films.update(this.shown, false);
   }
 
-  /** Tells whether there was something to draw: a film can hide everything. */
   draw() {
-    const { chapters, room, movement, films, picture } = this.scene;
-    films.update(this.shown, movement.runs);
-    const seen = room.seenAt(chapters.y);
-    if (films.hide(seen)) return false;
-    picture.draw(this.shown, movement, seen);
-    return true;
+    const { chapters, room, movement, picture } = this.scene;
+    picture.draw(this.shown, movement, room.seenAt(chapters.y));
   }
 
   private next(now: number) {
@@ -84,7 +76,8 @@ export class Loop {
 
     if (this.wasQuick) picture.note(passed);
     const isQuick = movement.isQuick || (!this.isLeaping && this.shown !== chapters.moment);
-    this.wasQuick = this.draw() && isQuick;
+    this.draw();
+    this.wasQuick = isQuick;
     if (isQuick) this.wake();
     else if (movement.runs) this.timer = window.setTimeout(() => this.wake(), REST);
   }

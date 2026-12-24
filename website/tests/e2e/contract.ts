@@ -15,7 +15,6 @@ export const HOOKS = {
   language: '[data-language]',
   move: '[data-move]',
   naming: '[data-naming] input',
-  film: 'figure[data-film]',
   whatsapp: 'a[href^="https://wa.me/"]',
   /** Waits above the screen until somebody comes to it with the keyboard. */
   skip: 'a[href="#content"]',

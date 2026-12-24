@@ -1,6 +1,5 @@
 // The moving day behind the home page: it starts late, follows the page, and goes away without a trace when it must.
 import { expect, test, type Page } from '@playwright/test';
-import { FILMS } from '../../src/story/films.ts';
 import { READABLE } from '../../src/story/readable.ts';
 
 const LAPTOP = { viewport: { width: 1440, height: 900 } };
@@ -278,36 +277,6 @@ test('the last picture lives on until the photos come', async ({ page }) => {
   const before = await pictures();
   await expect.poll(pictures).toBeGreaterThan(before + 5);
   await isReady(page);
-});
-
-test('a film lies over the drawing only during its part of the chapter', async ({ page }) => {
-  await open(page);
-  const film = page.locator(`[data-film="${FILMS.solar.name}"]`);
-  test.skip(!(await film.count()), 'this page has no film');
-  const { from, to } = FILMS.solar;
-  await scrollToMoment(page, 'solar', from - 0.05);
-  await expect(page.locator('[aria-current="true"]:visible')).toHaveAttribute('data-to', 'solar');
-  await expect(film).not.toHaveAttribute('data-shown');
-  await scrollToMoment(page, 'solar', (from + to) / 2);
-  await expect(film).toHaveAttribute('data-shown');
-  await scrollToMoment(page, 'solar', to + 0.02);
-  await expect(film).not.toHaveAttribute('data-shown');
-});
-
-test('while everything stands still, a film shows its first picture and waits', async ({ page }) => {
-  await open(page);
-  const film = page.locator(`[data-film="${FILMS.solar.name}"]`);
-  test.skip(!(await film.count()), 'this page has no film');
-  await page.locator('[data-move]').click();
-  await scrollToMoment(page, 'solar', (FILMS.solar.from + FILMS.solar.to) / 2);
-  await expect(film).toHaveAttribute('data-shown');
-  await page.waitForTimeout(500);
-  await expect(film).toHaveAttribute('data-state', 'poster');
-  // Its own button is a wish, and wishes come true.
-  await film.getByRole('button').click();
-  await expect(film).toHaveAttribute('data-state', 'playing', { timeout: 15_000 });
-  await scrollToMoment(page, 'solar', 0.4);
-  await expect(film).toHaveAttribute('data-state', 'paused');
 });
 
 test('the memory goes back when nobody has looked for a minute, and the scene comes back with the visitor', async ({

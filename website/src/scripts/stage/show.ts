@@ -2,7 +2,6 @@
 // once more after an accident with the graphics card.
 import type { Chapters } from './chapters.ts';
 import { Movement } from './clock.ts';
-import { Films } from './films.ts';
 import { Loop } from './loop.ts';
 import { Picture } from './picture.ts';
 import { Room } from './room.ts';
@@ -29,7 +28,6 @@ export function show(
   signal: AbortSignal,
 ) {
   const room = new Room(chapters);
-  const films = new Films(chapters.names);
   let scene: { loop: Loop; picture: Picture } | null = null;
   let life: AbortController | null = null;
   let isSeen = false;
@@ -61,7 +59,7 @@ export function show(
       room.measure();
       const now = { moment: chapters.moment, clock: movement };
       const picture = await Picture.open(canvas, room, chapters.names, now, mine.signal);
-      const loop = new Loop({ canvas, chapters, room, movement, films, picture, signal: mine.signal });
+      const loop = new Loop({ canvas, chapters, room, movement, picture, signal: mine.signal });
       scene = { loop, picture };
       // Whoever has scrolled already does not want to see the beginning.
       if (isFirst && chapters.moment < 0.02) movement.begin();
@@ -86,7 +84,6 @@ export function show(
   function arrange() {
     if (!scene || !chapters.live) return;
     room.measure();
-    films.measure(chapters.stage);
     scene.picture.fit();
     scene.loop.draw();
   }
