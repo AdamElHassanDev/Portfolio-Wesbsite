@@ -13,9 +13,9 @@ interface Moment {
   at: number;
   /** As wide and high in relation to each other as the picture. */
   sheet: Record<Shape, Sheet>;
-  /** Width of the window, in pixels of the page. A few things in the story depend on it. */
+  /** Width of the window that the picture shall match, in pixels of the page. The scene makes room for words of that size. */
   window: Record<Shape, number>;
-  /** The part of the picture where the word stands. In Arabic it is the other way round. */
+  /** Where the word stands. The page cuts off what lies outside. In Arabic it is the other way round. */
   free: Record<Shape, Area>;
 }
 
@@ -31,7 +31,7 @@ const SERVICE: Omit<Moment, 'at'> = {
   free: { wide: [-0.77, -0.6, 0.77, 0.6], tall: [-0.96, -0.64, 0.96, 0.64] },
 };
 
-/** A sketch lies exactly on its picture, so moments, shapes and places are the same as in tools/stills.ts. */
+/** A sketch lies exactly on its picture, so tools/stills.ts takes the pictures of these moments too. */
 export const MOMENTS: Record<Name, Moment> = {
   open: OPENING,
   sunset: OPENING,
