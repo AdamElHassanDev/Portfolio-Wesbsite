@@ -3,8 +3,11 @@ import type { Language } from '../../src/i18n/languages.ts';
 import { CHAPTERS, type Clock, type Place } from '../../src/story/index.ts';
 import { PHONE, levels } from '../../src/scripts/stage/quality.ts';
 import { refine } from '../../src/world/finer.ts';
+import { BALL } from '../../src/tricks/ballShape.ts';
+import { Tricks } from '../../src/tricks/index.ts';
 import { unfold } from '../../src/world/light.ts';
 import { createParts } from '../../src/world/parts.ts';
+import { prepare } from '../../src/world/render/bodies.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { Renderer } from '../../src/world/render/renderer.ts';
 
@@ -14,6 +17,8 @@ export interface Shot {
   clock?: Partial<Clock>;
   /** Replaces parts of the picture, to try something quickly. */
   frame?: Partial<Frame>;
+  /** Fingers that touch the picture, one after the other: a place on the screen, and the seconds that pass afterwards. */
+  touches?: [x: number, y: number, seconds: number][];
   /** Shows where the text of the page stands. */
   text?: boolean;
 }
@@ -68,11 +73,22 @@ if (!isFirst)
     rest: () => Promise.resolve(),
     arrived: (show) => show(1),
   });
+await prepare(renderer, [BALL]);
 console.log(`parts ${Math.round(made - start)} ms, graphics ${Math.round(performance.now() - made)} ms`);
 
-function draw({ chapter, t, clock, frame, text: shown }: Shot) {
+function draw({ chapter, t, clock, frame, touches = [], text: shown }: Shot) {
   const now: Clock = { time: 5, intro: 99, pointer: [0, 0], writing: { text: '', since: 99 }, ...clock };
-  renderer!.draw({ ...CHAPTERS[chapter](t, place(), now), ...frame });
+  const tricks = new Tricks(language);
+  tricks.bring(BALL);
+  const dressed = () => tricks.dress({ ...CHAPTERS[chapter](t, place(), now), ...frame }, [innerWidth, innerHeight]);
+  for (const [x, y, seconds] of touches) {
+    dressed();
+    const found = tricks.find({ x, y, reach: 22 });
+    if (!found) console.log(`nothing answers at ${x}, ${y}`);
+    found?.tap();
+    for (let s = 0; s < seconds; s += 0.01) tricks.advance(0.01);
+  }
+  renderer!.draw(dressed());
   renderer!.gl.finish();
   const box = textBox();
   text.hidden = !shown;
