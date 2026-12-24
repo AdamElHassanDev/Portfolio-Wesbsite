@@ -14,6 +14,48 @@ vec3 shade() { return mix(vec3(1.), vec3(.80, .86, 1.), daylight()); }`;
 const CLOSE = `
 float close(vec2 p) { return smoothstep(.014, .004, fwidth(p.x) + fwidth(p.y)); }`;
 
+/** The layers of the picture with photo scans, in the order in which they are loaded: what fills most of the screen first. */
+export const LAYERS = ['meadow', 'plaster', 'stone', 'earth', 'wood'] as const;
+
+/**
+ * What a lens sees that is well focused: blades, sand, pores and cracks from photo scans. They come after the first
+ * picture; uFine tells how much of each is there. They only say where a surface is lighter or darker than its paint and
+ * how it rises, and both are nothing on average, so the scene keeps its colours. Every surface reads them at two sizes
+ * and in two directions, which hides that they repeat.
+ */
+const GRAIN = `
+uniform mediump sampler2DArray uGrain; uniform float uFine[${LAYERS.length}];
+// The layer, how many metres wide it is, how much it changes the brightness, and how rough it is.
+// Grass, earth, plaster, concrete, limestone, cement tiles, clay, asphalt, wood.
+const vec4 SMALL[9] = vec4[9](vec4(0., 2.3, .55, .55), vec4(3., 1.7, .45, .6), vec4(1., .8, .08, .2), vec4(1., 1.6, .15, .22), vec4(2., 1.3, .2, .3), vec4(1., .9, .08, .08), vec4(1., 1.1, .07, .1), vec4(1., 2.2, .14, .2), vec4(4., .55, .22, .25));
+const vec4 LARGE[9] = vec4[9](vec4(0., 8.3, .34, .3), vec4(3., 6.1, .2, .3), vec4(1., 3.1, .055, .16), vec4(2., 2.9, .1, .1), vec4(2., 4.7, .08, .1), vec4(2., 1.9, .1, .09), vec4(0.), vec4(2., 3.1, .14, .07), vec4(0.));
+
+/** x: how much lighter than the paint, yz: how steep it is along q. The pieces of a wall begin anywhere, so the card is told the size of a pixel. */
+vec3 grain(vec4 k, vec2 q, vec4 pixel, mat2 turn, vec2 piece) {
+  float share = uFine[int(k.x)]; if (share * k.z == 0.) return vec3(0.);
+  mat2 m = turn / k.y; vec3 t = textureGrad(uGrain, vec3(m * q + piece, k.x), m * pixel.xy, m * pixel.zw).rgb * (255. / 127.) - 128. / 127.;
+  return share * vec3(t.x * k.z, t.yz * turn * k.w);
+}
+
+bool isFine() { float sum = 0.; for (int i = 0; i < ${LAYERS.length}; i++) sum += uFine[i]; return sum > 0.; }
+
+void refine(vec2 q, vec3 a, bool upright, inout vec3 base, inout vec3 relief) {
+  vec4 pixel = vec4(dFdx(q), dFdy(q)); vec2 cell = vec2(0.); float strength = 1.; int kind;
+  if (vM == 7) { float bare = smoothstep(.18, .32, (vC.r - vC.g) / vC.r); kind = bare < .5 ? 0 : 1; strength = abs(1. - 2. * bare); } // brown is earth, green is grass
+  else if (vM == 1) kind = 2;
+  else if (vM == 2) kind = (vC.r - vC.b) / vC.r < .27 ? 3 : 4; // field stones are warmer than concrete
+  else if (vM == 5) { kind = 4; if (upright) cell.y = floor(q.y / .23), cell.x = floor(q.x / .44 + hash(vec2(cell.y, 3.)) * 9.); }
+  else if (vM == 3) { kind = 5; cell = floor(q / .4); }
+  else if (vM == 4) kind = 6;
+  else if (vM == 13) kind = 7;
+  else if (vM == 8) kind = 8;
+  else return;
+  vec2 piece = vec2(hash(cell + 3.), hash(cell + 11.));
+  vec3 g = grain(SMALL[kind], q, pixel, mat2(1.), piece) + grain(LARGE[kind], q, pixel, mat2(.28, -.96, .96, .28), piece);
+  base *= 1. + strength * g.x; g *= -strength;
+  relief = !upright ? vec3(g.y, 0., g.z) : a.x > a.z ? vec3(0., g.z, g.y) : vec3(g.yz, 0.);
+}`;
+
 /**
  * Everything solid. The number in vM is a material from scene/materials.ts; vE is its extra number.
  * Every pattern is measured in metres and has the same brightness on average as the paint it stands on.
@@ -25,6 +67,7 @@ in vec3 aPosition; in vec4 aNormal, aColour; in vec2 aLight; uniform mat4 uView;
 void main() { vP = aPosition; vN = aNormal.xyz / 127.; vM = int(aNormal.w + .5); vC = pow(aColour.rgb, vec3(2.2)); vE = aColour.a * 255.; vL = aLight; gl_Position = uView * vec4(aPosition, 1.); }`,
   fragment: `${COMMON}${LIGHTING}${LINE}${SHADE}${CLOSE}
 in vec3 vP, vN, vC; in vec2 vL; flat in int vM; in float vE; out vec4 o; uniform float uBoard; uniform vec4 uTown;
+${GRAIN}
 
 void plaster(vec2 q, vec4 fine, vec4 wide, bool upright, inout vec3 base, inout vec3 n) {
   // Put on by hand, so it is never quite even. Rain leaves marks below every edge, and splashes earth against the foot of the wall.
@@ -87,7 +130,8 @@ void stone(vec2 q, vec4 fine, vec4 wide, bool upright, inout vec3 base, inout ve
 /** Winter grass with bare earth between the tufts. Turned layers of different size hide that the pattern repeats. */
 void meadow(vec4 fine, vec4 wide, inout vec3 base, inout vec3 n) {
   vec2 p = mat2(.8, .6, -.6, .8) * vP.xz;
-  vec4 g = texture(uNoise, p * .31), tuft = mix(fine, texture(uNoise, p * 1.7 + g.xy * .12), .5), blade = mix(vec4(.5), texture(uNoise, vP.xz * 5.3), close(p));
+  float soft = 1. - .5 * uFine[0]; // the noise stands for the blades until they are there
+  vec4 g = texture(uNoise, p * .31), tuft = mix(vec4(.5), mix(fine, texture(uNoise, p * 1.7 + g.xy * .12), .5), soft), blade = mix(vec4(.5), texture(uNoise, vP.xz * 5.3), close(p) * soft);
   float grown = smoothstep(.30, .62, g.g * .5 + wide.b * .5);
   base *= (.42 + .27 * g.r + .17 * wide.g + .60 * tuft.g + .29 * blade.r) * mix(vec3(1.08, 1.01, .93), vec3(.96, 1., 1.), grown);
   base *= mix(vec3(1.), vec3(.89, .96, .84), daylight()); // the green is only seen by day
@@ -95,7 +139,7 @@ void meadow(vec4 fine, vec4 wide, inout vec3 base, inout vec3 n) {
 }
 
 void main() {
-  vec3 face = normalize(vN), n = face, v = normalize(uEye - vP), a = abs(n), base = vC, c;
+  vec3 face = normalize(vN), n = face, v = normalize(uEye - vP), a = abs(n), base = vC, relief = vec3(0.), c;
   bool upright = a.y < .7; vec2 q = !upright ? vP.xz : a.x > a.z ? vP.zy : vP.xy;
   vec4 fine = texture(uNoise, q * .55), wide = texture(uNoise, q * .061 + .3); float shine = 0., rough = .4;
   if (vM == 1) plaster(q, fine, wide, upright, base, n);
@@ -106,13 +150,15 @@ void main() {
   else if (vM == 6) { shine = .45; rough = .25; }
   else if (vM == 7) meadow(fine, wide, base, n);
   else if (vM == 8) base *= .72 + .5 * texture(uNoise, vec2(q.x * 3., q.y * .25)).r; // wood
-  else if (vM == 13) base *= .8 + .3 * fine.r + .1 * wide.g; // asphalt
+  else if (vM == 13) base *= .8 + .3 * mix(.5, fine.r, 1. - .6 * uFine[2]) + .1 * wide.g; // asphalt, whose stones take over from the noise
+  if (isFine()) refine(q, a, upright, base, relief);
   if (vM == 10 || vM == 14) { // lamps
     int g = int(vE + .5); float on = g == 0 ? uLamps.x : g == 1 ? uLamps.y : g == 2 ? uLamps.z : uLamps.w;
     o = finish(base * (uAmbient * .5 + uSunColour * .2 * daylight() + uLampColour * on * (vM == 14 ? 3.2 : 1.9)), 1.); return;
   }
   if (vM == 15) { o = finish(base * uAmbient * .4 + base * uBoard * vec3(2.6, 2.2, 2.2), 1.); return; } // signal lamps in the board
-  vec3 light = gathered(vL) * shade(); float d = max(dot(n, uSunDir), 0.);
+  // What leans up sees more of the sky. A flat sun does not reach the far side of the smallest hill, so there relief counts less.
+  vec3 light = gathered(vL) * shade() * (1. + .6 * relief.y); float d = max(dot(n, uSunDir), 0.); d = max(d + dot(relief, uSunDir) * d / (d + .25), 0.);
   if (d > 0. && sunny()) light += uSunColour * d * lit(vP, face);
   c = base * light;
   if (vM == 11) { // a neighbour's window: dark glass, or somebody is home

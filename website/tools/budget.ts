@@ -9,6 +9,8 @@ import { openWeights } from './budget/weight.ts';
 const FIRST_VIEW = 400;
 const FIRST_SCRIPTS = 70;
 const SCENE = 300;
+/** What makes the finished scene clearer, on large screens and on phones. Slow lines and data savers never load it. */
+const [CLEARER, CLEARER_ON_PHONES] = [800, 250];
 /** Limits of Cloudflare Pages: for uploading by drag and drop, for uploading with Wrangler, and for one file. */
 const FILES_BY_HAND = 1000;
 const FILES = 20_000;
@@ -16,7 +18,7 @@ const FILE = 25 * 1024 * 1024;
 
 const folder = process.argv[2] ?? join(import.meta.dirname, '../dist');
 const site = openSite(folder);
-const { weigh, firstView, scene } = openWeights(site);
+const { weigh, firstView, scene, second } = openWeights(site);
 const kB = (bytes: number) => bytes / 1000;
 const homes = site.pages.filter(({ path }) => /^\/(\w\w\/)?$/.test(path));
 if (!homes.length) {
@@ -44,6 +46,8 @@ const rows: [what: string, value: number, limit: number, unit: string, details: 
   ],
   ['Scripts before the first touch', kB(weigh(firstView(heaviest.page).scripts)), FIRST_SCRIPTS, 'kB', ''],
   ['3D scene with its light', kB(weigh(scene(heaviest.page))), SCENE, 'kB', ''],
+  ['Afterwards, on a large screen', kB(weigh(second(heaviest.page, 'large'))), CLEARER, 'kB', 'surfaces of the scene'],
+  ['Afterwards, on a phone', kB(weigh(second(heaviest.page, 'small'))), CLEARER_ON_PHONES, 'kB', ''],
   ['Files without films', others.length, FILES_BY_HAND, '', `${site.pages.length} pages`],
   ['Files with films', site.files.size, FILES, '', films.length ? '' : 'there are no films on this computer'],
   ['Largest file', size / 1024 / 1024, FILE / 1024 / 1024, 'MiB', largest],

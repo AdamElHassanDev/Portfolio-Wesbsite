@@ -1,4 +1,4 @@
-// Tells Wrangler, the upload tool of Cloudflare, what to upload and where. Used by tools/deploy.ts.
+// Tells Cloudflare which folder of the build it puts online, under which project.
 {
   "name": "elhassanservices",
   "pages_build_output_dir": "./dist",

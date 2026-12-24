@@ -30,7 +30,7 @@ function choose(theme: string) {
 function close(focus = false) {
   if (!menu?.open) return;
   menu.open = false;
-  if (focus) menu.querySelector('summary')?.focus();
+  if (focus) menu.querySelector('summary')?.focus({ preventScroll: true });
 }
 
 for (const button of buttons)

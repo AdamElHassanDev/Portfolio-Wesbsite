@@ -33,6 +33,7 @@ const { language, page } = Astro.props;
       flex: none;
       container: bar / inline-size;
       block-size: var(--bar);
+      font-size: 1rem;
       padding-block-end: env(safe-area-inset-bottom);
       background: var(--band);
       color: var(--band-ink);
@@ -50,22 +51,29 @@ const { language, page } = Astro.props;
       background: var(--band-rule);
     }
 
+    /* The names fill their room exactly, so they stay as they are when the device enlarges all letters. */
     .services {
       display: grid;
       flex: 1;
+      min-inline-size: 0;
       padding-inline: clamp(0.5625rem, 9vw - 1.25rem, 1.25rem);
-      font-size: clamp(0.6875rem, 3.05vw, 0.9375rem);
+      font-size: max(0.34rem, clamp(0.6875rem, 3.05vw, 0.9375rem) - 0.6 * var(--grown));
       --icon: clamp(1.25rem, 5.8vw, 1.5rem);
       --between: 0.5rem;
     }
 
+    /* Whatever has no room in the bar, this button always does. */
     .write {
+      position: relative;
+      flex: none;
       inline-size: clamp(5.5rem, 50vw - 4.5rem, 31%);
+      min-inline-size: max-content;
     }
   }
 
-  /* Larger text than the names have room for: the icons stand alone, and the names are only read aloud. */
-  @container bar (max-width: 19.4rem) {
+  /* Larger text than the names have room for: the icons stand alone, and the names are only read aloud. Measured on the
+     letters ("ch") as well, because "rem" does not always grow with them. */
+  @container bar (max-width: 19.4rem) or (max-width: 28ch) {
     .services {
       padding-inline: 0.75rem;
       --icon: 1.625rem;
@@ -78,7 +86,7 @@ const { language, page } = Astro.props;
   }
 
   /* Larger still: the whole bar is the button. */
-  @container bar (max-width: 15rem) {
+  @container bar (max-width: 15rem) or (max-width: 17ch) {
     .services {
       display: none;
     }

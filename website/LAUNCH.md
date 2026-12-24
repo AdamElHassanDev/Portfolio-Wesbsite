@@ -1,6 +1,6 @@
 # Be found
 
-What to do once the site is online, so that search engines and assistants know it and name it. Start when everything in `README.md`, "Put it online", is done and `pnpm deploy --check` finds nothing wrong. Every step is free. Do steps 1 to 8 once, in this order. Step 5 comes back after every change of a text, and step 9 says what to look at later. The menus come from the official help pages, read on 24 December 2026. If one has moved, look for the name in quotes. Commands are typed in the folder `website`.
+What to do once the site is online, so that search engines and assistants know it and name it. Start when everything in `README.md`, "Put it online", is done and `pnpm live` finds nothing wrong. Every step is free. Do steps 1 to 8 once, in this order. Step 5 comes back after every change of a text, and step 9 says what to look at later. The menus come from the official help pages, read on 24 December 2026. If one has moved, look for the name in quotes. Commands are typed in the folder `website`.
 
 ## 1. Let every program read the site
 
@@ -47,7 +47,7 @@ node tools/announce.ts          shows what would be sent
 node tools/announce.ts --send   sends it
 ```
 
-Repeat this after every upload that changes a text. Commit before the upload: the date of a page is the date of its last commit, and only pages with a new date are sent. Pages that were taken away are sent once more, so that they disappear from the results.
+Repeat this after every push that changes a text, once `pnpm live --wait` is content. The date of a page is the date of its last commit, and only pages with a new date are sent. Pages that were taken away are sent once more, so that they disappear from the results.
 
 _Why: Bing and others hear of a change at once instead of finding it some day. Google does not take part and uses the sitemap._
 
@@ -88,7 +88,7 @@ for photo in src/assets/jobs/*.webp; do ffmpeg -i "$photo" -q:v 2 ~/Pictures/"$(
 
 When the entry is public:
 
-1. Copy its address into `profiles` in `src/content/business.ts` and upload the site again.
+1. Copy its address into `profiles` in `src/content/business.ts`, commit and push.
 2. "Read reviews" > "Get more reviews" gives a link, on a computer also a QR code. Send the link after every finished job and answer every review. Never offer anything for one: Google strictly forbids it.
 
 _Why: "electrician near me" is answered by the map, not by websites. Lebanon is on Google's list of countries, but how the proof works here is not written anywhere; the form will show it._
@@ -110,7 +110,7 @@ The numbers start small. Change one thing at a time and give it a month, because
 
 **The same day**
 
-- `pnpm deploy --check` and `node tools/announce.ts` find nothing wrong.
+- `pnpm live` and `node tools/announce.ts` find nothing wrong.
 - [llms.txt](https://elhassanservices.com/llms.txt) shows proper Arabic letters.
 - Send yourself the three addresses of step 3 on WhatsApp. Each shows a picture, a title and a sentence in its language. Arabic speakers get the link with `/ar/`.
 - [Rich Results Test](https://search.google.com/test/rich-results) with the home page and with `https://elhassanservices.com/solar/`: no errors. Remarks about a missing street, prices or hours are right, because we do not state them.

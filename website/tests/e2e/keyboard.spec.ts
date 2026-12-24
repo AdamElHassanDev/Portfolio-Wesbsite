@@ -62,6 +62,20 @@ for (const size of [PHONE, LAPTOP])
     test.use({ viewport: size });
     const some = PAGES.filter(({ page }) => ['', 'solar', '404'].includes(page));
 
+    test('reaching what stands in the bars does not move the page', async ({ page }) => {
+      await page.goto('/solar/');
+      await page.evaluate(() => scrollTo({ top: document.body.scrollHeight / 2, behavior: 'instant' }));
+      const before = await page.evaluate(() => scrollY);
+      for (const control of await page
+        .locator(`body > header :is(a, summary), .bar a`)
+        .filter({ visible: true })
+        .all()) {
+        await control.focus();
+        await still(page);
+        expect(await page.evaluate(() => scrollY), (await control.innerText()).trim()).toBe(before);
+      }
+    });
+
     test.describe('the first key leads past the bar', () => {
       for (const { path } of some)
         test(path, async ({ page }) => {

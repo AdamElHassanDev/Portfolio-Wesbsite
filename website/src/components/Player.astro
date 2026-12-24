@@ -73,10 +73,11 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
   /* Flush with the edge of the window, as the bars are. styles/story.css says where. */
   [data-player] {
     container: player / inline-size;
-    grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+    /* The row is never higher than the strip, whatever the words need: the bar below would hide the buttons. */
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto minmax(max-content, 1fr);
     align-items: end;
     background: var(--paper);
-    font-size: var(--text-small);
+    font-size: calc(var(--text-small) - 0.5 * var(--grown));
     line-height: 1.2;
     /* Two quick presses are two wishes, not a selection. */
     user-select: none;
@@ -189,8 +190,13 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
     align-self: center;
     margin-block-start: 0.5rem;
     color: var(--soft);
-    font-size: 0.875rem;
+    font-size: max(0rem, 0.875rem - 99 * var(--grown));
     text-wrap: balance;
+  }
+
+  /* Where a device enlarges the letters there is no room for this word and for the hint. The arrow says it too. */
+  .word {
+    font-size: max(0em, 1em - 99 * var(--grown));
   }
 
   .back[hidden],
@@ -256,7 +262,7 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
     }
   }
 
-  @container player (max-width: 22rem) {
+  @container player (max-width: 22.4rem) {
     .word,
     [data-hint] {
       display: none;

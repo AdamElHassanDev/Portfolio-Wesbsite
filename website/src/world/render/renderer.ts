@@ -41,7 +41,7 @@ import { BLOCK, BLOCK_CARDS, BLOCK_GLOW } from './shaders/block.ts';
 import { CABLE, CABLE_DEPTH, CABLE_SHADE } from './shaders/cable.ts';
 import { DEPTH, LEAVES, LEAVES_DEPTH } from './shaders/leaves.ts';
 import { DOT, HALO, LETTERS } from './shaders/sign.ts';
-import { GLASS, PANEL, SOLID } from './shaders/surfaces.ts';
+import { GLASS, LAYERS, PANEL, SOLID } from './shaders/surfaces.ts';
 import type { Shape } from './shapes.ts';
 import { CELL } from './storey.ts';
 
@@ -80,6 +80,7 @@ const UNIT = {
   uPath: 8,
   uWord: 9,
   uGrid: 10,
+  uGrain: 11,
 };
 
 /** Straight lines between points, for values chosen by eye. */
@@ -184,8 +185,14 @@ export class Renderer {
   private readonly parts: Parts;
   /** The part of the canvas that can be seen: left, bottom, width and height in pixels. Nothing else is drawn. */
   window: [number, number, number, number] | null = null;
+  /** Pixels of the canvas for one of the screen, along one side, and at least one. Stars and far lamps need it to keep their size. */
+  samples = 1;
   /** Share of the leaves that is drawn. The grass stands at the end of the list, so it goes first. */
   leaves = 1;
+  /** The least softness of the edge of a shadow, as a share of the shadow map. It is never less than two of its pixels. */
+  softest = 0;
+  /** How much of every fine surface is in the picture, from 0 to 1. They come later, see finer.ts. */
+  readonly fine = LAYERS.map(() => 0);
   private readonly programs: Record<Name, Program>;
   private readonly meshes: Record<string, Mesh>;
   private shadowSize = 0;
@@ -445,7 +452,6 @@ export class Renderer {
     if (sunPower > 0 || moon) this.drawShadow(lightDir, f);
 
     const look = lookAt(f.eye, f.target);
-    const blur = Math.max(f.shadow.blur / (2 * f.shadow.reach), 1.2 / this.shadowSize);
     return {
       ...UNIT,
       uView: multiply(projection(f, aspect), look),
@@ -475,13 +481,14 @@ export class Renderer {
         smooth(26, 38, height),
       ],
       uShadowView: this.shadowView,
-      uShadowSoft: blur,
+      uFine: this.fine,
+      uShadowSoft: Math.max(f.shadow.blur / (2 * f.shadow.reach), this.softest, 2 / this.shadowSize),
       uLightSize: this.parts.lightSize,
       uTown: [f.village[0], f.village[1], 0, 0],
       uBoard: f.board,
       ...this.signal(f),
       uWind: 1,
-      uPixel: (2 * Math.tan((f.fov * RAD) / 2)) / this.gl.drawingBufferHeight,
+      uPixel: (2 * Math.tan((f.fov * RAD) / 2) * this.samples) / this.gl.drawingBufferHeight,
     };
   }
 
@@ -566,7 +573,7 @@ export class Renderer {
     use('sky', {
       uBack: [...x, 0, ...y, 0, ...ahead, 0, 0, 0, 0, 1],
       uCloud: [...f.clouds, 0, 0],
-      uStars: [f.stars, f.starTurn, 0, 0],
+      uStars: [f.stars, f.starTurn, this.samples, 0],
       uSunDisc: f.disc,
       uSunDir: compass(f.sun.azimuth, f.sun.height),
       uVivid: 1 + 0.5 * smooth(9, 1, f.sun.height),
@@ -743,4 +750,8 @@ function createTextures(gl: WebGL2RenderingContext, parts: Parts) {
     smooth: false,
   });
   texture(gl, UNIT.uWord, { ...parts.rings, inside: gl.R8, format: gl.RED, mip: true });
+  // One pixel that nobody looks at holds the place of the fine surfaces until they come.
+  gl.activeTexture(gl.TEXTURE0 + UNIT.uGrain);
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture());
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, 1, 1, 1);
 }

@@ -83,7 +83,7 @@ const phrases = heading.split(/(?<=[,،.])\s+/);
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.2em 0.3em;
-    font-size: min(var(--title-large), 15vw);
+    font-size: calc(min(var(--title-large), 15vw) - 1.25 * var(--grown));
   }
 
   .name :global(svg) {

@@ -1,5 +1,6 @@
 # Runs "pnpm check" on every push, and on pull requests from other copies of the project.
-# The films are not in git, so the pages are built here without them. Nothing is put online from here.
+# The films come from the release "films", see website/tools/store.ts. Nothing is put online from here: Cloudflare
+# builds every push by itself.
 name: Check
 
 on:
@@ -39,7 +40,7 @@ jobs:
           package_json_file: website/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.13.1
+          node-version-file: website/.node-version
           cache: pnpm
           cache-dependency-path: website/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile

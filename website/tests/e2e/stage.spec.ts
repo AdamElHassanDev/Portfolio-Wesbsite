@@ -51,7 +51,11 @@ async function countPictures(page: Page) {
       clear.call(this, mask);
     };
   });
-  return () => page.evaluate(() => (window as unknown as { pictures: number }).pictures);
+  return async () => {
+    // Its surfaces become clearer after a while, with pictures of their own.
+    await expect(page.locator('html')).toHaveAttribute('data-sharp', /\d/, { timeout: 30_000 });
+    return page.evaluate(() => (window as unknown as { pictures: number }).pictures);
+  };
 }
 
 /** Tells the page that nobody looks at its tab, or that somebody does again. */

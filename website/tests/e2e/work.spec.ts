@@ -79,6 +79,30 @@ for (const size of [PHONE, LAPTOP])
       await expect(items(page).nth(PHOTOS[1]).locator('a[data-photo]')).toBeFocused();
       await expect(count(page)).toHaveText(String(PHOTOS[1] + 1));
     });
+
+    test('every large photo comes over its preview', async ({ page }) => {
+      await open(page);
+      await items(page).first().locator('a[data-photo]').click();
+      const photos = large(page).locator('[data-large]');
+      await expect(photos).toHaveCount(PHOTOS.length);
+      for (let at = 0; at < PHOTOS.length; at++) {
+        if (at) await large(page).locator('[data-step="1"]').click();
+        const photo = photos.nth(at);
+        await expect(photo).toBeInViewport({ ratio: 1 });
+        await expect
+          .poll(
+            () =>
+              photo.evaluate((element) => {
+                const { left, top, width, height } = element.getBoundingClientRect();
+                const under = document.elementsFromPoint(left + width / 2, top + height / 2);
+                const seen = under.find((one) => one instanceof HTMLImageElement) as HTMLImageElement;
+                return seen === element.querySelector('picture img') && seen.complete && seen.naturalWidth > 0;
+              }),
+            `photo ${at + 1}`,
+          )
+          .toBe(true);
+      }
+    });
   });
 
 test.describe('on a laptop', () => {

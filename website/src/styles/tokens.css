@@ -65,6 +65,9 @@
   --leading-tight: 1.12;
   --tracking-title: -0.015em;
   --bold: 600;
+  /* Many apps on Android open links in a window of their own, with the text size of the device. It enlarges the letters
+     and nothing else, not even "rem". Only the height of a line shows by how much: see "html" in base.css. */
+  --grown: 0rem;
 
   --space-1: 0.5rem;
   --space-2: 0.75rem;
@@ -97,6 +100,12 @@
   --leading: 1.75;
   --leading-tight: 1.35;
   --tracking-title: 0;
+}
+
+@supports (width: 1rlh) {
+  :root {
+    --grown: max(0rem, 1rlh - 1rem);
+  }
 }
 
 /* Small laptops with all the bars of their browser. */

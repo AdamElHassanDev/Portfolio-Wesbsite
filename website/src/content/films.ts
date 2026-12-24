@@ -24,7 +24,11 @@ export interface Film {
 }
 
 /** The name of the finished film without its shape: roof-wide.mp4 and roof-tall.mp4 are the film "roof". */
-export type FilmName = 'roof' | 'house' | 'battery' | 'cupboard' | 'building' | 'sunset';
+export type FilmName = 'roof' | 'house' | 'battery' | 'cupboard' | 'sunset';
+
+/** The folder of every film, in media/. */
+export const foldersOfFilms = () =>
+  Object.values(FILMS).flatMap((shapes) => Object.values(shapes).map(({ folder }) => folder));
 
 export const FILMS: Record<FilmName, Partial<Record<Shape, Film>>> = {
   roof: {
@@ -107,7 +111,6 @@ export const FILMS: Record<FilmName, Partial<Record<Shape, Film>>> = {
       ],
     },
   },
-  building: {},
   sunset: {
     tall: {
       folder: 'sunset-tall-4fb5b43f',

@@ -143,8 +143,10 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     }
   }
 
+  /* As large as the screen allows, so it must not grow with the text size of the device: it would cover the sign. */
   h1 {
-    font-size: clamp(1.75rem, min(9.4vw, 9.5svh), 4.5rem);
+    --size: clamp(1.75rem, min(9.4vw, 9.5svh), 4.5rem);
+    font-size: max(1.1rem, var(--size) - 2.3 * var(--grown));
   }
 
   h1 span {
@@ -224,7 +226,7 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
   /* Low windows, such as a phone on its side: the words stand beside the sign and never on it. */
   @media (orientation: landscape) and (min-width: 26.01rem) and (max-height: 35rem) {
     h1 {
-      font-size: clamp(1.25rem, min(4.4vw, 9.5svh), 4.5rem);
+      --size: clamp(1.25rem, min(4.4vw, 9.5svh), 4.5rem);
     }
 
     @media (max-width: 47.5rem) {

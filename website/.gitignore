@@ -5,5 +5,5 @@ tools/output/
 test-results/
 playwright-report/
 
-# Films are made by tools/films.ts and uploaded with the site, never committed
+# Films are made by tools/films.ts and kept by tools/store.ts, never committed
 media/
