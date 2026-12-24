@@ -9,14 +9,18 @@
       // Some browsers do not let a page keep anything.
     }
   };
+  var isFromHere = !document.referrer.indexOf(location.origin);
   try {
     var theme = saved('theme');
     if (theme) data.theme = theme;
-    if (saved('play')) data.play = 'paused';
+
+    // A pause lasts while somebody walks through this site. Whoever opens the page anew sees the day play.
+    var way = performance.getEntriesByType('navigation')[0] || {};
+    if (saved('play') && (way.type === 'back_forward' || (way.type !== 'reload' && isFromHere))) data.play = 'paused';
 
     // Only the plain address chooses a language, never a click on this site.
     var language = saved('language') || navigator.language.slice(0, 2);
-    if (location.pathname === '/' && /^(ar|fr)$/.test(language) && document.referrer.indexOf(location.origin))
+    if (location.pathname === '/' && /^(ar|fr)$/.test(language) && !isFromHere)
       location.replace('/' + language + '/' + location.search + location.hash);
 
     var line = navigator.connection || {};

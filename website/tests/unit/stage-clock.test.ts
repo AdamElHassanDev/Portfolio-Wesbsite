@@ -63,19 +63,33 @@ test('the wind dies down soon after the last movement, so that the device can re
   assert.ok(movement.runs, 'and the next movement brings it back');
 });
 
-test('Pause stops everything where it is, and Play lets it go on', () => {
-  const { movement, drawn } = start();
+test('Pause stops the film where it is, the wind dies down within a second, and Play lets both go on', () => {
+  const { movement, drawn, last } = start();
   movement.begin();
   movement.advance(0.5);
   movement.hold(true);
   const { time, intro, pointer } = movement;
   move('mouse', 900, 100);
+  const calm = last(() => movement.runs);
+  assert.ok(calm > 0.5 && calm < 1, `${calm} s`);
+  assert.equal(movement.lively, 0);
+  assert.ok(movement.time > time && movement.time - time < 0.6);
+  assert.deepEqual([movement.intro, movement.pointer], [intro, pointer]);
+  assert.deepEqual([movement.isQuick, drawn.asked], [false, 0]);
+  const still = movement.time;
   movement.advance(1);
-  assert.deepEqual([movement.time, movement.intro, movement.pointer], [time, intro, pointer]);
-  assert.deepEqual([movement.runs, movement.isQuick, drawn.asked], [false, false, 0]);
+  assert.equal(movement.time, still);
   movement.hold(false);
-  movement.advance(0.5);
-  assert.ok(movement.runs && movement.time > time && movement.intro > intro);
+  for (let i = 0; i < 60; i++) movement.advance(1 / 60);
+  assert.equal(movement.lively, 1);
+  assert.ok(movement.runs && movement.time > still && movement.intro > intro);
+});
+
+test('a visitor who has paused before sees everything at rest from the first picture on', () => {
+  const { movement } = start();
+  movement.hold(true);
+  movement.advance(1);
+  assert.deepEqual([movement.time, movement.lively, movement.runs], [0, 0, false]);
 });
 
 test('there are more pictures while something would jerk: the film at the beginning, and the way after the mouse', () => {

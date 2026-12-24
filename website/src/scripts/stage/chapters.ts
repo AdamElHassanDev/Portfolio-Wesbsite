@@ -1,5 +1,6 @@
 // The chapters of the page: where they stand, which moment of the day the page shows, and the mark in the navigation.
-import { READABLE } from '../../story/readable.ts';
+import { momentAfter, secondOf } from '../../story/pace.ts';
+import { EARLIER, READABLE } from '../../story/readable.ts';
 import { heightOf, momentAt, split } from './day.ts';
 
 export type Name = keyof typeof READABLE | 'contact';
@@ -92,6 +93,22 @@ export class Chapters {
   readable(chapter: number) {
     const name = this.names[chapter];
     return chapter + (name === 'contact' ? 1 : READABLE[name]);
+  }
+
+  /** Where the day comes to a chapter while it plays: the word is about to be written. */
+  landing(chapter: number) {
+    return Math.max(chapter, momentAfter(secondOf(this.readable(chapter)) - EARLIER));
+  }
+
+  /** What follows the day has come into the window. */
+  get isPast() {
+    return this.past !== null;
+  }
+
+  /** The next text begins to push this one away. */
+  get isLeaving() {
+    const { chapter } = split(this.moment, this.names.length);
+    return chapter < this.names.length - 1 && this.tops[chapter + 1] - this.y <= this.stage.clientHeight + ROUNDING;
   }
 
   /** Moves the page to a moment at once. */

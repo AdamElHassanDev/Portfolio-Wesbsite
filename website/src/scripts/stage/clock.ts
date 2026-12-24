@@ -1,7 +1,7 @@
 // What moves without scrolling: the wind, the film at the beginning, the mouse, and the name somebody types.
 import { EVENING } from '../../story/evening.ts';
 import type { Clock } from '../../story/place.ts';
-import { smooth } from '../../world/math.ts';
+import { clamp, smooth } from '../../world/math.ts';
 
 /** More seconds than anything in the story lasts. */
 const OVER = 99;
@@ -9,6 +9,8 @@ const OVER = 99;
 const CHANGE = 2;
 /** So many seconds after the last movement the wind stops, the last of them slowly. The device can rest, and the eyes. */
 const [BREEZE, CALMING] = [6, 2];
+/** Seconds in which everything comes to rest after Pause, and gets going after Play. */
+const SETTLING = 0.8;
 /** Letters that fit into the windows of the building. */
 const LONGEST = 24;
 
@@ -22,6 +24,7 @@ export const drift = (from: number, to: number, seconds: number) =>
 
 export class Movement implements Clock {
   time = 0;
+  lively = 1;
   intro = OVER;
   nearer = 1;
   pointer: [number, number] = [0, 0];
@@ -73,11 +76,12 @@ export class Movement implements Clock {
     this.intro = 0;
   }
 
-  /** Stops everything where it is, or lets it go on. */
+  /** Stops everything, or lets it go on. */
   hold(isStopped: boolean) {
     this.isStopped = isStopped;
     this.stir();
     if (!isStopped) return;
+    if (!this.time) this.lively = 0;
     this.writing.since = OVER;
     this.mouse = [...this.pointer];
   }
@@ -88,9 +92,11 @@ export class Movement implements Clock {
   }
 
   advance(seconds: number) {
-    if (this.isStopped) return;
     this.wind = Math.max(0, this.wind - seconds);
-    this.time += seconds * smooth(0, CALMING, this.wind);
+    const [aim, step] = [this.isStopped ? 0 : smooth(0, CALMING, this.wind), seconds / SETTLING];
+    this.lively = clamp(aim, this.lively - step, this.lively + step);
+    this.time += seconds * this.lively;
+    if (this.isStopped) return;
     this.intro += seconds;
     this.writing.since += seconds;
     const [x, y] = this.pointer;
@@ -99,7 +105,7 @@ export class Movement implements Clock {
 
   /** The wind blows. */
   get runs() {
-    return !this.isStopped && this.wind > 0;
+    return this.lively > 0 || (!this.isStopped && this.wind > 0);
   }
 
   /** Something moves that would jerk at 30 pictures a second. */

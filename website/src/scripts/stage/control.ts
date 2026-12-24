@@ -1,5 +1,5 @@
 // The control of the day: Back, Pause or Play, Next, and the line with its handle.
-import { LENGTH, momentAfter, secondOf } from '../../story/pace.ts';
+import { momentAfter, secondOf } from '../../story/pace.ts';
 import type { Chapters } from './chapters.ts';
 import { Line } from './line.ts';
 
@@ -7,7 +7,7 @@ export type State = 'playing' | 'paused' | 'ended';
 
 const root = document.documentElement;
 
-/** A pause lasts for the whole visit, also in the other languages. boot.js reads it before the first paint. */
+/** A pause lasts while somebody walks through the site, also in the other languages: boot.js reads it on every page. */
 function remember(isPaused: boolean) {
   try {
     if (isPaused) sessionStorage.setItem('play', 'paused');
@@ -47,6 +47,8 @@ export class Control {
     this.after = chapters.sections[chapters.sections.length - 1].nextElementSibling?.id ?? '';
     this.line = new Line(find('line'), signal);
     this.line.onpull = (second) => chapters.go(momentAfter(second));
+    // A pause from an earlier visit is over.
+    remember(this.isPaused);
     if (this.isPaused) this.show(false);
     // Until here nobody has seen the buttons, because nothing would have happened.
     element.dataset.works = '';
@@ -81,19 +83,10 @@ export class Control {
     this.update();
   }
 
-  /**
-   * The button always says what somebody sees. While the day goes on it offers Pause. Whenever the day stands still it
-   * offers Play, and fills up while the day only rests for some more seconds.
-   */
-  show(isGoing: boolean, rests = 0) {
-    const { dataset, style } = this.button;
-    const [move, isResting] = [isGoing ? 'on' : 'off', rests > 0 && rests < LENGTH];
+  /** The button always says what somebody sees: while the day goes on it offers Pause, and otherwise Play. */
+  show(isGoing: boolean) {
+    const [{ dataset }, move] = [this.button, isGoing ? 'on' : 'off'];
     if (dataset.move !== move) dataset.move = move;
-    if ('rests' in dataset === isResting) return;
-    if (isResting) {
-      style.setProperty('--rests', `${rests}s`);
-      dataset.rests = '';
-    } else delete dataset.rests;
   }
 
   /** Pause or Play, whatever the button offers. */
