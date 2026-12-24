@@ -91,6 +91,17 @@ test.describe('still pictures', () => {
     expect(asked.filter(isScene)).toEqual([]);
   });
 
+  test('because Safari enlarges the letters alone, and then a text may be higher than the screen', async ({ page }) => {
+    await page.addInitScript(() => {
+      const real = window.getComputedStyle;
+      // Its answers at 150 %.
+      window.getComputedStyle = (...asked) =>
+        document.body ? real(...asked) : ({ fontSize: '16px', outlineOffset: '24px' } as CSSStyleDeclaration);
+    });
+    await page.goto('/');
+    await expectStills(page);
+  });
+
   test.describe('although the scene arrives', () => {
     test.use({ living: true });
     test.skip(!SCENE.length, NO_SCENE);

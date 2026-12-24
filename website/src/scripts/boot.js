@@ -1,6 +1,7 @@
 // Runs before the first paint: a plain script, for which every page waits. Whatever fails here leaves a still page.
 (function () {
-  var data = document.documentElement.dataset;
+  var root = document.documentElement;
+  var data = root.dataset;
   var saved = function (name) {
     try {
       return localStorage.getItem(name) || sessionStorage.getItem(name);
@@ -19,7 +20,12 @@
       location.replace('/' + language + '/' + location.search + location.hash);
 
     var line = navigator.connection || {};
-    var letters = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    var style = getComputedStyle(root);
+    var letters = parseFloat(style.fontSize);
+    // Safari can enlarge nothing but the letters. Only lengths tell: media queries stay as they are for small ones.
+    root.style.outlineOffset = '1rem';
+    var alone = parseFloat(style.outlineOffset) > letters + 1;
+    root.style.outlineOffset = '';
     var still =
       !window.WebGL2RenderingContext ||
       !CSS.supports('height', '1svh') ||
@@ -30,6 +36,8 @@
       line.effectiveType === 'slow-2g' ||
       // The scene finds out itself whether a phone is quick enough. This is for those that would run out of memory.
       navigator.deviceMemory < 2 ||
+      // The texts beside the picture have no room to grow.
+      alone ||
       // On low phones the bars of the browser would switch the layout. Letters that the device enlarges need more room:
       // above 130 % the words would leave none for the picture.
       (matchMedia('(pointer: coarse)').matches && (innerHeight < 32 * letters || letters > 21));
