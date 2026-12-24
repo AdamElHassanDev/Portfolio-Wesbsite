@@ -15,10 +15,7 @@ interface Props {
 }
 const { language, page = '', title, description } = Astro.props;
 
-/**
- * The bar of the browser takes the colour of our own bar. data-theme tells the script behind the theme switch
- * which of the two colours to keep when a visitor picks a theme by hand.
- */
+/** The bar of the browser continues our own bar. */
 const bars = (['light', 'dark'] as const).map((theme) => ({ theme, band: colour(tokens, 'band', theme) }));
 ---
 
@@ -26,7 +23,7 @@ const bars = (['light', 'dark'] as const).map((theme) => ({ theme, band: colour(
 <meta name="description" content={description} />
 <meta name="format-detection" content="telephone=no" />
 {bars.map(({ theme, band }) => (
-  <meta name="theme-color" media={`(prefers-color-scheme: ${theme})`} content={band} data-theme={theme} />
+  <meta name="theme-color" media={`(prefers-color-scheme: ${theme})`} content={band} />
 ))}
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
