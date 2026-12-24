@@ -49,7 +49,11 @@ export function guide(chapters: Chapters, runs: () => boolean, signal: AbortSign
     ({ key }) => {
       if (key !== 'Tab' || !chapters.live) return;
       const chapter = chapters.sections.findIndex((section) => section.contains(document.activeElement));
-      if (chapter >= 0 && Math.abs(chapters.moment - chapters.readable(chapter)) > ASIDE) chapters.land(chapter);
+      if (chapter < 0) return;
+      const after = chapters.moment - chapters.readable(chapter);
+      // The text of the last chapter stays until the page ends.
+      const isLast = chapter === chapters.sections.length - 1;
+      if (after < -ASIDE || (after > ASIDE && !isLast)) chapters.land(chapter);
     },
     { signal },
   );

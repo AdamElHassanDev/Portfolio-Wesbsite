@@ -17,19 +17,6 @@ const FLICK = 0.3;
 /** A sheet starts to go down so many windows before the end of its chapter: `animation-range` in story.css. */
 const LEAVING = 0.36;
 
-/** Height of the window while the bars of the browser are shown, and while they are hidden. */
-function windowHeights() {
-  const probe = document.createElement('div');
-  probe.style.position = 'fixed';
-  document.body.append(probe);
-  const heights = ['100svh', '100lvh'].map((height) => {
-    probe.style.blockSize = height;
-    return probe.offsetHeight;
-  });
-  probe.remove();
-  return heights;
-}
-
 /** The box of a panel while it stands still in a window of this height, seen from the corner of the stage. */
 function standing(panel: HTMLElement, stage: DOMRect, height: number): Box {
   const style = getComputedStyle(panel);
@@ -63,9 +50,9 @@ export class Room {
   }
 
   measure() {
-    const { stage, sections, tops } = this.chapters;
+    const { stage, sections, tops, windows } = this.chapters;
+    const { small, large } = windows;
     const box = stage.getBoundingClientRect();
-    const [small, large] = windowHeights();
     const whole: Box = { left: 0, top: 0, right: box.width, bottom: box.height };
     const shown = { ...whole, bottom: box.height - (large - small) };
     const panels = sections.map((section) => section.querySelector<HTMLElement>(':scope > [data-panel]'));
@@ -90,9 +77,9 @@ export class Room {
     this.quiet = seen.flatMap((part, i) => {
       if (!part) return [];
       const from = isColumn(part) && !goesOn(i - 1) ? FLICK * large : 0;
+      const to = goesOn(i) ? 0 : shown.bottom + (LEAVING + FLICK) * large;
       // After the last chapter the end of the page takes the place of its panel.
-      const to = i === seen.length - 1 || goesOn(i) ? 0 : shown.bottom + (LEAVING + FLICK) * large;
-      return [{ from: tops[i] + from, to: tops[i + 1] - to, seen: part }];
+      return [{ from: tops[i] + from, to: i === seen.length - 1 ? Infinity : tops[i + 1] - to, seen: part }];
     });
   }
 

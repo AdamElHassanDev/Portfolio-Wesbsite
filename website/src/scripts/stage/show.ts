@@ -92,7 +92,7 @@ export function show(
   }
 
   function look() {
-    const isNow = !document.hidden && chapters.live && chapters.moment < chapters.names.length;
+    const isNow = !document.hidden && chapters.live && !chapters.isOver;
     if (isNow === isSeen) return;
     isSeen = isNow;
     clearTimeout(timer);

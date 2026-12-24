@@ -6,12 +6,26 @@ export type Name = keyof typeof READABLE | 'contact';
 
 const root = document.documentElement;
 
+/** Height of the window while the bars of the browser are shown, and while they are hidden. */
+function windowHeights() {
+  const probe = document.createElement('div');
+  probe.style.position = 'fixed';
+  document.body.append(probe);
+  const [small, large] = ['100svh', '100lvh'].map((height) => {
+    probe.style.blockSize = height;
+    return probe.offsetHeight;
+  });
+  probe.remove();
+  return { small, large };
+}
+
 export class Chapters {
   readonly stage: HTMLElement;
   readonly sections: HTMLElement[];
   readonly names: Name[];
-  /** Upper edge of every chapter on the page, and the end of the last one. */
+  /** Upper edge of every chapter on the page, and the end of the last one, which is reached with the end of the page. */
   tops: number[] = [];
+  windows = { small: 0, large: 0 };
   /** 2.4 is a little before the middle of the third chapter. */
   moment = 0;
   /** True while the page has long chapters with a stage behind them. Otherwise every chapter is a picture with its text. */
@@ -23,6 +37,8 @@ export class Chapters {
   private marked = -1;
   /** How far below the upper edge of the window a chapter begins to be the present one: at the edge of the stage. */
   private line = 0;
+  /** Lower edge of the last chapter. What follows on the page hides the stage. */
+  private bottom = 0;
 
   constructor(stage: HTMLElement, sections: HTMLElement[], signal: AbortSignal) {
     this.stage = stage;
@@ -42,6 +58,11 @@ export class Chapters {
   /** Height on the page of the line that a chapter has to reach. */
   get y() {
     return scrollY + this.line;
+  }
+
+  /** Everything of the stage lies under what follows the chapters. */
+  get isOver() {
+    return this.y >= this.bottom;
   }
 
   /** The moment at which the word of a chapter can be read. */
@@ -64,8 +85,11 @@ export class Chapters {
   measure() {
     this.live = root.dataset.mode === 'live' && this.stage.clientHeight > 0;
     this.line = this.live ? this.stage.offsetTop : innerHeight * 0.4;
+    this.windows = windowHeights();
     const boxes = this.sections.map((section) => section.getBoundingClientRect());
-    const tops = [...boxes.map(({ top }) => top), boxes[boxes.length - 1].bottom].map((top) => top + scrollY);
+    this.bottom = boxes[boxes.length - 1].bottom + scrollY;
+    const end = Math.min(this.bottom, root.scrollHeight - this.windows.large + this.line);
+    const tops = [...boxes.map(({ top }) => top + scrollY), end];
     const moved = tops.some((top, i) => !(Math.abs(top - this.tops[i]) < 0.5));
     if (moved) {
       this.tops = tops;
