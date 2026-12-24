@@ -1,9 +1,9 @@
-// Builds the scene and unpacks its light beside the page, so scrolling stays smooth while it happens.
+// Builds one half of the scene beside the page, so scrolling stays smooth while it happens. See index.ts.
 import { unfold } from './light.ts';
 import { random } from './math.ts';
-import { buffers, createParts, type CardArrays } from './parts.ts';
+import { buffers, createBase, createRest, type CardArrays } from './parts.ts';
 import { createBlock } from './render/block.ts';
-import type { Built, Order } from './index.ts';
+import type { Built, Task } from './index.ts';
 
 const LIGHT = [
   new URL('../assets/world/light.webp', import.meta.url),
@@ -48,24 +48,28 @@ async function load(url: URL) {
   return answer.blob();
 }
 
-/** Asked for at once, while the page still prepares its order. */
-const pictures = canRead() && Promise.all(LIGHT.map(load));
+/** Asked for at once, while the page still prepares its order. The helper from hire.ts makes nothing with light. */
+const pictures = self.name !== 'helper' && canRead() && Promise.all(LIGHT.map(load));
 // Nobody listens to it before the order comes.
 if (pictures) pictures.catch(() => undefined);
 
-async function build({ language, block }: Order) {
+async function build({ language, block }: Task): Promise<Built> {
   if (!pictures) throw new Error('the canvas cannot be read');
-  const parts = createParts(language);
+  const parts = createBase(language);
   scatter(parts.leaves);
   const [soft, exact] = await pictures;
-  const built: Built = {
+  return {
     parts,
     light: await unfold(soft, exact, parts),
     block: block && createBlock(block.columns, block.rows, block.at),
   };
-  postMessage(built, { transfer: buffers(built) });
 }
 
-addEventListener('message', ({ data }: MessageEvent<Order>) => {
-  build(data).catch((reason: unknown) => postMessage(String(reason)));
+async function answer(task: Task) {
+  const made = task.half === 'base' ? await build(task) : createRest(task.language);
+  postMessage(made, { transfer: buffers(made) });
+}
+
+addEventListener('message', ({ data }: MessageEvent<Task>) => {
+  answer(data).catch((reason: unknown) => postMessage(String(reason)));
 });

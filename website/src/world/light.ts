@@ -1,6 +1,6 @@
 // The light that was calculated beforehand by tools/bake.ts, kept in two pictures: a soft one for the large
 // surfaces and an exact one for the rows with very small ones. Both hold nine grey layers, three by three.
-import type { Parts } from './parts.ts';
+import type { Base } from './parts.ts';
 
 /** Reads the red channel of a picture. */
 async function pixels(blob: Blob) {
@@ -14,7 +14,7 @@ async function pixels(blob: Blob) {
 }
 
 /** Sorts the nine layers into three colour pictures for the graphics card. */
-export async function unfold(soft: Blob, exact: Blob, { lightSize: [width, height], exactRows }: Parts) {
+export async function unfold(soft: Blob, exact: Blob, { lightSize: [width, height], exactRows }: Base) {
   const [large, small] = await Promise.all([pixels(soft), pixels(exact)]);
   return [0, 1, 2].map((row) => {
     const out = new Uint8Array(width * height * 3);

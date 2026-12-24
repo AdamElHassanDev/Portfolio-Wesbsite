@@ -74,7 +74,14 @@ test('nothing of the scene is asked for before the page is complete', async ({ p
   await open(page);
   const isScene = (name: string) => /show|worker|light/.test(name);
   expect(early.filter(isScene)).toEqual([]);
-  expect(later.filter(isScene)).toHaveLength(4);
+  expect(new Set(later.filter(isScene)).size).toBe(4);
+  // Both builders have the same script. It must come over the line only once.
+  const sent = await page.evaluate(() =>
+    (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+      .filter(({ transferSize }) => transferSize > 0)
+      .map(({ name }) => name),
+  );
+  expect(sent.filter((name) => name.includes('worker'))).toHaveLength(1);
 });
 
 test('the scene comes again after a reload further down than the address says', async ({ page }) => {
