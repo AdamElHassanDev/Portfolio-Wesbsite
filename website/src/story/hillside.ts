@@ -62,13 +62,13 @@ function wide({ width, height }: Place, script: Script): Composition {
   // On very wide screens everything keeps its size, and the landscape gets the rest.
   const k = Math.min(1, (1.6 * height) / width);
   const name = NAME[script].wide * k;
-  // On small ones the house makes room for the title.
+  // On small ones the house makes room for the title. In the smallest ones there is none, so the title stands on the house.
   const left = (2 * TITLE[script]) / width - 0.95;
-  const house = Math.min(0.46 * k, (0.97 - left) / 2);
+  const house = Math.min(0.46 * k, Math.max(0.28, (0.97 - left) / 2));
   return {
     fov: 33,
     from: script === 'arabic' ? 145 : 160,
-    house: { x: Math.max(0.4, left + house), width: house },
+    house: { x: Math.min(0.95 - house, Math.max(0.4, left + house)), width: house },
     sign: { x: Math.min(0.35, 0.96 - (2 * BUTTON) / width - name), width: name, behind: 82, turn: 9 },
     sun: { x: -0.58 * (0.6 + 0.4 * k), high: 1.15, wide: 0.036 },
     gaps: [0.075, 0.03, 0.1],

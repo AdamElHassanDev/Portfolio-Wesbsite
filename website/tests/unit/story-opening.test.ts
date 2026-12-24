@@ -41,6 +41,8 @@ function nameIn(frame: Frame, place: Place) {
   );
 }
 const placeOf = ({ dots }: Frame) => dots[0].matrix.slice(12, 15);
+/** Corners of the front of the house, up to the terrace. */
+const FRONT = [WEST, EAST].flatMap((x) => [0, TERRACE].map((y): Vec => [x, y, SOUTH]));
 /** The film with the mouse in every corner. */
 const restless = (place: Stage, i: number) =>
   steps(0, EVENING.end, 20).map((intro, k) => film(intro, place, [((i + k) % 3) - 1, (k % 2) * 2 - 1]));
@@ -67,15 +69,31 @@ test('the whole name stands in the picture, clear of the button in the corner, o
 });
 
 test('the title stands beside the house on wide screens, and on upright ones it leaves the lit upper floor free', () => {
-  const house = [WEST, EAST].flatMap((x) => [0, TERRACE].map((y) => [x, y, SOUTH]));
   for (const place of STAGES) {
-    const front = box(film(EVENING.end, place), place, house);
+    const front = box(film(EVENING.end, place), place, FRONT);
     if (place.width < place.height) {
       // Where even less is left above the title, the name comes first, and the house stands behind the words.
       if (place.title / place.width > 0.65) assert.ok(place.title > front.top, `${place.name}: ${front.top}`);
     } else if (place.language === 'ar') assert.ok(front.right < place.title, `${place.name}: ${front.right}`);
     else assert.ok(front.left > place.title, `${place.name}: ${front.left}`);
   }
+});
+
+test('a small window that is wider than high shows the house, although the title has no room beside it', () => {
+  for (const [width, height] of [
+    [560, 460],
+    [683, 523],
+    [700, 520],
+    [844, 500],
+    [900, 640],
+  ])
+    for (const language of ['en', 'ar'] as const) {
+      const place: Place = { width, height, language, free: language === 'ar' ? [-1, -1, 0, 1] : [0, -1, 1, 1] };
+      const { left, right } = box(film(EVENING.end, place), place, FRONT);
+      const seen = Math.min(right, width) - Math.max(left, 0);
+      const name = `${width}x${height} ${language}: from ${left} to ${right}`;
+      assert.ok(seen > 0.9 * (right - left) && seen > 0.15 * width, name);
+    }
 });
 
 test('the name leaves over the upper edge and is never cut off at the side', () => {
