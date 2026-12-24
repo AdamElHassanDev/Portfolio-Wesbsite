@@ -48,22 +48,24 @@ const sources = (src: ImageMetadata) =>
   );
 
 const shapes = (['tall', 'wide'] as const).filter((shape) => FILMS[name][shape]);
+// tools/media.ts knows which films are on this computer.
+const media: string[] = import.meta.env.MEDIA;
+const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder));
+
 const pictures = await Promise.all(
   shapes.map(async (shape) => {
-    const src = picture(`${name}-${shape}`);
+    const end = picture(`${name}-${shape}-last`);
+    // A film may begin with a closed door. Where it cannot be seen, its end shows what is behind it.
+    const src = plays ? picture(`${name}-${shape}`) : end;
     return {
       ...{ shape, src },
       preview: await getImage({ src, width: 32, format: 'webp', quality: 50 }),
       first: await sources(src),
-      last: await sources(picture(`${name}-${shape}-last`)),
+      last: await sources(end),
       sizes: `calc(${(src.width / src.height).toFixed(3)} * ${height})`,
     };
   }),
 );
-
-// tools/media.ts knows which films are on this computer.
-const media: string[] = import.meta.env.MEDIA;
-const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder));
 ---
 
 {shapes.length > 0 && (
