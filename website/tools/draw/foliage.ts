@@ -70,8 +70,14 @@ export function crown(plant: Puff[], view: View, bump: number, seed: number): Fl
   const { width, height } = view.sheet;
   if (discs.every((d) => d.x + d.r < 0 || d.x - d.r > width || d.y + d.r < 0 || d.y - d.r > height)) return null;
 
+  const leaves = leafy(around(discs), bump, seed);
+  return leaves && { ...leaves, near: Math.max(...discs.map((d) => d.near)) };
+}
+
+/** Puts a row of arcs along any closed line that runs clockwise on the sheet. */
+export function leafy(edge: Point[], bump: number, seed: number) {
   const r = random(seed);
-  const corners = spaced(around(discs), bump, r);
+  const corners = spaced(edge, bump, r);
   if (corners.length < 5) return null;
   const arcs = corners.map((a, i): Arc => {
     const b = corners[(i + 1) % corners.length];
@@ -80,7 +86,6 @@ export function crown(plant: Puff[], view: View, bump: number, seed: number): Fl
   });
   return {
     shape: arcs.flatMap((arc) => [0, 0.25, 0.5, 0.75].map((t) => along(arc, t))),
-    near: Math.max(...discs.map((d) => d.near)),
     arcs: arcs.filter(() => r() > OPEN),
   };
 }
