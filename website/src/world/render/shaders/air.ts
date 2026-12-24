@@ -45,11 +45,12 @@ void main() {
 export const GLOW: Shader = {
   attributes: ['aCorner', 'aAt', 'aStyle'],
   vertex: `
-in vec2 aCorner; in vec4 aAt; in vec2 aStyle; uniform mat4 uView; uniform vec3 uRight, uUp; uniform vec4 uLamps, uTown; uniform float uTime, uPixel; out vec2 vU; out float vI;
+in vec2 aCorner; in vec4 aAt; in vec2 aStyle; uniform mat4 uView; uniform vec3 uRight, uUp, uEye; uniform vec4 uLamps, uTown; uniform float uTime, uPixel; out vec2 vU; out float vI;
 void main() {
   int g = int(aStyle.x + .5); float on = g == 0 ? uLamps.x : g == 1 ? uLamps.y : g == 2 ? uLamps.z : g == 3 ? uLamps.w : 0., size = aAt.w; vU = aCorner; vI = on * .16;
   if (g == 5) { size *= uPixel * (uView * vec4(aAt.xyz, 1.)).w; vI = step(aStyle.y, uTown.x) * uTown.y * (.75 + .25 * sin(uTime * (1. + 3. * aStyle.y) + aStyle.y * 80.)) * (.35 + .9 * fract(aStyle.y * 17.)); }
-  gl_Position = uView * vec4(aAt.xyz + (uRight * aCorner.x + uUp * aCorner.y) * size, 1.); if (g != 5) gl_Position.z -= .0004 * gl_Position.w;
+  vec3 at = aAt.xyz + (g == 5 ? vec3(0.) : normalize(uEye - aAt.xyz) * .2); // a little in front of its lamp, never through a roof
+  gl_Position = uView * vec4(at + (uRight * aCorner.x + uUp * aCorner.y) * size, 1.);
 }`,
   fragment: `${COMMON} in vec2 vU; in float vI; out vec4 o; uniform vec3 uLampColour; void main() { float r = dot(vU, vU); if (r > 1. || vI <= .001) discard; o = vec4(film(uLampColour * vI * (pow(1. - r, 3.) * .55 + pow(max(1. - r * 7., 0.), 2.) * .9)), 0.); }`,
 };
