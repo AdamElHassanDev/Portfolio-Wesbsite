@@ -151,6 +151,17 @@ test('what the structured data says also stands in the text of the page', () => 
   }
 });
 
+test('picture search finds our photos under the same addresses in the data and on the page', () => {
+  for (const { place, document, data } of pages) {
+    const shown = find(document, 'a')
+      .filter(({ attributes }) => 'data-photo' in attributes)
+      .map((link) => find(link, 'img').find(({ attributes }) => attributes.alt)?.attributes.src)
+      .map((src) => src && new URL(src, BUSINESS.site).href);
+    const named = data[0]['@graph'].flatMap(({ image }) => image ?? []);
+    assert.deepEqual(named, shown, place);
+  }
+});
+
 test('every page says where we are and where we work', () => {
   for (const { place, data, text } of pages)
     for (const { '@type': type, addressRegion, name } of things(data[0]['@graph'])) {
