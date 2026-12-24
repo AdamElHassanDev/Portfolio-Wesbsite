@@ -72,11 +72,10 @@ function business(language: Language): Thing {
   };
 }
 
-/** What only the home page says about the business: everything it does, in one sentence, in pictures and as a list. */
-const portrait = (language: Language, photos: string[]) => ({
+/** What only the home page says about the business: everything it does, in one sentence and as a list. */
+const portrait = (language: Language) => ({
   description: messages(language).open.text,
   areaServed: lebanon(language),
-  ...(photos.length > 0 && { image: photos }),
   makesOffer: SERVICES.map((name): Thing => ({ '@type': 'Offer', itemOffered: service(language, name) })),
 });
 
@@ -99,7 +98,8 @@ const website: Thing = {
   '@id': WEBSITE_ID,
   url: HOME,
   name: BUSINESS.name,
-  alternateName: BUSINESS.arabicName,
+  // Best first. Google shows one of them above a result, and the domain is what it falls back to.
+  alternateName: [BUSINESS.arabicName, new URL(HOME).host],
   inLanguage: LANGUAGES,
   publisher: { '@id': BUSINESS_ID },
 };
@@ -122,6 +122,8 @@ export function graph(facts: PageFacts): Graph {
   const url = address(language, page);
   const name = SERVICES.find((known) => known === page);
   const subject = page === '' ? BUSINESS_ID : name && serviceId(language, name);
+  // Photos of our work show what the page is about.
+  const shown = photos.length > 0 && { image: photos };
   const webpage: Thing = {
     '@type': 'WebPage',
     '@id': url,
@@ -131,17 +133,18 @@ export function graph(facts: PageFacts): Graph {
     inLanguage: language,
     ...(modified && { dateModified: modified }),
     isPartOf: { '@id': WEBSITE_ID },
-    primaryImageOfPage: { '@type': 'ImageObject', url: image },
+    // Search results want a picture that shows the thing itself, without words on it. The one for chats has words.
+    primaryImageOfPage: { '@type': 'ImageObject', url: photos[0] ?? image },
     ...(subject && { mainEntity: { '@id': subject } }),
     ...(name && { breadcrumb: { '@id': `${url}#breadcrumbs` } }),
   };
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { ...business(language), ...(page === '' && portrait(language, photos)) },
+      { ...business(language), ...(page === '' && { ...portrait(language), ...shown }) },
       website,
       webpage,
-      ...(name ? [service(language, name, intro), breadcrumbs(language, name)] : []),
+      ...(name ? [{ ...service(language, name, intro), ...shown }, breadcrumbs(language, name)] : []),
     ],
   };
 }

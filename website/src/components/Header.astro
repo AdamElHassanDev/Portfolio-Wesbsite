@@ -14,7 +14,8 @@ const { language, page } = Astro.props;
 ---
 
 <header>
-  <a class="home" href={path(language)} aria-label={messages(language).header.home}>
+  <a class="home" href={path(language)}>
+    <span class="unseen">{messages(language).header.home}</span>
     <Logo {language} class="stacked" />
     <Logo {language} class="long" long />
   </a>

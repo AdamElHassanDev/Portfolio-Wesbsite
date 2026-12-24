@@ -1,5 +1,6 @@
-// Tells search engines which pages are new or changed. One message to IndexNow reaches Bing, whose results ChatGPT and
-// Copilot use, and also Yandex, Seznam, Naver, Yep, Amazon and the Internet Archive. Google does not take part.
+// Tells search engines which pages are new, changed or gone. One message to IndexNow reaches Bing, whose results
+// ChatGPT and Copilot use, and also Yandex, Seznam, Naver, Yep, Amazon and the Internet Archive. Google does not take
+// part.
 import { absolute, INDEXNOW_KEY } from '../../src/content/site.ts';
 
 const ENDPOINT = 'https://api.indexnow.org/indexnow';
@@ -47,6 +48,13 @@ async function fault(address: string, fetch: Task['fetch']) {
   if (address.endsWith('.txt') && (await answer.text()).trim() !== INDEXNOW_KEY) return `${address} has another key`;
 }
 
+/** Pages that were announced once and are no longer there, so that search engines stop sending people to them. */
+async function findGone(pages: Announced, announced: Announced, fetch: Task['fetch']) {
+  const missing = Object.keys(announced).filter((address) => !(address in pages));
+  const answers = await Promise.all(missing.map((address) => fetch(address, { redirect: 'manual' })));
+  return missing.filter((_, i) => answers[i].status !== 200);
+}
+
 async function findShutOut(fetch: Task['fetch']) {
   const ask = (name: string) => fetch(HOME, { headers: { 'User-Agent': `Mozilla/5.0 (compatible; ${name}/1.0)` } });
   const answers = await Promise.all(PROGRAMS.map(ask));
@@ -68,7 +76,8 @@ export async function announce({ all, send, announced, fetch, log }: Task): Prom
     log(`Programs like ${shutOut.join(', ')} are refused. LAUNCH.md, step 1, tells where to change that.`);
 
   const changed = Object.keys(pages).filter((address) => all || pages[address] !== announced[address]);
-  if (!changed.length) {
+  const gone = await findGone(pages, announced, fetch);
+  if (!changed.length && !gone.length) {
     log('Nothing has changed since the last time.');
     return announced;
   }
@@ -79,6 +88,7 @@ export async function announce({ all, send, announced, fetch, log }: Task): Prom
   if (faults.some(Boolean)) throw new Error(faults.filter(Boolean).join('\n'));
 
   changed.forEach((address) => log(`${pages[address] ?? 'no date'}  ${address}`));
+  gone.forEach((address) => log(`gone  ${address}`));
   if (!send) {
     log('A trial: nothing was announced. Add --send to do it.');
     return announced;
@@ -87,10 +97,11 @@ export async function announce({ all, send, announced, fetch, log }: Task): Prom
   const answer = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    body: JSON.stringify({ host: new URL(HOME).host, key: INDEXNOW_KEY, urlList: changed }),
+    body: JSON.stringify({ host: new URL(HOME).host, key: INDEXNOW_KEY, urlList: [...changed, ...gone] }),
   });
   const meaning = `${answer.status}: ${MEANING[answer.status] ?? 'Not in their list of answers.'}`;
   if (!answer.ok) throw new Error(meaning);
   log(meaning);
-  return { ...announced, ...Object.fromEntries(changed.map((address) => [address, pages[address]])) };
+  const kept = Object.entries(announced).filter(([address]) => !gone.includes(address));
+  return { ...Object.fromEntries(kept), ...pages };
 }

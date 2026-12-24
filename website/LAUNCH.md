@@ -1,6 +1,6 @@
 # Be found
 
-What to do once the site is online, so that search engines and assistants know it and name it. Start when everything in `README.md`, "Put it online", is done and `pnpm deploy --check` finds nothing wrong. Every step is free. Do them once, in this order; only step 5 comes back after every change of a text. The menus come from the official help pages, read on 24 December 2026. If one has moved, look for the name in quotes. Commands are typed in the folder `website`.
+What to do once the site is online, so that search engines and assistants know it and name it. Start when everything in `README.md`, "Put it online", is done and `pnpm deploy --check` finds nothing wrong. Every step is free. Do steps 1 to 8 once, in this order. Step 5 comes back after every change of a text, and step 9 says what to look at later. The menus come from the official help pages, read on 24 December 2026. If one has moved, look for the name in quotes. Commands are typed in the folder `website`.
 
 ## 1. Let every program read the site
 
@@ -15,16 +15,16 @@ _Why: whoever cannot read the site cannot name it. A new domain should have thes
 ## 2. Google Search Console
 
 1. Open [search.google.com/search-console/welcome](https://search.google.com/search-console/welcome) with the Google account that will also hold the map entry of step 7.
-2. Under "Domain" type `elhassanservices.com`, without https and www, and continue.
+2. If Google asks for the kind of property, choose "Website property". Under "Domain" type `elhassanservices.com`, without https and www, and continue.
 3. If Google offers to do the rest with Cloudflare, accept and log in there. If not, copy the text that begins with `google-site-verification=`. In Cloudflare open the domain, then DNS > Records > Add record: Type TXT, Name `@`, Content the copied text, Save. Go back to Google and press Verify. If it fails, try again the next day.
 4. Never delete this record, and leave all others alone: they bring the email.
-5. Settings > "Search generative AI" should say "Include my site's links and content". This is the normal setting.
+5. Settings > "Search generative AI" should say "Include my site's links and content in Search generative AI features". This is the normal setting.
 
 _Why: only here Google tells which pages it knows, what people typed to find us, and what is wrong._
 
 ## 3. The sitemap
 
-In Search Console open Sitemaps, paste `https://elhassanservices.com/sitemap.xml` under "Add a new sitemap" and submit. The status must become "Success".
+In Search Console open Sitemaps, paste `https://elhassanservices.com/sitemap.xml` under "Add a new sitemap" and submit. The status must become "Success". If it says "Couldn't fetch", look again the next day.
 
 Then paste these addresses one by one into the field at the top and press "Test live URL". The answer should be "URL is available to Google". Then press "Request indexing":
 
@@ -32,7 +32,7 @@ Then paste these addresses one by one into the field at the top and press "Test 
 - `https://elhassanservices.com/ar/`
 - `https://elhassanservices.com/fr/`
 
-_Why: the sitemap gives Google all 18 pages with their languages and dates. The home pages lead to all others, so they go first. Google allows only a few such requests a day._
+_Why: the sitemap gives Google all 18 pages with their languages and dates. The home pages lead to all others, so they go first. It takes a few days to a few weeks until a new site is listed, and asking twice makes nothing faster._
 
 ## 4. Bing
 
@@ -47,7 +47,7 @@ node tools/announce.ts          shows what would be sent
 node tools/announce.ts --send   sends it
 ```
 
-Repeat this after every upload that changes a text. Commit before the upload: the date of a page is the date of its last commit, and only pages with a new date are sent.
+Repeat this after every upload that changes a text. Commit before the upload: the date of a page is the date of its last commit, and only pages with a new date are sent. Pages that were taken away are sent once more, so that they disappear from the results.
 
 _Why: Bing and others hear of a change at once instead of finding it some day. Google does not take part and uses the sitemap._
 
@@ -59,47 +59,79 @@ _Why: Brave has an index of its own, and some assistants search with it. This fo
 
 ## 7. The entry on Google Maps
 
-[business.google.com/add](https://business.google.com/add) > "Add your business to Google".
+Open [business.google.com/add](https://business.google.com/add) with the account of step 2 and choose "Add your business to Google". It asks for:
 
-- **Name:** ElHassan Services. Nothing else: Google can suspend entries with extra words in the name.
-- **Category:** type "solar energy" and take what fits best, then add "Electrician". Few are better than many.
-- **Place that customers can visit:** no. The address is only for Google and is not shown.
-- **Service area:** the districts within about two hours of driving, 20 at most.
+- **Name:** ElHassan Services. Nothing else, not even the Arabic name beside it: Google forbids both and can suspend the entry.
+- **Category:** type "solar energy" and take what fits a company that installs solar systems. Later add "Electrician". Few are better than many.
+- **Place that customers can visit:** no. If Google asks for an address all the same, it is not shown to anybody.
+- **Service area:** 20 names at most, within about two hours of driving. For example Tripoli, Akkar, Minieh-Danniyeh, Zgharta, Koura, Bsharri, Batroun, Jbeil, Keserwan, Metn and Beirut.
 - **Phone and website:** +961 3 601 360 and `https://elhassanservices.com/`.
-- **Opening hours:** only if they are really kept.
-- **Photos:** those in `src/assets/jobs`. They no longer tell where they were taken.
-- **Proof:** Google chooses the way. With the account of step 2 it may accept the website. If it asks for a video, film at least 30 seconds without a cut: a street sign near the base, tools and equipment, work being done. No faces of others, no private papers.
+- **Proof:** Google chooses the way. With the account of step 2 it may accept the website, or it sends a code. If it wants a video, record it with the phone inside the entry, at least 30 seconds without a cut: a street sign near the base, the tools, and a job being done or an invoice with the name of the business. No faces, no bank or identity numbers. The answer can take 5 working days.
 
-Later ask customers for a review, and never offer anything for it. When the entry is public, copy its address into `profiles` in `src/content/business.ts` and upload the site again.
+Then add this under "Edit profile":
 
-_Why: "electrician near me" is answered by the map, not by websites. How the proof works in Lebanon is not written anywhere; the form will show it._
+- **Description:** the text below, in both languages. Google allows 750 letters and no links.
+- **Opening hours:** only if they are really kept. Who comes by appointment should leave them out.
+- **Services:** if "Edit services" is there: Solar panels and batteries. House wiring. Three-phase pumps. Fiber, DSL and Wi-Fi. Custom software and websites.
+- **Chat:** "Contact" > "Chat" > WhatsApp, with `https://wa.me/9613601360`. Not every country has it.
+- **Photos:** Google takes JPG and PNG, ours are WebP. The command below puts copies into the folder Pictures.
+
+```
+نركّب أنظمة طاقة شمسية مع بطاريات ليثيوم للبيوت والشركات الصغيرة. ننفّذ تمديدات الكهرباء ولوحاتها ومضخّات 3 فاز. نمدّ خطوط إنترنت فايبر وDSL ونركّب الواي فاي. ونبني برامج ومواقع إلكترونية حسب طريقة عملكم. تتعاملون مباشرةً مع من ينفّذ العمل. نحن في شمال لبنان ونأتي إليكم في كل المناطق، ومعنا فريق عند الحاجة.
+
+We install solar systems with lithium batteries for homes and small businesses. We do house wiring, breaker boxes and three-phase pumps. We bring fiber and DSL lines and Wi-Fi to homes, offices and whole buildings. We build custom software and websites. You deal directly with the owner. We are based in North Lebanon and come to you, with a team if the job needs one.
+```
+
+```
+for photo in src/assets/jobs/*.webp; do ffmpeg -i "$photo" -q:v 2 ~/Pictures/"$(basename "$photo" .webp)".jpg; done
+```
+
+When the entry is public:
+
+1. Copy its address into `profiles` in `src/content/business.ts` and upload the site again.
+2. "Read reviews" > "Get more reviews" gives a link, on a computer also a QR code. Send the link after every finished job and answer every review. Never offer anything for one: Google strictly forbids it.
+
+_Why: "electrician near me" is answered by the map, not by websites. Lebanon is on Google's list of countries, but how the proof works here is not written anywhere; the form will show it._
 
 ## 8. Be named elsewhere
 
 Write the name, the phone number and the website everywhere exactly as here.
 
 1. A page on Facebook and one on Instagram, with the website in the profile. Copy both addresses into `profiles` too.
-2. Lists that came up in searches for our trades: [ENF](https://www.enfsolar.com/directory/installer/Lebanon) for solar, [Kompass](https://lb.kompass.com/) for companies, [Clutch](https://clutch.co/get-listed) for software. Read their terms first and pay for nothing.
-3. Worth a try, though it is not known whether they accept a company without a shop: [Apple Business](https://business.apple.com) and [Bing Places](https://www.bing.com/forbusiness/).
+2. The films of our jobs on YouTube, with the website in the text below each one. Google shows a film among its videos only if the page is about nothing else, so those on our own pages do not come up.
+3. Lists that came up in searches for our trades: [OLX](https://www.olx.com.lb/services/home-improvements-repair/) for electricians and solar, [ENF](https://www.enfsolar.com/member/register) for solar, [Kompass](https://lb.kompass.com/) for companies, [Clutch](https://clutch.co/get-listed) for software. Read their terms first and pay for nothing.
+4. Worth a look, though it is not known whether they accept Lebanon: [Bing Places](https://www.bing.com/forbusiness/), which can take over the entry from Google, and [ChatGPT](https://chatgpt.com/business-hub). Apple Maps does not fit: it wants a place that customers can visit.
 
 _Why: companies that assistants recommend have one thing in common more than any other: other sites name them._
 
-## What to look at afterwards
+## 9. The first weeks
+
+The numbers start small. Change one thing at a time and give it a month, because search engines take weeks to notice.
 
 **The same day**
 
 - `pnpm deploy --check` and `node tools/announce.ts` find nothing wrong.
 - [llms.txt](https://elhassanservices.com/llms.txt) shows proper Arabic letters.
 - Send yourself the three addresses of step 3 on WhatsApp. Each shows a picture, a title and a sentence in its language. Arabic speakers get the link with `/ar/`.
-- [Rich Results Test](https://search.google.com/test/rich-results) with the home page and with `https://elhassanservices.com/solar/`: no errors. Remarks about missing prices or hours are right, because we do not state them.
+- [Rich Results Test](https://search.google.com/test/rich-results) with the home page and with `https://elhassanservices.com/solar/`: no errors. Remarks about a missing street, prices or hours are right, because we do not state them.
+
+**After three days**
+
+- Search Console > Sitemaps: "Success" and 18 pages.
+- Search Console, the three addresses of step 3 in the field at the top: "URL is on Google". If not yet, wait. Only a fault that Google names needs work.
 
 **After two weeks**
 
-- Search Console > Pages: the goal is 18 indexed pages. "Page with redirect" is normal, these are the addresses with http and www.
-- Search Google for the name of the company in both alphabets. The site should come first, with our name and our icon.
+- Search Console > Pages: the goal is 18. "Page with redirect" and "Alternate page with proper canonical tag" are normal. "Discovered - currently not indexed" and "Crawled - currently not indexed" mean waiting.
+- Search Google for the name in both alphabets. The site should come first, with our name and our icon.
+
+**Every week, for two months**
+
+- WhatsApp. The buttons of the site write the first sentence, such as "Hello, I have a question about solar." or "مرحبا، عندي سؤال عن الكهرباء." Search for these sentences and count the chats by service and language. Ask everybody else how they found us. This number matters more than all others: what brings nobody needs a better page, or an entry where its customers look.
 
 **Every month**
 
-- Search Console > Performance: the words people typed. Words that bring people belong in our texts, above all the Arabic ones.
-- [dash.cloudflare.com](https://dash.cloudflare.com) > elhassanservices.com > AI Crawl Control > Metrics: who came to read. Answers like 403 mean that somebody is shut out.
-- Ask three assistants in Arabic, English and French: "Who installs solar panels with batteries in North Lebanon?" Write down who is named and which sites they quote. Those are the sites where we should be named too.
+- Search Console > Performance > Search results, country Lebanon: the words people typed. Seen often but rarely pressed: the title or the description does not say what they want. Asked often but not answered on the site: decide whether it should be.
+- The entry on Google Maps > Performance: calls, website clicks, searches. Add a photo of the last job.
+- Ask three assistants in Arabic, English and French: "Who installs solar panels with batteries in North Lebanon?" Write down who is named and which sites they quote. Those are the sites where we should be named too. Bing Webmaster Tools > AI Performance shows which of our own pages are quoted.
+- [dash.cloudflare.com](https://dash.cloudflare.com) > elhassanservices.com > AI Crawl Control > Metrics: who came to read. Answers like 403 mean that somebody is shut out: step 1.
