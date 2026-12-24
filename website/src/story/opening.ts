@@ -26,8 +26,8 @@ import { night } from './handover.ts';
 import { hillside } from './hillside.ts';
 import type { Clock, Place } from './place.ts';
 
-function film(second: number, place: Place, clock: Clock): Frame {
-  const setting = hillside(place);
+function film(second: number, place: Place, clock: Clock, leaves: boolean): Frame {
+  const setting = hillside(place, leaves);
   const { sign, sunset } = setting;
   const lights = evening(second, PLATES[place.language === 'ar' ? 'arabic' : 'latin']);
   const sun = flight(second, setting, 0.036);
@@ -80,7 +80,7 @@ export function opening(t: number, place: Place, clock: Clock): Frame {
   if (t >= 1) return last;
   const intro = Math.min(clock.intro, EVENING.end);
   // Who scrolls early sees the rest of the film on the way.
-  const first = film(intro + (EVENING.end - intro) * ease(t / 0.35), place, clock);
+  const first = film(intro + (EVENING.end - intro) * ease(t / 0.35), place, clock, t > 0.4);
   const frame = { ...blend(first, { ...last, village: [0, 0, 0] }, ease(t)), ...lifted(first, last, t) };
   return { ...frame, ...leaving(first, frame, place) };
 }

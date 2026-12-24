@@ -3,7 +3,6 @@ import {
   RAD,
   add,
   lookAt,
-  mix,
   mul,
   multiply,
   norm,
@@ -125,17 +124,3 @@ function stand(sign: Composition['sign'], plate: Plate, view: Matrix, foot: Vec,
     ),
   };
 }
-
-export const between = (a: Composition, b: Composition, k: number): Composition => ({
-  fov: mix(a.fov, b.fov, k),
-  from: mix(a.from, b.from, k),
-  house: { x: mix(a.house.x, b.house.x, k), width: mix(a.house.width, b.house.width, k) },
-  sign: {
-    x: mix(a.sign.x, b.sign.x, k),
-    width: mix(a.sign.width, b.sign.width, k),
-    behind: mix(a.sign.behind, b.sign.behind, k),
-    turn: mix(a.sign.turn, b.sign.turn, k),
-  },
-  sun: { x: mix(a.sun.x, b.sun.x, k), high: mix(a.sun.high, b.sun.high, k) },
-  gaps: [mix(a.gaps[0], b.gaps[0], k), mix(a.gaps[1], b.gaps[1], k), mix(a.gaps[2], b.gaps[2], k)],
-});
