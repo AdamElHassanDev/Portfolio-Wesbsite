@@ -82,14 +82,30 @@ function net() {
     (corners[(j * wide + i) * 2 + Number(below)] ??= (() => {
       const [x, z] = place(i, j);
       const [y, strength] = height(i, j, below);
-      const [ax, az, ay] = way(Math.max(0, i - 1), j, Math.min(wide - 1, i + 1), j, below);
-      const [bx, bz, by] = way(i, Math.max(0, j - 1), i, Math.min(DOWN.length - 1, j + 1), below);
+      // At the foot of a garden wall only the land in front of it counts.
+      const west = below && inPlot(ACROSS[i - 1], DOWN[j]) ? i : Math.max(0, i - 1);
+      const north = below && inPlot(ACROSS[i], DOWN[j - 1]) ? j : Math.max(0, j - 1);
+      const [ax, az, ay] = way(west, j, Math.min(wide - 1, i + 1), j, below);
+      const [bx, bz, by] = way(i, north, i, Math.min(DOWN.length - 1, j + 1), below);
       const size = ax * bz - az * bx;
       const east = clamp((ay * bz - az * by) / size, -1, 1);
       const south = clamp((ax * by - ay * bx) / size, -1, 1);
       const [u, v] = [i / (wide - 1), j / (DOWN.length - 1)];
       return { x, z, y, level: Math.floor(y / STEP), strength, east, south, u, v };
     })());
+}
+
+/**
+ * The garden has its own light. Places under it or inside its walls take the light half a metre in front of the walls,
+ * or their darkness would creep out over the land beside them.
+ */
+function beside([x, z]: [number, number]): [number, number] {
+  const [x0, x1, z0, z1] = [PLOT.x0 - 0.5, PLOT.x1 + 0.5, PLOT.z0 - 0.5, PLOT.z1 + 0.5];
+  const least = Math.min(x - x0, x1 - x, z - z0, z1 - z);
+  if (least < 0) return [x, z];
+  if (least === x - x0) return [x0, z];
+  if (least === x1 - x) return [x1, z];
+  return [x, least === z - z0 ? z0 : z1];
 }
 
 /** Fields, terraces and roads around the garden, down to the neighbours and up to the next hill. */
@@ -100,7 +116,7 @@ export function land(scene: Scene) {
       const i = Math.min(list.length - 2, Math.floor(t * (list.length - 1)));
       return mix(list[i], list[i + 1], t * (list.length - 1) - i);
     };
-    const [x, z] = bent(on(ACROSS, u), on(DOWN, v));
+    const [x, z] = beside(bent(on(ACROSS, u), on(DOWN, v)));
     return [
       [x, ground(x, z) + 0.12, z],
       [0, 1, 0],

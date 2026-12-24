@@ -106,8 +106,8 @@ function roadWalls(scene: Scene) {
   b.box(x0, 0.7, z1 - 0.42, x1, 0.82, z1 + 0.03, CAP, 'y-');
   b.box(x1 - 0.42, 0.7, gate, x1 + 0.03, 0.82, z1 - 0.42, CAP, 'y-');
   const inner = { ...STONE, light: LIGHT.map, density: 0.5 };
-  b.box(x0, 0, z1 - 0.42, x1, 0.7, z1 - 0.4, inner, 'y-y+');
-  b.box(x1 - 0.42, 0, gate, x1 - 0.4, 0.7, z1 - 0.42, inner, 'y-y+');
+  b.face([x1, 0, z1 - 0.42], [x0 - x1, 0, 0], [0, 0.7, 0], inner);
+  b.face([x1 - 0.42, 0, gate], [0, 0, z1 - 0.42 - gate], [0, 0.7, 0], inner);
   fence(scene, [x0 + 0.2, 0.82, z1 - 0.2], [x1 - 0.2, 0.82, z1 - 0.2]);
   fence(scene, [x1 - 0.2, 0.82, z1 - 0.2], [x1 - 0.2, 0.82, gate]);
 }

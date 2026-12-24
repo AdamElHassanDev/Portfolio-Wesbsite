@@ -94,8 +94,10 @@ export function slope(x: number, z: number, below = isBelow(x, z)): [number, num
   const away = outside(x, z);
   const [eastTurn, southTurn] = [eastBend(z), southBend(x)];
   const [east, south] = [toEastRoad(x, eastTurn), toSouthRoad(z, southTurn)];
-  const beyond = Math.max(smooth(-8, 0, x - 17.7 - eastTurn), x > PLOT.x1 ? smooth(-17, -13, z) : 0);
-  let y = hill(x, z) - Math.max(beyond * eastCut(z), below && z > PLOT.z1 + southTurn ? southCut(x) : 0);
+  // The land below the garden walls begins right at them.
+  const at = below ? 0.01 : 0;
+  const beyond = Math.max(smooth(-8, 0, x - 17.7 - eastTurn), x + at > PLOT.x1 ? smooth(-17, -13, z) : 0);
+  let y = hill(x, z) - Math.max(beyond * eastCut(z), below && z + at > PLOT.z1 + southTurn ? southCut(x) : 0);
   if (!below) y -= RIM * smooth(14, 2.5, away);
   const [level, free] = pad(x, z, y);
   y = level;
