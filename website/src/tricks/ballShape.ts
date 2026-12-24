@@ -1,19 +1,19 @@
-// What the ball looks like: a plain ball for children, paled by the sun, with a red band between two thin lines.
+// What the ball looks like: a plain ball for children, red, paled by the sun, with a white band between two thin lines.
 import { TAU, type Vec } from '../world/math.ts';
 import { paint, type Model } from '../world/render/bodies.ts';
 import { Shapes } from '../world/render/shapes.ts';
 
-const [CREAM, RED, LINE] = ['#e4dccb', '#b0482c', '#2f3b40'];
+const [RED, CREAM, LINE] = ['#a8452c', '#d8cfbd', '#2f3b40'];
 /** Its colours from one pole to the other: up to which height, for a ball of 1. */
 const BANDS: [height: number, colour: string][] = [
-  [-0.62, CREAM],
-  [-0.36, CREAM],
+  [-0.62, RED],
+  [-0.36, RED],
   [-0.29, LINE],
-  [0, RED],
-  [0.29, RED],
+  [0, CREAM],
+  [0.29, CREAM],
   [0.36, LINE],
-  [0.62, CREAM],
-  [1, CREAM],
+  [0.62, RED],
+  [1, RED],
 ];
 const SIDES = 20;
 

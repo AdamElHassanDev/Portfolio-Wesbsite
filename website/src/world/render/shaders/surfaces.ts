@@ -166,7 +166,7 @@ void main() {
     int g = int(vE + .5); float on = g == 0 ? uLamps.x : g == 1 ? uLamps.y : g == 2 ? uLamps.z : uLamps.w;
     o = finish(base * (uAmbient * .5 + uSunColour * .2 * daylight() + uLampColour * on * (vM == 14 ? 3.2 : 1.9)), 1.); return;
   }
-  if (vM == 15) { o = finish(base * uAmbient * .4 + base * uBoard * vec3(2.6, 2.2, 2.2), 1.); return; } // signal lamps in the board
+  if (vM == 15) { o = finish(base * (uAmbient * .4 * min(uBoard * 8., 1.) + uBoard * vec3(2.6, 2.2, 2.2)), 1.); return; } // signal lamps in the board, black without current
   // What leans up sees more of the sky. A flat sun does not reach the far side of the smallest hill, so there relief counts less.
   vec3 light = gathered(vL) * shade() * (1. + .6 * relief.y); float d = max(dot(n, uSunDir), 0.); d = max(d + dot(relief, uSunDir) * d / (d + .25), 0.);
   if (d > 0. && sunny()) light += uSunColour * d * lit(vP, face);
@@ -186,13 +186,16 @@ void main() {
 };
 
 /** A solar panel, 1.134 by 2.278 m with half-cut cells: six columns, two halves of twelve rows. */
+/** Light that runs over the glass lies across it: so many metres to the side for every metre down. */
+export const SLANT = 0.55;
+
 export const PANEL: Shader = {
   attributes: ['aPosition', 'aNormal', 'aPlace', 'aLight'],
   vertex: `
 in vec3 aPosition, aNormal; in vec2 aPlace, aLight; uniform mat4 uView; out vec3 vP, vN; out vec2 vU, vL; flat out int vI;
 void main() { vP = aPosition; vN = aNormal; vU = aPlace; vL = aLight; vI = gl_VertexID / 4; gl_Position = uView * vec4(aPosition, 1.); }`,
   fragment: `${COMMON}${LIGHTING}${LINE}${SHADE}
-in vec3 vP, vN; in vec2 vU, vL; flat in int vI; out vec4 o; uniform vec3 uGleam;
+in vec3 vP, vN; in vec2 vU, vL; flat in int vI; out vec4 o; uniform vec2 uWiped; uniform vec3 uGleam; const float SLANT = ${SLANT.toFixed(2)};
 void main() {
   // All lengths in metres. The two halves are mirrored: y runs from the gap in the middle to the outer edge.
   const vec2 OUTSIDE = vec2(1.134, 2.278), CELL = vec2(.1817, .092);
@@ -211,7 +214,7 @@ void main() {
   vec3 c = base * light + (1. - frame) * vec3(.0055, .0052, .0046) * light * dusty;
   c = mix(c, skyLight(normalize(r)), glass * (1. - frame * .7) * .92);
   float spark = max(dot(n, normalize(uSunDir + v)), 0.); c += uSunColour * (pow(spark, 900.) * 14. + pow(spark, 60.) * .10);
-  if (vI == int(uGleam.x)) { float band = (m.x * .5 + 2.278 - m.y) - mix(-.4, 3.2, uGleam.y); c += (uSunColour * .16 + uAmbient * .5) * uGleam.z * (exp(band * band * -14.) + .3 * exp(-pow(band + .42, 2.) * 90.)) * (1. - frame); } // wiped by a finger
+  if (float(vI) >= uWiped.x && float(vI) < uWiped.y) { float far = abs(vP.x + SLANT * vP.z - uGleam.x) - uGleam.y; c += (uSunColour * .16 + uAmbient * .5) * uGleam.z * (exp(far * far * -12.) + .3 * exp(-pow(far + .45, 2.) * 90.)) * (1. - frame); } // wiped by a finger
   o = finish(haze(c + signal(vP, 1.), vP), 1.);
 }`,
 };

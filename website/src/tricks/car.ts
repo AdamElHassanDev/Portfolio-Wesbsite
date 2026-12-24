@@ -24,6 +24,8 @@ const UNLOCKED = [
 const LOCKED = [[0, 0.55]];
 /** How quickly a bulb reaches its brightness and loses it again, and when all of it is over. */
 const [FADE, OVER] = [0.09, 1];
+/** The car needs a moment to understand its key. By then a finger has gone out of the way. */
+const DELAY = 0.15;
 /** Seconds in which the lamps shine faintly when only the mouse has come. */
 const GLINT = 0.5;
 
@@ -43,7 +45,7 @@ export class Car implements Trick {
   /** The key in somebody's pocket. */
   private press() {
     this.isLocked = !this.isLocked;
-    this.since = 0;
+    this.since = -DELAY;
   }
 
   advance(seconds: number) {

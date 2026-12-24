@@ -10,8 +10,8 @@ export interface Camera {
   shift?: number[];
 }
 
-/** What hangs on a breaker of the box on the west wall goes out with it: the word on the wall, or the display in the box. */
-export type Wired = 'word' | 'board';
+/** Lamps that somebody can switch or make blink: those of the word on the west wall, of the display in the box beside it, and of the router. */
+export type Wired = 'word' | 'board' | 'router';
 
 export interface Dot {
   matrix: Matrix;
@@ -39,8 +39,8 @@ export interface Touched {
   rings: number[][];
   /** Things of the still scene that move: `room` takes the room around each to the cube from -1 to 1, `place` takes it back. */
   moved: { room: Matrix; place: Matrix }[];
-  /** A solar panel over which light runs: its number, how far the light has come, and how strong it is. */
-  gleam: number[];
+  /** Light that runs over a group of solar panels: the first of them, the first behind them, where it began, how far it has run, and how strong it is. */
+  gleam: { from: number; to: number; place: number; run: number; strength: number };
 }
 
 /** Everything the renderer needs to know to draw one picture. */
