@@ -1,13 +1,13 @@
-import { random } from '../../math.ts';
-import { roadside } from '../terrain.ts';
-import { HOMES } from '../homes.ts';
-import { PLOT, SOUTH, WEST } from '../plan.ts';
-import type { Scene } from '../scene.ts';
-import { cypress } from './cypress.ts';
-import { grass } from './grass.ts';
-import { olive } from './olive.ts';
-import { pine } from './pine.ts';
-import { bougainvillea, citrus } from './shrubs.ts';
+import { random } from '../math.ts';
+import { roadside } from './terrain.ts';
+import { HOMES } from './homes.ts';
+import { PLOT, SOUTH, WEST } from './plan.ts';
+import type { Scene } from './scene.ts';
+import { cypress } from './plants/cypress.ts';
+import { grass } from './plants/grass.ts';
+import { olive } from './plants/olive.ts';
+import { pine } from './plants/pine.ts';
+import { bougainvillea, citrus } from './plants/shrubs.ts';
 
 /** Trees stand where they frame the house: never in front of the west wall, and never where a word is written. */
 export function plants(scene: Scene) {

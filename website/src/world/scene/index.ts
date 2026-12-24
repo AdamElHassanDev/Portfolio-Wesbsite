@@ -6,7 +6,7 @@ import { kitchenGarden } from './kitchenGarden.ts';
 import { land } from './land.ts';
 import { neighbours } from './neighbours.ts';
 import { outerWalls } from './outerWalls.ts';
-import { plants } from './plants/index.ts';
+import { plants } from './plants.ts';
 import { roofGear } from './roofGear.ts';
 import { Scene } from './scene.ts';
 import { solar } from './solar.ts';
@@ -15,23 +15,27 @@ import { strings } from './strings.ts';
 import { switchboard } from './switchboard.ts';
 import { terrace } from './terrace.ts';
 
-/** The house in the hills of North Lebanon and everything around it. */
+/** The house in the hills of North Lebanon and everything around it, in the order in which it is built. */
+export const PARTS = {
+  house,
+  solar,
+  roofGear,
+  accessPoint,
+  outerWalls,
+  switchboard,
+  terrace,
+  strings,
+  garden,
+  kitchenGarden,
+  carport,
+  land,
+  neighbours,
+  plants,
+  street,
+};
+
 export function createScene() {
   const scene = new Scene();
-  house(scene);
-  solar(scene);
-  roofGear(scene);
-  accessPoint(scene);
-  outerWalls(scene);
-  switchboard(scene);
-  terrace(scene);
-  strings(scene);
-  garden(scene);
-  kitchenGarden(scene);
-  carport(scene);
-  land(scene);
-  neighbours(scene);
-  plants(scene);
-  street(scene);
+  for (const build of Object.values(PARTS)) build(scene);
   return scene;
 }
