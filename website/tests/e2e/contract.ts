@@ -21,7 +21,6 @@ export const HOOKS = {
   themes: '[data-themes]',
   /** system, light or dark */
   choice: '[data-choice]',
-  language: '[data-language]',
   /** Pause and Play. */
   move: '[data-move]',
   naming: '[data-naming] input',

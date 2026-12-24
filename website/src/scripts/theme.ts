@@ -15,16 +15,20 @@ function show() {
   for (const { meta, own } of bars) meta.content = root.dataset.theme ? band : own;
 }
 
-function choose(theme: string) {
+function wear(theme: string) {
   if (theme === 'system') delete root.dataset.theme;
   else root.dataset.theme = theme;
+  show();
+}
+
+function choose(theme: string) {
+  wear(theme);
   try {
     if (theme === 'system') localStorage.removeItem('theme');
     else localStorage.setItem('theme', theme);
   } catch {
     // Without storage the choice lasts until the next page.
   }
-  show();
 }
 
 function close(focus = false) {
@@ -43,5 +47,14 @@ document.addEventListener('click', (event) => {
 });
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') close(true);
+});
+// "Back" shows a page as it was left, so it knows nothing of a choice on the page after it.
+window.addEventListener('pageshow', ({ persisted }) => {
+  if (!persisted) return;
+  try {
+    wear(localStorage.getItem('theme') ?? 'system');
+  } catch {
+    // Without storage every page has its own choice.
+  }
 });
 show();

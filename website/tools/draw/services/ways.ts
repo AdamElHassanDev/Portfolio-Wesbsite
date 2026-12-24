@@ -18,7 +18,7 @@ export interface Run {
 
 const RADIUS = 14;
 
-export function bits({ points, hangs }: Way): Bit[] {
+function bits({ points, hangs }: Way): Bit[] {
   const radius = hangs ? Infinity : RADIUS;
   const out: Bit[] = [];
   let here = points[0];

@@ -49,7 +49,7 @@ export interface Answer {
 }
 
 /** Cloudflare compresses while it sends, with less effort than a build could spend. */
-export const brotli = (body: Buffer) => brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } });
+const brotli = (body: Buffer) => brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } });
 
 /** Cloudflare also sends the preloads of a page as a header, but only those with no other attributes. */
 const preloads = (html: string) =>

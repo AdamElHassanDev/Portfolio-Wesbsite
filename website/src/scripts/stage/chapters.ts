@@ -44,20 +44,22 @@ export class Chapters {
   private line = 0;
   /** Where this script has put the page, and the exact moment it meant. */
   private put = { y: NaN, moment: 0 };
+  /** The way from the end of the last chapter to the window, once something below the day can be seen. */
+  private past: number | null = null;
 
-  constructor(stage: HTMLElement, sections: HTMLElement[], signal: AbortSignal) {
+  constructor(stage: HTMLElement, sections: HTMLElement[]) {
     this.stage = stage;
     this.sections = sections;
     this.names = sections.map((section) => section.dataset.chapter as Name);
-    this.measure();
+    this.locate();
     this.arrive();
+    this.read();
     const boxes = new ResizeObserver(() => this.refit());
     for (const box of [document.body, stage, ...sections.flatMap((section) => [...section.children])])
       boxes.observe(box);
-    signal.addEventListener('abort', () => boxes.disconnect());
     // The observer comes later than this, but still before the browser paints.
-    addEventListener('resize', () => this.refit(), { signal });
-    addEventListener('scroll', () => this.read(), { passive: true, signal });
+    addEventListener('resize', () => this.refit());
+    addEventListener('scroll', () => this.read(), { passive: true });
   }
 
   /** Height on the page of the line that a chapter has to reach. */
@@ -93,8 +95,14 @@ export class Chapters {
     this.sections[chapter].scrollIntoView({ block: 'start', behavior: 'instant' });
   }
 
-  /** Finds the chapters again. Tells whether they have moved. */
+  /** Finds the chapters again, and the moment that the page shows. */
   measure() {
+    this.locate();
+    this.read();
+  }
+
+  /** Tells whether the chapters have moved. Until the page has followed them, where it stands means nothing. */
+  private locate() {
     this.live = root.dataset.mode === 'live' && this.stage.clientHeight > 0;
     this.line = this.live ? this.stage.offsetTop : innerHeight * 0.4;
     this.windows = windowHeights();
@@ -113,7 +121,6 @@ export class Chapters {
       root.style.scrollBehavior = this.live ? 'auto' : '';
       root.style.overflowAnchor = this.live ? 'none' : '';
     }
-    this.read();
     return moved;
   }
 
@@ -126,9 +133,11 @@ export class Chapters {
 
   /** After a change of the window the page shows what it showed before. */
   private refit() {
-    const { live, moment } = this;
-    const moved = this.measure();
-    if (this.live !== live) this.land(split(moment, this.names.length).chapter);
+    const { live, moment, past } = this;
+    const moved = this.locate();
+    // What follows the day has no moments. There the page goes along with the end of the day.
+    if (moved && past !== null) scrollTo({ top: this.bottom + past, behavior: 'instant' });
+    else if (this.live !== live) this.land(split(moment, this.names.length).chapter);
     else if (live && moved) this.go(moment);
     this.read();
     for (const tell of this.onlayout) tell();
@@ -142,6 +151,7 @@ export class Chapters {
 
   private read() {
     this.moment = this.isOwn ? this.put.moment : momentAt(this.y, this.tops);
+    this.past = this.y > this.tops[this.names.length] + ROUNDING ? scrollY - this.bottom : null;
     this.mark();
     for (const tell of this.onmove) tell();
   }

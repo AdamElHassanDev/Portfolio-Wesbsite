@@ -1,6 +1,2 @@
-dist
-node_modules
-.astro
 pnpm-lock.yaml
-public/media
 *.md

@@ -1,6 +1,6 @@
 // Every photo and film of our work has its words, every photo its files, and none of them tells where it was taken.
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, globSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import sharp from 'sharp';
@@ -8,7 +8,8 @@ import { SERVICES } from '../../src/content/business.ts';
 import { JOBS, jobsOf, jobText, photoOf, type Job } from '../../src/content/jobs.ts';
 import { LANGUAGES, messages } from '../../src/i18n/index.ts';
 
-const FOLDER = join(import.meta.dirname, '../../src/assets/jobs');
+const ASSETS = join(import.meta.dirname, '../../src/assets');
+const FOLDER = join(ASSETS, 'jobs');
 const ALL = Object.keys(JOBS) as Job[];
 
 test('every photo and film has its words in every language, and no words are left over', () => {
@@ -29,10 +30,13 @@ test('every photo has its files', async () => {
   }
 });
 
-test('no file tells where or with what a photo was taken', async () => {
-  for (const file of readdirSync(FOLDER)) {
-    const { exif, iptc, xmp, icc, tifftagPhotoshop } = await sharp(join(FOLDER, file)).metadata();
-    assert.deepEqual([exif, iptc, xmp, icc, tifftagPhotoshop].filter(Boolean), [], file);
+test('no picture tells where or with what it was taken', async () => {
+  // The photos, the first and last pictures of the films, and everything else that the pages show.
+  for (const file of globSync('**/*.{webp,avif,jpg,png}', { cwd: ASSETS })) {
+    const { exif, iptc, xmp, icc, tifftagPhotoshop } = await sharp(join(ASSETS, file)).metadata();
+    // Chats need to be told about colours. Those pictures are drawn, not taken.
+    const profile = file.startsWith('share/') ? undefined : icc;
+    assert.deepEqual([exif, iptc, xmp, profile, tifftagPhotoshop].filter(Boolean), [], file);
   }
 });
 

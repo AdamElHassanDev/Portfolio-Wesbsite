@@ -1,8 +1,8 @@
 // The moving day behind the home page: it starts late, follows the page, and goes away without a trace when it must.
 import { expect, test, type Page } from '@playwright/test';
 import { READABLE } from '../../src/story/readable.ts';
-import { moment } from './day.ts';
-import { pause } from './visit.ts';
+import { expectPlaying, moment } from './day.ts';
+import { pause, settle } from './visit.ts';
 
 const LAPTOP = { viewport: { width: 1440, height: 900 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
@@ -40,6 +40,20 @@ const scrollToMoment = (page: Page, chapter: string, t: number) =>
     },
     { chapter, t },
   );
+
+/** Goes down to the photos. In windows of other sizes they still stand where they were. */
+async function expectSamePhotos(page: Page, sizes: string[]) {
+  const photos = page.locator('[data-chapter] + section:not([data-chapter])');
+  const top = () => photos.evaluate((section) => section.getBoundingClientRect().top);
+  await photos.evaluate((section) => section.scrollIntoView({ behavior: 'instant' }));
+  await settle(page);
+  const before = await top();
+  for (const size of sizes) {
+    const [width, height] = size.split('x').map(Number);
+    await page.setViewportSize({ width, height });
+    await expect.poll(async () => Math.abs((await top()) - before), { message: size }).toBeLessThanOrEqual(1);
+  }
+}
 
 /** Counts what is drawn, from the first moment on. */
 async function countPictures(page: Page) {
@@ -127,6 +141,21 @@ for (const [name, { device, others }] of Object.entries(DEVICES))
       }
       await isReady(page);
     });
+
+    test('a day that plays goes on from there in a window of another size', async ({ page }) => {
+      await openPlaying(page, '/#networks');
+      const from = 3 + READABLE.networks;
+      const [width, height] = others[0].split('x').map(Number);
+      await page.setViewportSize({ width, height });
+      await expect.poll(() => moment(page)).toBeCloseTo(from, 2);
+      await expectPlaying(page);
+      expect(await moment(page)).toBeLessThan(from + 0.4);
+    });
+
+    test('the photos below the day stay in their place in a window of another size', async ({ page }) => {
+      await open(page);
+      await expectSamePhotos(page, others);
+    });
   });
 
 test.describe('a phone', () => {
@@ -141,6 +170,21 @@ test.describe('a phone', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => moment(page)).toBeCloseTo(2 + READABLE.electrical, 2);
     await expect(page.locator('[data-stage] canvas')).toBeVisible();
+  });
+
+  test('that is turned and turned back goes on with the day', async ({ page }) => {
+    await openPlaying(page, '/#electrical');
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(page.locator('[data-stage]')).toBeHidden();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => moment(page)).toBeCloseTo(2 + READABLE.electrical, 2);
+    await expect(page.locator('html')).toHaveAttribute('data-play', 'playing');
+    await expectPlaying(page);
+  });
+
+  test('that is turned to see a photo larger still shows the photos', async ({ page }) => {
+    await open(page);
+    await expectSamePhotos(page, ['844x390', '390x844']);
   });
 });
 

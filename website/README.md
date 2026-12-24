@@ -4,13 +4,17 @@ A static site in English, Arabic and French, in a light and a dark theme. Built 
 
 ## Run it
 
-| Command        | What it does                                                                                          |
-| -------------- | ----------------------------------------------------------------------------------------------------- |
-| `pnpm install` | Installs the tools. Needs Node 22.23 or newer and pnpm 12.                                              |
-| `pnpm dev`     | Shows the site while you edit it.                                                                     |
-| `pnpm check`   | Format, lint, types, unit tests, build and size limits in one go. Must pass before every commit.       |
-| `pnpm e2e`     | Opens the built site in a real browser: every width, language and theme, slow lines, no 3D, no scripts. |
-| `pnpm preview` | Serves the built site with the same headers as Cloudflare. `--rate 80` slows it down to 80 kB a second. |
+| Command         | What it does                                                                                               |
+| --------------- | ---------------------------------------------------------------------------------------------------------- |
+| `pnpm install`  | Installs the tools. Needs Node 22.23 or newer and pnpm 12.                                                 |
+| `pnpm dev`      | Shows the site while you edit it.                                                                          |
+| `pnpm format`   | Brings every file into the form that `pnpm check` asks for.                                                |
+| `pnpm check`    | Format, lint, types, unit tests, build and size limits in one go. Must pass before every commit.           |
+| `pnpm e2e`      | Opens the built site in a real browser, as a phone and as a laptop: themes, slow lines, no 3D, no scripts. |
+| `pnpm e2e:full` | The same for every page on 14 sizes of screen, from an old phone to a 4K monitor.                          |
+| `pnpm preview`  | Serves the built site with the same headers as Cloudflare. `--rate 80` slows it down to 80 kB a second.    |
+
+The tests need Google Chrome. Of the tools, the films need ffmpeg, the pictures of the scene ImageMagick, and the fonts Python with fontTools.
 
 ## Change something
 
@@ -57,7 +61,7 @@ tools/            programs run by hand: light, stills, drawings, photos, films, 
 tests/            unit/ for functions, built/ for the files of a build, e2e/ for the site in a browser
 ```
 
-`world/` and `story/` can be deleted without breaking a page: only `scripts/stage.ts` loads them, and the site then shows its still pictures.
+No page waits for `world/` and `story/`: `scripts/stage.ts` loads them when everything else is there. Where they do not arrive, the site shows its still pictures.
 
 ## How the home page works
 

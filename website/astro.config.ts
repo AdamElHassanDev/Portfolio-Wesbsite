@@ -10,6 +10,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   // The security policy allows no code inside the page, so every script and style stays a file of its own.
   build: { inlineStylesheets: 'never' },
-  vite: { build: { assetsInlineLimit: 0 } },
+  // The player of the films is the work of others. The build writes its licence into a file, as they ask for.
+  vite: { build: { assetsInlineLimit: 0, license: { fileName: 'licences.txt' } } },
   integrations: [media(), missingPages(), olderBrowsers()],
 });

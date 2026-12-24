@@ -5,7 +5,6 @@ import type { Language } from './languages.ts';
 import type { Messages } from './messages.ts';
 
 export * from './languages.ts';
-export type { Messages, ServiceMessages, Theme } from './messages.ts';
 
 const MESSAGES: Record<Language, Messages> = { en, ar, fr };
 

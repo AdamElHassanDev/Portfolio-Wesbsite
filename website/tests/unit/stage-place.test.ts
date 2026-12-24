@@ -50,7 +50,7 @@ test('the measure of the story runs from -1 to 1 and upwards', () => {
   assert.deepEqual(toArea(box(250, 100, 1000, 500), stage), [-0.5, 0, 1, 1]);
 });
 
-test('a film covers what can be seen when it is as large, give or take the rounding', () => {
+test('a box covers another one that is as large, give or take the rounding', () => {
   const seen = box(490, 0, 1440, 820);
   assert.equal(covers(box(490.4, 0, 1440, 819.6), seen), true);
   assert.equal(covers(box(520, 0, 1440, 820), seen), false);
