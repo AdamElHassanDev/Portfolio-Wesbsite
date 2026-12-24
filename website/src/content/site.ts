@@ -24,22 +24,29 @@ export const chatTitle = (language: Language, title: string) => title.replace(` 
 export const absolute = (file: string) => new URL(file, BUSINESS.site).href;
 export const address = (language: Language, page: PageName = '') => absolute(path(language, page));
 
+/** Shows IndexNow that an announcement comes from us. It stands at /<key>.txt for everybody, so it is no secret. */
+export const INDEXNOW_KEY = '0d24540e31328064f4989cf8119f0e38';
+
 /** The same page in every language. x-default is for readers of any other language. */
 export const alternates = (page: PageName) => [
   ...LANGUAGES.map((language) => ({ hreflang: language as string, href: address(language, page) })),
   { hreflang: 'x-default', href: address(DEFAULT, page) },
 ];
 
-/** All pages with their other languages, for sitemap.xml. No dates: a wrong date is worse than none. */
-export function sitemap() {
-  const page = (language: Language, name: PageName) => [
-    '<url>',
-    `<loc>${address(language, name)}</loc>`,
-    ...alternates(name).map(
-      ({ hreflang, href }) => `<xhtml:link rel="alternate" hreflang="${hreflang}" href="${href}"/>`,
-    ),
-    '</url>',
-  ];
+/** All pages with their other languages, for sitemap.xml, and when their texts last changed, if that is known. */
+export function sitemap(modified: (language: Language, page: PageName) => string | undefined) {
+  const page = (language: Language, name: PageName) => {
+    const date = modified(language, name);
+    return [
+      '<url>',
+      `<loc>${address(language, name)}</loc>`,
+      ...(date ? [`<lastmod>${date}</lastmod>`] : []),
+      ...alternates(name).map(
+        ({ hreflang, href }) => `<xhtml:link rel="alternate" hreflang="${hreflang}" href="${href}"/>`,
+      ),
+      '</url>',
+    ];
+  };
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',

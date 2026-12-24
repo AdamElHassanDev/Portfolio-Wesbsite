@@ -39,15 +39,49 @@ export function compile(gl: GL, { attributes, vertex, fragment }: Shader): Progr
   return { program, uniforms: {} };
 }
 
+/** Without a graphics card some browsers draw with the processor, which can take a second for one picture. */
+export function isSoftware(gl: GL) {
+  const name = gl.getParameter(gl.RENDERER) as string;
+  // Most browsers hide the real name behind this one.
+  const info = name.startsWith('WebKit') && gl.getExtension('WEBGL_debug_renderer_info');
+  const card = info ? (gl.getParameter(info.UNMASKED_RENDERER_WEBGL) as string) : name;
+  return /swiftshader|llvmpipe|basic render|software/i.test(card);
+}
+
+const pause = (ms = 0) => new Promise<void>((done) => setTimeout(done, ms));
+
+let started = 0;
+/** Between two pieces of long work: once it has taken longer than half a frame, the page may answer a finger first. */
+export async function breathe() {
+  if (performance.now() - started < 8) return;
+  await pause();
+  started = performance.now();
+}
+
+/** Resolves when the graphics card has done everything it was told so far. Asking it directly would block the page. */
+export async function settled(gl: GL) {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  while (fence && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) {
+    if (gl.isContextLost()) break;
+    await pause(1);
+  }
+  gl.deleteSync(fence);
+  if (gl.isContextLost()) throw new Error('context lost');
+}
+
 /** Waits until every program is ready, without blocking the page while the graphics driver works. */
 export async function ready(gl: GL, programs: Program[]) {
   const parallel = gl.getExtension('KHR_parallel_shader_compile');
   if (parallel)
     while (programs.some((p) => !gl.getProgramParameter(p.program, parallel.COMPLETION_STATUS_KHR))) {
       if (gl.isContextLost()) throw new Error('context lost');
-      await new Promise((r) => setTimeout(r, 30));
+      await pause(30);
     }
+  else await settled(gl);
   for (const p of programs) {
+    // Asking for the state of a program blocks for a moment, so every question gets its own task.
+    await breathe();
     if (!gl.getProgramParameter(p.program, gl.LINK_STATUS)) {
       const logs = (gl.getAttachedShaders(p.program) ?? []).map((s) => gl.getShaderInfoLog(s));
       throw new Error([gl.getProgramInfoLog(p.program), ...logs].join('\n'));
@@ -92,24 +126,47 @@ export interface Attribute {
 export interface Mesh {
   vao: WebGLVertexArrayObject;
   count: number;
+  buffers: WebGLBuffer[];
 }
 
-export function mesh(gl: GL, attributes: Attribute[], index?: Uint32Array<ArrayBuffer>): Mesh {
+/** More bytes than this in one go are felt on a phone. */
+const SLICE = 1 << 18;
+
+/** Sends everything at once. With a list for `later`, big data goes there instead: one task for every slice of it. */
+export function mesh(gl: GL, attributes: Attribute[], index?: Uint32Array<ArrayBuffer>, later?: (() => void)[]): Mesh {
   const vao = gl.createVertexArray();
+  const made: Mesh = { vao, count: index?.length ?? 0, buffers: [] };
+  const fill = (target: number, data: ArrayBufferView<ArrayBuffer>) => {
+    const buffer = gl.createBuffer();
+    made.buffers.push(buffer);
+    gl.bindBuffer(target, buffer);
+    if (!later || data.byteLength <= SLICE) return gl.bufferData(target, data, gl.STATIC_DRAW);
+    gl.bufferData(target, data.byteLength, gl.STATIC_DRAW);
+    const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    for (let at = 0; at < bytes.length; at += SLICE)
+      later.push(() => {
+        gl.bindBuffer(target, buffer);
+        gl.bufferSubData(target, at, bytes, at, Math.min(SLICE, bytes.length - at));
+      });
+  };
   gl.bindVertexArray(vao);
   attributes.forEach(({ data, size, type = gl.FLOAT, normalized = false, instanced = false }, location) => {
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    fill(gl.ARRAY_BUFFER, data);
     gl.enableVertexAttribArray(location);
     gl.vertexAttribPointer(location, size, type, normalized, 0, 0);
     if (instanced) gl.vertexAttribDivisor(location, 1);
   });
-  if (index) {
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
-  }
+  if (index) fill(gl.ELEMENT_ARRAY_BUFFER, index);
   gl.bindVertexArray(null);
-  return { vao, count: index?.length ?? 0 };
+  return made;
+}
+
+/** Gives everything back at once. Waiting for the garbage collector would keep the memory for minutes. */
+export const release = (gl: GL) => gl.getExtension('WEBGL_lose_context')?.loseContext();
+
+export function drop(gl: GL, { vao, buffers }: Mesh) {
+  gl.deleteVertexArray(vao);
+  for (const buffer of buffers) gl.deleteBuffer(buffer);
 }
 
 export interface TextureOptions {

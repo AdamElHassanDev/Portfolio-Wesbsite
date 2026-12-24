@@ -4,12 +4,12 @@ import Parts from '../../components/Parts.astro';
 import Rows from '../../components/Rows.astro';
 import ServiceHead from '../../components/ServiceHead.astro';
 import { SERVICES, type Service } from '../../content/business.ts';
-import { serviceText, textPaths } from '../../content/texts.ts';
-import type { Language } from '../../i18n/index.ts';
+import { serviceText } from '../../content/texts.ts';
+import { languagePaths, type Language } from '../../i18n/index.ts';
 import Page from '../../layouts/Page.astro';
 
 export const getStaticPaths = () =>
-  textPaths().flatMap(({ params, props }) =>
+  languagePaths().flatMap(({ params, props }) =>
     SERVICES.map((service) => ({ params: { ...params, service }, props: { ...props, service } })),
   );
 

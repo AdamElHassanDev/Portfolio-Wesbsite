@@ -1,0 +1,157 @@
+// Draws any moment of the day, as finely as the graphics card of this device can do it in time.
+import type { Language } from '../../i18n/languages.ts';
+import { CHAPTERS, type Clock, type Place } from '../../story/index.ts';
+import { clamp } from '../../world/math.ts';
+import { openWorld, settled, type Renderer } from '../../world/index.ts';
+import type { Name } from './chapters.ts';
+import { split } from './day.ts';
+import type { Box } from './place.ts';
+import { Pace, choose, levels, type Quality } from './quality.ts';
+import type { Room } from './room.ts';
+import { Stopwatch } from './stopwatch.ts';
+
+const language = document.documentElement.lang as Language;
+
+/** Milliseconds for the rehearsal. A device that needs more is not made for this. */
+const PATIENCE = 6000;
+
+export class Picture {
+  private readonly renderer: Renderer;
+  private readonly room: Room;
+  private readonly names: Name[];
+  private readonly watch: Stopwatch;
+  private list: Quality[] = [];
+  private pace = new Pace(0, 0);
+  private present: Quality = { ratio: 1, shadow: 0, leaves: 1 };
+  /** Pixels this graphics card draws in time. */
+  private budget = Infinity;
+  private measured = '';
+
+  /** Rejects when something is missing, when the graphics card is too slow, and when `signal` says stop. */
+  static async open(
+    canvas: HTMLCanvasElement,
+    room: Room,
+    names: Name[],
+    now: { moment: number; clock: Clock },
+    signal: AbortSignal,
+  ) {
+    const renderer = await openWorld(canvas, language, signal);
+    try {
+      const picture = new Picture(renderer, room, names);
+      await picture.rehearse(now.clock, signal);
+      await picture.choose(now.moment, now.clock, signal);
+      return picture;
+    } catch (reason) {
+      renderer.dispose();
+      throw reason;
+    }
+  }
+
+  private constructor(renderer: Renderer, room: Room, names: Name[]) {
+    this.renderer = renderer;
+    this.room = room;
+    this.names = names;
+    this.watch = new Stopwatch(renderer.gl);
+  }
+
+  /** Draws the part `seen` of the stage, or all of it. */
+  draw(moment: number, clock: Clock, seen?: Box) {
+    this.watch.measure(() => this.paint(moment, clock, seen));
+  }
+
+  private paint(moment: number, clock: Clock, seen?: Box) {
+    const { renderer, room, present } = this;
+    const { chapter, t } = split(moment, this.names.length);
+    const name = this.names[chapter];
+    const place: Place = { width: room.width, height: room.height, free: room.freeAt(moment), language };
+    // The building of the software goes on, from 1 to 2, and writes the phone number beside the contact details.
+    const frame = name === 'contact' ? CHAPTERS.software(1 + t, place, clock) : CHAPTERS[name](t, place, clock);
+    // Leaves go and come one after the other, so nobody sees it happen.
+    renderer.leaves += clamp(present.leaves - renderer.leaves, -0.01, 0.01);
+    renderer.window = seen ? this.pixels(seen) : null;
+    renderer.draw(frame);
+  }
+
+  /** Milliseconds between two pictures that followed each other. When they come too late, the next one is coarser. */
+  note(interval: number) {
+    const { level } = this.pace;
+    this.pace.note(interval, this.watch.taken);
+    if (this.pace.level !== level) this.apply(this.list[this.pace.level]);
+  }
+
+  /** After a change of the window. The canvas may be empty afterwards, so a picture has to follow at once. */
+  fit() {
+    const { width, height } = this.room;
+    const size = [width, height, devicePixelRatio].join();
+    if (size === this.measured) return;
+    this.measured = size;
+    this.list = levels(width, height, devicePixelRatio);
+    const last = this.list.length - 1;
+    const level = this.list.findIndex(({ ratio }) => ratio ** 2 * width * height <= this.budget);
+    this.pace = new Pace(level < 0 ? last : level, last);
+    this.apply(this.list[this.pace.level]);
+  }
+
+  close() {
+    this.renderer.dispose();
+  }
+
+  private apply(quality: Quality) {
+    const { width, height } = this.room;
+    this.present = quality;
+    this.renderer.resize(Math.round(width * quality.ratio), Math.round(height * quality.ratio));
+    this.renderer.setShadowSize(quality.shadow);
+  }
+
+  /** From the page to the canvas, which counts from below. Two pixels more hide the edge under the panel. */
+  private pixels({ left, top, right, bottom }: Box): [number, number, number, number] {
+    const { ratio } = this.present;
+    const [x, y] = [Math.floor(left * ratio) - 2, Math.floor((this.room.height - bottom) * ratio) - 2];
+    return [x, y, Math.ceil((right - left) * ratio) + 4, Math.ceil((bottom - top) * ratio) + 4];
+  }
+
+  /** Draws every chapter very small. The driver finishes a program at its first use, which would be felt while scrolling. */
+  private async rehearse(clock: Clock, signal: AbortSignal) {
+    const start = performance.now();
+    this.renderer.resize(64, 64);
+    for (let moment = 0; moment < this.names.length; moment += 0.25) {
+      this.paint(moment, clock);
+      await settled(this.renderer.gl);
+      signal.throwIfAborted();
+      if (performance.now() - start > PATIENCE) throw new Error('the graphics card is much too slow');
+    }
+  }
+
+  /** Milliseconds for one picture as the canvas is now. */
+  private async time(moment: number, clock: Clock, signal: AbortSignal) {
+    const { watch } = this;
+    const start = performance.now();
+    watch.taken = Infinity;
+    // The sun moves a little every time, so each picture draws its own shadows, as while scrolling.
+    watch.measure(() => {
+      for (let i = 0; i < 4; i++) this.paint(moment + i / 100, clock);
+    });
+    await settled(this.renderer.gl);
+    signal.throwIfAborted();
+    const all = performance.now() - start;
+    watch.look();
+    return Math.min(watch.taken, all) / 4;
+  }
+
+  /** Finds the finest quality that is quick enough on this device. */
+  private async choose(moment: number, clock: Clock, signal: AbortSignal) {
+    const { width, height } = this.room;
+    const area = width * height;
+    const list = levels(width, height, devicePixelRatio);
+    const level = await choose(list, area, await this.time(moment, clock, signal), (quality) => {
+      this.apply(quality);
+      this.renderer.leaves = quality.leaves;
+      return this.time(moment, clock, signal);
+    });
+    if (level < 0) throw new Error('the graphics card is too slow');
+    // Whoever reaches the finest level here can do more in a larger window.
+    if (level > 0) this.budget = list[level].ratio ** 2 * area;
+    this.renderer.leaves = list[level].leaves;
+    this.fit();
+  }
+}

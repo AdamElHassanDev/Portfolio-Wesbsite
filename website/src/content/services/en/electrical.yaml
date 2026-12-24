@@ -1,8 +1,8 @@
 service: electrical
-title: Electrical work and house wiring in Lebanon | ElHassan Services
+title: Electrician and house wiring in Lebanon | ElHassan Services
 description: House wiring, breaker boxes, three-phase pumps and any other electrical work, for homes, workshops and industry across Lebanon.
 heading: Every light, every socket, every pump
-intro: All electrical work for homes, workshops and industry.
+intro: ElHassan Services does all electrical work for homes, workshops and industry across Lebanon.
 
 work:
   title: What we do
@@ -12,7 +12,7 @@ work:
     - title: Breaker boxes
       text: We build new ones and put old ones in order.
     - title: Three-phase pumps
-      text: We connect and protect strong pumps, which run on three live wires instead of one.
+      text: We connect and protect large pumps, which run on three live wires instead of one.
     - title: Machines and workshops
       text: Cables and breakers chosen for heavy motors.
     - title: Finding faults
@@ -25,9 +25,9 @@ parts:
     - title: The line from the street
       text: State power and the generator come in here. These cables carry power for the whole house.
     - title: Breaker box
-      text: Each breaker cuts its line before the cable gets too hot. A leakage switch protects people from shocks.
+      text: Each breaker cuts its line before the cable gets too hot. A safety switch (RCD) protects people from electric shocks.
     - title: Cables in the walls
-      text: They feed the sockets and lights. The oven and other strong devices get a line of their own.
+      text: They feed the sockets and lights. The oven and other large appliances get a line of their own.
     - title: Water pump
       text: A pump pulls hardest when it starts, so it gets its own cable and breaker.
 
@@ -36,11 +36,11 @@ questions:
   items:
     - question: Why does my breaker keep tripping?
       answer: One line carries too much, or something on it is faulty. Leave it off and call us. A bigger breaker is dangerous, because the cable behind it can burn.
-    - question: When should I switch off and call?
+    - question: When should I call an electrician?
       answer: When a socket is warm, something smells burnt or a machine gives you a small shock. Do not touch it again. Switch off its breaker and call us.
     - question: Do I need three-phase?
       answer: 'Most homes do not. It is for heavy motors: a well pump, a lift, workshop machines.'
     - question: How do I protect the fridge when the power comes back?
       answer: We add a small device to the breaker box. It cuts the power while it is too strong or too weak.
-    - question: Can the house change to the generator by itself?
-      answer: Yes. An automatic switch does it and never connects both at once.
+    - question: Can the house switch to the generator by itself?
+      answer: Yes, with an automatic transfer switch. It never connects both at once.

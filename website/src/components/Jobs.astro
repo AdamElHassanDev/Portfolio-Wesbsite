@@ -1,0 +1,172 @@
+---
+import { messages, type Language } from '../i18n/index.ts';
+import Photo from './JobPhoto.astro';
+import Large from './JobsLarge.astro';
+
+interface Props {
+  language: Language;
+}
+const { language } = Astro.props;
+---
+
+<section id="jobs" data-jobs aria-labelledby="jobs-title">
+  <h2 id="jobs-title">{messages(language).jobs.title}</h2>
+  <Photo job="roof" class="roof" {language} />
+  <div class="page">
+    <div class="pair batteries">
+      <Photo job="battery" class="battery" {language} />
+      <Photo job="hallway" class="hallway" {language} />
+    </div>
+    <div class="pair shelf">
+      <Photo job="basement" class="basement" {language} />
+      <Photo job="breakers" class="breakers" {language} />
+    </div>
+    <div class="pair hands">
+      <Photo job="corner" class="corner" {language} />
+      <Photo job="terminals" class="terminals" {language} />
+    </div>
+  </div>
+  <Large {language} />
+</section>
+
+<style>
+  section {
+    padding-block: var(--space-7) var(--space-6);
+  }
+
+  h2 {
+    padding: 0 var(--edge) var(--space-5);
+    font-size: var(--title);
+  }
+
+  /* Phones: one photo after the other, each as wide as the screen. */
+  .page,
+  .pair {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .page {
+    margin-block-start: var(--space-5);
+  }
+
+  figure :global(figcaption) {
+    padding-inline: var(--edge);
+  }
+
+  .roof {
+    --shape: 1;
+  }
+
+  .battery {
+    --shape: 2540 / 3090;
+  }
+
+  /* Without the floor. */
+  .hallway {
+    --shape: 2200 / 3370;
+    --from: 0 0;
+  }
+
+  .basement {
+    --shape: 1890 / 2922;
+  }
+
+  .breakers {
+    --shape: 1720 / 3020;
+  }
+
+  .corner {
+    --shape: 3000 / 1580;
+  }
+
+  .terminals {
+    --shape: 1940 / 1220;
+  }
+
+  /* Tablets: a printed page. The photos of a row stand on one line and have their captions below it. */
+  @media (min-width: 35rem) {
+    .roof {
+      --shape: 3065 / 1258;
+    }
+
+    /* Never higher than the window. */
+    .roof :global(a) {
+      inline-size: 100%;
+      max-block-size: calc(100svh - var(--header));
+    }
+
+    .page {
+      gap: var(--space-6);
+      margin-block-start: var(--space-6);
+      padding-inline: var(--edge);
+    }
+
+    .pair {
+      grid-template-rows: auto auto;
+      gap: 0 var(--space-4);
+    }
+
+    .pair figure {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: 1fr auto;
+      grid-template-rows: subgrid;
+    }
+
+    .pair figure :global(a) {
+      align-self: end;
+    }
+
+    .pair figure :global(figcaption) {
+      padding-inline: 0;
+    }
+
+    .hallway {
+      --shape: 1720 / 3935;
+      --from: 62.5% 0;
+    }
+
+    /* The batteries of three homes have the same size, and their lids lie on one line. So does the shelf between the
+       two breaker boxes. All widths follow from that. */
+    .batteries {
+      grid-template-columns: minmax(0, 2.766fr) minmax(0, 1.643fr);
+    }
+
+    .shelf {
+      grid-template-columns: minmax(0, 1.877fr) minmax(0, 1.379fr);
+    }
+
+    .hands {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+
+    /* As high as the photo beside it, and off the page on the other side. */
+    .terminals {
+      --shape: auto;
+      margin-inline-end: calc(-1 * var(--edge));
+    }
+
+    .pair .terminals :global(a) {
+      align-self: stretch;
+    }
+  }
+
+  /* Wide windows: four in a row. */
+  @media (min-width: 60rem), (min-width: 40rem) and (orientation: landscape) {
+    .page {
+      grid-template-columns: minmax(0, 2.766fr) minmax(0, 1.643fr) minmax(0, 1.877fr) minmax(0, 1.379fr);
+      gap: 0 var(--space-4);
+    }
+
+    .pair {
+      display: contents;
+    }
+
+    .corner,
+    .terminals {
+      grid-column-end: span 2;
+      margin-block-start: var(--space-6);
+    }
+  }
+</style>

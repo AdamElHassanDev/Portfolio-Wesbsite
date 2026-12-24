@@ -2,7 +2,7 @@ service: networks
 title: Fibre, Wi-Fi et réseaux au Liban | ElHassan Services
 description: Fibre et DSL jusqu’au routeur, puis Wi-Fi et câbles dans toutes les pièces, pour maisons, immeubles et entreprises. Partout au Liban.
 heading: Internet dans toutes les pièces
-intro: 'Maison, immeuble ou entreprise : nous regardons les murs et les étages avant de choisir le matériel.'
+intro: ElHassan Services installe la ligne, les câbles et le Wi-Fi pour les maisons, les immeubles et les entreprises, partout au Liban.
 work:
   title: Ce que nous faisons
   items:
@@ -15,7 +15,7 @@ work:
     - title: Bureaux et commerces
       text: Un câble pour chaque poste, caisse ou imprimante.
     - title: Choix du matériel
-      text: Souvent Cudy, ou une autre marque si elle vous convient mieux.
+      text: Souvent Cudy, ou une autre marque si elle vous convient mieux. Chaque appareil a la garantie du fabricant.
 parts:
   title: Le chemin d’internet
   text: De la rue jusqu’à vos appareils.
@@ -24,7 +24,7 @@ parts:
       text: La fibre ou le DSL arrive jusqu’à la maison.
     - title: Le routeur
       text: Il partage internet entre tous vos appareils.
-    - title: Les bornes Wi-Fi
+    - title: Les bornes Wi-Fi (points d’accès)
       text: Une par étage, pour un bon signal partout.
     - title: Les câbles
       text: Pour la télévision, le bureau et les caméras. Un câble est plus stable que le Wi-Fi.

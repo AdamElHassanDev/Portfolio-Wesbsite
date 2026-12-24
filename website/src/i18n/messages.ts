@@ -7,7 +7,7 @@ export interface ServiceMessages {
   name: string;
   /** What we do, in one sentence the owner approved. */
   sentence: string;
-  /** Everyday situations that end the line "Write to us if …". No technical words. */
+  /** Everyday situations that end the line "Talk to us if …". No technical words. */
   needs: [string, string, string];
   /** The button that opens WhatsApp, with the word WhatsApp in it, and the message it starts with. */
   ask: string;
@@ -51,7 +51,8 @@ export interface Messages {
   };
   naming: { label: string; hint: string; clear: string };
   contact: { title: string; text: string[]; photo: string; phone: string; email: string };
-  jobs: { title: string; items: Record<Job, { caption: string; alt: string }> };
+  /** `close` leaves the large view of a photo. */
+  jobs: { title: string; close: string; items: Record<Job, { caption: string; alt: string }> };
   footer: { privacy: string; rights: (year: number) => string };
   missing: { title: string; text: string; home: string };
 }

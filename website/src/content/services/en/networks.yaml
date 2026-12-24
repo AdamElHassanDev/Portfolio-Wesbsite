@@ -1,8 +1,8 @@
 service: networks
 title: Fiber, DSL and Wi-Fi in Lebanon | ElHassan Services
-description: Fiber and DSL lines up to your router, then Wi-Fi and cables through the whole place, for homes, buildings and businesses across Lebanon.
+description: Fiber and DSL lines up to your router, then Wi-Fi and cabling inside, for homes, buildings and businesses across Lebanon.
 heading: Internet in every room
-intro: 'We handle all of it: the line from the street, the cables inside and the Wi-Fi.'
+intro: 'ElHassan Services connects homes, offices and whole buildings across Lebanon: the line from the street, the cables inside and the Wi-Fi.'
 
 work:
   title: What we do
@@ -16,7 +16,7 @@ work:
     - title: Offices and shops
       text: A cable to every desk, and separate Wi-Fi for your guests.
     - title: Equipment that suits you
-      text: Mostly Cudy, but we are not tied to a brand.
+      text: Mostly Cudy, but we are not tied to a brand. Every device has its factory warranty.
 
 parts:
   title: How the internet reaches you
@@ -27,7 +27,7 @@ parts:
     - title: Router
       text: It shares the line between all your devices. Its own Wi-Fi reaches only the rooms around it.
     - title: A Wi-Fi point on each floor
-      text: A small box that gives out the signal, linked to the router by cable.
+      text: A small box (access point) that gives out the signal, linked to the router by cable.
     - title: Cables
       text: For the TV, the desk and the cameras. A cable is steadier than Wi-Fi.
 

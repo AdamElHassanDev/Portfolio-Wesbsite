@@ -22,6 +22,12 @@ export interface PageFacts {
   description: string;
   /** The full address of the picture that people see when the page is sent in a chat. */
   image: string;
+  /** When its texts last changed, if that is known. */
+  modified?: string;
+  /** The first words of the page about a service. */
+  intro?: string;
+  /** The full addresses of our photos on this page. */
+  photos?: string[];
 }
 
 const HOME = address('en');
@@ -43,47 +49,50 @@ const lebanon = (language: Language): Thing => ({
  * that works in homes and buildings. The other services are named in the offers.
  */
 function business(language: Language): Thing {
-  const { open, message } = messages(language);
   return {
     '@type': 'Electrician',
     '@id': BUSINESS_ID,
     name: BUSINESS.name,
     alternateName: BUSINESS.arabicName,
-    description: open.text,
     url: HOME,
     logo: absolute('/icon-512.png'),
     telephone: BUSINESS.phone,
     email: BUSINESS.email,
     contactPoint: {
       '@type': 'ContactPoint',
-      name: 'WhatsApp',
       contactType: 'customer service',
       telephone: BUSINESS.phone,
-      url: whatsapp(message),
+      email: BUSINESS.email,
+      url: whatsapp(messages(language).message),
       availableLanguage: ['ar', 'en'],
     },
     address: { '@type': 'PostalAddress', addressRegion: REGION[language], addressCountry: 'LB' },
-    areaServed: lebanon(language),
     knowsLanguage: ['ar', 'en'],
+    ...(BUSINESS.profiles.length > 0 && { sameAs: BUSINESS.profiles }),
   };
 }
 
-function service(language: Language, name: Service): Thing {
+/** What only the home page says about the business: everything it does, in one sentence, in pictures and as a list. */
+const portrait = (language: Language, photos: string[]) => ({
+  description: messages(language).open.text,
+  areaServed: lebanon(language),
+  ...(photos.length > 0 && { image: photos }),
+  makesOffer: SERVICES.map((name): Thing => ({ '@type': 'Offer', itemOffered: service(language, name) })),
+});
+
+function service(language: Language, name: Service, description?: string): Thing {
   const text = messages(language).services[name];
   return {
     '@type': 'Service',
     '@id': serviceId(language, name),
     name: text.name,
-    description: text.sentence,
+    description: description ?? text.sentence,
     url: address(language, name),
     provider: { '@id': BUSINESS_ID },
     // Software is made for customers anywhere, so it has no area.
     ...(name !== 'software' && { areaServed: lebanon(language) }),
   };
 }
-
-const offers = (language: Language) =>
-  SERVICES.map((name): Thing => ({ '@type': 'Offer', itemOffered: service(language, name) }));
 
 const website: Thing = {
   '@type': 'WebSite',
@@ -108,7 +117,8 @@ function breadcrumbs(language: Language, name: Service): Thing {
 }
 
 /** Everything about one page in a single graph. Its parts point to each other by their identifiers. */
-export function graph({ language, page, title, description, image }: PageFacts): Graph {
+export function graph(facts: PageFacts): Graph {
+  const { language, page, title, description, image, modified, intro, photos = [] } = facts;
   const url = address(language, page);
   const name = SERVICES.find((known) => known === page);
   const subject = page === '' ? BUSINESS_ID : name && serviceId(language, name);
@@ -119,6 +129,7 @@ export function graph({ language, page, title, description, image }: PageFacts):
     name: title,
     description,
     inLanguage: language,
+    ...(modified && { dateModified: modified }),
     isPartOf: { '@id': WEBSITE_ID },
     primaryImageOfPage: { '@type': 'ImageObject', url: image },
     ...(subject && { mainEntity: { '@id': subject } }),
@@ -127,10 +138,10 @@ export function graph({ language, page, title, description, image }: PageFacts):
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { ...business(language), ...(page === '' && { makesOffer: offers(language) }) },
+      { ...business(language), ...(page === '' && portrait(language, photos)) },
       website,
       webpage,
-      ...(name ? [service(language, name), breadcrumbs(language, name)] : []),
+      ...(name ? [service(language, name, intro), breadcrumbs(language, name)] : []),
     ],
   };
 }

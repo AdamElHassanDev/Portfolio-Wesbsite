@@ -8,13 +8,13 @@ import type { Frame } from '../../src/world/render/frame.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
 import type { Shot } from '../scene/viewer.ts';
 
-/** When the word of every chapter is complete and nothing moves. */
+/** When the word of every chapter is complete and nothing moves, and what writes this word in the scene. */
 const MOMENTS = {
-  home: { chapter: 'open', t: 0 },
-  solar: { chapter: 'solar', t: 0.5 },
-  electrical: { chapter: 'electrical', t: 0.5 },
-  networks: { chapter: 'networks', t: 0.55 },
-  software: { chapter: 'software', t: 0.7 },
+  home: { chapter: 'open', t: 0, writer: 'sign' },
+  solar: { chapter: 'solar', t: 0.5, writer: 'word' },
+  electrical: { chapter: 'electrical', t: 0.5, writer: 'cable' },
+  networks: { chapter: 'networks', t: 0.55, writer: 'wave' },
+  software: { chapter: 'software', t: 0.7, writer: 'block' },
 } as const;
 export type Name = keyof typeof MOMENTS;
 
@@ -50,9 +50,11 @@ function brighter(frame: Frame): Frame {
 }
 
 function preview(name: Name, language: Language): Shot {
-  const { chapter, t } = MOMENTS[name];
+  const { chapter, t, writer } = MOMENTS[name];
   const place: Place = { width: innerWidth, height: innerHeight, free: [-SIDE, -0.94, SIDE, 0.94], language };
-  return { chapter, t, clock, frame: brighter(centred(CHAPTERS[chapter](t, place, clock), language)) };
+  const frame = CHAPTERS[chapter](t, place, clock);
+  if (!frame[writer]) throw new Error(`The chapter "${chapter}" has no ${writer}, so its picture would have no word.`);
+  return { chapter, t, clock, frame: brighter(centred(frame, language)) };
 }
 
 Object.assign(window, { preview });

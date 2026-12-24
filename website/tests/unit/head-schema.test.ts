@@ -1,12 +1,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SERVICES } from '../../src/content/business.ts';
-import { graph, toScript, type Graph, type Thing } from '../../src/content/schema.ts';
+import { BUSINESS, SERVICES } from '../../src/content/business.ts';
+import { graph, toScript, type Graph, type PageFacts, type Thing } from '../../src/content/schema.ts';
 import { PAGES, type PageName } from '../../src/content/site.ts';
 import { LANGUAGES, messages, type Language } from '../../src/i18n/index.ts';
 
-const make = (language: Language, page: PageName) =>
-  graph({ language, page, title: 'A title', description: 'A text', image: 'https://elhassanservices.com/a.jpg' });
+const make = (language: Language, page: PageName, more: Partial<PageFacts> = {}) =>
+  graph({
+    language,
+    page,
+    title: 'A title',
+    description: 'A text',
+    image: 'https://elhassanservices.com/a.jpg',
+    ...more,
+  });
 const find = (data: Graph, type: string) => data['@graph'].find((thing) => thing['@type'] === type);
 const everyPage = LANGUAGES.flatMap((language) =>
   PAGES.map((page) => ({ language, page, data: make(language, page) })),
@@ -36,9 +43,10 @@ test('the business is the same on every page and has no street, prices, hours or
     assert.equal(business['@id'], 'https://elhassanservices.com/#business');
     assert.equal(business.telephone, '+9613601360');
     assert.deepEqual(business.knowsLanguage, ['ar', 'en']);
+    assert.equal('sameAs' in business, BUSINESS.profiles.length > 0);
     assert.doesNotMatch(
       JSON.stringify(data),
-      /streetAddress|addressLocality|geo|priceRange|openingHours|[rR]ating|founder|employee|sameAs|FAQPage/,
+      /streetAddress|addressLocality|geo|priceRange|openingHours|[rR]ating|founder|employee|FAQPage/,
     );
   }
 });
@@ -52,6 +60,26 @@ test('the home page offers the four services in their order and in its own langu
       SERVICES.map((name) => messages(language).services[name].name),
     );
   }
+});
+
+test('only the home page describes the business, with our photos once there are any', () => {
+  const photos = ['https://elhassanservices.com/roof.webp'];
+  const home = find(make('en', '', { photos }), 'Electrician')!;
+  assert.equal(home.description, messages('en').open.text);
+  assert.deepEqual(home.image, photos);
+  assert.ok(!('image' in find(make('en', ''), 'Electrician')!));
+  const other = find(make('en', 'solar', { photos }), 'Electrician')!;
+  for (const part of ['description', 'areaServed', 'image', 'makesOffer']) assert.ok(!(part in other), part);
+});
+
+test('a service is described in the words of its own page', () => {
+  assert.equal(find(make('en', 'solar', { intro: 'We plan it.' }), 'Service')!.description, 'We plan it.');
+});
+
+test('a page tells when it changed, if that is known', () => {
+  const date = '2026-12-24T17:03:43+02:00';
+  assert.equal(find(make('ar', 'solar', { modified: date }), 'WebPage')!.dateModified, date);
+  assert.ok(!('dateModified' in find(make('ar', 'solar'), 'WebPage')!));
 });
 
 test('only software has no area, because it is made for customers anywhere', () => {

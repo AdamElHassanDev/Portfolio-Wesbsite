@@ -2,7 +2,7 @@ service: solar
 title: Panneaux solaires et batteries au Liban | ElHassan Services
 description: Panneaux, onduleurs hybrides et batteries lithium pour maisons et petites entreprises, calculés selon votre consommation. Partout au Liban.
 heading: Le soleil le jour, la batterie la nuit
-intro: 'Nous calculons le système d’après votre consommation : assez de panneaux pour charger la batterie, assez de batterie pour tenir jusqu’au matin.'
+intro: ElHassan Services installe des panneaux solaires et des batteries pour les maisons et les petites entreprises, partout au Liban. Nous calculons la taille d’après votre consommation.
 work:
   title: Ce que nous faisons
   items:
@@ -15,29 +15,29 @@ work:
     - title: Gros appareils
       text: Quand le four et la climatisation marchent en même temps, la batterie fournit ce qui manque.
     - title: Choix du matériel
-      text: Souvent Deye, Dyness et Longi, ou une autre marque si elle vous convient mieux.
+      text: Souvent Deye, Dyness et Longi, parfois Growatt ou Felicity, selon ce qui vous convient.
 parts:
   title: Le chemin de l’énergie
   text: Du toit jusqu’à vos prises.
   items:
     - title: Les panneaux
       text: Sur le toit, ils transforment la lumière en électricité.
-    - title: L’onduleur (inverter)
+    - title: L’onduleur hybride (inverter)
       text: 'Il adapte le courant des panneaux à vos prises. Il choisit la source : soleil, batterie, courant de l’État ou générateur.'
-    - title: La batterie
+    - title: La batterie lithium
       text: Elle garde pour la nuit ce que la maison n’a pas utilisé le jour.
     - title: Le tableau électrique
       text: Il protège la maison et envoie le courant dans chaque pièce.
 questions:
   title: Vos questions
   items:
+    - question: Combien coûte une installation solaire ?
+      answer: Cela dépend du nombre de panneaux et de la taille de la batterie. Avec votre facture de générateur, nous faisons le calcul.
     - question: Que se passe-t-il pendant une coupure ?
       answer: L’onduleur passe à la batterie en une fraction de seconde. Le plus souvent, vous ne remarquez rien.
     - question: Et en hiver, quand il fait gris ?
       answer: Les panneaux produisent moins. Le courant de l’État ou le générateur fait le reste.
     - question: Puis-je arrêter l’abonnement au générateur ?
       answer: Oui, si le système est assez grand. Un petit abonnement reste utile pour les semaines sans soleil.
-    - question: De quoi avez-vous besoin pour le calcul ?
-      answer: De votre facture de générateur et de la liste de vos gros appareils.
     - question: Et si l’onduleur ou la batterie tombe en panne ?
       answer: Pendant la garantie du fabricant, l’appareil en panne est remplacé.

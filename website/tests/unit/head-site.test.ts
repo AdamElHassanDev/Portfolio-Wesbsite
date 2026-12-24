@@ -33,10 +33,20 @@ test('chats get the title without the name of the site', () => {
 });
 
 test('the sitemap has every page once, with all its languages', () => {
-  const text = sitemap();
+  const text = sitemap(() => undefined);
   const listed = [...text.matchAll(/<loc>(.+?)<\/loc>/g)].map(([, href]) => href);
   const expected = PAGES.flatMap((page) => LANGUAGES.map((language) => address(language, page)));
   assert.deepEqual(listed.toSorted(), expected.toSorted());
   assert.equal(new Set(listed).size, listed.length);
   assert.equal(text.match(/<xhtml:link /g)?.length, listed.length * (LANGUAGES.length + 1));
+  assert.doesNotMatch(text, /lastmod/, 'a date that nobody knows is left out');
+});
+
+test('the sitemap gives a page its date', () => {
+  const text = sitemap((language, page) => (language === 'ar' && page === 'solar' ? '2026-12-24' : undefined));
+  assert.deepEqual(text.match(/<lastmod>/g)?.length, 1);
+  assert.match(
+    text,
+    /<loc>https:\/\/elhassanservices\.com\/ar\/solar\/<\/loc>\n<lastmod>2026-12-24<\/lastmod>\n<xhtml/,
+  );
 });

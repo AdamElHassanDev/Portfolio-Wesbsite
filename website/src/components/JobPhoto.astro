@@ -1,0 +1,140 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { Job } from '../content/business.ts';
+import { messages, type Language } from '../i18n/index.ts';
+import { preview, sources } from './photo.ts';
+
+interface Props extends HTMLAttributes<'figure'> {
+  job: Job;
+  language: Language;
+}
+const { job, language, ...rest } = Astro.props;
+const { caption, alt } = messages(language).jobs.items[job];
+
+/** The share of the window that the photo takes beside others, on tablets and on wide screens. See Jobs.astro. */
+const SHARES: Record<Job, [tablet: number, wide: number]> = {
+  roof: [100, 100],
+  battery: [57, 33],
+  hallway: [43, 25],
+  basement: [52, 22],
+  breakers: [38, 17],
+  corner: [52, 53],
+  terminals: [44, 43],
+};
+const [tablet, wide] = SHARES[job];
+// On phones a photo is as wide as the window. Where they have three pixels per point, two are enough for the eye.
+const phone = '(max-width: 34.99rem) and (min-resolution: 2.5dppx) 67vw, (max-width: 34.99rem) 100vw';
+const sizes = `${phone}, (min-width: 60rem) ${wide}vw, (orientation: landscape) and (min-width: 40rem) ${wide}vw, ${tablet}vw`;
+const [avif, webp] = await sources(job);
+const upright = job === 'roof' ? await sources('roof-tall') : [];
+const small = await preview(job);
+---
+
+<figure {...rest}>
+  <a href={webp.largest}>
+    <img
+      class="preview"
+      src={small.src}
+      width={webp.width}
+      height={webp.height}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+    <picture>
+      {upright.map(({ type, srcset, width, height }) => (
+        <source media="(max-width: 34.99rem)" {type} {srcset} sizes={phone} {width} {height} />
+      ))}
+      <source type={avif.type} srcset={avif.srcset} {sizes} width={avif.width} height={avif.height} />
+      <img
+        src={webp.largest}
+        srcset={webp.srcset}
+        {sizes}
+        width={webp.width}
+        height={webp.height}
+        {alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  </a>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  figure {
+    margin: 0;
+  }
+
+  a {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: var(--shape);
+    background: var(--night);
+    cursor: zoom-in;
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: var(--from, 50% 50%);
+  }
+
+  .preview {
+    transform: scale(1.08);
+    filter: blur(1rem);
+  }
+
+  /* Older browsers show the whole photo in its own shape. */
+  @supports not (aspect-ratio: 1) {
+    picture img {
+      position: relative;
+      display: block;
+      block-size: auto;
+    }
+  }
+
+  figcaption {
+    padding-block-start: 0.75rem;
+    color: var(--soft);
+    font-size: var(--text-small);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  /* White cabinets would be the brightest thing on a dark page. */
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) picture img {
+      filter: brightness(0.88);
+    }
+  }
+
+  :global(:root[data-theme='dark']) picture img {
+    filter: brightness(0.88);
+  }
+
+  /* Two rings inside the photo: the white one shows on dark walls, the dark one around it on white cabinets. */
+  a:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  a:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 0.1875rem solid var(--night);
+    outline: 0.1875rem solid var(--on-picture);
+    outline-offset: -0.375rem;
+  }
+
+  @media (hover: hover) {
+    figure:hover figcaption {
+      color: var(--ink);
+    }
+  }
+</style>

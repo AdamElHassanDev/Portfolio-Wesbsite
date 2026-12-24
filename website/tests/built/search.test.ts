@@ -1,0 +1,190 @@
+// The built site as search engines, assistants and chats get it. Build first, then: node --test tests/built/*.test.ts
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { BUSINESS, SERVICES } from '../../src/content/business.ts';
+import type { Graph, Thing } from '../../src/content/schema.ts';
+import { address, INDEXNOW_KEY, siteName } from '../../src/content/site.ts';
+import { DEFAULT, direction, LANGUAGES, messages, path } from '../../src/i18n/index.ts';
+import { find, readPages, words } from '../../tools/lib/document.ts';
+import { readSitemap } from '../../tools/lib/indexnow.ts';
+
+const DIST = process.env.DIST ?? join(import.meta.dirname, '../../dist');
+const read = (name: string) => readFileSync(join(DIST, name), 'utf8');
+
+/** The file behind an address of our own site. */
+function file(url: string) {
+  const { pathname } = new URL(url, BUSINESS.site);
+  return join(DIST, decodeURIComponent(pathname), pathname.endsWith('/') ? 'index.html' : '');
+}
+
+/** What the head of a page says, and its text without scripts. */
+const everything = Array.from(readPages(DIST), ([place, document]) => {
+  const language = LANGUAGES.find((name) => name !== DEFAULT && place.startsWith(path(name))) ?? DEFAULT;
+  const metas = find(document, 'meta').map(({ attributes }) => attributes);
+  const links = find(document, 'link').map(({ attributes }) => attributes);
+  return {
+    place,
+    language,
+    document,
+    url: new URL(place, BUSINESS.site).href,
+    title: find(document, 'title').map(words).join(),
+    meta: (name: string) => metas.filter((meta) => (meta.property ?? meta.name) === name).map(({ content }) => content),
+    link: (rel: string) => links.filter((link) => link.rel === rel),
+    data: find(document, 'script')
+      .filter(({ attributes }) => attributes.type === 'application/ld+json')
+      .map(({ children }) => JSON.parse(children.join('')) as Graph),
+    text: words(find(document, 'body')[0]),
+  };
+});
+const missing = everything.filter(({ place }) => place.endsWith('/404.html'));
+const pages = everything.filter((page) => !missing.includes(page));
+const urls = pages.map(({ url }) => url);
+const sitemap = readSitemap(read('sitemap.xml'));
+
+/** All objects of the structured data, also those inside others. */
+function things(value: unknown): Thing[] {
+  if (typeof value !== 'object' || value === null) return [];
+  return [...('@id' in value || '@type' in value ? [value as Thing] : []), ...Object.values(value).flatMap(things)];
+}
+
+test('every page is in the sitemap, and nothing else', () => {
+  assert.deepEqual(Object.keys(sitemap).sort(), urls.toSorted());
+});
+
+test('every page says its language and has one heading for the whole page', () => {
+  for (const { place, language, document } of everything) {
+    const { lang, dir } = find(document, 'html')[0].attributes;
+    assert.deepEqual([lang, dir], [language, direction(language)], place);
+    assert.equal(find(document, 'h1').length, 1, place);
+    assert.equal(find(document, 'main').length, 1, place);
+  }
+});
+
+test('titles and descriptions are never the same and fit into a search result', () => {
+  for (const { place, title, meta } of pages) {
+    assert.ok(title.length >= 20 && title.length <= 70, `${place} has a title of ${title.length} letters`);
+    const [description, ...more] = meta('description');
+    assert.deepEqual(more, [], place);
+    assert.ok(description.length >= 70 && description.length <= 155, `${place}: ${description.length} letters`);
+  }
+  assert.equal(new Set(pages.map(({ title }) => title)).size, pages.length);
+  assert.equal(new Set(pages.map(({ meta }) => meta('description')[0])).size, pages.length);
+});
+
+test('only the pages for wrong addresses stay out of search results', () => {
+  assert.equal(missing.length, LANGUAGES.length);
+  for (const { place, meta, link, data } of missing) {
+    assert.deepEqual(meta('robots'), ['noindex'], place);
+    assert.deepEqual([...link('canonical'), ...link('alternate'), ...data], [], place);
+  }
+  for (const { place, meta } of pages) assert.deepEqual(meta('robots'), ['max-image-preview:large'], place);
+});
+
+test('every page names itself and its other languages, and they name it back', () => {
+  const others = (page: (typeof pages)[number]) =>
+    page.link('alternate').map(({ hreflang, href }) => `${hreflang} ${href}`);
+  for (const page of pages) {
+    assert.deepEqual(
+      page.link('canonical').map(({ href }) => href),
+      [page.url],
+    );
+    const list = others(page);
+    assert.ok(list.includes(`${page.language} ${page.url}`), page.place);
+    assert.deepEqual(
+      page.link('alternate').map(({ hreflang }) => hreflang),
+      [...LANGUAGES, 'x-default'],
+      page.place,
+    );
+    for (const { href } of page.link('alternate')) {
+      const other = pages.find(({ url }) => url === href);
+      assert.deepEqual(other && others(other), list, `${page.place} and ${href}`);
+    }
+  }
+});
+
+test('a chat finds a picture for every page', () => {
+  for (const { place, url, meta } of pages) {
+    assert.deepEqual([meta('og:url'), meta('og:image:width'), meta('og:image:height')], [[url], ['1200'], ['630']]);
+    for (const name of ['og:title', 'og:description', 'og:site_name', 'og:locale', 'og:image:alt', 'twitter:card'])
+      assert.ok(meta(name)[0], `${place} has no ${name}`);
+    const [picture] = meta('og:image');
+    assert.ok(statSync(file(picture)).size < 300_000, `${picture} is too heavy for WhatsApp`);
+  }
+});
+
+test('icons and the manifest exist', () => {
+  for (const { link } of everything)
+    for (const { href } of ['icon', 'apple-touch-icon', 'manifest'].flatMap(link))
+      assert.ok(existsSync(file(href)), href);
+});
+
+test('the structured data is complete: every pointer finds its object, every address exists', () => {
+  for (const { place, url, data } of pages) {
+    assert.equal(data.length, 1, place);
+    const all = things(data[0]['@graph']);
+    const made = new Set(all.filter((thing) => thing['@type']).map((thing) => thing['@id']));
+    for (const { '@id': id, '@type': type } of all)
+      assert.ok(type || made.has(id) || urls.includes(id!), `${place} points to ${id}`);
+    for (const [, own] of JSON.stringify(data).matchAll(/"(https:\/\/[^"]+)"/g))
+      if (own.startsWith(BUSINESS.site)) assert.ok(existsSync(file(own)), `${place} names ${own}`);
+    const page = all.find((thing) => thing['@type'] === 'WebPage');
+    assert.deepEqual([page?.['@id'], page?.dateModified], [url, sitemap[url]], place);
+  }
+});
+
+test('what the structured data says also stands in the text of the page', () => {
+  for (const { place, language, data, text } of pages) {
+    const all = things(data[0]['@graph']);
+    const business = all.find((thing) => thing['@id'] === `${address(DEFAULT)}#business` && thing['@type'])!;
+    const facts = [
+      siteName(language),
+      BUSINESS.phoneShown,
+      business.email,
+      business.description,
+      ...all.filter((thing) => thing['@type'] === 'Service').flatMap(({ name, description }) => [name, description]),
+    ];
+    // French has spaces of its own before ":" and "?". The text has plain ones only.
+    for (const fact of facts.filter((fact) => fact !== undefined))
+      assert.ok(text.includes(String(fact).replace(/\s+/g, ' ')), `${place}: ${fact}`);
+  }
+});
+
+test('every page says where we are and where we work', () => {
+  for (const { place, data, text } of pages)
+    for (const { '@type': type, addressRegion, name } of things(data[0]['@graph'])) {
+      if (type === 'PostalAddress') assert.ok(text.includes(String(addressRegion)), `${place}: ${addressRegion}`);
+      if (type === 'Country') assert.ok(text.includes(String(name)), `${place}: ${name}`);
+    }
+});
+
+test('every page leads to the four services and says so in words', () => {
+  for (const { place, language, document } of everything) {
+    const links = find(document, 'a').map((link) => ({ to: link.attributes.href, text: words(link) }));
+    for (const service of SERVICES) {
+      const { name } = messages(language).services[service];
+      const ways = links.filter(({ to }) => to === path(language, service));
+      assert.ok(ways.some(({ text }) => text.includes(name)) || place === path(language), `${place} to ${service}`);
+      assert.ok(ways.length, `${place} to ${service}`);
+    }
+  }
+});
+
+test('robots.txt lets everybody read everything and leads to the sitemap', () => {
+  const lines = read('robots.txt').split('\n');
+  assert.ok(lines.includes('User-agent: *') && lines.includes('Allow: /'));
+  assert.ok(lines.includes(`Sitemap: ${BUSINESS.site}/sitemap.xml`));
+  assert.ok(!lines.some((line) => /^(disallow|noindex|content-signal)/i.test(line)));
+});
+
+test('llms.txt has every page with the description of the page itself', () => {
+  const text = read('llms.txt');
+  assert.ok(text.startsWith(`# ${BUSINESS.name}\n\n> `));
+  assert.equal(text.match(/^- \[/gm)?.length, pages.length);
+  for (const { url, meta } of pages) assert.ok(text.includes(`](${url}): ${meta('description')[0]}\n`), url);
+});
+
+test('the key for IndexNow is in its place', () => {
+  assert.equal(read(`${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
+});
