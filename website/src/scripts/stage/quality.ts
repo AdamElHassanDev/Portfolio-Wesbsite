@@ -15,7 +15,7 @@ const MOST = 8.3e6;
 const STEP = 4 / 3;
 /** With fewer pixels than this, a still picture looks better. */
 const LEAST = 0.6e6;
-/** Smaller windows than this, in pixels of the page, are phones. The fine shadow map would show nothing more there. */
+/** Smaller windows than this, in pixels of the page, are phones. Their shadow maps are half as wide. */
 export const PHONE = 0.45e6;
 /** With less than half as many pixels again, nobody sees that there are more than the screen has. */
 const WORTH = 1.5;
@@ -34,10 +34,10 @@ export function levels(width: number, height: number, density: number, plenty = 
   const most = more > screen * WORTH ? more : screen;
   const least = Math.min(most, Math.max(Math.min(area, LEAST), most / 6));
   const steps = Math.ceil(Math.log(most / least) / Math.log(STEP));
+  const map = area < PHONE ? 1024 : 2048;
   const list = Array.from({ length: steps + 1 }, (_, i) => {
     const pixels = most * (least / most) ** (i / Math.max(1, steps));
-    const shadow = area < PHONE ? 1024 : plenty >= screen && pixels >= screen ? 4096 : 2048;
-    return { ratio: Math.sqrt(pixels / area), shadow, leaves: 1 };
+    return { ratio: Math.sqrt(pixels / area), shadow: plenty >= screen && pixels >= screen ? map * 2 : map, leaves: 1 };
   });
   return [...list, { ...list[steps], shadow: 1024, leaves: 0.6 }];
 }

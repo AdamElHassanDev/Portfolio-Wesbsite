@@ -17,7 +17,7 @@ for (const { name, width, height, density } of SCREENS)
     test(`levels for a ${name}${plenty ? ' with a very strong graphics card' : ''}`, () => {
       const list = levels(width, height, density, plenty);
       const pixels = list.map(({ ratio }) => width * height * ratio ** 2);
-      const shadow = name.includes('phone') ? 1024 : plenty ? 4096 : 2048;
+      const shadow = (name.includes('phone') ? 1024 : 2048) * (plenty ? 2 : 1);
       assert.ok(list.length >= 2);
       assert.deepEqual(list[0], { ratio: list[0].ratio, shadow, leaves: 1 });
       assert.ok(list[0].ratio <= (plenty ? 2 : Math.min(density, 2)) + 1e-9, 'never more pixels than can be seen');
