@@ -20,9 +20,10 @@ export function garden(scene: Scene) {
   grassland(scene, WEST, z0, EAST, NORTH);
   grassland(scene, EAST, z0, x1, z1);
   grassland(scene, WEST, SOUTH, EAST, z1);
-  b.box(-9.4, 0, SOUTH, 9, 0.05, 14.4, PAVING, 'y-');
-  b.box(EAST, 0, NORTH - 1.2, 9, 0.05, SOUTH, PAVING, 'y-');
-  b.box(-9.2, 0, NORTH - 1.2, WEST, 0.05, SOUTH, PAVING, 'y-');
+  b.box(-9.4, 0, SOUTH, 9, 0.05, 14.4, PAVING, 'y-z-');
+  b.box(EAST, 0, NORTH - 1.2, 9, 0.05, SOUTH, PAVING, 'y-x-z+');
+  b.box(-9.2, 0, NORTH - 1.2, WEST, 0.05, SOUTH, PAVING, 'y-x+z+');
+  b.box(WEST, 0, NORTH - 1.2, EAST, 0.05, NORTH, PAVING, 'y-x-x+z+');
   const drive = { ...CONCRETE, light: LIGHT.map, density: 0.4 };
   b.box(DRIVE.end, 0, DRIVE.from, x1, 0.04, DRIVE.to, drive, 'y-x+');
   ramp(scene);

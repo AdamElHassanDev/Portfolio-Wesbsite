@@ -1,6 +1,7 @@
-import { LIGHT, type Style } from '../builder.ts';
+import type { Style } from '../builder.ts';
 import { add, type Vec } from '../math.ts';
-import { CAP, CONCRETE, CREAM, IRON } from './materials.ts';
+import { CONCRETE, CREAM, IRON } from './materials.ts';
+import { parapet } from './parapet.ts';
 import { EAST, INNER, NORTH, NOTCH, ROOF, UPPER_SOUTH, WEST } from './plan.ts';
 import type { Scene } from './scene.ts';
 
@@ -18,19 +19,19 @@ export function flatRoof(scene: Scene) {
   columns(scene);
 }
 
-/** Only the inner side and the cap: the outer sides belong to the walls below. */
+/** The outer sides belong to the walls below. */
 function parapets(scene: Scene) {
-  const rail = (x0: number, z0: number, x1: number, z1: number, outer: string) => {
-    scene.solid.box(x0, ROOF, z0, x1, ROOF + RAIL, z1, { ...CREAM, light: LIGHT.map }, `y+y-${outer}`);
-    // The ridge of the clay roof covers the southern one.
-    if (z1 !== INNER) scene.solid.box(x0 - 0.05, ROOF + RAIL, z0 - 0.05, x1 + 0.05, ROOF + RAIL + 0.07, z1 + 0.05, CAP);
-  };
-  rail(NOTCH, UPPER_SOUTH - THICK, EAST, UPPER_SOUTH, 'z+');
-  rail(EAST - THICK, NORTH, EAST, UPPER_SOUTH - THICK, 'x+');
-  rail(NOTCH, INNER - THICK, NOTCH + THICK, UPPER_SOUTH - THICK, 'x-');
-  rail(WEST, INNER - THICK, NOTCH, INNER, 'z+x-');
-  rail(WEST, NORTH, WEST + THICK, INNER - THICK, 'x-');
-  rail(WEST + THICK, NORTH, EAST - THICK, NORTH + THICK, 'z-');
+  const T = THICK;
+  for (const [place, below, joined, cap] of [
+    [[NOTCH, UPPER_SOUTH - T, EAST, UPPER_SOUTH], 'x-x+z+', ''],
+    [[EAST - T, NORTH, EAST, UPPER_SOUTH - T], 'x+z-', 'z+'],
+    [[NOTCH, INNER - T, NOTCH + T, UPPER_SOUTH - T], 'x-', 'z+'],
+    // The ridge of the clay roof covers this one.
+    [[WEST, INNER - T, NOTCH, INNER], 'x-z+', 'x+', false],
+    [[WEST, NORTH, WEST + T, INNER - T], 'x-z-', 'z+'],
+    [[WEST + T, NORTH, EAST - T, NORTH + T], 'z-', 'x-x+'],
+  ] as const)
+    parapet(scene, [...place], [ROOF, ROOF + RAIL], CREAM, { below, joined, cap });
 }
 
 /** Corner x and z, top, width and depth. */

@@ -20,10 +20,10 @@ export function rooms(scene: Scene) {
 function living(scene: Scene) {
   const b = scene.solid;
   const back = INNER + 0.26;
-  // Sofa: base, back and arms, two seat cushions and two pillows.
-  b.box(-7.3, UP, back, -4.8, UP + 0.3, back + 0.9, CLOTH);
-  b.box(-7.3, UP + 0.3, back, -4.8, UP + 0.82, back + 0.24, CLOTH);
-  for (const x of [-7.3, -5]) b.box(x, UP, back, x + 0.2, UP + 0.58, back + 0.9, CLOTH);
+  // Sofa: back and arms, the base between them, two seat cushions and two pillows.
+  b.box(-7.3, UP, back, -4.8, UP + 0.82, back + 0.24, CLOTH, 'y-z-');
+  for (const x of [-7.3, -5]) b.box(x, UP, back + 0.24, x + 0.2, UP + 0.58, back + 0.92, CLOTH, 'y-z-');
+  b.box(-7.1, UP, back + 0.24, -5, UP + 0.3, back + 0.9, CLOTH, 'y-z-x-x+');
   for (const x of [-7.08, -6.04]) b.box(x, UP + 0.3, back + 0.24, x + 1.02, UP + 0.45, back + 0.93, CLOTH);
   for (const [x, colour] of [
     [-6.98, '#b7a78b'],
@@ -60,7 +60,7 @@ function shelf(scene: Scene, x0: number, x1: number, back: number) {
   for (const x of [x0, x1 - 0.03]) b.box(x, UP, back, x + 0.03, UP + 1.9, back + 0.3, wood);
   for (let board = 0; board < 5; board++) {
     const y = UP + 0.05 + board * 0.45;
-    b.box(x0, y, back, x1, y + 0.03, back + 0.3, wood);
+    b.box(x0 + 0.03, y, back, x1 - 0.03, y + 0.03, back + 0.3, wood, 'x-x+z-');
     if (board === 4) continue;
     const chart = b.single([(x0 + x1) / 2, y + 0.3, back + 0.36], [0, 0, 1]);
     for (let x = x0 + 0.05; x < x1 - 0.2;) {
@@ -100,7 +100,7 @@ function seat(scene: Scene) {
 function kitchen(scene: Scene) {
   const b = scene.solid;
   const [x0, x1, back] = [-6.9, -1.5, 6.42];
-  b.box(x0, 0.02, back, x1, 0.86, back + 0.6, { colour: '#cfc7b8', light: FEW });
+  b.box(x0, 0.02, back, x1, 0.86, back + 0.6, { colour: '#cfc7b8', light: FEW }, 'y-y+');
   b.box(x0 - 0.02, 0.86, back, x1 + 0.02, 0.9, back + 0.63, { colour: '#6f6a62', light: FEW });
   for (let i = 0; i < 6; i++) {
     const x = x0 + i * 0.75;

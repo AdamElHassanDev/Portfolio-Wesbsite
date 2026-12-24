@@ -57,7 +57,8 @@ function kerbs(scene: Scene) {
   strip(west, west + 0.17, TOP.z, LOW.z + 0.03, -0.17, 0.085);
   strip(NOTCH - 0.11, NOTCH + 0.06, UPPER_SOUTH, LOW.z + 0.03, -0.17, 0.085);
   strip(NOTCH - 0.035, NOTCH, TOP.z, UPPER_SOUTH, 0, 0.2);
-  b.box(west, 7.08, TOP.z - 0.16, NOTCH + 0.18, 7.45, TOP.z + 0.16, paint);
+  // The ridge sticks out a little over the strips that run into it.
+  b.box(west - 0.01, 7.08, TOP.z - 0.16, NOTCH + 0.19, 7.45, TOP.z + 0.16, paint);
 }
 
 /** The painted board along the low edge, and the wooden ceiling of the overhang. */
@@ -69,7 +70,7 @@ function eave(scene: Scene) {
   const south = on(x0, LIVING_SOUTH, -0.12);
   b.face(south, [x1 - x0, 0, 0], sub(on(x0, LOW.z, -0.12), south), wood);
   const side = on(x0, INNER, -0.12);
-  b.face(side, [OVERHANG, 0, 0], sub(on(x0, LOW.z, -0.12), side), wood);
+  b.face(side, [OVERHANG, 0, 0], sub(south, side), wood);
 }
 
 /** The usual sight on a mountain house: a pipe with its joints, and a dark hat on three feet. */

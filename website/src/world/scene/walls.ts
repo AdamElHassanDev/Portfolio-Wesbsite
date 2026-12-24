@@ -80,6 +80,9 @@ export function wall(scene: Scene, w: Wall) {
   }
 }
 
+/** Under these windows lies a sill that reaches back to the frame. */
+const hasSill = ({ kind }: Opening) => kind === 'grille' || kind === 'window';
+
 /** The four narrow sides of an opening, before and behind its frame. */
 function reveals(scene: Scene, o: Opening, { point, along, outwards }: Place, outside: Style) {
   const b = scene.solid;
@@ -95,7 +98,7 @@ function reveals(scene: Scene, o: Opening, { point, along, outwards }: Place, ou
     const inward = outwards.map((x) => -x * deep) as Vec;
     quad(point(o.from, o.low, start), inward, [0, up, 0], along(1));
     quad(point(o.to, o.low, start), inward, [0, up, 0], along(-1));
-    quad(point(o.from, o.low, start), inward, along(wide), [0, 1, 0]);
+    if (start || !hasSill(o)) quad(point(o.from, o.low, start), inward, along(wide), [0, 1, 0]);
     quad(point(o.from, o.high, start), inward, along(wide), [0, -1, 0]);
   }
 }
@@ -114,15 +117,17 @@ function fill(scene: Scene, o: Opening, { point, along, outwards, flip }: Place)
   };
   const frame: Style = kind === 'door' ? { ...IRON, colour: '#33383a' } : ALUMINIUM;
   const front = DEEP + f;
+  // The upright parts go through, the others end at them.
   slab(from, low, from + f, high, DEEP, front, frame);
   slab(to - f, low, to, high, DEEP, front, frame);
-  slab(from, high - f, to, high, DEEP, front, frame);
-  slab(from, low, to, low + f, DEEP, front, frame);
+  slab(from + f, high - f, to - f, high, DEEP, front, frame);
+  slab(from + f, low, to - f, low + f, DEEP, front, frame);
 
   if (kind === 'shut') {
     // Closed shutters: slats between the sides of the frame.
     const slat: Style = { colour: '#8b8f86', light: LIGHT.one };
-    for (let y = low + f; y < high - f; y += 0.075) slab(from + f, y, to - f, y + 0.06, DEEP + 0.005, front, slat);
+    for (let y = low + f; y < high - f; y += 0.075)
+      slab(from + f, y, to - f, y + 0.06, DEEP + 0.005, front - 0.005, slat);
     return;
   }
 
@@ -134,14 +139,14 @@ function fill(scene: Scene, o: Opening, { point, along, outwards, flip }: Place)
     slab(from + f, glassFrom - 0.03, to - f, glassFrom + 0.04, DEEP, front, frame);
     for (const k of [0.25, 0.5, 0.75]) {
       const s = mix(from, to, k);
-      slab(s - 0.009, glassFrom, s + 0.009, high - f, DEEP, DEEP + 0.018, frame);
+      slab(s - 0.009, glassFrom + 0.04, s + 0.009, high - f, DEEP, DEEP + 0.018, frame);
     }
     slab(to - 0.12, low + 0.9, to - 0.095, low + 1.12, DEEP - 0.045, DEEP - 0.02, STEEL);
   } else {
     const panes = o.panes ?? 2;
     for (let i = 1; i < panes; i++) {
       const s = mix(from, to, i / panes);
-      slab(s - f / 2, low, s + f / 2, high, DEEP, front, frame);
+      slab(s - f / 2, low + f, s + f / 2, high - f, DEEP, front, frame);
     }
   }
   scene.glass.push({
@@ -157,8 +162,7 @@ function fill(scene: Scene, o: Opening, { point, along, outwards, flip }: Place)
       slab(from, y - 0.01, to, y + 0.01, -0.034, -0.012, IRON);
     }
   }
-  if (kind === 'grille' || kind === 'window')
-    slab(from - 0.08, low - 0.07, to + 0.08, low, -0.07, 0.1, { ...WHITE, light: LIGHT.one });
+  if (hasSill(o)) slab(from - 0.08, low - 0.07, to + 0.08, low, -0.07, 0.1, { ...WHITE, light: LIGHT.one });
 }
 
 /** Cloth hangs in folds behind the glass. It takes the light of the room, so it glows in the evening. */
@@ -189,22 +193,16 @@ function curtains(scene: Scene, { from, to, low, high, curtains: widths }: Openi
   }
 }
 
-/** The inside of a room, seen through its windows: floor, ceiling and three walls. The south wall has its own inner face. */
-export function room(
-  scene: Scene,
-  x0: number,
-  y0: number,
-  z0: number,
-  x1: number,
-  y1: number,
-  z1: number,
-  floor = '#8b7a66',
-) {
+/**
+ * The inside of a room, seen through its windows: floor, ceiling and walls. The south wall has its own inner face, with
+ * holes for the windows, and so has the east wall if `skip` says so.
+ */
+export function room(scene: Scene, [x0, y0, z0]: Vec, [x1, y1, z1]: Vec, floor: string, skip: 'x+' | '' = '') {
   const b = scene.solid;
   const [dx, dy, dz] = [x1 - x0, y1 - y0, z1 - z0];
   b.face([x0, y0, z1], [dx, 0, 0], [0, 0, -dz], { ...INSIDE, colour: floor });
   b.face([x0, y1, z0], [dx, 0, 0], [0, 0, dz], INSIDE);
   b.face([x0, y0, z0], [dx, 0, 0], [0, dy, 0], INSIDE);
   b.face([x0, y0, z1], [0, 0, -dz], [0, dy, 0], INSIDE);
-  b.face([x1, y0, z0], [0, 0, dz], [0, dy, 0], INSIDE);
+  if (!skip) b.face([x1, y0, z0], [0, 0, dz], [0, dy, 0], INSIDE);
 }

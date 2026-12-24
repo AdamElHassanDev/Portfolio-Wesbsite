@@ -280,7 +280,7 @@ function walls(scene: Scene, cuts: [Corner, Corner][], chart: number) {
     for (let i = 0; i < stones; i++) {
       const [s, t] = [(i + r.between(0, 0.04)) / stones, (i + r.between(0.95, 1)) / stones];
       const k = r.between(0.82, 1.1);
-      const high = near ? r.between(0.04, 0.19) : 0.03;
+      const high = near ? r.between(0.04, 0.19) : r.between(0.02, 0.09);
       const deep = near ? r.between(0.26, 0.46) : 0.4;
       const pale: Style = { colour: [154 * k, 146 * k, 126 * k], material: MATERIAL.stone };
       const [cx, , cz] = at((s + t) / 2, 1, 0);

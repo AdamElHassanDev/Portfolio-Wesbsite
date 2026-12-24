@@ -1,7 +1,7 @@
-import { LIGHT } from '../builder.ts';
 import { clayRoof, roofAt } from './clayRoof.ts';
 import { RAIL, flatRoof } from './flatRoof.ts';
 import { CAP, CREAM, FLOOR, WHITE } from './materials.ts';
+import { parapet } from './parapet.ts';
 import { EAST, INNER, LIVING_SOUTH, NORTH, NOTCH, ROOF, SOUTH, TERRACE, UPPER_SOUTH, WEST } from './plan.ts';
 import { rooms } from './rooms.ts';
 import type { Scene } from './scene.ts';
@@ -52,8 +52,8 @@ function groundFloor(scene: Scene) {
   });
   wall(scene, { ...base, axis: 'x', at: NORTH, from: WEST, to: EAST, high: ROOF + RAIL, out: -1, inside: 0 });
 
-  room(scene, WEST + 0.22, 0.02, 6.4, -0.1, 3, SOUTH - 0.22);
-  room(scene, 0.1, 0.02, 0.4, EAST - 0.22, 3, SOUTH - 0.22, '#94897a');
+  room(scene, [WEST + 0.22, 0.02, 6.4], [-0.1, 3, SOUTH - 0.22], '#8b7a66');
+  room(scene, [0.1, 0.02, 0.4], [EAST - 0.22, 3, SOUTH - 0.22], '#94897a', 'x+');
 }
 
 function terraceFloor(scene: Scene) {
@@ -63,15 +63,10 @@ function terraceFloor(scene: Scene) {
   b.box(WEST - 0.1, 3.02, SOUTH, EAST + 0.1, TERRACE, SOUTH + 0.1, CAP, 'z-');
   b.box(EAST, 3.02, UPPER_SOUTH, EAST + 0.1, TERRACE, SOUTH, CAP, 'x-');
   b.box(WEST - 0.1, 3.02, LIVING_SOUTH, WEST, TERRACE, SOUTH, CAP, 'x+');
-  /** A low wall with a stone cap on top. */
-  const parapet = (x0: number, z0: number, x1: number, z1: number) => {
-    const top = TERRACE + 0.86;
-    b.box(x0, TERRACE, z0, x1, top, z1, { ...WHITE, light: LIGHT.map }, 'y+y-');
-    b.box(x0 - 0.05, top, z0 - 0.05, x1 + 0.05, top + 0.07, z1 + 0.05, CAP);
-  };
-  parapet(WEST, SOUTH - 0.18, EAST, SOUTH);
-  parapet(EAST - 0.18, UPPER_SOUTH, EAST, SOUTH - 0.18);
-  parapet(WEST, LIVING_SOUTH, WEST + 0.18, SOUTH - 0.18);
+  const height = [TERRACE, TERRACE + 0.86];
+  parapet(scene, [WEST, SOUTH - 0.18, EAST, SOUTH], height, WHITE);
+  parapet(scene, [EAST - 0.18, UPPER_SOUTH, EAST, SOUTH - 0.18], height, WHITE, { below: 'z-', joined: 'z+' });
+  parapet(scene, [WEST, LIVING_SOUTH, WEST + 0.18, SOUTH - 0.18], height, WHITE, { below: 'z-', joined: 'z+' });
 }
 
 function livingRoom(scene: Scene) {
@@ -99,7 +94,7 @@ function livingRoom(scene: Scene) {
     ],
   });
 
-  room(scene, WEST + 0.22, 3.24, INNER + 0.22, NOTCH - 0.22, 5.42, LIVING_SOUTH - 0.22, '#9b8568');
+  room(scene, [WEST + 0.22, 3.24, INNER + 0.22], [NOTCH - 0.22, 5.42, LIVING_SOUTH - 0.22], '#9b8568');
 }
 
 /** The walls of the upper floor go on as the parapet of its roof. */
@@ -136,7 +131,7 @@ function upperRooms(scene: Scene) {
     open: [window(-1.6, 0.4), window(-6.4, -4.8)],
   });
 
-  room(scene, NOTCH + 0.22, 3.24, -7.6, EAST - 0.22, 6.2, UPPER_SOUTH - 0.22, '#8e8272');
+  room(scene, [NOTCH + 0.22, 3.24, -7.6], [EAST - 0.22, 6.2, UPPER_SOUTH - 0.22], '#8e8272', 'x+');
 }
 
 /** The walls that end under the slope of the clay roof, and the one that rises beside it. */

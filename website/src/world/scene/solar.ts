@@ -163,7 +163,7 @@ function frame(scene: Scene, g: PanelGroup, { across, down, up, at }: Plane) {
   for (let row = 0; row < g.rows; row++)
     for (const end of [RAIL, PANEL.length - RAIL]) {
       const t = row * (PANEL.length + PANEL.gap) + end;
-      steel(-0.06, t - 0.02, -0.077, width + 0.12, 0.04, 0.04);
+      steel(-0.06, t - 0.02, -0.08, width + 0.12, 0.04, 0.04);
       const silver: Style = { ...ALUMINIUM, chart: b.single(at(width / 2, t, 0.06), up) };
       for (let k = 0; k <= g.columns; k++) {
         const gap = k * (PANEL.width + PANEL.gap) - PANEL.gap / 2;

@@ -92,7 +92,8 @@ function well(b: Builder, axle: number) {
   b.surface(columns, 1, inside, DARK);
   const style: Style = { ...DARK, light: LIGHT.one };
   b.face([axle - ARCH, FLOOR, WELL], [ARCH * 2, 0, 0], [0, 0.5, 0], style);
-  b.face([axle - ARCH, FLOOR, 0], [ARCH * 2, 0, 0], [0, 0, WELL], style);
+  // The floor beside it reaches a little into the arch, so this piece lies above it.
+  b.face([axle - ARCH, FLOOR + 0.004, 0], [ARCH * 2, 0, 0], [0, 0, WELL], style);
 }
 
 /** The corners of the upper edge: ledge and bonnet begin at the same ones, so no gap opens between them. */

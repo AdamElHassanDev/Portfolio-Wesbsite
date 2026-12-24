@@ -13,6 +13,9 @@ export function neighbours(scene: Scene) {
 }
 
 const FLOOR = 3.1;
+/** The slab of every floor sticks out of the walls this far. */
+const EDGE = 0.08;
+const SLAB: Style = { ...CONCRETE, colour: '#bbb5a7' };
 const PLASTER = ['#d3ccbd', '#d9d5ca', '#cbbca9', '#c5bfb2', '#d1c4b6'];
 const LIMESTONE = ['#cfc3a9', '#c9bda6', '#d3c9b4'];
 const SHUTTERS = ['#5f6b5e', '#7b6a57', '#8f8f88', '#59646a'];
@@ -53,11 +56,12 @@ function building(scene: Scene, h: Home, seed: number) {
   };
 
   b.within([h.x, ground(h.x, h.z), h.z], h.angle, () => {
-    b.box(-W, -1.5, -D, W, tall, D, { ...walls, density: 0.13, light: LIGHT.map }, 'y-');
+    b.box(-W, -1.5, -D, W, tall, D, { ...walls, density: 0.13, light: LIGHT.map }, 'y-y+');
     for (let f = 1; f <= h.floors; f++) {
-      const y = f * FLOOR + (f === h.floors ? 0.2 : 0);
-      const slab: Style = { ...CONCRETE, colour: '#bbb5a7', light: LIGHT.one, probe: [W + 0.6, 0, 0] };
-      if (look.detail || f === h.floors) b.box(-W - 0.08, y, -D - 0.08, W + 0.08, y + 0.2, D + 0.08, slab, 'y-');
+      const top = f === h.floors;
+      const y = f * FLOOR + (top ? 0.2 : 0);
+      const slab: Style = { ...SLAB, light: LIGHT.one, probe: [W + 0.6, 0, 0] };
+      if (look.detail || top) b.box(-W - EDGE, y, -D - EDGE, W + EDGE, y + 0.2, D + EDGE, slab, top ? 'y-y+' : 'y-');
     }
     const sides: Side[] = [
       { at: (s, y, off) => [s, y, D + off], right: [1, 0, 0], half: W, front: true },
@@ -123,7 +127,8 @@ function facade(scene: Scene, side: Side, floors: number, look: Look, r: Random)
         b.face(at(centre - 1.25, 0, 0.03), mul(right, 2.5), [0, 2.35, 0], { colour: '#83888a', chart });
         continue;
       }
-      pane(centre, onBalcony ? 1.5 : wide, y + (onBalcony ? 0.3 : 1), y + 2.4);
+      // Between two doors there is room for the open shutters of both.
+      pane(centre, onBalcony ? Math.min(1.5, bay * 0.46) : wide, y + (onBalcony ? 0.3 : 1), y + 2.4);
     }
     if (open && f > 0)
       balcony(scene, side, -half + first * bay + 0.3, -half + (last + 1) * bay - 0.3, y, deep, look, chart);
@@ -154,7 +159,7 @@ function balcony(
     b.box(p[0], y0, p[2], q[0], y1, q[2], { light: LIGHT.one, ...style });
   };
   const concrete: Style = { ...CONCRETE, colour: '#bdb7a9', probe: [0, 0.2, 0.9] };
-  box(from, y + 0.02, 0, to, y + 0.2, deep, concrete);
+  box(from, y + 0.02, EDGE, to, y + 0.2, deep, concrete);
   if (look.railing === 'wall') {
     box(from, y + 0.2, deep - 0.1, to, y + 1.05, deep, concrete);
     box(from, y + 0.2, 0, from + 0.1, y + 1.05, deep - 0.1, concrete);
@@ -176,6 +181,8 @@ function balcony(
 /** Parapet, stair room, water tanks, and sometimes the columns of a floor that will be built one day. */
 function flatRoof(scene: Scene, W: number, D: number, tall: number, walls: Style, look: Look, r: Random) {
   const b = scene.solid;
+  const [w, d] = [W + EDGE, D + EDGE];
+  b.face([-w, tall, d], [2 * w, 0, 0], [0, 0, -2 * d], { ...SLAB, density: 0.13 });
   const rim: Style = { ...walls, light: LIGHT.one };
   const t = 0.18;
   for (const [x0, z0, x1, z1] of [
@@ -186,7 +193,7 @@ function flatRoof(scene: Scene, W: number, D: number, tall: number, walls: Style
   ])
     b.box(x0, tall, z0, x1, tall + 0.75, z1, { ...rim, probe: [0, 0.5, 0] }, 'y-');
   const [x, z] = [-W * r.between(0.35, 0.6), -D * 0.45];
-  b.box(x - 1.5, tall, z - 1.6, x + 1.5, tall + 2.4, z + 1.6, { ...walls, light: LIGHT.few }, 'y-');
+  b.box(x - 1.5, tall, z - 1.6, x + 1.5, tall + 2.4, z + 1.6, { ...walls, light: LIGHT.few }, 'y-y+');
   b.box(x - 1.7, tall + 2.4, z - 1.8, x + 1.7, tall + 2.56, z + 1.8, { ...CONCRETE, light: LIGHT.one });
   b.face([x - 0.5, tall, z + 1.62], [0.95, 0, 0], [0, 2, 0], {
     colour: '#6a5346',
