@@ -1,7 +1,7 @@
 ---
 // A film of one of our jobs: its first picture and, on top of it, the film and its button. scripts/film.ts starts it.
-// It fills its place on the page, which needs a width and a height. Of a film in two shapes it shows the one that is
-// closer to the shape of this place. How wide and high a film is stands in content/films.ts.
+// It fills its place on the page. A place with only a height or only a width gets the other one from the film, also
+// before anything has loaded.
 import type { HTMLAttributes } from 'astro/types';
 import { getImage } from 'astro:assets';
 import { FILMS, type FilmName } from '../content/films.ts';
@@ -104,22 +104,41 @@ const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder)
 )}
 
 <style>
-  .film {
-    container: film / size;
-    position: relative;
+  .film,
+  [data-press],
+  [data-shape],
+  img,
+  video {
     inline-size: 100%;
     block-size: 100%;
+  }
+
+  .film {
+    position: relative;
     overflow: hidden;
     background: var(--night);
   }
 
+  picture {
+    display: contents;
+  }
+
+  /* The only part that takes up room. With a width of 100 %, Safari would not know its shape until it has loaded. */
+  picture img {
+    position: relative;
+    inline-size: auto;
+    min-inline-size: 100%;
+  }
+
   img,
+  video {
+    object-fit: cover;
+  }
+
+  .preview,
   video {
     position: absolute;
     inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
   }
 
   .preview {
@@ -127,17 +146,17 @@ const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder)
     filter: blur(1rem);
   }
 
-  .both [data-shape='wide'] {
+  /* Of two shapes, upright and narrow windows show the upright one. The film follows the picture. */
+  .both [data-shape='tall'] {
     display: none;
   }
 
-  /* The film follows the picture that is shown. */
-  @container film (min-aspect-ratio: 1) {
-    .both [data-shape='wide'] {
+  @media (orientation: portrait), (max-width: 39.99rem) {
+    .both [data-shape='tall'] {
       display: block;
     }
 
-    .both [data-shape='tall'] {
+    .both [data-shape='wide'] {
       display: none;
     }
   }
@@ -238,7 +257,7 @@ const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder)
   }
 
   /* Very large text in a small window. */
-  @container film (max-width: 13rem) {
+  @media (max-width: 15rem) {
     .controls {
       font-size: var(--text-small);
     }

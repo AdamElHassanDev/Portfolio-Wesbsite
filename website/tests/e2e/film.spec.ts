@@ -261,7 +261,7 @@ test('a film of which only the edge can be seen comes into view when it is press
   await visit(page, 'row');
   const [one, other] = [film(page).nth(0), film(page).nth(1)];
   const [left, right] = [(await other.boundingBox())!, (await one.boundingBox())!];
-  await page.setViewportSize({ width: Math.round(right.x + right.width - left.x - left.width / 2), height: 800 });
+  await page.setViewportSize({ width: Math.round(right.x + right.width - left.x - left.width / 2), height: 400 });
   await moves(one);
   expect((await other.boundingBox())!.x).toBeLessThan(0);
   await page.mouse.click(20, left.y + 40);
@@ -409,6 +409,20 @@ test('the film fills its place, and nothing moves when it arrives', async ({ pag
   await bring(page);
   await moves(film(page));
   for (const part of [film(page), video(film(page))]) expect(await part.boundingBox()).toEqual(place);
+});
+
+test('a place with only a height gets the width of the film, before anything has loaded', async ({ page }) => {
+  await page.route(/\.(avif|webp)$|\/media\//, () => {});
+  await visit(page, 'row');
+  await expect(film(page)).toHaveCount(HERE.length);
+  for (const [name, { wide, tall }] of HERE) {
+    const { width, height } = (wide ?? tall)!.qualities.at(-1)!;
+    const one = page.locator(`[data-film="${name}"]`);
+    const place = (await page.locator('li', { has: one }).boundingBox())!;
+    expect(place.height).toBe(320);
+    expect(place.width / place.height, name).toBeCloseTo(width / height, 2);
+    expect(await one.boundingBox()).toEqual(place);
+  }
 });
 
 test('on a phone that is turned, the film gets the other shape', async ({ page }) => {

@@ -1,5 +1,5 @@
 ---
-// All films side by side in a row that moves sideways, as in the section with our work.
+// All films side by side in a row that moves sideways, as in the section with our work. The row only gives the height.
 import Film from '../../../../src/components/Film.astro';
 import { FILMS, type FilmName } from '../../../../src/content/films.ts';
 import '../../../../src/styles/tokens.css';
@@ -18,8 +18,8 @@ const films = (Object.keys(FILMS) as FilmName[]).filter((name) => FILMS[name].wi
   <body>
     <ul>
       {films.map((name) => (
-        <li class:list={{ wide: FILMS[name].wide }}>
-          <Film {name} label={name} language="ar" height="40vh" />
+        <li>
+          <Film {name} label={name} language="ar" height="20rem" />
         </li>
       ))}
     </ul>
@@ -30,18 +30,11 @@ const films = (Object.keys(FILMS) as FilmName[]).filter((name) => FILMS[name].wi
   ul {
     display: flex;
     gap: var(--space-3);
-    block-size: 40vh;
-    padding: 0;
     overflow-x: auto;
   }
 
   li {
     flex: none;
-    aspect-ratio: 4 / 5;
-    list-style: none;
-  }
-
-  .wide {
-    aspect-ratio: 16 / 9;
+    block-size: 20rem;
   }
 </style>
