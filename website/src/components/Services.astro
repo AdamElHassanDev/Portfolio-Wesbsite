@@ -75,7 +75,9 @@ const home = page === '';
     align-self: start;
   }
 
-  a :global(path) {
-    transition: fill 0.2s;
+  @media (prefers-reduced-motion: no-preference) {
+    a :global(path) {
+      transition: fill 0.2s;
+    }
   }
 </style>

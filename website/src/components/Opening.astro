@@ -1,0 +1,144 @@
+---
+import { messages, type Language } from '../i18n/index.ts';
+import Call from './Call.astro';
+import Next from './Next.astro';
+import Still from './Still.astro';
+import WhatsApp from './WhatsApp.astro';
+
+interface Props {
+  language: Language;
+}
+const { language } = Astro.props;
+const { open } = messages(language);
+// Both halves of the title have a line of their own.
+const lines = open.title.split(/(?<=[.!؟،])\s+/);
+---
+
+<section id="top" data-chapter="open" aria-labelledby="title">
+  <div data-still>
+    <Still name="open" {language} alt={open.picture} />
+  </div>
+  {/* Only as large as the words: the scene keeps its sign out of this box. */}
+  <div data-panel>
+    <h1 id="title">
+      {lines.map((line) => (
+        <span>{line} </span>
+      ))}
+    </h1>
+    <p>{open.text}</p>
+    <div class="ways">
+      <WhatsApp {language} place="picture" />
+      <Call {language} number />
+    </div>
+    <Next href="#solar" moving>
+      <span class="scroll">{open.scroll}</span>
+      <span class="swipe">{open.swipe}</span>
+    </Next>
+  </div>
+</section>
+
+<style>
+  /* 100vw counts the scroll bar, and the shade below must not make the page wider by it. */
+  section {
+    overflow-x: clip;
+  }
+
+  [data-panel] {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: start;
+    gap: var(--beat);
+    margin: var(--space-5) var(--edge) var(--space-1);
+    max-inline-size: 40rem;
+    color: var(--on-picture);
+    --mark: var(--picture-dot);
+    --focus: var(--on-picture);
+    --focus-gap: var(--night);
+  }
+
+  /* A little less light where the words stand. It ends far outside of them, so it has no edge. */
+  [data-panel]::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: -14rem calc(-1 * var(--space-2));
+    inset-inline-start: calc(-1 * var(--edge));
+    inline-size: min(65rem, 100vw);
+    background: radial-gradient(
+      ellipse 100% 100% at var(--start, 0%) 100%,
+      rgb(var(--picture-shade) / 0.8),
+      rgb(var(--picture-shade) / 0.62) 35%,
+      rgb(var(--picture-shade) / 0.22) 70%,
+      rgb(var(--picture-shade) / 0)
+    );
+    pointer-events: none;
+  }
+
+  :global([dir='rtl']) [data-panel]::before {
+    --start: 100%;
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, min(9.4vw, 9.5svh), 4.5rem);
+  }
+
+  h1 span {
+    display: block;
+  }
+
+  p {
+    max-inline-size: 32rem;
+    font-size: clamp(1rem, 1.6svh + 0.4375rem, var(--text-large));
+    line-height: 1.4;
+  }
+
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-start: calc(0.35 * var(--beat));
+  }
+
+  .swipe {
+    display: none;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .scroll {
+      display: none;
+    }
+
+    .swipe {
+      display: inline;
+    }
+  }
+
+  @media (max-width: 47.5rem) {
+    .ways {
+      justify-self: stretch;
+    }
+
+    .ways > :global(*) {
+      flex: 1 1 auto;
+      gap: 0.5rem;
+      padding-inline: 0.5rem;
+    }
+
+    .ways :global(.label) {
+      font-size: 1.1875rem;
+    }
+
+    .ways :global(.call) {
+      gap: 0;
+      font-size: 1rem;
+    }
+  }
+
+  /* The narrowest phones: both ways in one row are worth more than the number, which stands in the last chapter. */
+  @media (max-width: 21.5rem) {
+    .ways :global(.call bdi) {
+      display: none;
+    }
+  }
+</style>

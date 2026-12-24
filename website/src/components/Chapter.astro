@@ -1,0 +1,240 @@
+---
+import { SERVICES, type Service } from '../content/business.ts';
+import { messages, path, type Language } from '../i18n/index.ts';
+import Icon from './Icon.astro';
+import Next from './Next.astro';
+import Still from './Still.astro';
+import WhatsApp from './WhatsApp.astro';
+
+interface Props {
+  service: Service;
+  language: Language;
+}
+const { service, language } = Astro.props;
+const { services, needs, actions, contact } = messages(language);
+const text = services[service];
+const after = SERVICES[SERVICES.indexOf(service) + 1];
+---
+
+<section id={service} data-chapter={service} aria-labelledby={`${service}-name`}>
+  <div data-still>
+    <Still name={service} {language} alt={text.picture} />
+  </div>
+  <slot />
+  <div data-panel>
+    <div class="text">
+      <div class="what">
+        <Icon name={service} />
+        <h2 id={`${service}-name`}>{text.name}</h2>
+        <p>{text.sentence}</p>
+        <slot name="panel" />
+      </div>
+      <div class="how">
+        <div>
+          <p class="write">{needs}</p>
+          <ul>
+            {text.needs.map((need) => (
+              <li>{need}</li>
+            ))}
+          </ul>
+        </div>
+        <WhatsApp {language} {service} />
+        <div class="ways">
+          <a href={path(language, service)}>{text.more}</a>
+          <Next href={after ? `#${after}` : '#contact'}>
+            {actions.next(after ? services[after].name : contact.phone)}
+          </Next>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Upright screens: everything one has to know in the lower part of the screen, under the picture.
+     The sizes follow the height of the window while the bars of the browser are shown (svh). It does not change when
+     they slide away, so the text stays still, and a low phone still has room for the picture. */
+  [data-panel] {
+    container: panel / inline-size;
+    display: grid;
+    background: var(--paper);
+    --mark: var(--dot);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: calc(0.8 * var(--beat));
+    padding: calc(0.95 * var(--beat)) var(--edge) 0.125rem;
+    font-size: clamp(0.9375rem, 1.6svh + 0.3125rem, 1.0625rem);
+    line-height: 1.375;
+  }
+
+  .what {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: calc(0.5 * var(--beat)) 0.75rem;
+  }
+
+  .what > :global(svg) {
+    inline-size: auto;
+    block-size: clamp(1.625rem, 3.8svh, 2.125rem);
+  }
+
+  .what > p {
+    grid-column: 1 / -1;
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 4.4svh, 2.375rem);
+    line-height: 1.1;
+  }
+
+  .how {
+    display: grid;
+    gap: calc(0.8 * var(--beat));
+  }
+
+  .write {
+    font-weight: var(--bold);
+  }
+
+  li {
+    display: flex;
+    gap: 0.625rem;
+    line-height: 1.45;
+  }
+
+  /* The dot of the logo. */
+  li::before {
+    content: '';
+    flex: none;
+    inline-size: calc(0.5rem * var(--pebble));
+    block-size: 0.5rem;
+    margin-block-start: calc(0.725em - 0.25rem);
+    border-radius: 0.5rem;
+    background: var(--dot);
+  }
+
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 0.75rem;
+    margin-block-start: calc(-0.6 * var(--beat));
+    font-size: clamp(0.875rem, 4.1cqi, 0.9375rem);
+  }
+
+  .ways > a:first-child {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch);
+  }
+
+  /* Tablets: the same in two halves, and larger. */
+  @container panel (min-width: 40rem) {
+    .text {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: var(--space-6);
+      padding-block: var(--space-5) 1rem;
+      font-size: 1.1875rem;
+    }
+
+    .what {
+      gap: 0.75rem;
+    }
+
+    .what > * {
+      grid-column: 1 / -1;
+    }
+
+    .what > :global(svg) {
+      block-size: 3.25rem;
+    }
+
+    .what > p {
+      font-size: var(--text-large);
+    }
+
+    h2 {
+      font-size: clamp(3.25rem, 8.5cqi, 5rem);
+    }
+
+    .how {
+      gap: 1.25rem;
+    }
+
+    .ways {
+      font-size: 1rem;
+    }
+  }
+
+  /* Beside the picture there is room for the name to be as large as it is on the wall. */
+  @media (orientation: landscape) and (min-width: 40rem) {
+    .text {
+      gap: calc(1.5 * var(--beat));
+      padding-block: calc(1.75 * var(--beat) + 0.75rem) calc(0.5 * var(--beat) + 0.25rem);
+      font-size: var(--text);
+    }
+
+    .what {
+      gap: calc(0.9 * var(--beat)) 1rem;
+    }
+
+    .what > * {
+      grid-column: 1 / -1;
+    }
+
+    .what > :global(svg) {
+      block-size: clamp(2.5rem, 7svh, 4.5rem);
+    }
+
+    .what > p {
+      font-size: var(--text-large);
+    }
+
+    h2 {
+      margin-block-start: calc(0.75 * var(--beat));
+      font-size: clamp(2.5rem, min(17.5cqi, 10svh), 6rem);
+      line-height: 1;
+    }
+
+    .how {
+      gap: calc(1.25 * var(--beat));
+    }
+
+    li {
+      margin-block-start: calc(0.25 * var(--beat));
+    }
+
+    .ways {
+      margin-block-start: calc(-0.5 * var(--beat));
+      font-size: var(--text-small);
+    }
+  }
+
+  /* Low windows, such as a small laptop with all the bars of its browser. */
+  @media (orientation: landscape) and (min-width: 40rem) and (max-height: 47rem) {
+    .text {
+      font-size: 1.0625rem;
+    }
+
+    .what > :global(svg) {
+      block-size: 2.375rem;
+    }
+
+    .what > p {
+      font-size: 1.125rem;
+    }
+
+    h2 {
+      margin-block-start: 0;
+      font-size: min(14.5cqi, 3.25rem);
+    }
+  }
+</style>

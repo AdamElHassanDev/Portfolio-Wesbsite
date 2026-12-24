@@ -1,0 +1,254 @@
+/* Where the pictures, films and texts of the home page stand. What they look like is up to their components.
+   From back to front: stills 0, stage and films 1, texts 2, bars 10. A section never makes a layer of its own,
+   otherwise the fixed stage could not lie between its picture and its text. */
+
+/* --- Still: ordinary flow, for every browser. ":where" keeps these rules weaker than those of the live layout. --- */
+
+:where([data-chapter]) {
+  /* One unit of vertical rhythm. Low screens get less air, not less text. */
+  --beat: clamp(0.5rem, 2.2svh - 0.25rem, 1.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The opening: words on the picture, together as high as the window. */
+:where([data-chapter='open']) {
+  min-block-size: calc(100vh - var(--header) - var(--bar));
+  min-block-size: calc(100svh - var(--header) - var(--bar));
+}
+
+:where([data-chapter='open'] > *) {
+  grid-area: 1 / 1;
+}
+
+:where([data-chapter='open'] > [data-panel]) {
+  align-self: end;
+}
+
+/* A service: on upright screens the picture and, below it, the text. Together they are about one screen high. */
+:where([data-chapter]:not([data-chapter='open'], [data-chapter='contact'])) {
+  margin-block-start: 0.5rem;
+}
+
+:where([data-chapter]:not([data-chapter='open']) > :not([data-panel])) {
+  inline-size: 100%;
+  max-block-size: 56vh;
+  aspect-ratio: 1;
+}
+
+/* On wide screens the text stands beside the picture. */
+@media (orientation: landscape) and (min-width: 40rem) {
+  :where([data-chapter]:not([data-chapter='open'], [data-chapter='contact'])) {
+    grid-template: 1fr / var(--column) minmax(0, 1fr);
+    min-block-size: min(100vh - var(--header), 44rem);
+  }
+
+  :where([data-chapter]:not([data-chapter='open'], [data-chapter='contact']) > :not([data-panel])) {
+    grid-column: 2;
+    max-block-size: none;
+    aspect-ratio: 16 / 9;
+  }
+
+  /* As high as the text, however high that is. */
+  :where([data-chapter]:not([data-chapter='open'], [data-chapter='contact']) > [data-still]) {
+    aspect-ratio: auto;
+  }
+
+  :where([data-chapter]:not([data-chapter='open'], [data-chapter='contact']) > [data-panel]) {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+}
+
+/* What follows the last chapter, such as the photos, goes over the stage. */
+[data-chapter] ~ :not([data-chapter]) {
+  position: relative;
+  z-index: 2;
+  background: var(--paper);
+}
+
+/* Only the 3D scene needs these. */
+:where([data-stage], [data-move], [data-naming], [data-chapter='contact'] > [data-still]) {
+  display: none;
+}
+
+/* --- Live: long chapters. Pictures and texts stay in place while the day passes behind them. --- */
+
+@media (min-height: 35rem) and (min-width: 20rem) {
+  [data-mode='live'] [data-chapter] {
+    --room: calc(100svh - var(--header) - var(--bar));
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    block-size: var(--length);
+    min-block-size: 0;
+    margin: 0;
+  }
+
+  [data-mode='live'] [data-chapter='open'] {
+    --length: 170svh;
+  }
+
+  [data-mode='live'] :is([data-chapter='solar'], [data-chapter='electrical']) {
+    --length: 420svh;
+  }
+
+  [data-mode='live'] :is([data-chapter='networks'], [data-chapter='software']) {
+    --length: 300svh;
+  }
+
+  [data-mode='live'] [data-chapter='contact'] {
+    --length: 200svh;
+  }
+
+  [data-mode='live'] [data-chapter] > * {
+    grid-area: 1 / 1;
+    position: sticky;
+    z-index: 1;
+    display: block;
+    inset-block-start: var(--header);
+    inline-size: auto;
+    block-size: var(--room);
+    max-block-size: none;
+    aspect-ratio: auto;
+  }
+
+  [data-mode='live'] [data-chapter] > [data-still] {
+    z-index: 0;
+  }
+
+  /* Held from below: when the bars of the browser slide away, the text goes down with the edge of the window. */
+  [data-mode='live'] [data-chapter] > [data-panel] {
+    z-index: 2;
+    display: grid;
+    align-self: end;
+    inset-block: auto var(--bar);
+    block-size: auto;
+  }
+
+  [data-mode='live'] [data-naming] {
+    display: block;
+  }
+
+  [data-mode='live'][data-ready] [data-move] {
+    display: grid;
+  }
+
+  [data-mode='live'] [data-stage] {
+    display: block;
+    position: fixed;
+    z-index: 1;
+    inset-block-start: var(--header);
+    inset-inline: 0;
+    /* As high as the window without the bars of the browser, so the picture does not jump when they slide away. */
+    block-size: calc(100lvh - var(--header) - var(--bar));
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  [data-mode='live'][data-ready] [data-stage] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.8s;
+  }
+
+  [data-stage] canvas {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* The film of a job covers the stage for a part of its chapter. scripts/stage.ts says when. */
+  [data-mode='live'] [data-chapter] > [data-film] {
+    position: fixed;
+    inset-inline: 0;
+    block-size: calc(100lvh - var(--header) - var(--bar));
+    visibility: hidden;
+    transition: visibility 0.5s;
+  }
+
+  [data-mode='live'] [data-film] > [data-window] {
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  /* Its words are there or not, but never half. They stay in sight while the bars of the browser are shown. */
+  [data-mode='live'] [data-film] > figcaption {
+    inset-block-end: calc(100lvh - 100dvh);
+    visibility: hidden;
+  }
+
+  [data-mode='live'] [data-film][data-shown],
+  [data-mode='live'] [data-film][data-shown] > figcaption {
+    visibility: visible;
+  }
+
+  [data-mode='live'] [data-film][data-shown] > [data-window] {
+    opacity: 1;
+  }
+}
+
+/* Beside the pictures: a column from the bar to the bottom of the window. */
+@media (min-height: 35rem) and (min-width: 20rem) and (orientation: landscape) {
+  [data-mode='live'] [data-chapter]:not([data-chapter='open']) > [data-panel] {
+    align-self: start;
+    inset-block: var(--header) auto;
+    inline-size: var(--column);
+    block-size: var(--room);
+  }
+
+  [data-mode='live'] [data-chapter]:not([data-chapter='open']) > :not([data-panel]) {
+    margin-inline-start: var(--column);
+  }
+}
+
+/* Below the pictures: a sheet that stands on the bottom bar. */
+@media (min-height: 35rem) and (min-width: 20rem) and (orientation: portrait) {
+  [data-mode='live'] [data-chapter] {
+    --sheet: 42svh;
+  }
+
+  /* Tablets have two halves of text side by side and need less height for them. */
+  @media (min-width: 40rem) {
+    [data-mode='live'] [data-chapter] {
+      --sheet: min(34svh, 21.5rem);
+    }
+  }
+
+  [data-mode='live'] [data-chapter]:not([data-chapter='open']) > [data-still] {
+    block-size: calc(var(--room) - var(--sheet));
+  }
+
+  [data-mode='live'] [data-chapter]:not([data-chapter='open']) > [data-panel] {
+    min-block-size: var(--sheet);
+  }
+
+  /* Before the next sheet comes up this one goes down, and for a moment the whole window is picture. The animation has
+     single properties because the build would write its timeline into "animation", which browsers do not understand. */
+  @supports (animation-timeline: view()) {
+    [data-mode='live'] [data-chapter]:not([data-chapter='open'], [data-chapter='contact']) {
+      view-timeline: --chapter block;
+    }
+
+    [data-mode='live']
+      [data-chapter]:not([data-chapter='open'], [data-chapter='contact'])
+      > [data-panel]:not(:focus-within) {
+      animation-name: sheet-down;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --chapter;
+      animation-range: contain calc(100% - 36svh) contain 100%;
+    }
+  }
+}
+
+/* Down, and then out of sight: with the end of its chapter it would come up again behind the next sheet.
+   Cut off like this, the keyboard and a screen reader still find it. */
+@keyframes sheet-down {
+  99% {
+    translate: 0 101%;
+    clip-path: none;
+  }
+
+  100% {
+    translate: 0 101%;
+    clip-path: inset(50%);
+  }
+}
