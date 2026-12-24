@@ -240,6 +240,14 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
     }
   }
 
+  /* Small phones held sideways: the text is higher than the picture beside it is wide, and a higher picture would lose
+     both ends of its word. */
+  @media (orientation: landscape) and (min-width: 40rem) and (max-width: 45rem) {
+    :global(:root:not([data-mode='live'])) [data-still] {
+      max-block-size: calc(100vw - 20rem);
+    }
+  }
+
   /* Low windows, such as a small laptop with all the bars of its browser. */
   @media (orientation: landscape) and (min-width: 40rem) and (max-height: 47rem) {
     .text {
