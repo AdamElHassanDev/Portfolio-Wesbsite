@@ -1,5 +1,6 @@
 ---
 import AskAgain from '../../components/AskAgain.astro';
+import Jobs from '../../components/Jobs.astro';
 import Parts from '../../components/Parts.astro';
 import Rows from '../../components/Rows.astro';
 import ServiceHead from '../../components/ServiceHead.astro';
@@ -25,6 +26,7 @@ const answers = questions.items.map(({ question, answer }) => ({ title: question
 <Page {language} page={service} {title} {description}>
   <main>
     <ServiceHead {language} {service} {heading} {intro} />
+    <Jobs {language} {service} />
     <Rows title={work.title} rows={work.items} large />
     <Parts {...parts} />
     <Rows title={questions.title} rows={answers} />
