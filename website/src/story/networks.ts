@@ -96,6 +96,7 @@ export function networks(t: number, place: Place, clock: Clock): Frame {
     ...camera,
     eye: add(camera.eye, [Math.cos(floor.turn) * aside, clock.pointer[1] * 0.9, Math.sin(floor.turn) * aside]),
     sun: { height: -4.6, azimuth: 299 },
+    exposure: 1.15,
     lamps: [0.36, 0.34, 0.26, 0.13],
     village: [0.5, 1],
   };
