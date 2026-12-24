@@ -8,7 +8,8 @@ interface Props {
   language: Language;
 }
 const { contact } = messages(Astro.props.language);
-const [country, ...number] = BUSINESS.phoneShown.split(' ');
+/** Where the number needs two lines, they are those of the lit windows beside it. */
+const [country, network, ...number] = BUSINESS.phoneShown.split(' ');
 ---
 
 <section id="contact" data-chapter="contact" aria-labelledby="contact-title">
@@ -19,7 +20,10 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
       <div class="reach">
         <h2 id="contact-title">{contact.title}</h2>
         <a class="number" href={`tel:${BUSINESS.phone}`} dir="ltr">
-          <span>{country}</span> <span>{number.join(' ')}</span>
+          <span>
+            {country} {network}
+          </span>{' '}
+          <span>{number.join(' ')}</span>
         </a>
         <div class="ways">
           <WhatsApp language={Astro.props.language} place="picture" />
@@ -83,6 +87,10 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
     letter-spacing: -0.03em;
     text-decoration: none;
     white-space: nowrap;
+  }
+
+  :global([dir='rtl']) .number {
+    text-align: end;
   }
 
   .ways {
@@ -162,7 +170,7 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
   @container contact (max-width: 40rem) {
     @media (orientation: landscape) and (min-width: 40rem) and (min-height: 47rem) {
       .number {
-        font-size: min(22.5cqi, 12.5svh);
+        font-size: min(27.3cqi, 12.5svh);
       }
 
       .number span {
@@ -174,7 +182,7 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
   /* On a phone without the 3D scene nothing stands above it, and it has the room for two lines too. */
   @media (orientation: portrait) and (max-width: 47.5rem) and (min-height: 40rem) {
     :global(:root:not([data-mode='live'])) .number {
-      font-size: 22.5cqi;
+      font-size: 27.3cqi;
     }
 
     :global(:root:not([data-mode='live'])) .number span {
