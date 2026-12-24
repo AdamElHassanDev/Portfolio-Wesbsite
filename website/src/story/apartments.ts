@@ -3,7 +3,7 @@ import type { Language } from '../i18n/languages.ts';
 import { setText, type WindowText } from '../world/lettering/windows.ts';
 import type { Vec } from '../world/math.ts';
 import type { Frame } from '../world/render/frame.ts';
-import type { Place } from './place.ts';
+import type { Clock, Place } from './place.ts';
 
 /** Columns and rows of windows. */
 export type Grid = [columns: number, rows: number];
@@ -25,4 +25,10 @@ export function lit(grid: Grid, lamps: Float32Array, { awake }: WindowText): Non
   // Weak lamps need fine steps, so the picture holds the root of the brightness.
   lamps.forEach((v, i) => (light[i] = Math.round(Math.sqrt(Math.max(v, awake[i] * 0.055)) * 255)));
   return { columns: grid[0], rows: grid[1], at: AT, light };
+}
+
+/** The block before anybody writes. */
+export function asleep(place: Place, { writing }: Clock) {
+  const grid = windows(place);
+  return lit(grid, new Float32Array(grid[0] * grid[1]), written(writing.text, place.language, grid));
 }

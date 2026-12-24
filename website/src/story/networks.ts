@@ -9,7 +9,7 @@ import { lampsOfWord } from './afterglow.ts';
 import { blend, during, ease } from './blend.ts';
 import { corners, thrown, type Floor } from './floor.ts';
 import { fit } from './framing.ts';
-import { dusk, late } from './handover.ts';
+import { afterStart, beforeEnd, dusk, late, lens } from './handover.ts';
 import type { Clock, Place } from './place.ts';
 import { ROUTER, routerLight, sizeOn } from './router.ts';
 
@@ -59,7 +59,7 @@ const SEEN = 6;
 const floorOf = (language: Language): Floor => ({ middle: [-0.4, TERRACE, 6.4], turn: -AZIMUTH, ...SIZE[language] });
 
 const reading = (floor: Floor, place: Place): Camera =>
-  fit({ points: [...corners(floor), ...HEART], from: FROM, fov: 34, margin: 0.07 }, place);
+  fit({ points: [...corners(floor), ...HEART], from: FROM, fov: lens(place, 34), margin: 0.07 }, place);
 
 /** A light on its way to the router: a small bright head with a tail that lies along the wire. */
 function runner(run: number, power: number, size: number): Flare[] {
@@ -90,8 +90,8 @@ export function networks(t: number, place: Place, clock: Clock): Frame {
     lamps: [0.36, 0.34, 0.26, 0.13],
     village: [0.5, 1],
   };
-  const arriving = blend(dusk(place, clock), evening, ease(during(0, 0.38, t)));
-  const frame = blend(arriving, late(place, clock), ease(during(0.74, 1, t)));
+  const arriving = blend(dusk(place, clock, afterStart('networks', 0.38, t)), evening, ease(during(0, 0.38, t)));
+  const frame = blend(arriving, late(place, clock, beforeEnd('networks', 0.74, t)), ease(during(0.74, 1, t)));
 
   const phase = clock.time * 1.2 + t * 40;
   const beat = (phase / SEEN) % 1;

@@ -11,11 +11,11 @@ import { blend, during, ease } from './blend.ts';
 import { calm } from './calm.ts';
 import { carry, type Light } from './carry.ts';
 import { fit } from './framing.ts';
-import { late } from './handover.ts';
+import { afterStart, late } from './handover.ts';
 import type { Clock, Place } from './place.ts';
 
 /** The red dot of the router flies ahead of the camera and becomes the cursor. */
-const FLYING = [0.01, 0.2];
+const FLYING = [0, 0.2];
 const TYPING = [0.22, 0.42];
 /** The number comes while the contact details come up. Whoever jumps to them, to t = 1, finds it there. */
 const CALLING = [0.84, 0.94];
@@ -80,7 +80,7 @@ export function software(t: number, place: Place, clock: Clock): Frame {
   const grid = windows(place);
   const [columns, rows] = grid;
   const [half, high] = [(columns * CELL[0]) / 2, rows * CELL[1]];
-  const start = late(place, clock);
+  const start = late(place, clock, afterStart('software', 0.24, t));
 
   const { shown, lamps, letters } = write(t, clock.writing, place.language, grid);
 
@@ -104,7 +104,7 @@ export function software(t: number, place: Place, clock: Clock): Frame {
   };
   const camera = fly(start, there, ease(during(0, 0.17, t)), ease(during(0.01, 0.24, t)));
   const router: Light = { dot: start.dots[0], flare: start.flares[0] };
-  const red = carry(router, start.eye, cursor, camera.eye, ease(during(FLYING[0], FLYING[1], t)) ** 1.9);
+  const red = carry(router, start.eye, cursor, camera.eye, ease(during(FLYING[0], FLYING[1], t)) ** 1.4);
   const shines = t < TYPING[1] || clock.writing.since % 1.05 < 0.6;
   return {
     ...blend(
