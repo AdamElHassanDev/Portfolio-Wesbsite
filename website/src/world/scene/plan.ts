@@ -22,6 +22,3 @@ export const PLOT = { x0: -15, x1: 13.4, z0: -13, z1: 18 };
 
 /** The distribution board on the west wall, where the three cables end: its middle and its lower edge. */
 export const BOARD = { z: 9.5, y: 0.5, width: 0.86, height: 1.12, depth: 0.2 };
-
-/** Where the signal starts: the router on the terrace wall. */
-export const ROUTER = [-1.2, 4.4, 0.6];

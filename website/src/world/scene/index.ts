@@ -1,3 +1,4 @@
+import { accessPoint } from './accessPoint.ts';
 import { carport } from './carport.ts';
 import { garden } from './garden.ts';
 import { house } from './house.ts';
@@ -20,6 +21,7 @@ export function createScene() {
   house(scene);
   solar(scene);
   roofGear(scene);
+  accessPoint(scene);
   outerWalls(scene);
   switchboard(scene);
   terrace(scene);
