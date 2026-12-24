@@ -122,48 +122,58 @@ export const fr: Messages = {
     items: {
       roof: {
         caption: 'Panneaux alignés bord à bord',
+        detail: 'Vingt panneaux en trois groupes sur des structures métalliques.',
         alt: 'Trois groupes de panneaux solaires bleu foncé sur des structures métalliques, au-dessus d’un toit plat, vus du ciel. À côté, un toit de tuiles rouges.',
       },
       cupboard: {
         caption: 'Tableaux électriques cachés dans un placard',
+        detail: 'Derrière une seule porte, avec affichage numérique de la tension.',
         alt: 'Vidéo : une main ouvre la porte d’un placard gris. Derrière, deux tableaux électriques blancs avec des chiffres rouges.',
         still: 'Un placard gris ouvert avec deux tableaux électriques blancs aux chiffres rouges.',
       },
       hallway: {
         caption: 'Système complet sur un mur étroit',
+        detail: 'Onduleur Deye, tableaux électriques et batterie Dyness.',
         alt: 'Sur un mur carrelé, un onduleur Deye en haut, les disjoncteurs au milieu et une batterie Dyness en bas.',
       },
       house: {
         caption: 'Les panneaux surélevés laissent le toit libre',
+        detail: 'De hautes structures métalliques au-dessus d’un toit plat.',
         alt: 'Vidéo : la caméra descend des montagnes et des toits rouges vers deux toits avec des panneaux solaires. Sur le toit plat, ils sont posés sur de hautes structures.',
         still:
           'Deux toits avec des panneaux solaires, vus du ciel. Sur le toit plat, ils sont posés sur de hautes structures.',
       },
       terminals: {
         caption: 'Raccordement d’un onduleur',
+        detail: 'Onduleur hybride Deye, avec ses disjoncteurs à côté.',
         alt: 'Une main tient un gros câble blanc devant un onduleur Deye ouvert. À droite, un coffret avec des disjoncteurs.',
       },
       building: {
         caption: 'Panneaux et chauffe-eau sur le même toit',
+        detail: 'Trois groupes de panneaux sur le toit d’un immeuble.',
         alt: 'Trois groupes de panneaux solaires et trois chauffe-eau solaires sur le toit plat d’un immeuble, vus du ciel.',
       },
       battery: {
         caption: 'La batterie a son propre disjoncteur',
+        detail: 'Onduleur Deye et batterie Dyness.',
         alt: 'Vidéo : la caméra recule devant un onduleur Deye blanc. En dessous, les tableaux électriques ; à côté, une haute batterie Dyness blanche. Un petit coffret avec un disjoncteur relie les deux.',
         still:
           'Un onduleur Deye blanc. En dessous, les tableaux électriques ; à côté, une haute batterie Dyness blanche. Un petit coffret avec un disjoncteur relie les deux.',
       },
       flight: {
         caption: 'Vingt panneaux sur un seul toit',
+        detail: 'Des panneaux fixés côte à côte sur des rails métalliques.',
         alt: 'Vidéo : vol lent au-dessus de trois groupes de panneaux solaires bleu foncé sur un toit plat, à côté d’un toit de tuiles rouges.',
         still: 'Trois groupes de panneaux solaires bleu foncé sur un toit plat, vus du ciel.',
       },
       corner: {
         caption: 'Une batterie plate au mur',
+        detail: 'Batterie au lithium Felicity et onduleur Growatt.',
         alt: 'Un onduleur Growatt entre un tableau électrique et une grande batterie plate Felicity.',
       },
       sunset: {
         caption: 'Le soir sous les panneaux',
+        detail: 'On peut marcher sous les structures.',
         alt: 'Vidéo : un ciel orange au coucher du soleil au-dessus de la ville, vu de dessous des panneaux solaires.',
         still: 'Un ciel orange au coucher du soleil au-dessus de la ville, vu de dessous des panneaux solaires.',
       },

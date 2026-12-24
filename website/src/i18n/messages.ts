@@ -74,11 +74,11 @@ export interface Messages {
     /** Leaves the large view of a photo. */
     close: string;
     /**
-     * One for every name in content/jobs.ts, which tests/unit/jobs.test.ts makes sure of. The caption says what to
-     * notice, `alt` describes the whole photo or film to somebody who does not see it, and `still` the picture that
-     * stands there without the film.
+     * One for every name in content/jobs.ts, which tests/unit/jobs.test.ts makes sure of. The caption names the work in
+     * two to five words, and `detail` says in one short line what was installed. `alt` describes the whole photo or film
+     * to somebody who does not see it, and `still` the picture that stands there without the film.
      */
-    items: Partial<Record<string, { caption: string; alt: string; still?: string }>>;
+    items: Partial<Record<string, { caption: string; detail: string; alt: string; still?: string }>>;
   };
   footer: { privacy: string; rights: (year: number) => string };
   missing: { title: string; text: string; home: string };

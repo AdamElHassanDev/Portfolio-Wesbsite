@@ -116,48 +116,58 @@ export const en: Messages = {
     close: 'Close',
     items: {
       roof: {
-        caption: 'Panels lined up edge to edge',
+        caption: 'Rooftop solar system',
+        detail: 'Twenty panels in three groups on metal frames.',
         alt: 'Three groups of dark blue solar panels on metal frames above a flat roof, seen from the air. Beside them is a roof with red tiles.',
       },
       cupboard: {
-        caption: 'Breaker boxes hidden in a cupboard',
+        caption: 'Distribution boards in a cupboard',
+        detail: 'Breaker boxes behind one door, with digital voltage displays.',
         alt: 'Video: a hand opens the door of a gray cupboard. Behind it are two white breaker boxes with red digits.',
         still: 'An open gray cupboard with two white breaker boxes with red digits.',
       },
       hallway: {
-        caption: 'Everything on one narrow wall',
+        caption: 'Compact wall installation',
+        detail: 'Deye inverter, distribution boards and Dyness battery.',
         alt: 'On a tiled wall, a Deye inverter at the top, breaker boxes in the middle and a Dyness battery at the bottom.',
       },
       house: {
-        caption: 'The raised panels leave the roof free',
+        caption: 'Panels on raised frames',
+        detail: 'The roof below stays free.',
         alt: 'Video: the camera goes from mountains and red roofs down to two roofs with solar panels. On the flat one they stand on high frames.',
         still: 'Two roofs with solar panels, seen from the air. On the flat one they stand on high frames.',
       },
       terminals: {
-        caption: 'Connecting an inverter',
+        caption: 'Inverter installation',
+        detail: 'Deye hybrid inverter, with its breakers beside it.',
         alt: 'A hand holds a thick white cable in front of an open Deye inverter. On the right is a box with breakers.',
       },
       building: {
-        caption: 'Panels and water heaters share the roof',
+        caption: 'Solar for an apartment building',
+        detail: 'Three groups of panels, with room left for the water heaters.',
         alt: 'Three groups of solar panels and three solar water heaters on the flat roof of an apartment building, seen from the air.',
       },
       battery: {
-        caption: 'The battery has its own breaker',
+        caption: 'Deye inverter, Dyness battery',
+        detail: 'The battery has a breaker of its own.',
         alt: 'Video: the camera moves back from a white Deye inverter. Below it are the breaker boxes, beside it a tall white Dyness battery. A small box with one breaker links the two.',
         still:
           'A white Deye inverter. Below it are the breaker boxes, beside it a tall white Dyness battery. A small box with one breaker links the two.',
       },
       flight: {
-        caption: 'Twenty panels on one roof',
+        caption: 'Panel mounting',
+        detail: 'Panels clamped side by side on metal rails.',
         alt: 'Video: slow flight over three groups of dark blue solar panels on a flat roof. Beside it is a roof with red tiles.',
         still: 'Three groups of dark blue solar panels on a flat roof, seen from the air.',
       },
       corner: {
-        caption: 'A flat battery on the wall',
+        caption: 'Growatt inverter, Felicity battery',
+        detail: 'Lithium battery mounted on the wall.',
         alt: 'A Growatt inverter between a breaker box and a large flat Felicity battery.',
       },
       sunset: {
-        caption: 'Evening under the panels',
+        caption: 'Panels on a city roof',
+        detail: 'The frames are high enough to walk under.',
         alt: 'Video: an orange evening sky over the city, seen from under dark solar panels.',
         still: 'An orange evening sky over the city, seen from under dark solar panels.',
       },
