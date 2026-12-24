@@ -83,6 +83,11 @@ bdi {
   text-align: end;
 }
 
+/* A browser brings what gets the focus only just into view. With this its frame stands clear of the bars, too. */
+:where(a, button, input, summary) {
+  scroll-margin-block: 0.5rem;
+}
+
 :focus-visible {
   outline: 0.1875rem solid var(--focus);
   outline-offset: 0.1875rem;
