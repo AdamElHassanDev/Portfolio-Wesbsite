@@ -33,6 +33,8 @@ export class Chapters {
   windows = { small: 0, large: 0 };
   /** 2.4 is a little before the middle of the third chapter. */
   moment = 0;
+  /** The chapter whose text has arrived. The navigation and the control name this one. */
+  present = 0;
   /** True while the page has long chapters with a stage behind them. Otherwise every chapter is a picture with its text. */
   live = false;
   /** Called after every change of the moment, and after every change of the layout. */
@@ -40,6 +42,8 @@ export class Chapters {
   readonly onlayout = new Set<() => void>();
   private readonly links = [...document.querySelectorAll<HTMLElement>('[data-to]')];
   private marked = -1;
+  /** The heights on the page at which the texts have arrived, and the end of the day. */
+  private arrivals: number[] = [];
   /** How far below the upper edge of the window a chapter begins to be the present one: at the edge of the stage. */
   private line = 0;
   /** Where this script has put the page, and the exact moment it meant. */
@@ -113,8 +117,18 @@ export class Chapters {
       root.style.scrollBehavior = this.live ? 'auto' : '';
       root.style.overflowAnchor = this.live ? 'none' : '';
     }
+    this.arrivals = tops.map((top, i) => top - (this.live ? this.early(this.sections[i]) : 0));
     this.read();
     return moved;
+  }
+
+  /** So far before its chapter a text stands still. The place of a sheet is the lower edge of the window. */
+  private early(section?: HTMLElement) {
+    const panel = section?.querySelector<HTMLElement>(':scope > [data-panel]');
+    if (!panel) return 0;
+    const { top, bottom } = getComputedStyle(panel);
+    if (top !== 'auto') return 0;
+    return Math.max(0, this.windows.small - parseFloat(bottom) - panel.offsetHeight - this.line);
   }
 
   /** The last moment at which the last chapter fills the window down to the bar. */
@@ -142,17 +156,17 @@ export class Chapters {
 
   private read() {
     this.moment = this.isOwn ? this.put.moment : momentAt(this.y, this.tops);
+    this.present = split(momentAt(this.y, this.arrivals), this.names.length).chapter;
     this.mark();
     for (const tell of this.onmove) tell();
   }
 
   /** Shows in the navigation which chapter this is. */
   private mark() {
-    const { chapter } = split(this.moment, this.names.length);
-    if (chapter === this.marked) return;
-    this.marked = chapter;
+    if (this.present === this.marked) return;
+    this.marked = this.present;
     for (const link of this.links)
-      if (link.dataset.to === this.names[chapter]) link.setAttribute('aria-current', 'true');
+      if (link.dataset.to === this.names[this.present]) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
   }
 }

@@ -90,6 +90,29 @@ for (const [name, { device, others }] of Object.entries(DEVICES))
       await expect(page.locator('[data-to][aria-current]')).toHaveCount(0);
     });
 
+    test('as soon as a text stands still, the navigation and the control name its chapter', async ({ page }) => {
+      await open(page);
+      const here = page.locator('[aria-current="true"]:visible');
+      const next = page.locator('[data-ahead]');
+      for (const [before, chapter, after] of [
+        ['solar', 'electrical', 'networks'],
+        ['networks', 'software', 'contact'],
+      ]) {
+        await scrollToMoment(page, chapter, 0.3);
+        // Back to the last pixel of the way that its text has come.
+        await page.locator(`#${chapter}`).evaluate((section) => {
+          const [text] = section.querySelectorAll('[data-panel]');
+          const way = section.getBoundingClientRect().top - text.getBoundingClientRect().top;
+          scrollBy({ top: Math.ceil(way) + 1, behavior: 'instant' });
+        });
+        await expect(here).toHaveAttribute('data-to', chapter);
+        await expect(next).toHaveAttribute('href', `#${after}`);
+        await page.evaluate(() => scrollBy({ top: -10, behavior: 'instant' }));
+        await expect(here).toHaveAttribute('data-to', before);
+        await expect(next).toHaveAttribute('href', `#${chapter}`);
+      }
+    });
+
     test('a chapter in the address opens at that moment', async ({ page }) => {
       await pause(page);
       await page.goto('/#networks');

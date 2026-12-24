@@ -1,7 +1,7 @@
 // The control of the day: Back, Pause or Play, Next, and the line on which the red dot shows how far the day has come.
 import { clamp } from '../../world/math.ts';
 import type { Chapters } from './chapters.ts';
-import { shareOf, split } from './day.ts';
+import { shareOf } from './day.ts';
 
 export type State = 'playing' | 'paused' | 'ended';
 
@@ -109,8 +109,8 @@ export class Control {
   }
 
   private update() {
-    const { sections, moment, isOver } = this.chapters;
-    const chapter = this.aim ?? split(moment, sections.length).chapter;
+    const { moment, present, isOver } = this.chapters;
+    const chapter = this.aim ?? present;
     if (chapter !== this.named) this.name(chapter);
     // The page after the day lies on top of the control.
     if (this.element.inert !== isOver) this.element.inert = isOver;
