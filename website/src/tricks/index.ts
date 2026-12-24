@@ -1,16 +1,23 @@
 // Small things in the scene that answer a touch. The story does not know them: they change its finished pictures.
 // Nothing in this folder touches the page.
+import type { Language } from '../i18n/languages.ts';
 import type { Frame } from '../world/render/frame.ts';
 import { Aim, type Point } from './aim.ts';
 import { Breakers } from './breakers.ts';
+import { Letters } from './letters.ts';
 import type { Found, Trick } from './trick.ts';
+import { Windows } from './windows.ts';
 
 export type { Point } from './aim.ts';
 
 export class Tricks {
-  private readonly all: Trick[] = [new Breakers()];
+  private readonly all: Trick[];
   /** What the visitor sees: a finger means what lies under it there. */
   private seen: { frame: Frame; size: [width: number, height: number] } | null = null;
+
+  constructor(language: Language) {
+    this.all = [new Letters(language), new Breakers(), new Windows()];
+  }
 
   /** Puts everything that has been changed into a picture for a stage of this size. */
   dress(frame: Frame, size: [width: number, height: number]) {
@@ -29,6 +36,14 @@ export class Tricks {
       if (!found || !best) return found ?? best;
       return found.away < best.away || (found.away === best.away && found.depth < best.depth) ? found : best;
     }, null);
+  }
+
+  /** A finger is pulled across the stage. Tells whether something there follows it. */
+  stroke(point: Point, isFirst: boolean) {
+    if (!this.seen) return false;
+    const { frame, size } = this.seen;
+    const aim = new Aim(frame, size, point);
+    return this.all.some((trick) => trick.stroke?.(aim, frame, isFirst));
   }
 
   advance(seconds: number) {

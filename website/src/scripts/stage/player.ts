@@ -9,7 +9,7 @@ import type { Chapters } from './chapters.ts';
 import type { Movement } from './clock.ts';
 import type { Control } from './control.ts';
 import { heightOf, isNear, momentAt } from './day.ts';
-import { Press, type Side } from './press.ts';
+import { Press, type Place, type Side } from './press.ts';
 import { indexOfQuote, QUOTE } from './quote.ts';
 import { groundOf, isClear, type Room } from './room.ts';
 import { Hand, REST, RUN, Tape } from './tape.ts';
@@ -93,6 +93,8 @@ export class Player {
       sideAt: (event: PointerEvent) => this.sideAt(event),
       tap: (event: PointerEvent) => this.tap(event),
       hold: (side: Side) => this.hold(side),
+      stroke: (to: Place, from?: PointerEvent) =>
+        (!from || this.isPicture(from.target as Element)) && parts.touch.stroke(to, from),
       grab: () => this.take(),
     };
     // It hears of every press before anything else does, so it knows what the visitor was busy with until then.

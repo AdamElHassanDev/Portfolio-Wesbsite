@@ -14,6 +14,8 @@ export interface Found {
 export interface Trick {
   /** The thing under a finger or the mouse. */
   find: (aim: Aim, frame: Frame) => Found | null;
+  /** A finger is pulled across the picture. Tells whether something follows it. */
+  stroke?: (aim: Aim, frame: Frame, isFirst: boolean) => boolean;
   advance: (seconds: number) => void;
   /** Needs every picture. */
   readonly isMoving: boolean;
