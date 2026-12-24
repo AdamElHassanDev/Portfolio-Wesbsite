@@ -66,11 +66,6 @@ const { href, moving } = Astro.props;
     a:hover .line::after {
       animation: sink 2.6s cubic-bezier(0.45, 0, 0.3, 1) infinite;
     }
-
-    /* The button that stops the scene stops the dot too. */
-    :global(:root:has([data-move='off'])) .line::after {
-      animation: none;
-    }
   }
 
   @keyframes sink {

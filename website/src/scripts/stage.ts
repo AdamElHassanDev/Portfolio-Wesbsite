@@ -1,7 +1,8 @@
 // The moving day behind the page. The page is complete without it: everything here is an extra that starts late,
 // and takes itself away when anything is missing.
 import { Chapters } from './stage/chapters.ts';
-import { guide } from './stage/links.ts';
+import { Control } from './stage/control.ts';
+import { followFocus } from './stage/focus.ts';
 import { goStill } from './stage/still.ts';
 
 const end = new AbortController();
@@ -18,12 +19,18 @@ async function usable() {
   });
 }
 
-function begin(stage: HTMLElement, sections: HTMLElement[]) {
+function begin(stage: HTMLElement, player: HTMLElement, sections: HTMLElement[]) {
   const chapters = new Chapters(stage, sections, end.signal);
-  // The name somebody writes on the windows stays in this browser.
-  document
-    .querySelector('[data-naming]')
-    ?.addEventListener('submit', (event) => event.preventDefault(), { signal: end.signal });
+  // The name somebody writes on the windows stays in this browser. The keyboard of a phone goes and shows it.
+  const naming = document.querySelector('[data-naming]');
+  naming?.addEventListener(
+    'submit',
+    (event) => {
+      event.preventDefault();
+      naming.querySelector('input')?.blur();
+    },
+    { signal: end.signal },
+  );
   if (document.documentElement.dataset.mode !== 'live') return;
 
   const life = new AbortController();
@@ -36,10 +43,8 @@ function begin(stage: HTMLElement, sections: HTMLElement[]) {
     console.info('The still pictures stay:', reason);
   };
 
-  const button = document.querySelector<HTMLElement>('[data-move]');
-  const runs = () => button?.dataset.move !== 'off';
-  button?.addEventListener('click', () => (button.dataset.move = runs() ? 'off' : 'on'), { signal });
-  guide(chapters, runs, signal);
+  const control = new Control(player, chapters, signal);
+  followFocus(chapters, signal);
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   calm.addEventListener('change', () => calm.matches && fail('less movement is wanted'), { signal });
@@ -48,16 +53,22 @@ function begin(stage: HTMLElement, sections: HTMLElement[]) {
   /** Resolves when the window has room for a stage. A phone on its side asks for nothing. */
   const roomy = () =>
     new Promise<void>((done) => {
-      chapters.onlayout = () => chapters.live && done();
-      chapters.onlayout();
+      const look = () => {
+        if (!chapters.live) return;
+        chapters.onlayout.delete(look);
+        done();
+      };
+      chapters.onlayout.add(look);
+      look();
     });
   usable()
     .then(roomy)
     .then(() => (signal.aborted ? undefined : import('./stage/show.ts')))
-    .then((module) => module?.show(chapters, button, fail, signal))
+    .then((module) => module?.show(chapters, control, fail, signal))
     .catch(fail);
 }
 
 const stage = document.querySelector<HTMLElement>('[data-stage]');
+const player = document.querySelector<HTMLElement>('[data-player]');
 const sections = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
-if (stage && sections.length) begin(stage, sections);
+if (stage && player && sections.length) begin(stage, player, sections);

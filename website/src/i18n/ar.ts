@@ -19,8 +19,15 @@ export const ar: Messages = {
     call: 'اتصلوا بنا',
     photos: 'صور',
     next: (name) => `التالي: ${name}`,
-    stop: 'إيقاف الحركة',
-    move: 'تشغيل الحركة',
+  },
+  player: {
+    label: 'المشهد المتحرّك',
+    back: 'السابق',
+    backTo: (name) => `السابق: ${name}`,
+    pause: 'إيقاف مؤقّت',
+    play: 'تشغيل',
+    hint: 'مرّروا الصفحة للتسريع أو الرجوع',
+    start: 'البداية',
   },
   message: 'مرحبا، عندي سؤال.',
   open: {

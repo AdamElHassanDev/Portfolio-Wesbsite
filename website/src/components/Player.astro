@@ -1,0 +1,258 @@
+---
+import { SERVICES } from '../content/business.ts';
+import { messages, type Language } from '../i18n/index.ts';
+
+interface Props {
+  language: Language;
+}
+const { actions, player, services, contact, jobs } = messages(Astro.props.language);
+/** The chapters of the day, as `data-chapter` names them. */
+const chapters = [
+  { chapter: 'open', name: player.start },
+  ...SERVICES.map((service) => ({ chapter: service, name: services[service].name })),
+  { chapter: 'contact', name: contact.name },
+];
+/** What comes after each of them. */
+const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
+---
+
+{/* The page starts in the opening. scripts/stage/control.ts changes everything here with the day. */}
+<div data-player role="group" aria-label={player.label}>
+  {/* A press goes to the nearest mark. A keyboard and a screen reader have the links of the navigation for that. */}
+  <div class="line" data-line aria-hidden="true">
+    {chapters.map(() => (
+      <span class="mark"></span>
+    ))}
+    <span class="way" data-dot></span>
+  </div>
+  <p data-hint>{player.hint}</p>
+  <a class="back" data-back href="#top" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 21V4m-7 7 7-7 7 7"></path>
+    </svg>
+    <span class="word" aria-hidden="true">
+      {player.back}
+    </span>
+    {chapters.slice(1).map(({ chapter }, i) => (
+      <span class="unseen" data-from={chapter}>
+        {player.backTo(chapters[i].name)}
+      </span>
+    ))}
+  </a>
+  <button type="button" data-move="on">
+    <span data-when="on">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 5h4v14H6zM14 5h4v14h-4z"></path>
+      </svg>
+      <span class="unseen">{player.pause}</span>
+    </span>
+    <span data-when="off">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m7 4.5 13 7.5-13 7.5z"></path>
+      </svg>
+      <span class="unseen">{player.play}</span>
+    </span>
+  </button>
+  <a class="ahead" data-ahead href="#solar">
+    {/* All of them share one place, so nothing moves when the name changes. */}
+    <span class="names">
+      {ahead.map((name, i) => (
+        <span data-from={chapters[i].chapter} data-now={i === 0}>
+          {actions.next(name)}
+        </span>
+      ))}
+    </span>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3v17m-7-7 7 7 7-7"></path>
+    </svg>
+  </a>
+  <span class="unseen" role="status" data-status></span>
+</div>
+
+<style>
+  /* Flush with the edge of the window, as the bars are. styles/story.css says where. */
+  [data-player] {
+    container: player / inline-size;
+    grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+    align-items: end;
+    background: var(--paper);
+    font-size: var(--text-small);
+    line-height: 1.2;
+    /* Two quick presses are two wishes, not a selection. */
+    user-select: none;
+    --inset: var(--edge);
+  }
+
+  /* The page after the day lies on top of it. */
+  [data-player][inert] {
+    visibility: hidden;
+  }
+
+  a,
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-inline-size: 3rem;
+    block-size: 3rem;
+    text-decoration: none;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline-offset: -0.1875rem;
+    box-shadow: none;
+  }
+
+  svg {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  /* --- The line, and on it the dot of the logo --- */
+
+  .line {
+    position: absolute;
+    inset-block-start: 0.4375rem;
+    /* At both ends the dot stands exactly above the words. */
+    inset-inline: calc(var(--inset) + 0.3125rem * var(--pebble));
+    display: flex;
+    justify-content: space-between;
+    block-size: 1px;
+    background: var(--line);
+    cursor: pointer;
+  }
+
+  /* Thin to look at, but 24 px high for a finger. It reaches up, away from the buttons. */
+  .line::after {
+    content: '';
+    position: absolute;
+    inset-block: -1.3125rem -0.125rem;
+    inset-inline: -1rem;
+  }
+
+  .mark {
+    inline-size: 1px;
+    block-size: 0.4375rem;
+    margin-block-start: -0.1875rem;
+    background: var(--line);
+  }
+
+  /* As long as the line, so its own length is the way. */
+  .way {
+    position: absolute;
+    inset: 0;
+    translate: calc(100% * var(--at, 0));
+    pointer-events: none;
+    will-change: translate;
+  }
+
+  :global([dir='rtl']) .way {
+    translate: calc(-100% * var(--at, 0));
+  }
+
+  .way::before {
+    content: '';
+    position: absolute;
+    inset-block-start: -0.3125rem;
+    inset-inline-start: calc(-0.3125rem * var(--pebble));
+    inline-size: calc(0.625rem * var(--pebble));
+    block-size: 0.625rem;
+    border-radius: 0.625rem;
+    background: var(--dot);
+  }
+
+  /* --- Back, or a word of help where nothing lies behind --- */
+
+  .back,
+  [data-hint] {
+    grid-area: 1 / 1;
+    padding-inline-start: var(--inset);
+  }
+
+  .back {
+    justify-self: start;
+    padding-inline-end: 0.75rem;
+  }
+
+  [data-hint] {
+    align-self: center;
+    margin-block-start: 0.875rem;
+    color: var(--soft);
+    font-size: 0.875rem;
+    text-wrap: balance;
+  }
+
+  .back[hidden],
+  [data-hint][hidden],
+  .back [data-from]:not([data-now]) {
+    display: none;
+  }
+
+  /* --- Pause or Play --- */
+
+  button {
+    grid-area: 1 / 2;
+    justify-content: center;
+  }
+
+  button svg {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    fill: currentColor;
+    stroke: none;
+  }
+
+  [data-move='on'] [data-when='off'],
+  [data-move='off'] [data-when='on'] {
+    display: none;
+  }
+
+  /* --- Next --- */
+
+  .ahead {
+    grid-area: 1 / 3;
+    justify-content: end;
+    padding-inline: 0.75rem var(--inset);
+    font-weight: var(--bold);
+  }
+
+  .names {
+    display: grid;
+    justify-items: end;
+    white-space: nowrap;
+  }
+
+  .names > span {
+    grid-area: 1 / 1;
+  }
+
+  .names > span:not([data-now]) {
+    visibility: hidden;
+  }
+
+  @media (hover: hover) {
+    .ahead:hover .names,
+    .back:hover .word {
+      text-decoration: underline;
+      text-decoration-thickness: 0.0625em;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  @media (orientation: landscape) {
+    [data-player] {
+      --inset: 1.25rem;
+    }
+  }
+
+  @container player (max-width: 22rem) {
+    .word {
+      display: none;
+    }
+  }
+</style>

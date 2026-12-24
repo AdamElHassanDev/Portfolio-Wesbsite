@@ -20,8 +20,15 @@ export const fr: Messages = {
     call: 'Appeler',
     photos: 'Photos',
     next: (name) => `Suite\u00A0: ${name}`,
-    stop: 'Arrêter l’animation',
-    move: 'Relancer l’animation',
+  },
+  player: {
+    label: 'Animation',
+    back: 'Retour',
+    backTo: (name) => `Retour\u00A0: ${name}`,
+    pause: 'Pause',
+    play: 'Lecture',
+    hint: 'Faites défiler pour avancer ou revenir',
+    start: 'Début',
   },
   message: 'Bonjour, j’ai une question.',
   open: {

@@ -17,6 +17,7 @@ export function goStill(chapters: Chapters) {
   const line = beingRead(chapters);
   const { top } = line.getBoundingClientRect();
   delete root.dataset.ready;
+  delete root.dataset.play;
   root.dataset.mode = 'still';
   scrollBy({ top: line.getBoundingClientRect().top - top, behavior: 'instant' });
   chapters.measure();

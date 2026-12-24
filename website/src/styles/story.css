@@ -1,6 +1,6 @@
 /* Where the pictures and texts of the home page stand. What they look like is up to their components.
-   From back to front: stills 0, stage 1, texts 2, bars 10. A section never makes a layer of its own, otherwise the
-   fixed stage could not lie between its picture and its text. */
+   From back to front: stills 0, stage 1, texts 2, the control 3, bars 10. A section never makes a layer of its own,
+   otherwise the fixed stage could not lie between its picture and its text. */
 
 /* --- Still: ordinary flow, for every browser. ":where" keeps these rules weaker than those of the live layout. --- */
 
@@ -74,23 +74,28 @@
   }
 }
 
-/* What follows the last chapter, such as the photos, goes over the stage. */
+/* What follows the last chapter, such as the photos, goes over the stage and its control. */
 [data-chapter] ~ :not([data-chapter]) {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   background: var(--paper);
 }
 
 /* Only the 3D scene needs these. */
-:where([data-stage], [data-move], [data-naming], [data-chapter='contact'] > [data-still]) {
+:where([data-stage], [data-player], [data-naming], [data-chapter='contact'] > [data-still]) {
   display: none;
 }
 
 /* --- Live: long chapters. Pictures and texts stay in place while the day passes behind them. --- */
 
 @media (min-height: 35rem) and (min-width: 20rem) {
+  /* What stands below the pictures. On upright screens the control has a strip of its own there. */
+  [data-mode='live'] {
+    --foot: calc(var(--bar) + var(--player));
+  }
+
   [data-mode='live'] [data-chapter] {
-    --room: calc(100svh - var(--header) - var(--bar));
+    --room: calc(100svh - var(--header) - var(--foot));
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     block-size: var(--length);
     min-block-size: 0;
@@ -133,7 +138,7 @@
     z-index: 2;
     display: grid;
     align-self: end;
-    inset-block: auto var(--bar);
+    inset-block: auto var(--foot);
     block-size: auto;
   }
 
@@ -141,13 +146,18 @@
     display: block;
   }
 
-  /* Here the buttons of the scene lead to the next chapter. */
-  [data-mode='live'] [data-chapter]:not([data-chapter='open']) [data-next] {
+  /* Here the control leads to the next chapter. */
+  [data-mode='live'] [data-next] {
     display: none;
   }
 
-  [data-mode='live'][data-ready] [data-move] {
+  [data-mode='live'] [data-player] {
     display: grid;
+    position: fixed;
+    z-index: 3;
+    inset-block-end: var(--bar);
+    inset-inline: 0;
+    block-size: var(--player);
   }
 
   [data-mode='live'] [data-stage] {
@@ -157,7 +167,7 @@
     inset-block-start: var(--header);
     inset-inline: 0;
     /* As high as the window without the bars of the browser, so the picture does not jump when they slide away. */
-    block-size: calc(100lvh - var(--header) - var(--bar));
+    block-size: calc(100lvh - var(--header) - var(--foot));
     opacity: 0;
     visibility: hidden;
   }
@@ -174,8 +184,17 @@
   }
 }
 
-/* Beside the pictures: a column from the bar to the bottom of the window. */
+/* Beside the pictures: a column from the bar to the bottom of the window. The control takes a corner of the picture. */
 @media (min-height: 35rem) and (min-width: 20rem) and (orientation: landscape) {
+  [data-mode='live'] {
+    --foot: var(--bar);
+  }
+
+  [data-mode='live'] [data-player] {
+    inset-inline-start: auto;
+    inline-size: 24rem;
+  }
+
   [data-mode='live'] [data-chapter]:not([data-chapter='open']) > [data-panel] {
     align-self: start;
     inset-block: var(--header) auto;

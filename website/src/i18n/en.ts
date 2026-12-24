@@ -19,8 +19,15 @@ export const en: Messages = {
     call: 'Call',
     photos: 'Photos',
     next: (name) => `Next: ${name}`,
-    stop: 'Stop the animation',
-    move: 'Start the animation',
+  },
+  player: {
+    label: 'Animation',
+    back: 'Back',
+    backTo: (name) => `Back: ${name}`,
+    pause: 'Pause',
+    play: 'Play',
+    hint: 'Scroll to go faster or back',
+    start: 'Start',
   },
   message: 'Hello, I have a question.',
   open: {

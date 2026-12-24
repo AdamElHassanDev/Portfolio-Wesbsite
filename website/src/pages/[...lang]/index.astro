@@ -2,10 +2,9 @@
 import Chapter from '../../components/Chapter.astro';
 import Contact from '../../components/Contact.astro';
 import Jobs from '../../components/Jobs.astro';
-import Movement from '../../components/Movement.astro';
 import Naming from '../../components/Naming.astro';
 import Opening from '../../components/Opening.astro';
-import Preload from '../../components/Preload.astro';
+import Player from '../../components/Player.astro';
 import { languagePaths, messages, type Language } from '../../i18n/index.ts';
 import Page from '../../layouts/Page.astro';
 import '../../styles/story.css';
@@ -20,12 +19,11 @@ const { meta } = messages(language);
 ---
 
 <Page {language} title={meta.title} description={meta.description}>
-  <Preload slot="head" {language} />
   <main>
     <div data-stage aria-hidden="true">
       <canvas></canvas>
     </div>
-    <Movement {language} />
+    <Player {language} />
     <Opening {language} />
     <Chapter service="solar" {language} />
     <Chapter service="electrical" {language} />

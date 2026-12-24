@@ -6,6 +6,9 @@ export type Name = keyof typeof READABLE | 'contact';
 
 const root = document.documentElement;
 
+/** Browsers round the position of a page, and not all of them in the same way. */
+const ROUNDING = 1.5;
+
 /** Height of the window while the bars of the browser are shown, and while they are hidden. */
 function windowHeights() {
   const probe = document.createElement('div');
@@ -23,7 +26,7 @@ export class Chapters {
   readonly stage: HTMLElement;
   readonly sections: HTMLElement[];
   readonly names: Name[];
-  /** Upper edge of every chapter on the page, and the end of the last one, which is reached with the end of the page. */
+  /** Upper edge of every chapter on the page, and the end of the day: what follows is about to come into the window. */
   tops: number[] = [];
   /** Lower edge of the last chapter on the page. What follows hides the stage. */
   bottom = 0;
@@ -32,13 +35,15 @@ export class Chapters {
   moment = 0;
   /** True while the page has long chapters with a stage behind them. Otherwise every chapter is a picture with its text. */
   live = false;
-  /** After every change of the moment, and after every change of the layout. */
-  onmove: (() => void) | null = null;
-  onlayout: (() => void) | null = null;
+  /** Called after every change of the moment, and after every change of the layout. */
+  readonly onmove = new Set<() => void>();
+  readonly onlayout = new Set<() => void>();
   private readonly links = [...document.querySelectorAll<HTMLElement>('[data-to]')];
   private marked = -1;
   /** How far below the upper edge of the window a chapter begins to be the present one: at the edge of the stage. */
   private line = 0;
+  /** Where this script has put the page, and the exact moment it meant. */
+  private put = { y: NaN, moment: 0 };
 
   constructor(stage: HTMLElement, sections: HTMLElement[], signal: AbortSignal) {
     this.stage = stage;
@@ -65,15 +70,22 @@ export class Chapters {
     return this.y >= this.bottom;
   }
 
-  /** The moment at which the word of a chapter can be read. */
+  /** The page stands where this script has put it. Nobody else has moved it since. */
+  get isOwn() {
+    return Math.abs(scrollY - this.put.y) < ROUNDING;
+  }
+
+  /** The best moment of a chapter: its word can be read. The last one is best at the end of the day. */
   readable(chapter: number) {
     const name = this.names[chapter];
-    return chapter + (name === 'contact' ? 0 : READABLE[name]);
+    return chapter + (name === 'contact' ? 1 : READABLE[name]);
   }
 
   /** Moves the page to a moment at once. */
   go(moment: number) {
     scrollTo({ top: heightOf(moment, this.tops) - this.line, behavior: 'instant' });
+    this.put = { y: scrollY, moment };
+    this.read();
   }
 
   /** Moves the page to a chapter at once, as a link does. */
@@ -88,8 +100,7 @@ export class Chapters {
     this.windows = windowHeights();
     const boxes = this.sections.map((section) => section.getBoundingClientRect());
     this.bottom = boxes[boxes.length - 1].bottom + scrollY;
-    const end = Math.min(this.bottom, root.scrollHeight - this.windows.large + this.line);
-    const tops = [...boxes.map(({ top }) => top + scrollY), end];
+    const tops = [...boxes.map(({ top }) => top + scrollY), this.live ? this.end() : this.bottom];
     const moved = tops.some((top, i) => !(Math.abs(top - this.tops[i]) < 0.5));
     if (moved) {
       this.tops = tops;
@@ -106,6 +117,13 @@ export class Chapters {
     return moved;
   }
 
+  /** The last moment at which the last chapter fills the window down to the bar. */
+  private end() {
+    const { small, large } = this.windows;
+    const bar = parseFloat(getComputedStyle(root).scrollPaddingBlockEnd) || 0;
+    return Math.min(this.bottom - small + bar, root.scrollHeight - large) + this.line;
+  }
+
   /** After a change of the window the page shows what it showed before. */
   private refit() {
     const { live, moment } = this;
@@ -113,7 +131,7 @@ export class Chapters {
     if (this.live !== live) this.land(split(moment, this.names.length).chapter);
     else if (live && moved) this.go(moment);
     this.read();
-    this.onlayout?.();
+    for (const tell of this.onlayout) tell();
   }
 
   /** The browser went to the chapter in the address before this script told it how far. */
@@ -123,24 +141,18 @@ export class Chapters {
   }
 
   private read() {
-    this.moment = momentAt(this.y, this.tops);
+    this.moment = this.isOwn ? this.put.moment : momentAt(this.y, this.tops);
     this.mark();
-    this.onmove?.();
+    for (const tell of this.onmove) tell();
   }
 
-  /** Shows in the navigation which chapter this is and how far it has come. */
+  /** Shows in the navigation which chapter this is. */
   private mark() {
-    const { chapter, t } = split(this.moment, this.names.length);
-    for (const link of this.links) {
-      const here = link.dataset.to === this.names[chapter];
-      if (here) link.style.setProperty('--progress', t.toFixed(3));
-      if (chapter === this.marked) continue;
-      if (here) link.setAttribute('aria-current', 'true');
-      else {
-        link.removeAttribute('aria-current');
-        link.style.removeProperty('--progress');
-      }
-    }
+    const { chapter } = split(this.moment, this.names.length);
+    if (chapter === this.marked) return;
     this.marked = chapter;
+    for (const link of this.links)
+      if (link.dataset.to === this.names[chapter]) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
   }
 }

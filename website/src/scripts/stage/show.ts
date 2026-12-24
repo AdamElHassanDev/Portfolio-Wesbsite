@@ -2,8 +2,10 @@
 // once more after an accident with the graphics card.
 import type { Chapters } from './chapters.ts';
 import { Movement } from './clock.ts';
+import type { Control } from './control.ts';
 import { Loop } from './loop.ts';
 import { Picture } from './picture.ts';
+import { Player } from './player.ts';
 import { Room } from './room.ts';
 
 /** After so many milliseconds without anybody looking, the memory goes back to the device. */
@@ -20,14 +22,9 @@ function freshCanvas(stage: HTMLElement) {
   return canvas;
 }
 
-/** `button` stops and starts all movement. `fail` is called at most once, when the scene cannot be shown on this device. */
-export function show(
-  chapters: Chapters,
-  button: HTMLElement | null,
-  fail: (reason: unknown) => void,
-  signal: AbortSignal,
-) {
-  const room = new Room(chapters);
+/** `fail` is called at most once, when the scene cannot be shown on this device. */
+export function show(chapters: Chapters, control: Control, fail: (reason: unknown) => void, signal: AbortSignal) {
+  const room = new Room(chapters, control.element);
   let scene: { loop: Loop; picture: Picture } | null = null;
   let life: AbortController | null = null;
   let isSeen = false;
@@ -38,6 +35,7 @@ export function show(
     if (isSeen) scene?.loop.wake();
   };
   const movement = new Movement(wake, signal);
+  const player = new Player(chapters, control, movement, signal);
 
   async function open() {
     const mine = (life = new AbortController());
@@ -59,10 +57,9 @@ export function show(
       room.measure();
       const now = { moment: chapters.moment, clock: movement };
       const picture = await Picture.open(canvas, room, chapters.names, now, mine.signal);
-      const loop = new Loop({ canvas, chapters, room, movement, picture, signal: mine.signal });
+      const loop = new Loop({ canvas, chapters, room, movement, picture, player, signal: mine.signal });
       scene = { loop, picture };
-      // Whoever has scrolled already does not want to see the beginning.
-      if (isFirst && chapters.moment < 0.02) movement.begin();
+      if (isFirst) player.begin();
       isFirst = false;
       arrange();
       root.dataset.ready = '';
@@ -93,6 +90,7 @@ export function show(
     if (isNow === isSeen) return;
     isSeen = isNow;
     clearTimeout(timer);
+    if (isSeen) player.soften();
     if (isSeen && scene) wake();
     else if (isSeen) void open();
     else if (scene) {
@@ -101,25 +99,30 @@ export function show(
     } else close();
   }
 
-  const hold = () => {
-    movement.hold(button?.dataset.move === 'off');
-    wake();
-  };
-  button?.addEventListener('click', hold, { signal });
-  document.addEventListener('visibilitychange', look, { signal });
-  chapters.onmove = () => {
+  const move = () => {
     look();
+    movement.stir();
     wake();
   };
-  chapters.onlayout = () => {
+  const layout = () => {
     look();
     arrange();
   };
+  control.onpress = () => {
+    movement.hold(control.isPaused);
+    player.press();
+    wake();
+  };
+  chapters.onmove.add(move);
+  chapters.onlayout.add(layout);
+  document.addEventListener('visibilitychange', look, { signal });
   signal.addEventListener('abort', () => {
     clearTimeout(timer);
-    chapters.onmove = chapters.onlayout = null;
+    control.onpress = null;
+    chapters.onmove.delete(move);
+    chapters.onlayout.delete(layout);
     close();
   });
-  hold();
+  movement.hold(control.isPaused);
   look();
 }
