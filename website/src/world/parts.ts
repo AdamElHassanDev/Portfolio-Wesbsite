@@ -46,6 +46,8 @@ export interface Parts {
   glass: QuadArrays;
   leaves: CardArrays;
   glows: { at: Float32Array<ArrayBuffer>; style: Float32Array<ArrayBuffer>; count: number };
+  /** Place and power of the lamps in the garden and on the terrace, for what moves there. */
+  lamps: Float32Array<ArrayBuffer>;
   sign: Sign;
   shadowWord: Solid & { width: number };
   dot: Solid;
@@ -88,6 +90,9 @@ export function createBase(language: Language): Base {
     glass: quads(scene, scene.glass),
     leaves: cards(scene),
     glows: glows(scene.glows),
+    lamps: new Float32Array(
+      scene.lamps.filter(({ group }) => group === GROUP.garden).flatMap(({ at, power }) => [...at, power]),
+    ),
     sign,
     shadowWord: thinWord(spell(words.shadow, 120)),
     dot: pebble(),

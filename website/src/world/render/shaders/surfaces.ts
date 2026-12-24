@@ -7,7 +7,7 @@ float line(float x, float r, float w) { return clamp((min(x + w * .5, r) - max(x
 float even(float w) { return smoothstep(.45, .22, w); } // 0 where lines stand closer than about two pixels: together with the pixels they would draw waves`;
 
 /** By day the places without sun are lit by the blue sky more than by the warm walls around them. */
-const SHADE = `
+export const SHADE = `
 vec3 shade() { return mix(vec3(1.), vec3(.80, .86, 1.), daylight()); }`;
 
 /** 1 where a pixel is small enough for the finest grain, 0 from far, where one would only see that its pattern repeats. */
