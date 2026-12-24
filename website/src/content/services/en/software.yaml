@@ -24,7 +24,7 @@ parts:
   title: One order, three places
   text: You see all of it from anywhere.
   items:
-    - title: Your customer's phone
+    - title: Your customer’s phone
       text: The customer chooses and sends the order.
     - title: The counter
       text: The order arrives complete, and one press makes the invoice.

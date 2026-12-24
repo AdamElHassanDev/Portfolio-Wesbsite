@@ -25,9 +25,9 @@ parts:
     - title: Panels
       text: They turn daylight into power. On a steel frame, the roof below stays free.
     - title: Hybrid inverter
-      text: "It turns the panels' power into the kind your sockets use. It also picks the source: sun, battery, state power or generator."
+      text: 'It turns the panels’ power into the kind your sockets use. It also picks the source: sun, battery, state power or generator.'
     - title: Battery
-      text: It keeps the day's power for the night. A bigger one gives you more hours.
+      text: It keeps the day’s power for the night. A bigger one gives you more hours.
     - title: Breaker box
       text: It protects the house. From here the power reaches every room.
 
