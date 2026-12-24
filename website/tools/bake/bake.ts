@@ -1,4 +1,5 @@
 // Calculates, for every texel of the light texture, how sky, lamps and sunlight reach it, bounces included.
+import { sub } from '../../src/world/math.ts';
 import { LIGHT_WIDTH } from '../../src/world/parts.ts';
 import { createScene } from '../../src/world/scene/index.ts';
 import { buildTree } from './bvh.ts';
@@ -37,10 +38,8 @@ async function trace() {
   const triangles = new Float32Array(tree.order.length * 12);
   tree.order.forEach((t, i) => {
     const [a, b, c] = [0, 3, 6].map((k) => corners.subarray(t * 9 + k, t * 9 + k + 3));
-    triangles.set(
-      [...a, info[t][0], b[0] - a[0], b[1] - a[1], b[2] - a[2], info[t][1], c[0] - a[0], c[1] - a[1], c[2] - a[2], 0],
-      i * 12,
-    );
+    const { bright, byDay, leaf } = info[t];
+    triangles.set([...a, bright, ...sub([...b], [...a]), leaf ? 1 : 0, ...sub([...c], [...a]), byDay], i * 12);
   });
   const lamps = new Float32Array(scene.lamps.flatMap((l) => [...l.at, l.power, l.group, l.radius, 0, 0]));
 

@@ -4,8 +4,9 @@ import { compass, type Vec } from '../../src/world/math.ts';
 const vector = (v: Vec) => `vec3(${v.map((x) => x.toFixed(6)).join()})`;
 const SUNSET = vector(compass(299, 3));
 const SUNRISE = vector(compass(72, 3));
-const MORNING = vector(compass(112, 24));
-const NOON = vector(compass(178, 42));
+/** The two suns whose light is stored stand where the sun of the story does: in the afternoon and over the word on the terrace. */
+const AFTERNOON = vector(compass(212, 24));
+const NOON = vector(compass(184, 38));
 
 /** What a ray looks for: the nearest surface, whether there is any, or whether it leaves a body that it never entered. */
 const [NEAREST, ANY, INSIDE] = [0, 1, 2];
@@ -108,6 +109,12 @@ float glow(vec3 d, vec3 side) {
   return exp(-a * a - asin(d.y) / .23);
 }
 
+/** By day the haze over the horizon and the hills behind the set are bright as well, as a share of full sunlight. */
+float hazy(vec3 d, vec3 sun) {
+  if (d.y < 0.) return .2;
+  return .45 * exp(-asin(d.y) / .15) * (1. + .6 * dot(normalize(d.xz + 1e-6), normalize(sun.xz)));
+}
+
 /** Of each group one lamp is asked for a place, more often the stronger ones, and answers for all of them. */
 void lampLight(vec3 p, vec3 n, inout float g[4]) {
   float total[4];
@@ -134,7 +141,7 @@ void lampLight(vec3 p, vec3 n, inout float g[4]) {
   }
 }`;
 
-/** Nine results in three pictures: sky, glow in the west, glow in the east; the four groups of lamps; sunlight in the morning and at noon. */
+/** Nine results in three pictures: sky, glow in the west, glow in the east; the four groups of lamps; the day in the afternoon and at noon. */
 export const fragment = (lamps: number) => `#version 300 es
 precision highp float;
 precision highp int;
@@ -160,7 +167,9 @@ void main() {
 
   vec3 sky = vec3(0.);
   vec2 sun = vec2(0.);
-  float lamp[4], gather[4], through = 1.;
+  float lamp[4], gather[4];
+  // What the surfaces on the way have left of the light, first in the evening and at night, then by day.
+  vec2 through = vec2(1.);
   for (int k = 0; k < 4; k++) lamp[k] = 0.;
   lampLight(p, n, lamp);
   vec3 o = p, m = n;
@@ -169,11 +178,12 @@ void main() {
     float t;
     int tri;
     if (!trace(o, d, 1e6, ${NEAREST}, t, tri)) {
-      sky += through * vec3(d.y > 0. ? 1. : .12, glow(d, ${SUNSET}), glow(d, ${SUNRISE}));
+      sky += through.x * vec3(d.y > 0. ? 1. : .12, glow(d, ${SUNSET}), glow(d, ${SUNRISE}));
+      sun += through.y * vec2(hazy(d, ${AFTERNOON}), hazy(d, ${NOON}));
       break;
     }
-    vec4 a = shape(tri * 3), e1 = shape(tri * 3 + 1);
-    m = normalize(cross(e1.xyz, shape(tri * 3 + 2).xyz));
+    vec4 a = shape(tri * 3), e1 = shape(tri * 3 + 1), e2 = shape(tri * 3 + 2);
+    m = normalize(cross(e1.xyz, e2.xyz));
     bool behind = dot(m, d) > 0.;
     if (behind) m = -m;
     if (bounce == 0 && e1.w < .5) {
@@ -183,16 +193,16 @@ void main() {
       int k2;
       if (covered || (t < 3. && trace(o, d, 3., ${INSIDE}, t2, k2))) discard;
     }
-    through *= a.w;
+    through *= vec2(a.w, e2.w);
     o += d * t + m * .003;
     for (int k = 0; k < 4; k++) gather[k] = 0.;
     lampLight(o, m, gather);
-    for (int k = 0; k < 4; k++) lamp[k] += through * min(gather[k], ${STRONGEST});
-    float morning = dot(m, ${MORNING}), noon = dot(m, ${NOON});
-    if (morning > 0. && free(o, ${MORNING}, 1e6)) sun.x += through * morning;
-    if (noon > 0. && free(o, ${NOON}, 1e6)) sun.y += through * noon;
+    for (int k = 0; k < 4; k++) lamp[k] += through.x * min(gather[k], ${STRONGEST});
+    float afternoon = dot(m, ${AFTERNOON}), noon = dot(m, ${NOON});
+    if (afternoon > 0. && free(o, ${AFTERNOON}, 1e6)) sun.x += through.y * afternoon;
+    if (noon > 0. && free(o, ${NOON}, 1e6)) sun.y += through.y * noon;
     if (bounce > 1) {
-      float keep = max(through, .1);
+      float keep = max(max(through.x, through.y), .1);
       if (rnd() > keep) break;
       through /= keep;
     }
