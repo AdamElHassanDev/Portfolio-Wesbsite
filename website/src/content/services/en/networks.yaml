@@ -35,7 +35,7 @@ questions:
   title: Questions
   items:
     - question: Why is the Wi-Fi weak in one room?
-      answer: Walls and floors block the signal, stone and concrete most of all. A Wi-Fi point near that room, connected by cable, helps more than an extender or a stronger router.
+      answer: Walls and floors weaken the signal, stone and concrete most of all. A Wi-Fi point near that room, connected by cable, helps more than an extender or a stronger router.
     - question: Can you make my internet faster?
       answer: Inside the house, often. The line itself is as fast as your provider makes it.
     - question: Do you have to open the walls?
