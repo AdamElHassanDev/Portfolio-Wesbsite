@@ -1,6 +1,6 @@
 // Takes the still pictures of the home page, for every chapter, language and shape. Run it after a change of the scene:
 //   node tools/stills.ts                        all of them, about a minute
-//   node tools/stills.ts solar,networks         only these chapters
+//   node tools/stills.ts solar networks         only these chapters
 // --lang    en,ar,fr         --shape   wide,tall
 // --at      another moment of the chapter than the one below, to try something
 // --quality 84; less makes smaller files as long as the scenes still change
@@ -25,16 +25,23 @@ interface Plan {
   free: Record<Shape, Area>;
 }
 
+/*
+ * The shapes are those of real windows, which are lower than their screens because of the bars of the browser. Width by
+ * height goes from 1 to 1.6 for a chapter, from 0.54 to 0.88 for the opening on upright screens and from 1.5 to 2.6 on
+ * wide ones. The page cuts off the rest, and the word stands where it never cuts.
+ */
+
 const SERVICE: Omit<Plan, 'at'> = {
-  size: { wide: [1800, 1200], tall: [1080, 1350] },
-  free: { wide: [-0.74, -0.84, 0.74, 0.84], tall: [-0.98, -0.72, 0.98, 0.72] },
+  size: { wide: [1800, 1440], tall: [1080, 1080] },
+  free: { wide: [-0.77, -0.6, 0.77, 0.6], tall: [-0.96, -0.64, 0.96, 0.64] },
 };
 const PLANS: Record<Chapter, Plan> = {
-  // The words of the page stand on this picture: at the side on wide screens, in the lower part on tall ones.
+  // The words of the page stand on this picture: at the side on wide screens, in the lower part on tall ones. The sign
+  // stands at the top and as wide as the screen, so the tall picture is as slim as the slimmest phone.
   open: {
     at: 0,
-    size: { wide: [2400, 1350], tall: [1080, 2280] },
-    free: { wide: [-0.28, -1, 1, 1], tall: [-1, -0.16, 1, 1] },
+    size: { wide: [2400, 1200], tall: [1440, 2560] },
+    free: { wide: [-1, -1, 1, 0.94], tall: [-1, 0.15, 1, 0.95] },
   },
   solar: { at: 0.5, ...SERVICE },
   electrical: { at: 0.6, ...SERVICE },
@@ -52,7 +59,7 @@ const { values, positionals } = parseArgs({
     out: { type: 'string', default: join(ROOT, 'src/assets/stills') },
   },
 });
-const chapters = (positionals[0]?.split(',') ?? Object.keys(PLANS)) as Chapter[];
+const chapters = (positionals.length ? positionals : Object.keys(PLANS)) as Chapter[];
 const folder = resolve(values.out);
 mkdirSync(folder, { recursive: true });
 

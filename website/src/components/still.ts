@@ -17,12 +17,21 @@ const FORMATS = [
 
 // A picture covers its part of the screen, so the height of the screen can decide how wide it has to be.
 const CHAPTER = {
-  tall: { widths: [480, 720, 1080], sizes: 'max(100vw, 48vh)' },
-  wide: { widths: [720, 1080, 1440, 1800], sizes: 'max(66vw, calc(150vh - 8rem))' },
+  tall: { widths: [480, 720, 1080], sizes: '100vw' },
+  wide: { widths: [720, 1080, 1440, 1800], sizes: 'max(67vw, calc(125vh - 6rem))' },
 };
 const OPENING = {
-  tall: { widths: [480, 720, 1080], sizes: 'max(100vw, 47vh)' },
+  tall: { widths: [480, 720, 1080, 1440], sizes: 'max(100vw, calc(56vh - 4rem))' },
   wide: { widths: [960, 1440, 1920, 2400], sizes: 'max(100vw, calc(178vh - 9rem))' },
+};
+
+/** At the top of a service page the window is never taller than wide, so the wide shape is enough. */
+const COLUMN = 'max(59vw, min(75vw, 123vh))';
+const HEAD = {
+  wide: {
+    widths: [720, 960, 1200, 1440, 1800],
+    sizes: `(min-width: 60rem) ${COLUMN}, (min-width: 40rem) and (orientation: landscape) ${COLUMN}, 113vw`,
+  },
 };
 
 export function file(name: StillName, shape: Shape, language: Language) {
@@ -32,23 +41,29 @@ export function file(name: StillName, shape: Shape, language: Language) {
 }
 
 /** Best format first, as the browser takes the first one it understands. */
-export function sources(name: StillName, language: Language) {
-  const plan = name === 'open' ? OPENING : CHAPTER;
+export function sources(name: StillName, language: Language, head = false) {
+  const plan: Partial<Record<Shape, { widths: number[]; sizes: string }>> = head
+    ? HEAD
+    : name === 'open'
+      ? OPENING
+      : CHAPTER;
   return Promise.all(
-    (['tall', 'wide'] as const).flatMap((shape) =>
-      FORMATS.map(async ([format, quality]) => {
-        const { widths, sizes } = plan[shape];
+    (['tall', 'wide'] as const).flatMap((shape) => {
+      const part = plan[shape];
+      if (!part) return [];
+      const { widths, sizes } = part;
+      return FORMATS.map(async ([format, quality]) => {
         const src = file(name, shape, language);
         const images = await Promise.all(widths.map((width) => getImage({ src, width, format, quality })));
         return {
-          media: SHAPES[shape],
+          media: head ? undefined : SHAPES[shape],
           type: `image/${format}`,
           srcset: images.map((image, i) => `${image.src} ${widths[i]}w`).join(', '),
           sizes,
           src: images[1].src,
         };
-      }),
-    ),
+      });
+    }),
   );
 }
 

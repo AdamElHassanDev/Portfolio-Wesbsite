@@ -7,19 +7,21 @@ interface Props {
   language: Language;
   /** Describes the picture to somebody who cannot see it. */
   alt: string;
+  /** At the top of a service page. */
+  head?: boolean;
 }
-const { name, language, alt } = Astro.props;
-const all = await sources(name, language);
+const { name, language, alt, head = false } = Astro.props;
+const all = await sources(name, language, head);
 const wide = file(name, 'wide', language);
 const [blurredWide, blurredTall] = [await preview(name, 'wide', language), await preview(name, 'tall', language)];
 // The first picture of the page loads at once, every other one shortly before it is seen.
-const first = name === 'open';
+const first = head || name === 'open';
 const loading = first ? 'eager' : 'lazy';
 ---
 
 <div class="still">
   <picture class="preview" aria-hidden="true">
-    <source media={SHAPES.tall} srcset={blurredTall.src} />
+    {!head && <source media={SHAPES.tall} srcset={blurredTall.src} />}
     <img src={blurredWide.src} width="32" height="21" alt="" {loading} decoding="async" />
   </picture>
   <slot />
@@ -53,6 +55,21 @@ const loading = first ? 'eager' : 'lazy';
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+  }
+
+  /* In the opening the sign stands at the top, away from the words of the page. It is never cut off. */
+  :global([data-chapter='open']) img {
+    object-position: var(--sign, 100%) 0;
+  }
+
+  :global([dir='rtl'] [data-chapter='open']) {
+    --sign: 0%;
+  }
+
+  @media (orientation: portrait) {
+    :global([data-chapter='open']) img {
+      --sign: 50%;
+    }
   }
 
   .preview img {
