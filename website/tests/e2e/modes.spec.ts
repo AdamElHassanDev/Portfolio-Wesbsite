@@ -193,7 +193,9 @@ for (const size of [PHONE, LAPTOP])
       await expect(page.locator('html')).toHaveAttribute(MODE, 'live');
       await expect(page.locator(HOOKS.canvas)).toBeVisible();
       expect(await colours(page)).toBeGreaterThan(500);
-      const scene = asked.filter(isScene);
+      // Two workers run the same script. The second one gets it from the memory of the browser.
+      const scene = asked.filter((address) => isScene(address) && !address.includes('worker'));
+      expect(scene.length).toBeGreaterThan(2);
       expect(new Set(scene).size).toBe(scene.length);
     });
 
