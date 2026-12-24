@@ -31,16 +31,21 @@ const narrow: Face = { ...large, latin: condensed(LARGE), arabic: condensed(ARAB
 const small: Face = { latin: SMALL, arabic: ARABIC_SMALL, capital: 5, capitalsOnly: true };
 const smallest: Face = { ...small, latin: SMALLEST, arabic: condensed(ARABIC_SMALL) };
 
+const HEADLINE: Size = { face: bold, double: false, cursor: 2.2 };
 /** From large to small. The first one in which the text fits is taken. */
 const SIZES: Size[] = [
   { face: bold, double: true, cursor: 3.6 },
   { face: large, double: true, cursor: 3 },
   { face: { ...large, arabic: ARABIC_SMALL }, double: true, cursor: 3 },
-  { face: bold, double: false, cursor: 2.2 },
+  HEADLINE,
   { face: large, double: false, cursor: 1.7 },
   { face: narrow, double: false, cursor: 1.6 },
-  { face: small, double: false, cursor: 1.4 },
-  { face: smallest, double: false, cursor: 1.4 },
+  // Capitals do without their accents, as on many signs, where the lines have to stand close.
+  ...[small, { ...small, plain: true }, smallest, { ...smallest, plain: true }].map((face): Size => ({
+    face,
+    double: false,
+    cursor: 1.4,
+  })),
 ];
 const LAST = SIZES[SIZES.length - 1];
 /** Columns that stay dark at both ends of the building. */
@@ -77,6 +82,20 @@ function even(widths: number[], space: number, room: number) {
     best = next;
   }
   return best;
+}
+
+const isVowel = (c = '') => /^[aeiouy]/i.test(c.normalize('NFD'));
+
+/** Cuts a word that is too wide in every size into even parts, close by where a syllable begins. */
+function divide(word: string, back: boolean, room: number): string[] {
+  const letters = [...word];
+  const count = Math.ceil(write(word, LAST, back).width / room);
+  const cuts = Array.from({ length: count - 1 }, (_, i) => {
+    const middle = Math.round(((i + 1) * letters.length) / count);
+    const near = [0, 1, -1, 2, -2].map((step) => middle + step);
+    return near.find((at) => !isVowel(letters[at]) && isVowel(letters[at + 1])) ?? middle;
+  });
+  return [0, ...cuts].map((from, i) => letters.slice(from, cuts[i]).join(''));
 }
 
 /** Cuts a text that is wider than the building, wherever it has to be cut. */
@@ -136,17 +155,17 @@ const MIDDLE: Spot = { y: 0, shift: 0 };
 function arrange(text: string, columns: number, rows: number): WindowText {
   const words = text.normalize('NFC').split(/\s+/u).filter(Boolean);
   const room = columns - 2 * MARGIN;
-  if (!words.length) return lay([], [], columns, rows, SIZES[0]);
+  if (!words.length) return lay([], [], columns, rows, HEADLINE);
 
   const back = runsBack(text);
   const known = PICTURES[words.join(' ')];
   const picture = known && pictured(known.picture, known.below, back);
   if (picture && picture.width <= room && tall([picture], [MIDDLE]) <= rows)
-    return lay([picture], [MIDDLE], columns, rows, { ...SIZES[3], face: { ...bold, capital: picture.high + 1 } });
+    return lay([picture], [MIDDLE], columns, rows, { ...HEADLINE, face: { ...bold, capital: picture.high + 1 } });
 
+  const parts = words.flatMap((word) => divide(word, back, room));
   for (const size of SIZES) {
     if (!size.face.arabic && isBack(text)) continue;
-    const parts = size === LAST ? words.flatMap((word) => cut(word, size, back, room)) : words;
     const widths = parts.map((word) => write(word, size, back).width);
     const lines = even(widths, SPACE * (size.double ? 2 : 1), room)?.map((line) =>
       write(line.map((i) => parts[i]).join(' '), size, back),

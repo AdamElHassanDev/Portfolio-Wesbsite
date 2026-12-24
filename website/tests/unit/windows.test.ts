@@ -74,6 +74,31 @@ test('names of up to 30 letters keep their words whole', () => {
     }
 });
 
+test('a word wider than the building is cut into even parts where a syllable begins', () => {
+  const linesOf = (name: string) => {
+    const lines: string[] = [];
+    const { ends } = setText(name, 48, 24);
+    [...name].forEach((c, i) => {
+      if (i && ends[i + 1].y === ends[i].y) lines[lines.length - 1] += c;
+      else lines.push(c);
+    });
+    return lines;
+  };
+  assert.deepEqual(linesOf('Électroménager'), ['Électro', 'ménager']);
+  assert.deepEqual(linesOf('Supermarchés'), ['Super', 'marchés']);
+  assert.deepEqual(linesOf('Quincaillerie'), ['Quincaillerie']);
+});
+
+test('small capitals keep their accents while there is room above them', () => {
+  const height = (name: string) => {
+    const rows = windowsOf(setText(name, 48, 24), 1).map((w) => w.row);
+    return Math.max(...rows) - Math.min(...rows) + 1;
+  };
+  assert.equal(height('Établissement Khoury'), 8);
+  assert.equal(height('Etablissement Khoury'), 5);
+  assert.equal(height('Établissements Khoury Frères'), 5);
+});
+
 test('a text that is far too long is cut, but its end stays', () => {
   const text = setText('Electromechanical '.repeat(6), 48, 24);
   assert.ok(lit(text) > 100);

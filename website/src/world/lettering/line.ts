@@ -35,8 +35,10 @@ export interface Face {
   arabic?: Alphabet;
   /** Rows of a capital letter. */
   capital: number;
-  /** Small letters are written as capitals, and accents fall away. */
+  /** Small letters are written as capitals. */
   capitalsOnly: boolean;
+  /** Accents fall away. */
+  plain?: boolean;
 }
 
 /** Part of a line whose letters run in one direction. Spaces and signs have none of their own. */
@@ -176,13 +178,13 @@ const CEDILLA: [x: number, y: number][] = [
 ];
 
 /** A letter with its accents, or null when the alphabet does not know it. */
-function accented(c: string, { latin, capitalsOnly }: Face): Glyph | null {
+function accented(c: string, { latin, plain }: Face): Glyph | null {
   const known = latin.get(c);
   if (known) return known;
   const [base, ...marks] = c.normalize('NFD');
   const body = latin.get(marks.length && base === 'i' ? 'ı' : base);
   if (!body || !marks.length) return null;
-  if (capitalsOnly) return body;
+  if (plain) return body;
   const top = Math.max(...body.dots.map(([, y]) => y));
   const middle = Math.floor((body.width - 1) / 2);
   const dots = marks.flatMap((m) =>
