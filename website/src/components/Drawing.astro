@@ -44,6 +44,9 @@ const { label = [title, ...items.map((part, i) => `${i + 1} ${part.title}`)].joi
     display: block;
     inline-size: 100%;
     aspect-ratio: 4 / 3;
+    /* A browser that darkens light pages by itself leaves the lines black. So the paper has to stay light too. */
+    color-scheme: only light;
+    background: var(--paper);
     color: var(--ink);
   }
 
