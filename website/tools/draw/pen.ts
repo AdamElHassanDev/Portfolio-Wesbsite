@@ -1,6 +1,7 @@
 // Goes along every line of the scene, keeps what the eye can see, and leaves out what would only blur the drawing.
 import { dot, noise2, type Vec } from '../../src/world/math.ts';
 import type { DepthPicture } from './depth.ts';
+import { simple } from './curve.ts';
 import type { Look, Point, Weight } from './model.ts';
 import type { Sheet, Spot, View } from './view.ts';
 
@@ -56,7 +57,7 @@ export function visible(line: Candidate, view: View, depth: DepthPicture): Piece
   let run: Sample[] = [];
   const close = () => {
     for (const part of runs(run))
-      pieces.push({ ...part, round: line.round ?? false, rank: line.rank ?? 0, size: line.size });
+      pieces.push({ ...part, round: !!line.round && !straight(part.points), rank: line.rank ?? 0, size: line.size });
     run = [];
   };
   for (let i = 1; i < line.points.length; i++) {
@@ -96,14 +97,15 @@ function state(line: Candidate, [x, y, near]: Spot, dx: number, dy: number, dept
   const right = depth.at(x - dy * BESIDE, y + dx * BESIDE);
   const [a, b] = [depth.distance(left, x, y), depth.distance(right, x, y)];
   if (Math.max(a, b) < distance - slack) return null;
-  const inner = !line.edge || depth.owner(left) === depth.owner(right);
-  if (inner && line.hint !== undefined && !hinted(line.hint, x, y, pixel)) return null;
+  const inner = line.edge && depth.owner(left) === depth.owner(right);
+  if ((inner || !line.edge) && line.hint !== undefined && !hinted(line.hint, x, y, pixel)) return null;
   const step = Math.abs(a - b);
   if (line.edge && step < slack) {
     if (left === right || left < 0 || right < 0) return null;
     if (Math.abs(dot(depth.normal(left), depth.normal(right))) > FLAT) return null;
   }
-  return line.weight ?? (line.edge && step > distance * STEP ? 'outline' : 'detail');
+  if (line.weight) return inner ? 'detail' : line.weight;
+  return line.edge && step > distance * STEP ? 'outline' : 'detail';
 }
 
 /** Whether a line that is only hinted at is drawn here. The patches are wider than high, like rows of tiles. */
@@ -183,41 +185,48 @@ function within([a, b]: [Spot, Spot], { width, height }: Sheet): [Spot, Spot] | 
   return [from === 0 ? a : at(from), to === 1 ? b : at(to)];
 }
 
+/** The side of a round shape is often a straight line. */
+const straight = (points: Point[]) => simple(points, 0.3).length === 2;
+
 const length = (points: Point[]) =>
   points.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1]) : 0), 0);
 
-/** Puts the pieces on the sheet, the most important ones first, and drops whatever would run too close beside them. */
-export function choose(pieces: Piece[], { pixel }: Sheet, hand: Hand): Piece[] {
-  const gap = hand.gap * pixel;
-  const shortest = hand.shortest * pixel;
-  const placed = new Neighbours(gap);
+/**
+ * Puts the pieces on the sheet, the most important ones first, and drops whatever would run too close beside them.
+ * Each further hand gets a list of its own with what still fits between the lines that are already there.
+ */
+export function choose(pieces: Piece[], { pixel }: Sheet, hands: Hand[]): Piece[][] {
+  const placed = new Neighbours(Math.max(...hands.map((h) => h.gap)) * pixel);
   const heavy = (p: Piece) => (p.weight === 'outline' ? 1 : 0);
   const order = pieces
     .map((piece) => ({ piece, long: length(piece.points) }))
     .sort((a, b) => heavy(b.piece) - heavy(a.piece) || b.piece.rank - a.piece.rank || b.long - a.long);
 
-  const out: Piece[] = [];
-  for (const { piece, long } of order) {
-    if (long < shortest) continue;
-    for (const points of placed.free(piece.points)) {
-      if (length(points) < shortest) continue;
-      placed.add(points);
-      out.push({ ...piece, points });
+  return hands.map(({ gap, shortest }) => {
+    const out: Piece[] = [];
+    for (const { piece, long } of order) {
+      if (long < shortest * pixel) continue;
+      for (const points of placed.free(piece.points, gap * pixel)) {
+        if (length(points) < shortest * pixel) continue;
+        placed.add(points);
+        out.push({ ...piece, points });
+      }
     }
-  }
-  return out;
+    return out;
+  });
 }
 
 /** Knows which lines are already on the sheet around a place. */
 class Neighbours {
   private readonly cells = new Map<number, number[]>();
-  private readonly gap: number;
+  /** The side of a cell: nobody may ask for a wider gap. */
+  private readonly side: number;
 
-  constructor(gap: number) {
-    this.gap = Math.max(gap, 0.5);
+  constructor(side: number) {
+    this.side = Math.max(side, 1);
   }
 
-  private key = (x: number, y: number) => Math.floor(x / this.gap) * 100_003 + Math.floor(y / this.gap);
+  private key = (x: number, y: number) => Math.floor(x / this.side) * 100_003 + Math.floor(y / this.side);
 
   private *steps(points: Point[]) {
     for (let i = 1; i < points.length; i++) {
@@ -245,23 +254,23 @@ class Neighbours {
     }
   }
 
-  private crowded(x: number, y: number, dx: number, dy: number) {
+  private crowded(x: number, y: number, dx: number, dy: number, gap: number) {
     for (const i of [-1, 0, 1])
       for (const j of [-1, 0, 1]) {
-        const cell = this.cells.get(this.key(x + i * this.gap, y + j * this.gap));
+        const cell = this.cells.get(this.key(x + i * this.side, y + j * this.side));
         if (!cell) continue;
         for (let k = 0; k < cell.length; k += 4) {
           if (Math.abs(cell[k + 2] * dx + cell[k + 3] * dy) < 0.94) continue;
           const [ox, oy] = [cell[k] - x, cell[k + 1] - y];
           // Only what lies beside counts: a line may go on where another one ends.
-          if (Math.abs(ox * dx + oy * dy) < 1 && Math.abs(ox * dy - oy * dx) < this.gap) return true;
+          if (Math.abs(ox * dx + oy * dy) < 1 && Math.abs(ox * dy - oy * dx) < gap) return true;
         }
       }
     return false;
   }
 
   /** The parts of a line that keep their distance from the lines already there. */
-  free(points: Point[]): Point[][] {
+  free(points: Point[], gap: number): Point[][] {
     const out: Point[][] = [];
     let part: Point[] = [];
     const close = () => {
@@ -270,7 +279,7 @@ class Neighbours {
     };
     let last: Point | null = null;
     for (const { x, y, dx, dy, end } of this.steps(points)) {
-      if (this.crowded(x, y, dx, dy)) {
+      if (this.crowded(x, y, dx, dy, gap)) {
         if (last && part.length) part.push(last);
         close();
         last = null;

@@ -6,7 +6,7 @@ import type { Picture } from './paper.ts';
 import type { Arc } from './pen.ts';
 import type { Sheet } from './view.ts';
 
-interface Move {
+export interface Move {
   /** A line, a curve with two handles, or an arc with one. */
   letter: 'l' | 'c' | 'q';
   points: Point[];
@@ -107,12 +107,12 @@ function pathData(traces: Trace[]) {
   return text;
 }
 
-export function svg({ strokes, crowns }: Picture, { width, height, pixel }: Sheet, widths: Record<Weight, number>) {
-  const path = (weight: Weight) => {
-    const lines = strokes.filter((s) => s.weight === weight).map((s) => ofStroke(s, 0.6 * pixel));
-    const all = weight === 'detail' ? [...lines, ...crowns.flatMap((c) => c.rows).map(ofLeaves)] : lines;
-    const data = pathData(all.filter((t) => t.moves.length));
-    return data && `<path stroke-width="${+(widths[weight] * pixel).toFixed(1)}" d="${data}"/>`;
-  };
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${path('detail')}${path('outline')}</svg>\n`;
+/** All strokes of one weight, and leaves, which are always fine. */
+export function strokePath(strokes: Stroke[], weight: Weight, { pixel }: Sheet, crowns: Picture['crowns'] = []) {
+  const lines = strokes.filter((s) => s.weight === weight).map((s) => ofStroke(s, 0.6 * pixel));
+  return pathData([...lines, ...crowns.flatMap((c) => c.rows).map(ofLeaves)].filter((t) => t.moves.length));
 }
+
+/** Lines that were made by hand. */
+export const flatPath = (lines: { from: Point; moves: Move[] }[]) =>
+  pathData(lines.map(({ from, moves }) => trace(from, moves)));

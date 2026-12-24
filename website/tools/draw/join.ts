@@ -1,4 +1,5 @@
 // Turns many pieces into few long strokes: ends that nearly touch are closed, straight runs become one line.
+import { simple } from './curve.ts';
 import type { Point, Weight } from './model.ts';
 import type { Piece } from './pen.ts';
 
@@ -202,20 +203,4 @@ function smoothly(a: Point[], b: Point[]) {
     [s[0] - r[0], s[1] - r[1]],
   ];
   return u[0] * v[0] + u[1] * v[1] > 0.7 * Math.hypot(...u) * Math.hypot(...v);
-}
-
-/** Leaves out points that move the line by less than `slack`. */
-export function simple(points: Point[], slack: number): Point[] {
-  if (points.length < 3) return points;
-  const [a, b] = [points[0], points[points.length - 1]];
-  const long = distance(a, b);
-  let [far, at] = [0, 0];
-  for (let i = 1; i < points.length - 1; i++) {
-    const p = points[i];
-    const off =
-      long < 1e-6 ? distance(p, a) : Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / long;
-    if (off > far) [far, at] = [off, i];
-  }
-  if (far <= slack) return [a, b];
-  return [...simple(points.slice(0, at + 1), slack).slice(0, -1), ...simple(points.slice(at), slack)];
 }

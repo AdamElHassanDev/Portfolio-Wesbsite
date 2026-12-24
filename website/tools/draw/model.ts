@@ -5,7 +5,7 @@ export type Point = [x: number, y: number];
 export type Weight = 'outline' | 'detail';
 
 export interface Look {
-  /** Without it, the depth behind a line decides. */
+  /** For the lines around the shape; those inside it are always fine. Without it, the depth behind a line decides. */
   weight?: Weight;
   /** 0 is normal. Lines with a lower rank give way to others and are left out first. */
   rank?: number;
@@ -26,20 +26,24 @@ export interface Solid extends Look {
 
 export interface Line extends Look {
   points: Vec[];
-  /** Drawn even where something stands in front of it. */
-  through?: boolean;
 }
 
 export class Model {
   readonly solids: Solid[] = [];
   readonly lines: Line[] = [];
+  private readonly usual: Look;
+
+  /** `usual` is the look of everything that asks for nothing else. */
+  constructor(usual: Look = {}) {
+    this.usual = usual;
+  }
 
   solid(faces: Vec[][], look: Omit<Solid, 'faces'> = {}) {
-    this.solids.push({ faces, ...look });
+    this.solids.push({ faces, ...this.usual, ...look });
   }
 
   line(points: Vec[], look: Omit<Line, 'points'> = {}) {
-    this.lines.push({ points, ...look });
+    this.lines.push({ points, ...this.usual, ...look });
   }
 
   box(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, look: Omit<Solid, 'faces'> = {}) {

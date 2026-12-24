@@ -122,3 +122,19 @@ function farthest(line: Point[], share: number[], curve: Curve) {
   }
   return worst;
 }
+
+/** Leaves out points that move the line by less than `slack`. */
+export function simple(points: Point[], slack: number): Point[] {
+  if (points.length < 3) return points;
+  const [a, b] = [points[0], points[points.length - 1]];
+  const long = size(minus(a, b));
+  let [far, at] = [0, 0];
+  for (let i = 1; i < points.length - 1; i++) {
+    const p = points[i];
+    const off =
+      long < 1e-6 ? size(minus(p, a)) : Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / long;
+    if (off > far) [far, at] = [off, i];
+  }
+  if (far <= slack) return [a, b];
+  return [...simple(points.slice(0, at + 1), slack).slice(0, -1), ...simple(points.slice(at), slack)];
+}

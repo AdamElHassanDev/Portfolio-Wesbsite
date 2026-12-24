@@ -15,7 +15,8 @@ export interface Flat extends Look {
 }
 
 export interface Picture {
-  strokes: Stroke[];
+  /** One list of strokes for each hand that drew. */
+  levels: Stroke[][];
   /** Trees and bushes: rows of arcs. */
   crowns: { size: number; rows: Arc[][] }[];
 }
@@ -26,7 +27,8 @@ export function sizeOf(shape: Point[]) {
   return Math.sqrt((Math.max(...x) - Math.min(...x)) * (Math.max(...y) - Math.min(...y)));
 }
 
-export function draw(model: Model, view: View, hand: Hand, flats: Flat[] = []): Picture {
+/** The first of the `hands` draws the picture; every other one adds what the one before had no room for. */
+export function draw(model: Model, view: View, hands: Hand[], flats: Flat[] = []): Picture {
   const depth = new DepthPicture(view.sheet);
   model.solids.forEach(({ faces }, i) => faces.forEach((face) => depth.add(view, face, i)));
   for (const { shape, near } of flats) depth.addFlat(shape, near);
@@ -44,7 +46,7 @@ export function draw(model: Model, view: View, hand: Hand, flats: Flat[] = []): 
     for (const points of strokes) pieces.push(...visibleFlat(points, near, { weight, round, rank }, depth));
 
   return {
-    strokes: join(choose(pieces, view.sheet, hand), 2 * view.sheet.pixel),
+    levels: choose(pieces, view.sheet, hands).map((level) => join(level, 2 * view.sheet.pixel)),
     crowns: flats.flatMap(({ arcs, near, shape }) => {
       return arcs ? [{ size: sizeOf(shape), rows: visibleArcs(arcs, near, depth) }] : [];
     }),
