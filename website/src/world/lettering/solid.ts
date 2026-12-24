@@ -280,7 +280,7 @@ export class Letters {
 }
 
 /** A thin word in metres, standing on its writing line: the sun throws its shadow on the terrace. */
-export function thinWord(word: Word, detail = 0.6): Solid & { width: number } {
+export function thinWord(word: Word, detail = 1.2): Solid & { width: number } {
   const letters = new Letters();
   for (const [path, shift] of word.outlines) letters.add(path, shift, 0, { depth: 0.12, detail });
   return { ...letters.finish(), width: word.width * SCALE };
