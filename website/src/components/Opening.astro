@@ -57,27 +57,20 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
   /* The sign stands at the top, away from the words, and is never cut off. */
   .night,
   .sunset {
+    container-type: size;
     block-size: 100%;
     --cut: 50% 0;
   }
 
-  /* The wide shape: see still.ts. */
+  /* The wide shape: see still.ts. At this place the scene has its sign and its house in a window of any width. The end
+     of the name stands 0.22 heights from the side of the picture, and stays in the narrowest windows too. */
   @media (orientation: landscape) and (max-width: 47.99rem), (min-aspect-ratio: 11/10) {
-    .night {
-      --cut: 100% 0;
-    }
-
-    /* Here the scene has its sign and its house in a window of any width. The end of the name stands 0.22 heights
-       from the side of the picture, and stays in the narrowest windows too. */
+    .night,
     .sunset {
-      --cut: min(65%, 100% + 0.22 * var(--room)) 0;
+      --cut: min(65%, 100% + 22cqh) 0;
     }
 
-    :global([dir='rtl']) .night {
-      --cut: 0 0;
-    }
-
-    :global([dir='rtl']) .sunset {
+    :global([dir='rtl']) :is(.night, .sunset) {
       --cut: 35% 0;
     }
   }

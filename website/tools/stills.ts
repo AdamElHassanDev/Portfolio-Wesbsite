@@ -26,7 +26,7 @@ interface Plan {
   size: Record<Shape, [width: number, height: number]>;
   /** Where the word stands. The page cuts off what lies outside when its window has another shape. */
   free: Record<Shape, Area>;
-  /** Width of the window that the picture shall match, in pixels of the page. The scene makes room for the words of the page. */
+  /** Width of the window that the picture shall match, in pixels of the page. The scene makes room for words of that size. */
   window?: Record<Shape, number>;
 }
 
@@ -40,22 +40,20 @@ const SERVICE: Omit<Plan, 'at'> = {
   size: { wide: [1800, 1440], tall: [1080, 1080] },
   free: { wide: [-0.77, -0.6, 0.77, 0.6], tall: [-0.96, -0.64, 0.96, 0.64] },
 };
+/*
+ * The living scene goes on from these two pictures, so they are what it draws in a common window of a laptop and of a
+ * phone. On wide screens the scene keeps its size and shows more to the sides: so the picture is as wide as the widest of
+ * them. The tall one is as slim as the slimmest phone. The words of the page stand on it, below the sign.
+ */
+const OPENING: Plan = {
+  at: 0,
+  size: { wide: [2400, 1090], tall: [1440, 2560] },
+  free: { wide: [-1, -1, 1, 1], tall: [-1, 0.2, 1, 1] },
+  window: { wide: 1536, tall: 390 },
+};
 const PLANS: Record<Name, Plan> = {
-  // The words of the page stand on this picture: at the side on wide screens, in the lower part on tall ones. The sign
-  // stands at the top and as wide as the screen, so the tall picture is as slim as the slimmest phone.
-  open: {
-    at: 0,
-    size: { wide: [2400, 1200], tall: [1440, 2560] },
-    free: { wide: [-1, -1, 1, 0.94], tall: [-1, 0.15, 1, 0.95] },
-  },
-  // The living scene takes this one over, so it is what the scene draws first on a common laptop and a common phone. On
-  // wide screens the scene keeps its size and shows more to the sides: so the picture is as wide as the widest of them.
-  sunset: {
-    at: 0,
-    size: { wide: [2400, 1090], tall: [1440, 2560] },
-    free: { wide: [-1, -1, 1, 1], tall: [-1, 0.2, 1, 1] },
-    window: { wide: 1536, tall: 390 },
-  },
+  open: OPENING,
+  sunset: OPENING,
   solar: { at: 0.5, ...SERVICE },
   electrical: { at: 0.6, ...SERVICE },
   networks: { at: 0.6, ...SERVICE },
