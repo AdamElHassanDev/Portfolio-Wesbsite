@@ -39,11 +39,11 @@ export function sign(model: Model, view: View, matrix: Matrix, language: Languag
     // Behind the letters the posts would only disturb them.
     if (thick === THICK.post) model.line([place(from), place([to[0], plate.low, to[2]])], { rank: 2, set: 'posts' });
   }
-  return [crest(view, (x, z) => place([x, ground(x, z), z]), plate.width)];
+  return crest(view, (x, z) => place([x, ground(x, z), z]), plate.width);
 }
 
 /** The line of the hill against the sky, as a shape on the sheet. */
-function crest(view: View, at: (x: number, z: number) => Vec, width: number): Flat {
+function crest(view: View, at: (x: number, z: number) => Vec, width: number): Flat[] {
   const points: Point[] = [];
   let near = 0;
   for (let x = -60; x <= width + 60; x += 1.5) {
@@ -55,8 +55,9 @@ function crest(view: View, at: (x: number, z: number) => Vec, width: number): Fl
     points.push([top[0], top[1]]);
     near = Math.max(near, top[2]);
   }
+  if (points.length < 2) return [];
   points.sort((a, b) => a[0] - b[0]);
   const bottom = view.sheet.height * 2;
   const shape: Point[] = [...points, [points[points.length - 1][0], bottom], [points[0][0], bottom]];
-  return { shape, near, strokes: [points], round: true, loose: 4, rank: 1 };
+  return [{ shape, near, strokes: [points], round: true, loose: 4, rank: 1 }];
 }

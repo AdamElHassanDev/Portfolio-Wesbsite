@@ -3,9 +3,6 @@ import { SMALL, lengthOf, type Stroke } from './join.ts';
 import type { Picture } from './paper.ts';
 import type { Sheet } from './view.ts';
 
-/** Whether a tree or bush of this size is drawn. */
-const isWorth = (size: number, least: number) => size > least;
-
 /** Long lines say a lot, a short rest of a long line that is hidden elsewhere says nothing. */
 function worth(stroke: Stroke, pixel: number) {
   const long = Math.max(lengthOf(stroke), stroke.whole);
@@ -37,10 +34,10 @@ export function without({ levels, crowns }: Picture, least: number, { pixel }: S
   const trees = new Map(crowns.flatMap(({ set, size }) => (set ? [[set, size] as const] : [])));
   const stays = (s: Stroke) => {
     const tree = trees.get(s.set ?? '');
-    return isWorth(tree ?? says(s), least) && (!tree || lengthOf(s) > STUMP * pixel);
+    return (tree ?? says(s)) > least && (!tree || lengthOf(s) > STUMP * pixel);
   };
   return {
     levels: levels.map((strokes) => strokes.filter(stays)),
-    crowns: crowns.filter((c) => isWorth(c.size, least)),
+    crowns: crowns.filter((c) => c.size > least),
   };
 }
