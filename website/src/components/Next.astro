@@ -74,20 +74,20 @@ const { href, moving } = Astro.props;
 
   @keyframes sink {
     0% {
-      translate: 0 -1.375rem;
+      transform: translateY(-1.375rem);
       opacity: 0;
     }
     15% {
-      translate: 0 -1.375rem;
+      transform: translateY(-1.375rem);
       opacity: 1;
     }
     60%,
     88% {
-      translate: 0 0;
+      transform: none;
       opacity: 1;
     }
     100% {
-      translate: 0 0;
+      transform: none;
       opacity: 0;
     }
   }

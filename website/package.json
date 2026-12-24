@@ -11,7 +11,7 @@
   "packageManager": "pnpm@12.30.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node tools/store.ts && astro build",
     "preview": "node tools/preview.ts",
     "format": "prettier --write .",
     "lint": "prettier --check . && eslint .",
@@ -20,7 +20,7 @@
     "e2e": "playwright test --grep-invert @full",
     "e2e:full": "playwright test",
     "check": "pnpm lint && pnpm types && pnpm test && pnpm build && node tools/budget.ts && node --test \"tests/built/*.test.ts\"",
-    "deploy": "node tools/deploy.ts"
+    "live": "node tools/live.ts"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

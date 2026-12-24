@@ -1,6 +1,8 @@
 // Draws single moments of the story, without the page around it. Driven by tools/look.ts.
 import type { Language } from '../../src/i18n/languages.ts';
 import { CHAPTERS, type Clock, type Place } from '../../src/story/index.ts';
+import { PHONE, levels } from '../../src/scripts/stage/quality.ts';
+import { refine } from '../../src/world/finer.ts';
 import { unfold } from '../../src/world/light.ts';
 import { createParts } from '../../src/world/parts.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
@@ -16,11 +18,16 @@ export interface Shot {
   text?: boolean;
 }
 
-const language = (new URLSearchParams(location.search).get('lang') ?? 'en') as Language;
+const query = new URLSearchParams(location.search);
+const language = (query.get('lang') ?? 'en') as Language;
+/** Only what the page shows first, without what it loads afterwards. */
+const isFirst = query.has('first');
 const canvas = document.querySelector('canvas')!;
 const text = document.querySelector<HTMLElement>('#text')!;
-canvas.width = innerWidth * devicePixelRatio;
-canvas.height = innerHeight * devicePixelRatio;
+// As finely as a strong graphics card draws the page.
+const [{ ratio, shadow }] = levels(innerWidth, innerHeight, devicePixelRatio, isFirst ? 0 : Infinity);
+canvas.width = Math.round(innerWidth * ratio);
+canvas.height = Math.round(innerHeight * ratio);
 
 /** About where the page puts its text: beside the picture on wide screens, below it on tall ones. */
 function textBox() {
@@ -46,12 +53,21 @@ function place(): Place {
 const start = performance.now();
 const parts = createParts(language);
 const made = performance.now();
-const renderer = await Renderer.create(canvas, parts, { keep: true, shadowSize: 4096 });
+const shadowSize = Number(query.get('shadow') ?? shadow);
+const renderer = await Renderer.create(canvas, parts, { keep: true, shadowSize });
 if (!renderer) throw new Error('WebGL2 is missing');
+renderer.samples = Math.max(1, ratio / devicePixelRatio);
 const pictures = await Promise.all(
   ['light', 'light-exact'].map((name) => fetch(`/src/assets/world/${name}.webp`).then((r) => (r.ok ? r.blob() : null))),
 );
 if (pictures[0] && pictures[1]) renderer.setLight(await unfold(pictures[0], pictures[1], parts));
+if (!isFirst)
+  await refine(renderer, {
+    size: innerWidth * innerHeight < PHONE ? 'small' : 'large',
+    signal: new AbortController().signal,
+    rest: () => Promise.resolve(),
+    arrived: (show) => show(1),
+  });
 console.log(`parts ${Math.round(made - start)} ms, graphics ${Math.round(performance.now() - made)} ms`);
 
 function draw({ chapter, t, clock, frame, text: shown }: Shot) {

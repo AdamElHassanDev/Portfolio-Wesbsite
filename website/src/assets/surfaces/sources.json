@@ -1,0 +1,14 @@
+{
+  "licence": "CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/",
+  "scans": {
+    "leafy_grass": { "author": "Charlotte Baglioni", "page": "https://polyhaven.com/a/leafy_grass" },
+    "white_stucco": { "author": "Amal Kumar", "page": "https://polyhaven.com/a/white_stucco" },
+    "plaster_grey_04": { "author": "Rob Tuytel", "page": "https://polyhaven.com/a/plaster_grey_04" },
+    "worn_rock_natural_01": {
+      "author": "Rob Tuytel, Dimitrios Savva",
+      "page": "https://polyhaven.com/a/worn_rock_natural_01"
+    },
+    "farm_soil": { "author": "Amal Kumar", "page": "https://polyhaven.com/a/farm_soil" },
+    "rough_wood": { "author": "Rob Tuytel", "page": "https://polyhaven.com/a/rough_wood" }
+  }
+}

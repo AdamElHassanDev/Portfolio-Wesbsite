@@ -8,6 +8,9 @@ const WORKER = /\bURL\(\s*["'`]([^"'`]+\.js)["'`]/g;
 const LATER = /\bimport\(\s*["'`]([^"'`]+\.js)["'`]/g;
 const ALL = [NEEDED, WORKER, LATER];
 
+/** The pictures of src/assets/surfaces, for large screens and for phones. */
+const SURFACE = /\/surface-[a-z]+(-small)?[.-][\w-]+\.webp/;
+
 const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
 
 export function openWeights(site: Site) {
@@ -64,17 +67,31 @@ export function openWeights(site: Site) {
     };
   }
 
+  const isSecond = (script: string) => SURFACE.test(site.get(script).text);
+
   /** The scripts with the shaders, the ones that lead to them, their workers, and the pictures with the light. */
   function scene(page: Page) {
     const first = firstScripts(page);
     const every = [...follow([...first], ALL)];
     const drawing = every.filter((script) => site.get(script).text.includes('#version 300 es'));
-    const leading = every.filter((script) => drawing.some((goal) => follow([script], ALL).has(goal)));
+    const leading = every.filter(
+      (script) => !isSecond(script) && drawing.some((goal) => follow([script], ALL).has(goal)),
+    );
     const light = [...site.files.keys()].filter((name) => /\/light(-exact)?[.-][\w-]+\.webp$/.test(name));
     // What it may load later, such as the player of the films, is not needed for the drawing.
     const scripts = [...leading, ...follow(drawing, [NEEDED, WORKER])].filter((script) => !first.has(script));
     return [...scripts, ...(drawing.length ? light : [])];
   }
 
-  return { weigh, firstView, scene };
+  /** What makes the scene clearer after it has appeared: a script, and the pictures it names for this size of screen. */
+  function second(page: Page, size: 'large' | 'small') {
+    const scripts = [...follow([...firstScripts(page)], ALL)].filter(isSecond);
+    const pictures = [...site.files.keys()].filter((name) => {
+      const found = SURFACE.exec(name);
+      return found && !!found[1] === (size === 'small');
+    });
+    return [...scripts, ...(scripts.length ? pictures : [])];
+  }
+
+  return { weigh, firstView, scene, second };
 }

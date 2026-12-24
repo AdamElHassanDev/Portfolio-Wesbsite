@@ -41,7 +41,7 @@ A film stands in the same list, with `film` instead of `photo`, and needs the sa
 
 ```
 public/           files that are copied as they are: headers, icons and robots.txt
-media/            films as HLS and DASH, made by tools/films.ts, not in git
+media/            films as HLS and DASH, made by tools/films.ts, kept outside of git by tools/store.ts
 src/
   content/        facts about the business and the longer pages
   i18n/           every short text, one file per language, all of the same type
@@ -52,7 +52,7 @@ src/
   scripts/        what runs in the browser, except the 3D scene; boot.js runs first
   story/          which picture belongs to which scroll position; pure functions, no page
   world/          the 3D scene: shapes, letters, light and shaders; no page, no text
-  assets/         fonts, photos, drawings, stills, baked light
+  assets/         fonts, photos, drawings, stills, baked light, surfaces
 tools/            programs run by hand: light, stills, drawings, photos, films, preview, size limits
 tests/            unit/ for functions, built/ for the files of a build, e2e/ for the site in a browser
 ```
@@ -64,12 +64,14 @@ tests/            unit/ for functions, built/ for the files of a build, e2e/ for
 The page is ordinary HTML: a header, one `<section data-chapter>` for the opening and for each service, then contact and photos. It is complete without scripts and without 3D.
 
 - **Layers.** Each chapter holds a still picture and a text panel, both `position: sticky` in the same grid cell. The canvas lies fixed between them: above the stills, below the text. It fades in when the first 3D picture is ready, so nothing jumps.
-- **Two modes.** `<html data-mode="live">` has tall chapters that move the story. `data-mode="still"` has short chapters with one still each. `scripts/boot.js` chooses before the first paint: still for reduced motion, data saver, very slow lines, old graphics, and whenever anything fails.
+- **Two modes.** `<html data-mode="live">` has tall chapters that move the story. `data-mode="still"` has short chapters with one still each. `scripts/boot.js` chooses before the first paint: still for reduced motion, data saver, very slow lines, old graphics, much enlarged letters, and whenever anything fails.
 - **Two pictures of the opening.** At sunset its film begins, so that picture stands there until the scene goes on from it. Without the scene there is the night, when the sign shines. Only the one that is seen is loaded.
 - **The day.** `scripts/stage.ts` turns the scroll position into a chapter and its progress from 0 to 1. `story/` turns that into a `Frame`, and `world/` draws it.
 - **Playing.** The day plays by itself, because the script moves the page: `story/pace.ts` says at which second it reaches which picture. Links, the address and a reload work as on every page. Scrolling is a jog dial: down is quicker, up goes back, and then the day plays on. It waits while somebody aims at a link, writes, or reads with the keyboard. `components/Player.astro` has Back, Pause or Play, and Next.
 - **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen.
 - **Loading.** Text first, then a tiny picture out of focus, then the still, then the 3D scene. Each step is optional.
+
+Once the scene stands and the browser has time, photo scans of grass, plaster, stone, earth and wood make its surfaces clearer, and a strong graphics card draws finer shadows and edges (`scripts/stage/sharpen.ts`). Slow lines, data savers and busy graphics cards go without. `assets/surfaces/sources.json` names the scans, and `tools/surfaces.ts` makes the pictures from them.
 
 ## Rules of the code
 
@@ -80,12 +82,26 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 
 ## Put it online
 
-The site is a free project of Cloudflare Pages. It is uploaded from this computer, because the films are not in git.
+The site is a free project of Cloudflare Pages, linked to this repository on GitHub: **every push to `main` is built there and goes online by itself.** The free plan has 500 builds a month, so collect small changes and push them together.
 
-### The first time
+### After every change
 
-1. **Upload.** Run `pnpm deploy`. It fetches the upload tool of Cloudflare, which takes some minutes on a slow line. Then Cloudflare opens in the browser: log in and allow the access. The command checks and builds the site, makes the project `elhassanservices`, uploads everything and compares every address with this computer. At the end it prints an address that ends with `.pages.dev`. Open it on a phone and look around. Search engines are told to ignore this address.
-2. **Connect the domain.** Open [dash.cloudflare.com](https://dash.cloudflare.com), then Workers & Pages > elhassanservices > Custom domains > Set up a custom domain. Type `elhassanservices.com`, select Continue and confirm the new DNS record. Do the same with `www.elhassanservices.com`. Do not change anything else under DNS: the MX and TXT records there bring the email.
+1. Run `pnpm check` and `pnpm e2e`, then commit. The date of a page in the sitemap is the date of its last commit.
+2. If there is a new film, run `node tools/store.ts --send`. Films are too large for git, so they are kept beside it, in the release `films` on GitHub. Every build fetches them from there, and stops when one is missing.
+3. Push, then run `pnpm live --wait`. It waits until Cloudflare has finished and compares every address on the internet with this computer.
+4. If a text has changed, run `node tools/announce.ts --send`, so search engines hear of it at once.
+
+### When something is wrong
+
+- **The build failed:** the version before stays online. The reason stands in Workers & Pages > elhassanservices > Deployments > View details.
+- **Back to the version before:** the same list, three dots beside an older version, Rollback to this deployment.
+
+### How it was set up
+
+Only needed again for a new account or another domain.
+
+1. **Link the project.** Open [dash.cloudflare.com](https://dash.cloudflare.com), then Workers & Pages > Create application > Pages > Connect to Git, and choose the repository. Project name `elhassanservices`, production branch `main`, framework preset Astro, build command `pnpm build`, build output directory `dist`, root directory `website`. Under Environment variables add `PNPM_VERSION` with the number from `packageManager` in `package.json`. At the end there is an address that ends with `.pages.dev`; search engines are told to ignore it.
+2. **Connect the domain.** In the project open Custom domains > Set up a custom domain. Type `elhassanservices.com`, select Continue and confirm the new DNS record. Do the same with `www.elhassanservices.com`. Do not change anything else under DNS: the MX and TXT records there bring the email.
 3. **Set the switches.** Open the domain `elhassanservices.com` in the dashboard and go through this list:
 
    | Where                       | What                                                                           |
@@ -98,16 +114,5 @@ The site is a free project of Cloudflare Pages. It is uploaded from this compute
 
    What is off here would put code of Cloudflare into our pages, set a cookie although the privacy page promises none, or make pages slower. For the same reason leave Web Analytics off.
 
-4. **Check.** Run `pnpm deploy --check`. It compares the site on the internet with this computer and says which switch is still wrong. A new domain may need some minutes before it answers.
+4. **Check.** Run `pnpm live`. It says which switch is still wrong. A new domain may need some minutes before it answers.
 5. **Be found.** Go on with [LAUNCH.md](LAUNCH.md). It says how search engines and the map get to know the site.
-
-### After every change
-
-Run `pnpm check` and `pnpm e2e`, commit, then run `pnpm deploy`. Visitors get the new version within a minute.
-
-If a text has changed, run `node tools/announce.ts --send` after that, so search engines hear of it at once.
-
-### When something is wrong
-
-- **Back to the version before:** Workers & Pages > elhassanservices > Deployments, three dots beside an older version, Rollback to this deployment.
-- **The command does not work:** run `pnpm build`, open the project in the dashboard, select Create a new deployment and drag the folder `dist` into it. This works for up to 1,000 files, and `pnpm check` counts them.

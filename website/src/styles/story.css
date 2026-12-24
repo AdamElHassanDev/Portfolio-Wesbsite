@@ -51,6 +51,8 @@
 
 :where([data-chapter]:not([data-chapter='open']) > [data-still]) {
   inline-size: 100%;
+  /* Older browsers would make it narrower wherever its height ends. */
+  min-inline-size: 100%;
   max-block-size: 56vh;
   aspect-ratio: 1;
 }
@@ -129,6 +131,7 @@
     display: block;
     inset-block-start: var(--header);
     inline-size: auto;
+    min-inline-size: 0;
     block-size: var(--room);
     max-block-size: none;
     aspect-ratio: auto;
@@ -268,6 +271,23 @@
       animation-fill-mode: both;
       animation-timeline: --chapter;
       animation-range: contain calc(100% - 36svh) contain 100%;
+    }
+  }
+}
+
+/* The same for browsers that cannot do this alone. scripts/sheets.ts shows them the right moment of the animation. */
+@supports not (animation-timeline: view()) {
+  @media (min-height: 32rem) and (min-width: 20rem) {
+    [data-mode='live'] [data-chapter='open'] > [data-panel]:not(:focus-within) {
+      animation: words-away 1s linear both paused;
+    }
+  }
+
+  @media (min-height: 32rem) and (min-width: 20rem) and (orientation: portrait) {
+    [data-mode='live']
+      [data-chapter]:not([data-chapter='open'], [data-chapter='contact'])
+      > [data-panel]:not(:focus-within) {
+      animation: sheet-down 1s linear both paused;
     }
   }
 }
