@@ -1,6 +1,6 @@
-import { LIGHT } from '../../builder.ts';
-import { TAU, add, mix, norm, random, type Random, type Vec } from '../../math.ts';
-import { ground } from '../land.ts';
+import { LIGHT, type Style } from '../../builder.ts';
+import { TAU, add, noise2, norm, random, type Random, type Vec } from '../../math.ts';
+import { ground } from '../terrain.ts';
 import { BARK, MATERIAL } from '../materials.ts';
 import { SPRITE, type Scene } from '../scene.ts';
 import { across, between, clump, leaf, tint, tones, type Tones } from './foliage.ts';
@@ -24,7 +24,7 @@ interface Shrub {
 
 /** A low round shrub that stands on the ground, or the plant in a pot. */
 export function shrub(scene: Scene, r: Random, s: Shrub) {
-  const { at, radius, high, count, sprite = SPRITE.broad, size = 0.12 } = s;
+  const { at, radius, high, count, sprite = SPRITE.broad, size = 0.1 } = s;
   clump(scene, r, {
     centre: add(at, [0, high * 0.42, 0]),
     radius: radius * 0.82,
@@ -33,8 +33,9 @@ export function shrub(scene: Scene, r: Random, s: Shrub) {
     twig: { sprite, wide: size * 0.92, tall: size, sway: 0.25 },
     tones: tint(s.tones, r.between(-0.05, 0.05), r.between(0.92, 1.08)),
     crown: add(at, [0, -radius * 0.4, 0]),
-    rise: 0.5,
+    rise: 0.3,
     from: -0.55,
+    wild: 2.4,
   });
 }
 
@@ -93,42 +94,61 @@ export function citrus(scene: Scene, [x, z, tall]: number[], fruit: string, seed
   }
 }
 
-/** A bougainvillea that climbs a wall facing south and hangs over the top of it. */
-export function bougainvillea(scene: Scene, foot: Vec, tall: number, wide: number, seed: number) {
+/**
+ * A bougainvillea on a wall that faces south. It climbs at one end, then runs along the parapet to the right,
+ * thinner and thinner, and hangs over its edge. `reach` is how far it goes to the right.
+ */
+export function bougainvillea(scene: Scene, foot: Vec, tall: number, reach: number, seed: number) {
   const b = scene.solid;
   const r = random(seed);
-  const chart = b.single(add(foot, [0, tall * 0.4, 0.5]));
-  const stems = [-0.35, 0.05, 0.4].map((k) => [
+  const bark: Style = { ...BARK, probe: [0, 0, 0.3] };
+  const trunk = [
     foot,
-    add(foot, [k * wide * 0.3, tall * 0.3, -0.03]),
-    add(foot, [k * wide * 0.8, tall * 0.62, 0]),
-    add(foot, [k * wide, tall * 0.93, -0.02]),
-  ]);
-  for (const points of stems) b.limb(points, [0.035, 0.028, 0.02, 0.01], { ...BARK, chart }, 5);
+    add(foot, [0.12, tall * 0.35, 0.02]),
+    add(foot, [-0.05, tall * 0.7, 0]),
+    add(foot, [0.2, tall * 0.9, 0.05]),
+  ];
+  b.limb(trunk, [0.05, 0.04, 0.032, 0.022], bark, 6);
+  for (const [up, along] of [
+    [0.96, 0.8],
+    [0.86, 0.55],
+  ])
+    b.limb(
+      [trunk[2], add(foot, [0.5, tall * up, 0.06]), add(foot, [reach * along, tall * (up + 0.02), 0.06])],
+      [0.026, 0.018, 0.008],
+      bark,
+      5,
+    );
 
-  const green = tones('#37442a', '#7d8a55');
-  const petals = tones('#733c48', '#b3727c');
-  const charts = Array.from({ length: 5 }, (_, i) => b.single(add(foot, [0, tall * (0.2 + i * 0.2), 0.45])));
-  for (let i = 0; i < 420; i++) {
-    const t = Math.min(1, r() ** 0.62);
-    // Narrow at the foot, spread out below the edge of the terrace.
-    const half = wide * mix(0.12, 0.62, t ** 1.4);
-    const x = (r() + r() - 1) * half;
-    const thick = mix(0.1, 0.3, t) * r();
-    const at = add(foot, [x, t * tall + r.between(-0.1, 0.14), thick + (t > 0.94 ? -r() * 0.24 : 0)]);
-    const flower = r() < mix(0.25, 0.8, t);
-    const grow = norm([x * 0.4 + r() - 0.5, r.between(-0.5, 0.6), 0.55 + r() * 0.5]);
-    const size = flower ? 0.13 : 0.12;
+  const green = tones('#3a4630', '#7f8b5a');
+  const petals = tones('#5c3c46', '#a0737c');
+  const cells = 6;
+  const charts = Array.from({ length: cells }, (_, i) =>
+    b.single(add(foot, [(i / (cells - 1)) * reach, tall * 0.88, 0.5])),
+  );
+  for (let i = 0; i < 800; i++) {
+    // Few leaves on the stem, most of them in the long cushion above.
+    const climbs = i < 160;
+    const s = climbs ? 0 : r() ** 1.5;
+    const swell = 1 - 0.75 * s;
+    const falls = r() ** 2.4 * (0.5 + 0.7 * noise2(s * 9 + seed, 3)) * swell;
+    const up = climbs ? r.between(0.12, 0.9) : 0.99 + r.between(-0.05, 0.05) * swell - falls * 0.34;
+    const thick = climbs ? r() * 0.14 : r() * 0.3 * swell;
+    const over = !climbs && up > 0.97 ? -r() * 0.3 : 0;
+    const wide = climbs ? r.between(-0.2, 0.3) * (0.6 + up) : s * reach + r.between(-0.35, 0.12);
+    const flower = r() < (climbs ? 0.2 : 0.72);
+    const grow = norm([r.between(-0.5, 0.5), r.between(-0.7, 0.45), 0.5 + r() * 0.5]);
+    const size = flower ? 0.092 : 0.1;
     leaf(
       scene,
       { sprite: flower ? SPRITE.blossom : SPRITE.broad, wide: size, tall: size, sway: 0.3 },
       {
-        at,
+        at: add(foot, [wide, up * tall, thick + over]),
         grow: flower ? across(grow, r() * TAU) : grow,
         side: across(grow, r() * TAU),
-        normal: norm([x * 0.5, 0.35, 1]),
-        colour: between(flower ? petals : green, 0.2 + thick * 2 + r() * 0.35, r.between(0.92, 1.08)),
-        chart: charts[Math.min(4, Math.floor(t * 5))],
+        normal: norm([r.between(-0.3, 0.3), 0.35 + (over ? 0.6 : 0), 1]),
+        colour: between(flower ? petals : green, 0.15 + thick * 2 + r() * 0.4, r.between(0.92, 1.08)),
+        chart: charts[Math.round(s * (cells - 1))],
         size: r.between(0.8, 1.2),
       },
     );

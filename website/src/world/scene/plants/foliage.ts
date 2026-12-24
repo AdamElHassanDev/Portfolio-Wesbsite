@@ -78,11 +78,13 @@ export interface Clump {
   lid?: { twig: Twig; share: number };
   /** Lighter or darker than its neighbours. */
   shade?: number;
+  /** 1 grows straight, like a tree; more grows every which way, like a shrub. */
+  wild?: number;
 }
 
 /** A clump of twigs, dark inside and below, light on top. */
 export function clump(scene: Scene, r: Random, c: Clump) {
-  const { centre, radius, high, count, twig, crown, rise, from = -1, lid, shade = 0 } = c;
+  const { centre, radius, high, count, twig, crown, rise, from = -1, lid, shade = 0, wild = 1 } = c;
   const measure = (k: number) => scene.solid.single(add(centre, [0, high * k, 0]));
   const [above, below] = [measure(1), measure(-0.7)];
   const flat = lid ? Math.round(count * lid.share) : 0;
@@ -98,7 +100,7 @@ export function clump(scene: Scene, r: Random, c: Clump) {
       centre[1] + sine * high * deep,
       centre[2] + out[2] * radius * deep,
     ];
-    const loose: Vec = [r() - 0.5, r() - 0.5, r() - 0.5];
+    const loose = mul([r() - 0.5, r() - 0.5, r() - 0.5], wild);
     const wrap = norm(sub(at, crown));
     const lit = 0.5 + 0.42 * sine - (1 - deep) * 0.9 + shade;
     const normal = norm([out[0] + wrap[0] * 0.8, out[1] * 0.8 + wrap[1] * 0.5 + 0.35, out[2] + wrap[2] * 0.8]);

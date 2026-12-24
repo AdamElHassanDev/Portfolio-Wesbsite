@@ -1,6 +1,6 @@
 import type { Style, Surface } from '../../builder.ts';
 import { TAU, add, mix, norm, random, smooth, type Vec } from '../../math.ts';
-import { ground } from '../land.ts';
+import { ground } from '../terrain.ts';
 import { BARK } from '../materials.ts';
 import { SPRITE, type Scene } from '../scene.ts';
 import { clump, tint, tones } from './foliage.ts';
@@ -65,8 +65,9 @@ export function olive(scene: Scene, { x, z, tall: size, seed, fine = false }: Tr
 
   const colours = tint(LEAVES, r.between(-0.03, 0.06), r.between(0.92, 1.08));
   const crown = add(fork, [0, size * 0.2, 0]);
-  const lobes = fine ? 12 : 7;
-  const wide = fine ? 0.17 : size * 0.1;
+  const lobes = fine ? 12 : 9;
+  // Nobody comes close to the trees further down: they have fewer and larger twigs.
+  const [count, wide] = fine ? [52, 0.17] : Math.hypot(x, z) < 58 ? [30, size * 0.058] : [14, size * 0.078];
   for (let i = 0; i < lobes; i++) {
     const a = i * 2.39996 + phase;
     const sine = mix(-0.25, 1, ((i * 5) % lobes) / (lobes - 1)) + r.between(-0.08, 0.08);
@@ -75,7 +76,7 @@ export function olive(scene: Scene, { x, z, tall: size, seed, fine = false }: Tr
       centre: add(fork, [Math.cos(a) * level * reach, (0.3 + 0.36 * sine) * size, Math.sin(a) * level * reach]),
       radius: size * r.between(0.2, 0.29),
       high: size * r.between(0.17, 0.22),
-      count: fine ? 52 : 14,
+      count,
       twig: { sprite: SPRITE.olive, wide, tall: wide * 1.25, sway: 0.7 },
       tones: colours,
       crown,

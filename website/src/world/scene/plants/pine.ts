@@ -1,5 +1,5 @@
 import { TAU, add, lerp, mix, random, sub, len, type Vec } from '../../math.ts';
-import { ground } from '../land.ts';
+import { ground } from '../terrain.ts';
 import { BARK } from '../materials.ts';
 import { SPRITE, type Scene } from '../scene.ts';
 import { clump, tint, tones, type Twig } from './foliage.ts';

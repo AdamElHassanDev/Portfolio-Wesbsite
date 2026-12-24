@@ -1,13 +1,13 @@
 import { random } from '../../math.ts';
-import { isRoad } from '../land.ts';
-import { HOMES } from '../neighbours.ts';
+import { isRoad } from '../terrain.ts';
+import { HOMES } from '../homes.ts';
 import { PLOT, SOUTH, WEST } from '../plan.ts';
 import type { Scene } from '../scene.ts';
 import { cypress } from './cypress.ts';
 import { grass } from './grass.ts';
 import { olive } from './olive.ts';
 import { pine } from './pine.ts';
-import { GREENS, bougainvillea, citrus, shrub } from './shrubs.ts';
+import { bougainvillea, citrus } from './shrubs.ts';
 
 /** Trees stand where they frame the house: never in front of the west wall, and never where a word is written. */
 export function plants(scene: Scene) {
@@ -18,9 +18,9 @@ export function plants(scene: Scene) {
   pine(scene, { x: 23, z: -29, tall: 12, spread: 5, seed: 4, fine });
 
   for (const [x, z, tall, seed] of [
-    [9.8, -11.2, 6.2, 1],
-    [11.2, -10.4, 7.4, 2],
-    [12.4, -9.4, 5.6, 3],
+    [9.9, -7.6, 6.2, 1],
+    [11.2, -6.9, 7.4, 2],
+    [12.4, -6.1, 5.6, 3],
   ])
     cypress(scene, { x, z, tall, seed, fine });
   for (const [x, z, tall, seed] of [
@@ -32,7 +32,7 @@ export function plants(scene: Scene) {
 
   for (const [x, z, tall] of [
     [-16.6, 10.6, 3.1],
-    [-13.2, -10.6, 2.8],
+    [-19, 15.2, 3.3],
     [9.4, -21, 3],
     [4.2, -27, 3.4],
     [-6.5, -23, 3.2],
@@ -50,10 +50,9 @@ export function plants(scene: Scene) {
   citrus(scene, [11.3, 8, 2.7], '#c7772c', 1);
   citrus(scene, [11.4, 2.6, 2.4], '#c9a03a', 2);
   citrus(scene, [11.2, -3.5, 2.6], '#c7772c', 3);
-  bougainvillea(scene, [WEST + 0.75, 0, SOUTH + 0.08], 4.2, 1.1, 5);
+  bougainvillea(scene, [WEST + 0.5, 0, SOUTH + 0.08], 4.25, 4.4, 5);
 
   slopes(scene);
-  shrubs(scene);
   grass(scene);
 }
 
@@ -72,17 +71,4 @@ function slopes(scene: Scene) {
     else if (kind > 0.73) pine(scene, { x, z, tall: r.between(8, 12), spread: r.between(3, 4.4), seed: i });
     else olive(scene, { x, z, tall: r.between(2.6, 4), seed: i });
   }
-}
-
-function shrubs(scene: Scene) {
-  const r = random(14);
-  const kinds = [GREENS.laurel, GREENS.rosemary, GREENS.geranium];
-  for (let i = 0; i < 12; i++)
-    shrub(scene, r, {
-      at: [r.between(-14.4, -10.4), 0, r.between(-11, 17)],
-      radius: r.between(0.3, 0.6),
-      high: r.between(0.4, 0.8),
-      count: 40,
-      tones: r.pick(kinds),
-    });
 }

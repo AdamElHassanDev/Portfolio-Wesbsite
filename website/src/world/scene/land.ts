@@ -1,85 +1,281 @@
-import { LIGHT, type Surface } from '../builder.ts';
-import { add, mix, noise2, norm, smooth } from '../math.ts';
-import { MATERIAL } from './materials.ts';
+import type { Style } from '../builder.ts';
+import { add, clamp, mix, noise2, norm, random, type Vec } from '../math.ts';
+import { ASPHALT, MATERIAL } from './materials.ts';
 import { PLOT } from './plan.ts';
 import type { Scene } from './scene.ts';
+import { field } from './soil.ts';
+import { capStones, stoneWall } from './stones.ts';
+import { STEP, eastBend, ground, inPlot, isRoad, slope, southBend, terrace } from './terrain.ts';
 
-const inPlot = (x: number, z: number, margin = 0) =>
-  x > PLOT.x0 + margin && x < PLOT.x1 - margin && z > PLOT.z0 + margin && z < PLOT.z1 - margin;
-
-/** Height of the land. It falls to the west and north, towards the sea, in the steps of old farming terraces. */
-export function ground(x: number, z: number) {
-  if (inPlot(x, z)) return 0;
-  const away = Math.hypot(Math.max(PLOT.x0 - x, x - PLOT.x1, 0), Math.max(PLOT.z0 - z, z - PLOT.z1, 0));
-  const roadside = x > PLOT.x1 || z > PLOT.z1;
-  const fall = -0.2 * Math.max(0, -(x * 0.86 + z * 0.12) - 13) - 0.055 * Math.max(0, -z - 30);
-  const rise = 0.12 * Math.max(0, x - 22) * smooth(20, -30, z);
-  const roll =
-    (noise2(x * 0.021 + 5, z * 0.021) - 0.5) * 9 * smooth(12, 60, away) +
-    (noise2(x * 0.07, z * 0.07 + 9) - 0.5) * 2 * smooth(6, 30, away);
-  const h = fall + rise + roll - (roadside ? 2.35 * smooth(0, 0.6, away) : 0.2 * smooth(0, 3, away));
-  const step = 1.7;
-  const k = h / step;
-  const terraced = (Math.floor(k) + smooth(0.8, 1, k - Math.floor(k))) * step;
-  return mix(h, terraced, smooth(9, 20, away) * 0.85 * (x > PLOT.x1 ? 0.2 : 1));
+/** One corner of the net that lies over the land. */
+interface Corner {
+  x: number;
+  z: number;
+  /** Height without terraces, and how strongly it is terraced. */
+  y: number;
+  strength: number;
+  /** How the height changes to the east and to the south. */
+  east: number;
+  south: number;
+  /** Place in the light texture. */
+  u: number;
+  v: number;
 }
 
-export function isRoad(x: number, z: number) {
-  const eastSide = x > PLOT.x1 + 1.4 && x < PLOT.x1 + 7.2 && z > -70 && z < PLOT.z1 + 8;
-  const southSide = z > PLOT.z1 + 1.4 && z < PLOT.z1 + 7.2 && x < PLOT.x1 + 7.2 && x > -60;
-  return eastSide || southSide;
+function cornerAt(x: number, z: number, below: boolean, u: number, v: number): Corner {
+  const [y, strength] = slope(x, z, below);
+  const e = 0.4 + Math.hypot(x, z) * 0.006;
+  const change = (dx: number, dz: number) => clamp((slope(x + dx, z + dz, below)[0] - y) / e, -1, 1);
+  return { x, z, y, strength, east: change(e, 0), south: change(0, e), u, v };
 }
 
-const COLUMNS = 210;
-const ROWS = 190;
-
-/** Cells are small near the house and grow with distance. */
-function spot(u: number, v: number): [number, number] {
-  const bend = (t: number, centre: number, low: number, high: number) => {
-    const s = (t - centre) / (t < centre ? centre : 1 - centre);
-    return (s < 0 ? low : high) * Math.abs(s) ** 1.9;
+/** Lines of the net between two ends: a metre apart beside the garden, wider with distance, and exactly on every `fixed` line. */
+function lines(from: number, to: number, near: [number, number], fixed: number[]) {
+  const [cell, growth] = [1.15, 0.062];
+  const [low, high] = near;
+  const far = (d: number) => Math.log(1 + (growth * d) / cell) / growth;
+  const count = (x: number) =>
+    x < low ? -far(low - x) : x > high ? (high - low) / cell + far(x - high) : (x - low) / cell;
+  const place = (n: number) => {
+    const away = (k: number) => ((Math.exp(k * growth) - 1) * cell) / growth;
+    if (n < 0) return low - away(-n);
+    const inside = (high - low) / cell;
+    return n > inside ? high + away(n - inside) : low + n * cell;
   };
-  return [-1 + bend(u, 0.6, -230, 120), 3 + bend(v, 0.68, -250, 62)];
+  const stops = [from, ...fixed, to];
+  const out = [from];
+  for (let i = 1; i < stops.length; i++) {
+    const [a, b] = [count(stops[i - 1]), count(stops[i])];
+    const cells = Math.max(1, Math.round(b - a));
+    for (let k = 1; k < cells; k++) out.push(place(mix(a, b, k / cells)));
+    out.push(stops[i]);
+  }
+  return out;
 }
 
-const surface: Surface = (u, v) => {
-  const [x, z] = spot(u, v);
-  const e = 0.35 + Math.hypot(x, z) * 0.006;
-  return [
-    [x, ground(x, z) - 0.01, z],
-    norm([ground(x - e, z) - ground(x + e, z), 2 * e, ground(x, z - e) - ground(x, z + e)]),
-  ];
-};
+const ACROSS = lines(-231, 119, [PLOT.x0 - 6, 21], [PLOT.x0, PLOT.x1, 14.8, 20.6]);
+const DOWN = lines(-247, 65, [PLOT.z0 - 3, 26], [PLOT.z0, PLOT.z1, 19.4, 25.2]);
 
+/** The net follows the bends of the roads, so their edges are always clean lines. */
+function bent(x: number, z: number): [number, number] {
+  const down = z + southBend(x);
+  return [x + eastBend(down), down];
+}
+
+/** Fields, terraces and roads around the garden, down to the neighbours and up to the next hill. */
 export function land(scene: Scene) {
   const b = scene.solid;
-  b.face([PLOT.x0, 0, PLOT.z1], [PLOT.x1 - PLOT.x0, 0, 0], [0, 0, PLOT.z0 - PLOT.z1], {
-    colour: '#7b7a5e',
-    material: MATERIAL.ground,
-    light: LIGHT.map,
-    density: 0.55,
+  const [columns, rows] = [ACROSS.length - 1, DOWN.length - 1];
+  const chart = b.addChart(200, 180, (u, v) => {
+    const on = (list: number[], t: number) => {
+      const i = Math.min(list.length - 2, Math.floor(t * (list.length - 1)));
+      return mix(list[i], list[i + 1], t * (list.length - 1) - i);
+    };
+    const [x, z] = bent(on(ACROSS, u), on(DOWN, v));
+    return [
+      [x, ground(x, z) + 0.12, z],
+      [0, 1, 0],
+    ];
   });
 
-  const chart = b.addChart(200, 180, (u, v) => [add(surface(u, v)[0], [0, 0.12, 0]), [0, 1, 0]]);
-  const at: number[][] = [];
-  for (let j = 0; j <= ROWS; j++) {
-    at.push([]);
-    for (let i = 0; i <= COLUMNS; i++) {
-      const [u, v] = [i / COLUMNS, j / ROWS];
-      const [p, n] = surface(u, v);
-      const steep = 1 - n[1] > 0.28;
-      const dry = noise2(p[0] * 0.05, p[2] * 0.05);
-      const fade = mix(1, 0.86, smooth(40, 160, Math.hypot(p[0], p[2])));
-      const grass = [mix(112, 146, dry) * fade, mix(113, 138, dry) * fade, mix(82, 104, dry) * fade];
-      const road = isRoad(p[0], p[2]);
-      const colour = road ? [104, 103, 100] : steep ? [168, 156, 132] : grass;
-      const material = road ? MATERIAL.road : steep ? MATERIAL.stone : MATERIAL.ground;
-      at[j].push(b.vertex(p, n, { colour, material }, chart, u, v));
+  const draw = (c: Corner, level: number, road = false) => {
+    const flat = 1 - 0.8 * c.strength;
+    const n = norm([-c.east * flat, 1, -c.south * flat]);
+    const style: Style = road ? ASPHALT : { colour: field(c.x, c.z, level, c.strength), material: MATERIAL.ground };
+    return b.vertex([c.x, terrace(c.y, c.strength, level), c.z], n, style, chart, c.u, c.v);
+  };
+
+  const corners = new Map<number, { corner: Corner; at: Map<string, number> }>();
+  const cuts: [Corner, Corner][] = [];
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < columns; i++) {
+      const [mx, mz] = [(ACROSS[i] + ACROSS[i + 1]) / 2, (DOWN[j] + DOWN[j + 1]) / 2];
+      if (inPlot(mx, mz)) continue;
+      const below = (mx > PLOT.x1 && mz > PLOT.z0) || mz > PLOT.z1;
+      const road = isRoad(...bent(mx, mz));
+      const corner = (ci: number, cj: number) => {
+        const key = (cj * (columns + 1) + ci) * 2 + (below ? 1 : 0);
+        let found = corners.get(key);
+        if (!found) {
+          const place = bent(ACROSS[ci], DOWN[cj]);
+          found = { corner: cornerAt(...place, below, ci / columns, cj / rows), at: new Map() };
+          corners.set(key, found);
+        }
+        return found;
+      };
+      const four = [corner(i, j), corner(i, j + 1), corner(i + 1, j + 1), corner(i + 1, j)];
+      const shared = ({ corner: c, at }: (typeof four)[number]) => {
+        const key = road ? 'road' : 'field';
+        const made = at.get(key) ?? draw(c, Math.floor(c.y / STEP), road);
+        at.set(key, made);
+        return made;
+      };
+      for (const [p, q, r] of [
+        [0, 1, 2],
+        [0, 2, 3],
+      ]) {
+        const three = [four[p], four[q], four[r]];
+        const levels = three.map((t) => Math.floor(t.corner.y / STEP));
+        const [low, high] = [Math.min(...levels), Math.max(...levels)];
+        if (low === high || road || three.every((t) => t.corner.strength < 0.02)) {
+          b.triangle(shared(three[0]), shared(three[1]), shared(three[2]));
+          continue;
+        }
+        let rest = three.map((t) => t.corner);
+        for (let level = low; level <= high; level++) {
+          const [piece, above, cut] = divide(rest, (level + 1) * STEP);
+          if (piece.length > 2) {
+            const at = piece.map((c) => draw(c, level));
+            for (let k = 1; k < at.length - 1; k++) b.triangle(at[0], at[k], at[k + 1]);
+          }
+          if (cut && level < high) cuts.push(cut);
+          rest = above;
+        }
+      }
+    }
+  walls(scene, cuts, chart);
+  edges(scene);
+}
+
+/** Where the garden and the western fields end above lower ground: old walls of field stones. */
+function edges(scene: Scene) {
+  const { x0, x1, z0, z1 } = PLOT;
+  const beside = (x: number, z: number, below: boolean) => terrace(...slope(x, z, below));
+  const on = (from: number, to: number) => (share: number) => mix(from, to, share);
+  const z = on(z0, z1);
+  stoneWall(scene, {
+    from: [x0, 0, z0],
+    to: [x0, 0, z1],
+    low: (s) => beside(x0 - 0.3, z(s), false),
+    high: () => 0.34,
+    seed: 21,
+  });
+  scene.solid.box(x0, -0.1, z0, x0 + 0.4, 0.34, z1, { colour: '#a89d87', material: MATERIAL.stone }, 'x-y-');
+  capStones(scene, [x0 + 0.18, 0.34, z0], [x0 + 0.18, 0.34, z1], 0.5, 22);
+  stoneWall(scene, {
+    from: [x1, 0, z0],
+    to: [x0, 0, z0],
+    low: (s) => beside(mix(x1, x0, s), z0 - 0.3, false),
+    high: () => 0.02,
+    seed: 23,
+    size: [0.36, 0.6],
+  });
+
+  // Along the road to the west the wall follows the ground on both sides.
+  const steps = ACROSS.filter((x) => x <= x0);
+  const near = steps.filter((x) => x > -52);
+  const x = on(near[0], x0);
+  const line = (px: number) => z1 + southBend(px);
+  const road = (s: number) => beside(x(s), line(x(s)) + 0.2, true);
+  stoneWall(scene, {
+    from: [near[0], 0, line(near[0])],
+    to: [x0, 0, line(x0)],
+    low: road,
+    high: (s) => Math.max(beside(x(s), line(x(s)) - 0.1, false), road(s)) + 0.12,
+    seed: 24,
+  });
+  const b = scene.solid;
+  const style: Style = { colour: '#a89d87', material: MATERIAL.stone };
+  for (let i = 1; steps[i] <= near[0]; i++) {
+    const [p, q] = [steps[i - 1], steps[i]];
+    const at = (px: number, top: boolean): Vec => {
+      const pz = line(px);
+      const wide = px + eastBend(pz);
+      const edges = [beside(wide, pz, true) - 0.1, beside(wide, pz, false) + 0.05];
+      return [wide, top ? Math.max(...edges) : Math.min(...edges), pz];
+    };
+    // Here and there the road lies higher than the field: then the wall looks the other way.
+    const middle = (p + q) / 2;
+    const side = beside(middle, line(middle), false) > beside(middle, line(middle), true) ? 1 : -1;
+    const n: Vec = [0, 0, side];
+    const chart = b.single(add(at(p, false), [0, 0.3, 0.4 * side]), n);
+    const [k, l, m, o] = [at(p, false), at(q, false), at(q, true), at(p, true)].map((c) =>
+      b.vertex(c, n, style, chart, 0, 0),
+    );
+    if (side > 0) b.quad(k, l, m, o);
+    else b.quad(o, m, l, k);
+  }
+}
+
+/** Cuts a flat piece at one height: what lies below, what lies above, and the line between them. */
+function divide(piece: Corner[], y: number): [Corner[], Corner[], [Corner, Corner] | null] {
+  const [below, above, cut]: Corner[][] = [[], [], []];
+  piece.forEach((c, i) => {
+    const next = piece[(i + 1) % piece.length];
+    (c.y < y ? below : above).push(c);
+    if (c.y < y === next.y < y) return;
+    const t = (y - c.y) / (next.y - c.y);
+    const between = (k: keyof Corner) => mix(c[k], next[k], t);
+    const on: Corner = {
+      x: between('x'),
+      z: between('z'),
+      y,
+      strength: between('strength'),
+      east: between('east'),
+      south: between('south'),
+      u: between('u'),
+      v: between('v'),
+    };
+    below.push(on);
+    above.push(on);
+    cut.push(on);
+  });
+  return [below, above, cut.length === 2 ? [cut[0], cut[1]] : null];
+}
+
+/** Dry-stone walls hold the terraces. Flat stones lie on top, and in places the grass has grown over them. */
+function walls(scene: Scene, cuts: [Corner, Corner][], chart: number) {
+  const b = scene.solid;
+  const r = random(61);
+  for (let [from, to] of cuts) {
+    if (Math.max(from.strength, to.strength) < 0.12) continue;
+    // Seen from below, the wall runs from left to right.
+    const rises = (to.x - from.x) * (from.south + to.south) - (to.z - from.z) * (from.east + to.east);
+    if (rises > 0) [from, to] = [to, from];
+    const length = Math.hypot(to.x - from.x, to.z - from.z);
+    if (length < 0.05) continue;
+    const out: Vec = [(from.z - to.z) / length, 0, (to.x - from.x) / length];
+    const near = Math.hypot(from.x, from.z) < 52;
+    const stones = near ? Math.max(1, Math.round(length / 0.62)) : 1;
+    const level = Math.round(from.y / STEP) - 1;
+    const tone = r.between(0.86, 1.02);
+    const wall: Style = { colour: [168 * tone, 156 * tone, 132 * tone], material: MATERIAL.stone };
+    const at = (t: number, up: number, deep: number): Vec => [
+      mix(from.x, to.x, t) - out[0] * deep,
+      mix(terrace(from.y, from.strength, level + up), terrace(to.y, to.strength, level + up), t),
+      mix(from.z, to.z, t) - out[2] * deep,
+    ];
+    const place = (t: number): [number, number] => [mix(from.u, to.u, t), mix(from.v, to.v, t)];
+    const corner = (p: Vec, n: Vec, style: Style, t: number) => b.vertex(p, n, style, chart, ...place(t));
+    b.quad(
+      corner(add(at(0, 0, -0.12), [0, -0.1, 0]), out, wall, 0),
+      corner(add(at(1, 0, -0.12), [0, -0.1, 0]), out, wall, 1),
+      corner(at(1, 1, 0), out, wall, 1),
+      corner(at(0, 1, 0), out, wall, 0),
+    );
+    for (let i = 0; i < stones; i++) {
+      const [s, t] = [(i + r.between(0, 0.04)) / stones, (i + r.between(0.95, 1)) / stones];
+      const k = r.between(0.82, 1.1);
+      const high = near ? r.between(0.04, 0.19) : 0.03;
+      const deep = near ? r.between(0.26, 0.46) : 0.4;
+      const pale: Style = { colour: [154 * k, 146 * k, 126 * k], material: MATERIAL.stone };
+      const [cx, , cz] = at((s + t) / 2, 1, 0);
+      if (noise2(cx * 0.23, cz * 0.23 + 30) > 0.6) continue;
+      const lift: Vec = [0, high, 0];
+      const top = [at(s, 1, -0.05), at(t, 1, -0.05), at(t, 1, deep), at(s, 1, deep)].map((p) => add(p, lift));
+      const ends = [s, t, t, s];
+      const flat = top.map((p, n) => corner(p, norm([out[0] * 0.15, 1, out[2] * 0.15]), pale, ends[n]));
+      b.quad(flat[0], flat[1], flat[2], flat[3]);
+      const side = (a: number, c: number, n: Vec) =>
+        b.quad(
+          corner(add(top[a], [0, -high - 0.05, 0]), n, pale, ends[a]),
+          corner(add(top[c], [0, -high - 0.05, 0]), n, pale, ends[c]),
+          corner(top[c], n, pale, ends[c]),
+          corner(top[a], n, pale, ends[a]),
+        );
+      if (!near) continue;
+      side(0, 1, out);
+      side(2, 3, [-out[0], 0, -out[2]]);
     }
   }
-  for (let j = 0; j < ROWS; j++)
-    for (let i = 0; i < COLUMNS; i++) {
-      const [x, z] = spot((i + 0.5) / COLUMNS, (j + 0.5) / ROWS);
-      if (!inPlot(x, z, 1.5)) b.quad(at[j][i], at[j + 1][i], at[j + 1][i + 1], at[j][i + 1]);
-    }
 }

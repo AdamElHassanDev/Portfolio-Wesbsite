@@ -1,5 +1,5 @@
 import { TAU, add, mix, norm, random, type Vec } from '../../math.ts';
-import { ground } from '../land.ts';
+import { ground } from '../terrain.ts';
 import { BARK, MATERIAL } from '../materials.ts';
 import { SPRITE, type Scene } from '../scene.ts';
 import { across, between, leaf, tint, tones, type Twig } from './foliage.ts';
@@ -40,9 +40,23 @@ export function cypress(scene: Scene, { x, z, tall, seed, fine = false }: Tree) 
     tall: fine ? 0.26 : tall * 0.09,
     sway: 0.35,
   };
+  // A few sprays close the tip.
+  for (let i = 0; i < 7; i++) {
+    const t = mix(0.86, 0.97, i / 6);
+    const grow = norm([r.between(-0.12, 0.12), 1, r.between(-0.12, 0.12)]);
+    leaf(scene, twig, {
+      at: middle(t),
+      grow,
+      side: across(grow, i * 1.3),
+      normal: [0, 1, 0],
+      colour: between(colours, r.between(0.5, 0.8)),
+      chart: charts[levels * 2 - 1],
+      size: mix(0.95, 0.6, i / 6),
+    });
+  }
   for (let i = 0; i < count; i++) {
     // More sprays where the tree is wide.
-    const t = 1 - Math.sqrt(1 - r() * 0.998);
+    const t = 1 - Math.sqrt(1 - r() * 0.985);
     const a = r() * TAU;
     const deep = 1 - 0.4 * r() ** 2;
     const out: Vec = [Math.cos(a), 0, Math.sin(a)];
