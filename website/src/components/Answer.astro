@@ -1,0 +1,44 @@
+{/* What a tap on the picture has done, and which way the day runs while somebody holds a side: scripts/stage/answer.ts */}
+<div data-answer="" aria-hidden="true">
+  <svg viewBox="0 0 24 24">
+    <path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z"></path>
+    <path class="play" d="m6 3.5 15 8.5-15 8.5z"></path>
+    <path class="run" d="m2.5 4.5 9 7.5-9 7.5zM12.5 4.5l9 7.5-9 7.5z"></path>
+  </svg>
+</div>
+
+<style>
+  [data-answer] {
+    position: fixed;
+    z-index: 3;
+    inset-block-start: var(--header);
+    /* The script counts from the left, in every language. */
+    direction: ltr;
+    inset-inline-start: 0;
+    padding: 0.875rem;
+    background: var(--night);
+    color: var(--on-picture);
+    pointer-events: none;
+  }
+
+  [data-answer=''],
+  path {
+    display: none;
+  }
+
+  [data-answer='pause'] .pause,
+  [data-answer='play'] .play,
+  [data-answer='run'] .run {
+    display: block;
+  }
+
+  svg {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    fill: currentColor;
+  }
+
+  [data-answer='run'] svg {
+    transform: scaleX(var(--way, 1));
+  }
+</style>
