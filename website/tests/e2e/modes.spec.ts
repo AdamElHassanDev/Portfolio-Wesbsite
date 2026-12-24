@@ -51,7 +51,7 @@ test.describe('still pictures', () => {
 
   for (const [reason, line] of [
     ['the data saver is on', { saveData: true, effectiveType: '4g' }],
-    ['the line is very slow', { saveData: false, effectiveType: '2g' }],
+    ['the line is very slow', { saveData: false, effectiveType: 'slow-2g' }],
   ] as const)
     test(`because ${reason}`, async ({ page }) => {
       const asked = listen(page);

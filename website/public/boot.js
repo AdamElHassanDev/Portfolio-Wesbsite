@@ -22,10 +22,11 @@
       !CSS.supports('height', '1svh') ||
       matchMedia('(prefers-reduced-motion: reduce)').matches ||
       line.saveData ||
-      /2g/.test(line.effectiveType) ||
-      navigator.deviceMemory < 3 ||
+      line.effectiveType === 'slow-2g' ||
+      // The scene finds out itself whether a phone is quick enough. This is for those that would run out of memory.
+      navigator.deviceMemory < 2 ||
       // On low phones the bars of the browser would switch the layout.
-      (matchMedia('(pointer: coarse)').matches && innerHeight < 560);
+      (matchMedia('(pointer: coarse)').matches && innerHeight < 512);
     data.mode = still ? 'still' : 'live';
   } catch (e) {}
 })();
