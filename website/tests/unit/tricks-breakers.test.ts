@@ -5,8 +5,8 @@ import { lerp, type Vec } from '../../src/world/math.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { BOARD, WEST } from '../../src/world/scene/plan.ts';
 import { BREAKERS } from '../../src/world/scene/switchboard.ts';
-import { CLOCK, PLACES, nameOf } from './solar-screens.ts';
-import { PHONE, Visitor } from './touching.ts';
+import { CLOCK, nameOf } from './solar-screens.ts';
+import { PHONE, PHONES, SCREENS, Visitor } from './touching.ts';
 
 const [MAIN, WORD, ROOMS, OUTSIDE] = [0, 1, 2, 3];
 /** The camera is closest to the box here, and here the word can be read. */
@@ -22,7 +22,7 @@ const evening = (visitor: Visitor) => visitor.see('networks', 0.5);
 const EVENING = CHAPTERS.networks(0.5, PHONE, CLOCK);
 
 test('close to the box a finger finds every breaker on every screen', () => {
-  for (const place of PLACES)
+  for (const place of SCREENS)
     for (const i of BREAKERS.keys()) {
       const visitor = new Visitor(place);
       flip(visitor, i);
@@ -33,7 +33,7 @@ test('close to the box a finger finds every breaker on every screen', () => {
 });
 
 test('from far away on a phone the whole box is the main breaker', () => {
-  for (const place of PLACES.filter(({ width }) => width < 400)) {
+  for (const place of PHONES) {
     const visitor = new Visitor(place);
     // In English and French the box comes back into the picture with the current.
     visitor.tap(visitor.see('electrical', READABLE), BOX, 'the box');

@@ -1,5 +1,6 @@
 // Things in the picture that answer a finger or the mouse themselves: see tricks/. The rest of the picture belongs to the day.
 import type { Language } from '../../i18n/languages.ts';
+import { FINGER, MOUSE } from '../../tricks/aim.ts';
 import { Tricks } from '../../tricks/index.ts';
 import type { Frame } from '../../world/render/frame.ts';
 import type { Renderer } from '../../world/render/renderer.ts';
@@ -9,8 +10,6 @@ import { isGap } from './player.ts';
 import type { Place } from './press.ts';
 import type { Room } from './room.ts';
 
-/** So many pixels around its tip belong to a finger, and to the mouse. */
-const [FINGER, MOUSE] = [22, 8];
 /** Seconds after which something else may have come under a mouse that rests. */
 const OFTEN = 0.15;
 /** Where each chapter gives its one hint, as progress of the chapter: the word can be read, and the thing can be seen. */

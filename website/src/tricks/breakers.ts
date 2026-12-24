@@ -67,7 +67,7 @@ export class Breakers implements Trick {
     const depth = Math.hypot(...at.map((x, k) => x - aim.eye[k]));
     const [first, second] = BREAKERS.map(({ room }) => aim.place(room[0]));
     // From far away a finger covers several breakers, and the whole box is one switch.
-    const isFar = !first || !second || Math.abs(first.x - second.x) < aim.point.reach * 1.25;
+    const isFar = !first || !second || Math.abs(first.x - second.x) < aim.point.reach;
     const away = isFar ? [aim.to(FRONT)] : BREAKERS.map(({ room }) => aim.to(room));
     const nearest = Math.min(...away);
     if (nearest === Infinity) return null;

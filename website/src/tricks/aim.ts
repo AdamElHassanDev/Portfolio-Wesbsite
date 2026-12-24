@@ -8,9 +8,12 @@ export interface Point {
   /** Pixels from the upper left corner of the stage. */
   x: number;
   y: number;
-  /** So many pixels around it still belong to it: a finger is larger than the tip of a mouse pointer. */
+  /** So many pixels around it still belong to it. */
   reach: number;
 }
+
+/** A finger is larger than the tip of a mouse pointer. */
+export const [FINGER, MOUSE] = [22, 8];
 
 /** Of the stage, in pixels. */
 export type Size = [width: number, height: number];
@@ -21,12 +24,12 @@ export type Box = [low: Vec, high: Vec];
 /** What is smaller in the picture than so many pixels, along its longer side, is not seen, so nobody means it. */
 const LEAST = 9;
 
-/** The ground floor, and the two halves of the floor above it. A little smaller than they are, so that what hangs on their walls is not behind them. */
-const HOUSE: Box[] = [
-  [
-    [WEST + 0.1, 0, NORTH + 0.1],
-    [EAST - 0.1, TERRACE - 0.1, SOUTH - 0.1],
-  ],
+/** The ground floor, and the two halves of the floor above it with the roofs. A little smaller than they are, so that what hangs on their walls is not behind them. */
+const GROUND: Box = [
+  [WEST + 0.1, 0, NORTH + 0.1],
+  [EAST - 0.1, TERRACE - 0.1, SOUTH - 0.1],
+];
+const UPSTAIRS: Box[] = [
   [
     [WEST + 0.1, TERRACE - 0.2, NORTH + 0.1],
     [NOTCH - 0.1, ROOF - 0.1, LIVING_SOUTH - 0.1],
@@ -111,13 +114,18 @@ export class Aim {
     return steps > 0 && Number.isFinite(steps) ? add(this.eye, mul(this.along, steps)) : null;
   }
 
-  /** Where the look meets the house. */
-  onHouse() {
-    return this.at(Math.min(...HOUSE.map((box) => entry(box, this.eye, this.along))));
+  /** The hand cannot be seen beforehand, and it hides what it touches. */
+  get isFinger() {
+    return this.point.reach >= FINGER;
+  }
+
+  /** Where the look meets the upper floor or the roof above it. */
+  onRoof() {
+    return this.at(Math.min(...UPSTAIRS.map((box) => entry(box, this.eye, this.along))));
   }
 
   /** Whether the house stands in front of a place. */
   isHidden(place: Vec) {
-    return HOUSE.some((box) => entry(box, this.eye, sub(place, this.eye)) < 1);
+    return [GROUND, ...UPSTAIRS].some((box) => entry(box, this.eye, sub(place, this.eye)) < 1);
   }
 }

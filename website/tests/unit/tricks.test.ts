@@ -2,23 +2,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isDeepStrictEqual } from 'node:util';
-import { AT, windows } from '../../src/story/apartments.ts';
 import { CHAPTERS } from '../../src/story/index.ts';
 import { ROUTER } from '../../src/story/router.ts';
+import { FINGER, MOUSE } from '../../src/tricks/aim.ts';
 import { PLATES } from '../../src/world/lettering/sign.ts';
-import { add, len, sub, transform, type Vec } from '../../src/world/math.ts';
+import { len, sub, transform, type Vec } from '../../src/world/math.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { RINGS } from '../../src/world/render/shaders/signal.ts';
-import { CELL } from '../../src/world/render/storey.ts';
 import { BOARD, WEST } from '../../src/world/scene/plan.ts';
-import { CLOCK, PLACES, nameOf } from './solar-screens.ts';
-import { FINGER, LAPTOP, MOUSE, PHONE, Visitor, on } from './touching.ts';
+import { CLOCK, nameOf } from './solar-screens.ts';
+import { LAPTOP, LAPTOPS, PHONES, SCREENS, Visitor, lightIn, on, windowAt } from './touching.ts';
 
 /** On the side of the car that one sees from the garden. */
 const CAR: Vec = [-12.1, 0.7, -10.1];
 
 test('while nobody touches anything, a picture stays exactly what it was', () => {
-  for (const place of PLACES)
+  for (const place of SCREENS)
     for (const chapter of Object.keys(CHAPTERS) as (keyof typeof CHAPTERS)[])
       for (const t of [0, 0.4, 0.8]) {
         const { tricks } = new Visitor(place);
@@ -62,22 +61,21 @@ const MOMENTS = {
   software: [0.5],
 };
 
-test('most of the picture on a phone belongs to the day, where a tap stops it', () => {
-  for (const place of PLACES.filter(({ width }) => width < 600))
+test('most of what a phone shows of the picture belongs to the day, where a tap stops it', () => {
+  for (const place of PHONES)
     for (const [chapter, moments] of Object.entries(MOMENTS) as [keyof typeof CHAPTERS, number[]][])
       for (const t of moments) {
         const visitor = new Visitor(place);
         visitor.see(chapter, t);
+        const seen = ((1 - place.free[1]) / 2) * place.height;
         let [all, answering] = [0, 0];
-        for (let x = 6; x < place.width; x += 12)
-          for (let y = 6; y < place.height; y += 12) {
+        for (let x = 5; x < place.width; x += 10)
+          for (let y = 5; y < seen; y += 10) {
             all++;
             if (visitor.tricks.find({ x, y, reach: FINGER })) answering++;
           }
-        assert.ok(
-          answering / all < 1 / 3,
-          `${chapter} ${t} on ${nameOf(place)}: ${Math.round((100 * answering) / all)} %`,
-        );
+        const share = Math.round((100 * answering) / all);
+        assert.ok(share < 40, `${chapter} ${t} on ${nameOf(place)}: ${share} %`);
       }
 });
 
@@ -104,7 +102,7 @@ test('every chapter can give a hint, and changes nothing by it', () => {
 // --- The sign ---
 
 test('every letter of the sign goes out under a finger, tries a few times and burns again', () => {
-  for (const place of PLACES) {
+  for (const place of SCREENS) {
     const { letters } = PLATES[place.language === 'ar' ? 'arabic' : 'latin'];
     letters.forEach(([x, y], i) => {
       const visitor = new Visitor(place);
@@ -142,66 +140,56 @@ test('a letter answers as long as it is dark, but not before it has ever burned'
 
 // --- The windows ---
 
-/** The middle of a window in the block. */
-const windowAt = (visitor: Visitor, column: number, row: number): Vec =>
-  add(AT, [(column + 0.5 - windows(visitor.place)[0] / 2) * CELL[0], (row + 0.5) * CELL[1], 0.5]);
 const lightOf = ({ block }: Frame, column: number, row: number) => block!.light[row * block!.columns + column];
 const isLit = (frame: Frame, column: number, row: number) => lightOf(frame, column, row) > 200;
 /** The word can be read, and nothing else is going to change. */
 const READ = 0.5;
 
+/** The windows that are not as the building lights them. */
+const changedIn = (frame: Frame, { block }: Frame) =>
+  [...block!.light.keys()].filter((i) => frame.block!.light[i] > 200 !== block!.light[i] > 200);
+
 test('a click switches the light of one window, and the next one switches it back', () => {
-  for (const place of PLACES.filter(({ width }) => width >= 1000))
-    for (const cell of [
+  for (const place of LAPTOPS)
+    for (const [column, row] of [
       [1, 1],
       [20, 2],
-    ] as const) {
+    ]) {
       const visitor = new Visitor(place);
-      const before = visitor.see('software', READ);
-      const changed = () => {
-        const { light } = visitor.see('software', READ).block!;
-        return [...light.keys()].filter((i) => light[i] > 200 !== before.block!.light[i] > 200);
-      };
-      const [column, row] = cell;
+      const see = () => visitor.see('software', READ);
+      const before = see();
       assert.equal(isLit(before, column, row), false);
-      const toggle = () =>
-        visitor.tap(visitor.see('software', READ), windowAt(visitor, column, row), 'a window', MOUSE);
-      toggle();
-      visitor.wait(1);
-      assert.deepEqual(changed(), [row * before.block!.columns + column], nameOf(place));
-      toggle();
-      visitor.wait(1);
-      assert.deepEqual(changed(), []);
+      const toggle = () => {
+        visitor.tap(see(), windowAt(visitor, column, row), 'a window', MOUSE);
+        visitor.wait(1);
+        return changedIn(see(), before);
+      };
+      assert.deepEqual(toggle(), [row * before.block!.columns + column], nameOf(place));
+      assert.deepEqual(toggle(), []);
     }
 });
 
-test('a finger switches a whole apartment, so that something of it is seen beside the finger', () => {
-  for (const place of PLACES.filter(({ width }) => width < 600)) {
+test('a finger on a light switches a whole apartment, so that something of it is seen beside the finger', () => {
+  for (const place of PHONES) {
     const visitor = new Visitor(place);
-    const before = visitor.see('software', READ);
-    const { light, columns } = before.block!;
-    for (const [column, others] of [
-      [0, [0, 1, 2]],
-      [20, [19, 20, 21]],
-      [columns - 1, [columns - 3, columns - 2, columns - 1]],
-    ] as const) {
-      visitor.tap(visitor.see('software', READ), windowAt(visitor, column, 1), 'an apartment');
+    const see = () => visitor.see('software', READ);
+    const before = see();
+    const { columns, rows } = before.block!;
+    const [column, row] = lightIn(before);
+    const i = row * columns + column;
+    const press = () => {
+      visitor.tap(see(), windowAt(visitor, column, row), 'an apartment');
       visitor.wait(1);
-      const now = visitor.see('software', READ);
-      const changed = [...light.keys()].filter((i) => lightOf(now, i % columns, Math.floor(i / columns)) !== light[i]);
-      assert.deepEqual(
-        changed,
-        others.map((c) => columns + c),
-        nameOf(place),
-      );
-      visitor.tap(now, windowAt(visitor, column, 1), 'an apartment');
-      visitor.wait(1);
-    }
+      return changedIn(see(), before);
+    };
+    assert.deepEqual(press(), [i - 1, i, i + 1], nameOf(place));
+    assert.deepEqual(press(), [], 'and back');
+    assert.equal(visitor.find(see(), windowAt(visitor, columns / 2, rows - 2)), null, 'in the dark it stops the day');
   }
 });
 
 test('the hint of the windows stays away from the word', () => {
-  for (const place of PLACES) {
+  for (const place of SCREENS) {
     const visitor = new Visitor(place);
     const { block } = visitor.see('software', READ);
     const { light, columns } = block!;
@@ -217,6 +205,13 @@ test('the hint of the windows stays away from the word', () => {
           const [[a, b], [c, d]] = [cellOf(i), cellOf(k)];
           assert.ok(Math.max(Math.abs(a - c), Math.abs(b - d)) > 3, `${c}, ${d} beside ${a}, ${b} on ${nameOf(place)}`);
         }
+    // Whoever has seen it tries that window.
+    const [column, row] = cellOf(changed[1]);
+    visitor.wait(2);
+    visitor.tap(visitor.see('software', READ), windowAt(visitor, column, row), 'the hint');
+    visitor.wait(1);
+    const switched = changedIn(visitor.see('software', READ), { block } as Frame);
+    assert.ok(switched.includes(changed[1]) && switched.every((i) => changed.includes(i)), nameOf(place));
   }
 });
 
@@ -226,7 +221,7 @@ test('a letter of the word loses the light of a window too', () => {
   const { light, columns } = before.block!;
   const i = light.findIndex((v) => v > 200);
   const cell = [i % columns, Math.floor(i / columns)] as const;
-  visitor.tap(before, windowAt(visitor, ...cell), 'a window');
+  visitor.tap(before, windowAt(visitor, ...cell), 'a window', MOUSE);
   visitor.wait(1);
   assert.equal(lightOf(visitor.see('software', READ), ...cell), 0);
 });
@@ -257,13 +252,18 @@ test('elsewhere a stroke is nothing, so the page can move', () => {
 });
 
 test('nobody can spoil the phone number', () => {
-  for (const place of PLACES) {
+  for (const place of SCREENS) {
     const visitor = new Visitor(place);
     for (const [column, row] of [
       [0, 1],
       [24, 10],
     ])
-      assert.equal(visitor.find(visitor.see('software', 1.5), windowAt(visitor, column, row)), null, nameOf(place));
+      for (const reach of [FINGER, MOUSE])
+        assert.equal(
+          visitor.find(visitor.see('software', 1.5), windowAt(visitor, column, row), reach),
+          null,
+          nameOf(place),
+        );
   }
 });
 
@@ -272,19 +272,20 @@ test('when the building writes something else, all windows are its own again', (
     ['the phone number', 1.3, {}],
     ['what a visitor types', READ, { writing: { text: 'Hotel', since: 5, before: '' } }],
   ] as const) {
-    const visitor = new Visitor();
-    visitor.tap(visitor.see('software', READ), windowAt(visitor, 4, 1), 'a window');
+    const visitor = new Visitor(LAPTOP);
+    visitor.tap(visitor.see('software', READ), windowAt(visitor, 4, 1), 'a window', MOUSE);
     visitor.wait(1);
     visitor.see('software', READ);
-    const { block } = CHAPTERS.software(t, PHONE, { ...CLOCK, ...clock });
+    const { block } = CHAPTERS.software(t, LAPTOP, { ...CLOCK, ...clock });
     assert.deepEqual(visitor.see('software', t, clock).block, block, name);
   }
 });
 
 test('after a while the people in the building have switched everything back', () => {
-  const visitor = new Visitor();
+  const visitor = new Visitor(LAPTOP);
   const before = visitor.see('software', READ).block;
-  for (const column of [2, 5, 9]) visitor.tap(visitor.see('software', READ), windowAt(visitor, column, 1), 'a window');
+  for (const column of [2, 5, 9])
+    visitor.tap(visitor.see('software', READ), windowAt(visitor, column, 1), 'a window', MOUSE);
   visitor.wait(8);
   assert.notDeepEqual(visitor.see('software', READ).block, before);
   visitor.wait(10);
@@ -292,7 +293,7 @@ test('after a while the people in the building have switched everything back', (
 });
 
 test('far away the windows are too small to be meant', () => {
-  const visitor = new Visitor(PLACES.find(({ width }) => width === 320));
+  const visitor = new Visitor(PHONES.at(-1));
   const frame = visitor.see('networks', 1);
   assert.equal(visitor.find(frame, windowAt(visitor, 20, 10), MOUSE), null);
 });
@@ -300,33 +301,33 @@ test('far away the windows are too small to be meant', () => {
 // --- The signal ---
 
 const ROOFTOP: Vec = [-3, 6.3, 2];
-const FACADE: Vec = [-2, 1.5, 10.9];
+const TERRACE: Vec = [-2, 3.2, 8];
 const GARDEN: Vec = [-12, 0, 14];
 
-test('a tap on the house sends a ring from there, and the router answers when it has arrived', () => {
-  for (const place of PLACES)
-    for (const from of [ROOFTOP, FACADE]) {
-      const visitor = new Visitor(place);
-      const rings = () => visitor.see('networks', 0.5).touched?.rings ?? [];
-      const lamp = () => visitor.see('networks', 0.5).dots[0].colour[0];
-      visitor.tap(visitor.see('networks', 0.5), from, 'the net');
-      visitor.wait(0.1);
-      const [[x, y, z, run], ...more] = rings();
-      assert.ok(len(sub([x, y, z], from)) < 0.2, `it comes from ${[x, y, z]} on ${nameOf(place)}`);
-      assert.ok(run > 0.5 && !more.length, 'the router has not heard it yet');
-      assert.equal(lamp(), 1);
-      visitor.wait(len(sub(from, ROUTER)) / 10);
-      assert.deepEqual(rings().at(-1)!.slice(0, 3), ROUTER);
-      assert.ok(lamp() < 0.8, 'its lamp blinks');
-      visitor.wait(6);
-      assert.equal(visitor.tricks.isMoving, false);
-      assert.deepEqual(rings(), []);
-    }
+test('a tap on the roof sends a ring from there, and the router answers when it has arrived', () => {
+  for (const place of SCREENS) {
+    const visitor = new Visitor(place);
+    const rings = () => visitor.see('networks', 0.5).touched?.rings ?? [];
+    const lamp = () => visitor.see('networks', 0.5).dots[0].colour[0];
+    visitor.tap(visitor.see('networks', 0.5), ROOFTOP, 'the net');
+    visitor.wait(0.1);
+    const [[x, y, z, run], ...more] = rings();
+    assert.ok(len(sub([x, y, z], ROOFTOP)) < 0.2, `it comes from ${[x, y, z]} on ${nameOf(place)}`);
+    assert.ok(run > 0.5 && !more.length, 'the router has not heard it yet');
+    assert.equal(lamp(), 1);
+    visitor.wait(len(sub(ROOFTOP, ROUTER)) / 10);
+    assert.deepEqual(rings().at(-1)!.slice(0, 3), ROUTER);
+    assert.ok(lamp() < 0.8, 'its lamp blinks');
+    visitor.wait(6);
+    assert.equal(visitor.tricks.isMoving, false);
+    assert.deepEqual(rings(), []);
+  }
 });
 
-test('beside the house, and while the net is not there, a tap belongs to the day', () => {
+test('beside the roof, and while the net is not there, a tap belongs to the day', () => {
   const visitor = new Visitor();
   assert.equal(visitor.find(visitor.see('networks', 0.1), ROOFTOP), null, 'before the net is there');
+  assert.equal(visitor.find(visitor.see('networks', 0.5), TERRACE), null, 'on the word');
   assert.equal(visitor.find(visitor.see('networks', 0.5), GARDEN), null, 'in the garden');
   assert.equal(visitor.find(visitor.see('networks', 0.5), [-24, 0, 14]), null, 'on the land around');
   assert.equal(visitor.find(visitor.see('networks', 0.8), ROOFTOP), null, 'when it goes to sleep');

@@ -1,5 +1,6 @@
-// The net of the house. Whoever taps on the house is a new device there: a ring runs out from the place, and when it has
-// come to the router, its lamp blinks and it answers with a ring of its own. Beside the house a tap belongs to the day.
+// The net of the house. Whoever taps on the roof is a new device there: a ring runs out from the place, and when it has
+// come to the router, its lamp blinks and it answers with a ring of its own. The word lies on the terrace and the garden:
+// there a tap belongs to the day.
 import { ROUTER } from '../story/router.ts';
 import { len, mul, sub, type Vec } from '../world/math.ts';
 import type { Dot, Flare, Frame } from '../world/render/frame.ts';
@@ -27,7 +28,7 @@ export class Signal implements Trick {
   private blinked = BLINK;
 
   find(aim: Aim, { wave }: Frame): Found | null {
-    const at = wave && aim.onHouse();
+    const at = wave && aim.onRoof();
     if (!at) return null;
     const reach = wave.now[3];
     const far = len(sub(at, ROUTER));

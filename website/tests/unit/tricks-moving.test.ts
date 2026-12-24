@@ -11,8 +11,8 @@ import { MOST } from '../../src/world/render/shaders/moved.ts';
 import { createScene } from '../../src/world/scene/index.ts';
 import { EAST, LIVING_SOUTH, NOTCH, ROOF, SOUTH, TERRACE, UPPER_SOUTH, WEST } from '../../src/world/scene/plan.ts';
 import { CHAIRS, POTS } from '../../src/world/scene/terrace.ts';
-import { PLACES, nameOf } from './solar-screens.ts';
-import { LAPTOP, PHONE, Visitor } from './touching.ts';
+import { nameOf } from './solar-screens.ts';
+import { LAPTOP, PHONE, SCREENS, Visitor } from './touching.ts';
 
 const isIn = (room: Matrix, p: Vec) =>
   transform(room, p)
@@ -63,7 +63,7 @@ test('things begin to move and come to rest without a jump', () => {
 const moved = (frame: Frame) => frame.touched?.moved?.length ?? 0;
 
 test('in the picture of Solar a finger moves a chair on every screen', () => {
-  for (const place of PLACES) {
+  for (const place of SCREENS) {
     const visitor = new Visitor(place);
     const found = CHAIRS.some(({ at }) => {
       const thing = visitor.find(visitor.see('solar', 0.5), add(at, [0, 0.5, 0]));

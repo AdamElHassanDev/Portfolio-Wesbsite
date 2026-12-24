@@ -1,6 +1,6 @@
-// The windows of the apartment block. A click switches the lamp of one room, a finger those of a whole apartment, and a
-// stroke across the front draws with light. The people who live there have the last word: after a while the windows show
-// again what they wrote before.
+// The windows of the apartment block. A click switches the lamp of one room, a finger on a light those of a whole
+// apartment, and a stroke across the front draws with light. The people who live there have the last word: after a while
+// the windows show again what they wrote before.
 import { start } from '../story/evening.ts';
 import { add, clamp, mix } from '../world/math.ts';
 import type { Frame } from '../world/render/frame.ts';
@@ -24,6 +24,8 @@ const [PATIENCE, PARTING] = [12, 3];
 
 /** An apartment has at most so many windows. They follow one after another, so many seconds apart. */
 const [ROOMS, LATER] = [3, 0.12];
+/** A finger means a light that is so many windows beside it, or above or below it. */
+const NEAR: Cell = [2, 1];
 /** Seconds in which a window lights up for a mouse that passes. */
 const GLANCE = 0.45;
 /** So many windows around a hint are dark, or else it would look like a part of the word. */
@@ -51,9 +53,14 @@ export class Windows implements Trick {
   private last: Cell | null = null;
   /** Of a window on the stage, in pixels. */
   private width = 0;
+  /** The apartment that has given the hint. */
+  private hinted: number[] = [];
 
   find(aim: Aim, { block }: Frame): Found | null {
-    const cell = block && this.cellAt(aim, block);
+    const under = block && this.cellAt(aim, block);
+    // The building fills most of the picture on a phone, and nothing says before a tap what it will do. So where all
+    // windows around a finger are dark, the tap belongs to the day.
+    const cell = under && (aim.isFinger ? this.lightNear(block, under) : under);
     if (!cell) return null;
     const i = cell[1] * block.columns + cell[0];
     const isOn = !this.isLit(block, i);
@@ -67,6 +74,19 @@ export class Windows implements Trick {
   }
 
   private isLit = ({ light }: Block, i: number) => this.lamps.get(i)?.isOn ?? light[i] > LIT;
+
+  /** The nearest window that is lit, that somebody has switched, or that has given the hint. */
+  private lightNear(block: Block, [column, row]: Cell) {
+    let [found, best]: [Cell | null, number] = [null, Infinity];
+    for (let r = Math.max(0, row - NEAR[1]); r <= Math.min(block.rows - 1, row + NEAR[1]); r++)
+      for (let c = Math.max(0, column - NEAR[0]); c <= Math.min(block.columns - 1, column + NEAR[0]); c++) {
+        const i = r * block.columns + c;
+        const far = Math.hypot(c - column, r - row);
+        if (far < best && (this.isLit(block, i) || this.lamps.has(i) || this.hinted.includes(i)))
+          [found, best] = [[c, r], far];
+      }
+    return found;
+  }
 
   /** The windows that a finger covers, or the mouse, on one floor and from the middle outwards. A single one would be lost under a thumb. */
   private rooms(aim: Aim, { columns }: Block, [column, row]: Cell) {
@@ -92,7 +112,8 @@ export class Windows implements Trick {
       }
     if (!found) return;
     const at = found[1] * columns + found[0];
-    for (const i of [at - 1, at, at + 1]) this.glances.set(i, -GLANCE);
+    this.hinted = [at - 1, at, at + 1];
+    for (const i of this.hinted) this.glances.set(i, -GLANCE);
   }
 
   /** A finger or the mouse is pulled across the front. */
@@ -173,6 +194,7 @@ export class Windows implements Trick {
   private forget(frame: Frame) {
     this.lamps.clear();
     this.glances.clear();
+    this.hinted = [];
     this.release();
     return frame;
   }
