@@ -101,7 +101,8 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     display: grid;
     justify-items: start;
     gap: var(--beat);
-    margin: var(--space-5) var(--edge) var(--space-1);
+    margin: var(--space-5) var(--edge) 0;
+    padding-block-end: var(--space-1);
     max-inline-size: 40rem;
     color: var(--on-picture);
     --mark: var(--picture-dot);
@@ -115,7 +116,7 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     content: '';
     position: absolute;
     z-index: -1;
-    inset-block: -14rem calc(-1 * var(--space-2));
+    inset-block: -14rem -0.25rem;
     inset-inline-start: calc(-1 * var(--edge));
     inline-size: min(65rem, 100vw);
     background: radial-gradient(
@@ -131,6 +132,19 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
 
   :global([dir='rtl']) [data-panel]::before {
     --start: 100%;
+  }
+
+  /* The control of the scene stands on the bar below the words, or in the lower corner of the picture beside them. */
+  @media (min-height: 35rem) and (min-width: 20rem) {
+    :global([data-mode='live']) [data-panel] {
+      padding-block-end: 1rem;
+    }
+
+    @media (orientation: landscape) {
+      :global([data-mode='live']) [data-panel] {
+        padding-block-end: calc(var(--player) + 1rem);
+      }
+    }
   }
 
   h1 {
