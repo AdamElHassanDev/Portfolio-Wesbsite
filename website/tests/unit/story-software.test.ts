@@ -78,6 +78,14 @@ test('whoever jumps to the contact details finds the whole number, whatever was 
   }
 });
 
+test('the red dot never leaves the picture on its way from the roof to the building', () => {
+  for (const place of PLACES)
+    for (let t = 0; t <= 0.3; t += 0.01) {
+      const frame = software(t, place, CLOCK);
+      assertInside([frame.dots[0].matrix.slice(12, 15)], frame, place, `${nameOf(place)} at ${t.toFixed(2)}`);
+    }
+});
+
 const light = (at: Vec, size: number, reach: number): Light => ({
   dot: { matrix: placed(at, 0.3, size), colour: [1, 0.1, 0], paint: 0.5, horizon: -1 },
   flare: { at: add(at, [0, 0, size]), reach, colour: [1, 0.1, 0], horizon: -1 },

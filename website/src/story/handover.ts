@@ -5,6 +5,7 @@ import type { Vec } from '../world/math.ts';
 import { calm } from './calm.ts';
 import { fit } from './framing.ts';
 import type { Clock, Place } from './place.ts';
+import { routerLight } from './router.ts';
 
 /** Corners of the house with its roof. */
 const HOUSE: Vec[] = [-8, 7.2].flatMap((x) => [0, 10].flatMap((y) => [-8, 11].map((z) => [x, y, z])));
@@ -40,13 +41,17 @@ export const dusk: Handover = (place, clock) => ({
 });
 
 /** Night has come. The camera leaves the house and looks north-east, where the apartment block stands. */
-export const late: Handover = (place, clock) => ({
-  ...calm(clock),
-  ...fit({ points: HOUSE, from: [-0.12, 0.7, 1], fov: 36, margin: 0 }, place),
-  sun: { height: -9, azimuth: 300 },
-  lamps: [0.36, 0.36, 0.3, 0.6],
-  village: [0.55, 1],
-  stars: 0.8,
-  cable: { pull: 1, current: [1.2, 0, 0.5, 0] },
-  board: 1,
-});
+export const late: Handover = (place, clock) => {
+  const camera = fit({ points: HOUSE, from: [-0.12, 0.7, 1], fov: 36, margin: 0 }, place);
+  return {
+    ...calm(clock),
+    ...camera,
+    ...routerLight(camera, place),
+    sun: { height: -9, azimuth: 300 },
+    lamps: [0.36, 0.36, 0.3, 0.6],
+    village: [0.55, 1],
+    stars: 0.8,
+    cable: { pull: 1, current: [1.2, 0, 0.5, 0] },
+    board: 1,
+  };
+};

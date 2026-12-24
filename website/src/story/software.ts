@@ -113,9 +113,8 @@ export function software(t: number, place: Place, clock: Clock): Frame {
     flare: { at: add(at, [0, 0, shown.cursor]), reach: shown.cursor * 4, colour: [0.18, 0.032, 0.012], horizon: -1 },
   };
   const camera = fly(start, there, ease(during(0, 0.17, t)), ease(during(0.01, 0.24, t)));
-  const [dot = cursor.dot] = start.dots;
-  const [flare = cursor.flare] = start.flares;
-  const red = carry({ dot, flare }, start.eye, cursor, camera.eye, ease(during(FLYING[0], FLYING[1], t)) ** 1.9);
+  const router: Light = { dot: start.dots[0], flare: start.flares[0] };
+  const red = carry(router, start.eye, cursor, camera.eye, ease(during(FLYING[0], FLYING[1], t)) ** 1.9);
   const shines = t < TYPING[1] || clock.writing.since % 1.05 < 0.6;
   return {
     ...blend(
