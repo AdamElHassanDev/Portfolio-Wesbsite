@@ -10,6 +10,16 @@ html {
   text-size-adjust: 100%;
 }
 
+/* What stands in a bar is always in sight, so reaching it by key or finger must not move the page. For the browser it
+   lies outside of the padding above. These margins move the place it looks for to the other side of that edge. */
+body > header :is(a, summary, button) {
+  scroll-margin-block: calc(-1 * var(--covered)) var(--covered);
+}
+
+body > .bar a {
+  scroll-margin-block: var(--bar) calc(-1 * var(--bar));
+}
+
 body {
   display: flex;
   flex-direction: column;
