@@ -2,14 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Language } from '../../src/i18n/languages.ts';
 import { electrical } from '../../src/story/electrical.ts';
-import { FILMS } from '../../src/story/films.ts';
 import { afternoon, dusk } from '../../src/story/handover.ts';
 import type { Place } from '../../src/story/place.ts';
 import { TABLE, createCable, pose, type Cable } from '../../src/world/lettering/cable.ts';
 import { LANE } from '../../src/world/lettering/cableLetters.ts';
 import { route } from '../../src/world/lettering/cableRoute.ts';
 import { laid } from '../../src/world/lettering/slack.ts';
-import { len, sub, transform, type Vec } from '../../src/world/math.ts';
+import { transform, type Vec } from '../../src/world/math.ts';
 import { WORDS } from '../../src/world/parts.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
@@ -29,6 +28,11 @@ interface Ring {
   beside: number;
   state: number;
 }
+
+/** The camera is closest to the board. */
+const CLOSEST = 0.75;
+/** It has risen so far that the whole word is in the picture again. */
+const ABOVE = 0.9;
 
 /** The three cables after a share of the work, ring by ring. */
 function ringsOf(cable: Cable, pull: number): Ring[][] {
@@ -90,14 +94,14 @@ test('the word, and then the board, stay clear of the text on every screen', () 
     const { corners } = route(WORDS[place.language].cable);
     for (const t of steps(0.42, 0.6, 18))
       assert.ok(room(corners, at(t, place), place) > 0.02, `${nameOf(place)}: the word at ${t}`);
-    for (const t of [...steps(0.565, 0.6, 7), FILMS.electrical.from])
+    for (const t of [...steps(0.565, 0.6, 7), CLOSEST])
       assert.ok(room(FRONT, at(t, place), place) > 0.03, `${nameOf(place)}: the board at ${t}`);
   }
 });
 
 test('the lamps go on only after the current has come through the word', () => {
   for (const place of PLACES) {
-    const frames = steps(0.42, 0.6, 180).map((t) => at(t, place));
+    const frames = steps(0.36, 0.6, 240).map((t) => at(t, place));
     const lit = frames.find(({ dots }) => dots.some(({ colour }) => colour[0] > 0.5));
     assert.ok(lit?.cable && lit.cable.pull === 1 && lit.cable.current[0] >= 1, nameOf(place));
     const digits = frames.find(({ board }) => board > 0);
@@ -107,15 +111,13 @@ test('the lamps go on only after the current has come through the word', () => {
   }
 });
 
-test('there is no cut until the film covers the picture', () => {
+test('the last sun falls on the board, and the word glows on the dark wall while the camera rises', () => {
   for (const place of PLACES) {
-    const frames = steps(0, FILMS.electrical.from, 300).map((t) => at(t, place));
-    for (let i = 1; i < frames.length; i++) {
-      const [a, b] = [frames[i - 1], frames[i]];
-      assert.ok(len(sub(a.eye, b.eye)) < len(sub(a.eye, a.target)) / 10, `${nameOf(place)}: the camera jumps`);
-      assert.ok(Math.abs(a.fov - b.fov) < 1.6, `${nameOf(place)}: the lens jumps`);
-      assert.ok(Math.abs(a.sun.height - b.sun.height) < 1, `${nameOf(place)}: the sun jumps`);
-    }
+    const [close, above] = [at(CLOSEST, place), at(ABOVE, place)];
+    assert.ok(Math.abs(close.sun.height) < 1, `the sun stands at ${close.sun.height}`);
+    assert.ok(above.sun.height < -3 && above.cable!.current[1] > 0.5);
+    const free = room(route(WORDS[place.language].cable).corners, above, place);
+    assert.ok(free > 0.04, `${nameOf(place)}: ${free}`);
   }
 });
 
