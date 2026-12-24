@@ -1,15 +1,17 @@
 // The west wall in the afternoon. A tangle of cables pulls itself straight into a word, current runs through the red
 // one, and at sunset only the lamps of the work are left.
-import { route, type Route } from '../world/lettering/cableRoute.ts';
-import { RAD, add, lerp, mix, mul, norm, placed, sub, type Vec } from '../world/math.ts';
+import { route } from '../world/lettering/cableRoute.ts';
+import { RAD, lerp, mix, type Vec } from '../world/math.ts';
 import { WORDS } from '../world/parts.ts';
-import type { Dot, Flare, Frame } from '../world/render/frame.ts';
+import type { Frame } from '../world/render/frame.ts';
 import { BOARD, WEST } from '../world/scene/plan.ts';
 import { METER } from '../world/scene/switchboard.ts';
+import { AFTER_DARK } from './afterglow.ts';
 import { blend, during, ease } from './blend.ts';
 import { calm } from './calm.ts';
 import { fit } from './framing.ts';
 import { afternoon, dusk } from './handover.ts';
+import { lampLight, lamps, shine } from './lamps.ts';
 import type { Clock, Place } from './place.ts';
 
 type Span = [from: number, to: number];
@@ -89,34 +91,6 @@ function board(place: Place, clock: Clock): Frame {
   };
 }
 
-/**
- * The dots of the letters are lamps of dark red glass. They come out of the wall as the last piece of the work, and are
- * switched on when the current has arrived.
- */
-function lamps({ dots, size }: Route, pull: number, lit: number[], strength: number): Dot[] {
-  const out = ease(during(0.93, 1, pull));
-  if (!out) return [];
-  return dots.map(([, y, z], i) => ({
-    matrix: placed([WEST + mix(0.12, -0.045, out) * size, y, z], -Math.PI / 2, 0.15 * size),
-    colour: [mix(0.16, 1.25, lit[i]), mix(0.02, 0.15, lit[i]), mix(0.008, 0.04, lit[i])].map((c) => c * strength),
-    paint: 0,
-    horizon: -2,
-  }));
-}
-
-/** Light around something that shines. It hangs so far in front, towards the eye, that the wall never cuts it off. */
-const shine = (eye: Vec, at: Vec, reach: number, colour: Vec, strength: number): Flare[] =>
-  strength > 0
-    ? [
-        {
-          at: add(at, mul(norm(sub(eye, at)), reach)),
-          reach,
-          colour: colour.map((c) => c * strength),
-          horizon: -2,
-        },
-      ]
-    : [];
-
 /** Between the wall and the board the camera swings to this point, past the olive and along the end of the word. */
 const VIA: Vec = [-14.5, 2.4, 5];
 
@@ -131,10 +105,12 @@ export function electrical(t: number, place: Place, clock: Clock): Frame {
   const frame = blend(blend(afternoon(place, clock), now, ease(during(...ARRIVE, t))), close, near);
   // By day the current has to stand against the sun, in the evening it needs much less. With the digits it is the other way round.
   const dark = ease(during(...NIGHTFALL, t));
-  const strength = mix(1, 0.42, dark);
+  const strength = mix(1, AFTER_DARK, dark);
   const pull = during(...PULL, t);
   const run = during(...beats.current, t);
   const on = during(...beats.board, t);
+  // The lamps are the last piece of the work: they come out of the wall when the word stands, and wait for the current.
+  const out = ease(during(0.93, 1, pull));
   const lit = cables.dots.map((_, i) => during(0, 0.006, t - beats.lamps - i * 0.01));
   const eye = near > 0 ? lerp(lerp(now.eye, VIA, near), lerp(VIA, close.eye, near), near) : frame.eye;
   return {
@@ -142,14 +118,8 @@ export function electrical(t: number, place: Place, clock: Clock): Frame {
     eye,
     // The camera starts and stops softly, but the sun sinks evenly, so the golden light lasts.
     ...(near > 0 && { sun: between(SUN[1], SUN[2], approach) }),
-    dots: lamps(cables, pull, lit, strength),
-    flares: [
-      ...cables.dots.flatMap((dot, i) => [
-        ...shine(eye, dot, cables.size, [0.42, 0.08, 0.025], lit[i]),
-        ...shine(eye, dot, cables.size * 0.17, [0.3, 0.3, 0.14], lit[i]),
-      ]),
-      ...shine(eye, METER, 0.42, [0.5, 0.07, 0.03], on * mix(0.3, 1, dark)),
-    ],
+    dots: out > 0 ? lamps(cables, out, lit, strength) : [],
+    flares: [...lampLight(cables, eye, lit), ...shine(eye, METER, 0.42, [0.5, 0.07, 0.03], on * mix(0.3, 1, dark))],
     cable: { pull, current: [run * 1.1, run > 0 ? strength : 0, 0.42, 0.22] },
     board: on * strength,
   };
