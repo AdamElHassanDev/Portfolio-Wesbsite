@@ -1,43 +1,46 @@
 service: networks
 title: Installation internet, fibre et Wi-Fi au Liban | ElHassan Services
-description: Fibre optique et DSL jusqu’au routeur, puis Wi-Fi et câblage réseau dans toutes les pièces. Maisons, immeubles et entreprises, partout au Liban.
+description: Lignes internet en fibre et en DSL jusqu’au routeur, couverture Wi-Fi et câblage réseau pour maisons, bureaux et immeubles entiers, partout au Liban.
 heading: Internet dans toutes les pièces
-intro: ElHassan Services installe la ligne internet, les câbles et le Wi-Fi dans les maisons, les immeubles et les entreprises, partout au Liban.
+intro: ElHassan Services installe les lignes fibre et DSL, le câblage réseau et le Wi-Fi dans les maisons, les bureaux et les immeubles, partout au Liban. Nous nous chargeons de tout, de l’arrivée de la ligne à la dernière pièce.
+
 work:
-  title: Ce que nous faisons
+  title: Nos prestations
   items:
-    - title: Fibre optique et DSL
-      text: La ligne posée proprement jusqu’à votre routeur.
+    - title: Lignes fibre et DSL
+      text: 'Nous installons la ligne jusqu’à votre routeur : un fin câble de verre pour la fibre, le fil du téléphone pour le DSL.'
     - title: Câblage d’immeuble
-      text: Une ligne pour chaque appartement.
-    - title: Wi-Fi dans toute la maison
-      text: Des bornes Wi-Fi placées là où le signal faiblit.
+      text: Une ligne pour chaque appartement, jusqu’à son routeur.
+    - title: Couverture Wi-Fi
+      text: Des bornes Wi-Fi, de petits émetteurs, partout où le signal est faible.
     - title: Bureaux et commerces
-      text: Un câble pour chaque poste et chaque caisse, et un Wi-Fi à part pour vos clients.
+      text: Un câble pour chaque poste de travail et un Wi-Fi séparé pour les visiteurs.
     - title: Choix du matériel
-      text: Souvent Cudy, ou une autre marque si elle vous convient mieux, toujours avec la garantie du fabricant.
+      text: Le plus souvent Cudy, ou une autre marque si elle vous convient mieux, toujours avec la garantie du fabricant.
+
 parts:
-  title: Le chemin d’internet
-  text: De la rue jusqu’à vos appareils.
+  title: Le réseau internet d’une maison
+  text: De la rue à chaque appareil.
   items:
-    - title: La ligne de la rue
-      text: En fibre ou en DSL, elle arrive jusqu’au routeur.
-    - title: Le routeur
-      text: Il partage internet entre tous vos appareils.
-    - title: Les bornes Wi-Fi (points d’accès)
-      text: Elles diffusent le Wi-Fi à chaque étage. Un câble les relie au routeur.
-    - title: Les câbles
-      text: Pour la télévision, le bureau et les caméras. Un câble est plus stable que le Wi-Fi.
+    - title: Arrivée de la ligne
+      text: En fibre ou en DSL, de la rue à votre routeur.
+    - title: Routeur
+      text: Il partage la connexion entre tous vos appareils. Son propre Wi-Fi ne couvre que les pièces voisines.
+    - title: Bornes Wi-Fi (points d’accès)
+      text: Elles diffusent le Wi-Fi à chaque étage. Un câble relie chacune d’elles au routeur.
+    - title: Câbles réseau
+      text: Pour la télévision, le bureau et les caméras. Une liaison par câble est plus stable que le Wi-Fi.
+
 questions:
-  title: Vos questions
+  title: Questions fréquentes
   items:
     - question: Pourquoi le Wi-Fi est-il faible dans certaines pièces ?
-      answer: Les murs en pierre ou en béton et la distance affaiblissent le signal. Une borne reliée par câble aide plus qu’un répéteur ou un routeur plus cher.
-    - question: Pouvez-vous rendre mon internet plus rapide ?
-      answer: Dans la maison, souvent. La vitesse de la ligne, elle, dépend de votre fournisseur.
-    - question: Faut-il casser les murs ?
-      answer: Pas forcément. Les câbles peuvent passer dans les gaines existantes ou dans une fine goulotte sur le mur.
-    - question: Fibre ou DSL, quelle différence ?
-      answer: Le DSL passe par le fil du téléphone. La fibre est bien plus rapide, là où elle est disponible.
-    - question: Comment garder internet pendant une coupure ?
-      answer: 'Le routeur consomme très peu : une petite batterie suffit, tant que la ligne de votre fournisseur reste en marche.'
+      answer: Les murs et les plafonds affaiblissent le signal, surtout s’ils sont en pierre ou en béton. Une borne Wi-Fi près de ces pièces, reliée par câble, est plus efficace qu’un répéteur ou qu’un routeur plus puissant.
+    - question: Pouvez-vous rendre ma connexion plus rapide ?
+      answer: À l’intérieur du bâtiment, souvent. La vitesse de la ligne elle-même dépend de votre fournisseur.
+    - question: Faut-il ouvrir les murs ?
+      answer: Pas toujours. Les câbles peuvent passer dans les gaines déjà présentes dans les murs, ou dans une fine goulotte posée en surface.
+    - question: Peut-on garder internet pendant une coupure de courant ?
+      answer: Oui, avec une petite batterie de secours pour le routeur, tant que votre fournisseur a lui aussi du courant.
+    - question: Faut-il choisir la fibre ou le DSL ?
+      answer: La fibre, là où elle est disponible. Le DSL devient plus lent à mesure que l’on s’éloigne du central téléphonique.
