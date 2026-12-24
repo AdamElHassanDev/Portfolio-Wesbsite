@@ -70,6 +70,7 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
       arrange();
       root.dataset.ready = '';
       wake();
+      touch.equip(picture.renderer, mine.signal).catch(() => {});
       void sharpen({ picture, room, wake, arrange, signal: mine.signal });
     } catch (reason) {
       broken(reason);

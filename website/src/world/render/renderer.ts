@@ -45,7 +45,7 @@ import { DOT, HALO, LETTERS } from './shaders/sign.ts';
 import { GLASS, LAYERS, PANEL, SOLID } from './shaders/surfaces.ts';
 import type { Shape } from './shapes.ts';
 import { CELL } from './storey.ts';
-import { touched } from './touched.ts';
+import { moved, touched } from './touched.ts';
 
 const SHADERS = {
   solid: SOLID,
@@ -342,7 +342,8 @@ export class Renderer {
     const up = Math.abs(direction[1]) > 0.95 ? [0, 0, -1] : [0.45, 1, 0];
     const uView = multiply(orthographic(reach, 1, 130), lookAt(add(middle, mul(direction, 70)), middle, up));
     const bodies = this.bodies?.casting(f.bodies ?? [], uView) ?? [];
-    const moving = bodies.flatMap(({ joints }) => joints.flat());
+    const things = moved(f);
+    const moving = [...bodies.flatMap(({ joints }) => joints.flat()), ...(things.uPlaces ?? [])];
     const state = [...direction, ...middle, reach, leaves, ...(f.word ?? []), f.cable?.pull ?? -1, ...moving];
     if (state.length === this.shadowState.length && state.every((x, i) => Math.abs(x - this.shadowState[i]) < 1e-5))
       return;
@@ -356,9 +357,10 @@ export class Renderer {
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.POLYGON_OFFSET_FILL);
     gl.polygonOffset(1.5, 2);
-    this.use('depth', { uView, uPlace: UNCHANGED });
+    this.use('depth', { uView, uPlace: UNCHANGED, ...things });
     this.triangles(meshes.solid);
     this.triangles(meshes.panels);
+    this.use('depth', { uMoved: 0 });
     if (f.word) {
       this.use('depth', { uPlace: f.word });
       this.triangles(meshes.word);
@@ -372,7 +374,7 @@ export class Renderer {
       }
     }
     this.bodies?.cast(bodies, uView);
-    this.use('leavesDepth', { ...UNIT, uView });
+    this.use('leavesDepth', { ...UNIT, uView, ...things });
     this.cards(meshes.leaves, leaves);
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);

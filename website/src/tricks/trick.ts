@@ -1,5 +1,5 @@
 import type { Frame } from '../world/render/frame.ts';
-import type { Aim } from './aim.ts';
+import type { Aim, Size } from './aim.ts';
 
 /** Something in the scene that answers a touch. */
 export interface Found {
@@ -20,5 +20,5 @@ export interface Trick {
   /** Needs every picture. */
   readonly isMoving: boolean;
   /** Puts what has changed into a picture. While nobody has touched anything it is the same picture. */
-  dress: (frame: Frame) => Frame;
+  dress: (frame: Frame, size: Size) => Frame;
 }

@@ -37,6 +37,8 @@ export interface Touched {
   levers: number[];
   /** Single rings of signal: where each comes from, and how many metres it has run. */
   rings: number[][];
+  /** Things of the still scene that move: `room` takes the room around each to the cube from -1 to 1, `place` takes it back. */
+  moved: { room: Matrix; place: Matrix }[];
 }
 
 /** Everything the renderer needs to know to draw one picture. */

@@ -1,6 +1,7 @@
 import { BREAKERS } from '../../scene/switchboard.ts';
 import type { Shader } from '../gl.ts';
 import { COMMON, LIGHTING } from './common.ts';
+import { MOVED } from './moved.ts';
 
 /** Share of a pixel that a line covers. x: distance to its middle, r: half its width, w: width of a pixel. Far lines turn into an even tone and never flicker. */
 const LINE = `
@@ -72,8 +73,8 @@ void turn(int i, inout vec3 p, inout vec3 n) {
 export const SOLID: Shader = {
   attributes: ['aPosition', 'aNormal', 'aColour', 'aLight'],
   vertex: `
-in vec3 aPosition; in vec4 aNormal, aColour; in vec2 aLight; uniform mat4 uView; out vec3 vP, vN, vC; out vec2 vL; flat out int vM; out float vE;${LEVER}
-void main() { vP = aPosition; vN = aNormal.xyz / 127.; vM = int(aNormal.w + .5); vC = pow(aColour.rgb, vec3(2.2)); vE = aColour.a * 255.; vL = aLight; if (vM == 17) turn(int(vE + .5), vP, vN); gl_Position = uView * vec4(vP, 1.); }`,
+in vec3 aPosition; in vec4 aNormal, aColour; in vec2 aLight; uniform mat4 uView; out vec3 vP, vN, vC; out vec2 vL; flat out int vM; out float vE;${LEVER}${MOVED}
+void main() { vP = aPosition; vN = aNormal.xyz / 127.; vM = int(aNormal.w + .5); vC = pow(aColour.rgb, vec3(2.2)); vE = aColour.a * 255.; vL = aLight; if (vM == 17) turn(int(vE + .5), vP, vN); move(vP, vN); gl_Position = uView * vec4(vP, 1.); }`,
   fragment: `${COMMON}${LIGHTING}${LINE}${SHADE}${CLOSE}
 in vec3 vP, vN, vC; in vec2 vL; flat in int vM; in float vE; out vec4 o; uniform float uBoard; uniform vec4 uTown;
 ${GRAIN}

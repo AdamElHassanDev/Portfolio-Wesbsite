@@ -2,6 +2,7 @@
 import type { Language } from '../../i18n/languages.ts';
 import { Tricks } from '../../tricks/index.ts';
 import type { Frame } from '../../world/render/frame.ts';
+import type { Renderer } from '../../world/render/renderer.ts';
 import type { Chapters } from './chapters.ts';
 import { isGap } from './player.ts';
 import type { Place } from './press.ts';
@@ -47,6 +48,18 @@ export class Touch {
       (!from || this.tricks.stroke(this.pointAt(from, 0), true)) && this.tricks.stroke(this.pointAt(to, 0), false);
     if (follows) this.wake();
     return follows;
+  }
+
+  /** What is only needed for playing comes when the scene stands. Without it everything else still works. */
+  async equip(renderer: Renderer, signal: AbortSignal) {
+    const [{ prepare }, { BALL }] = await Promise.all([
+      import('../../world/render/bodies.ts'),
+      import('../../tricks/ballShape.ts'),
+    ]);
+    if (signal.aborted) return;
+    await prepare(renderer, [BALL]);
+    this.tricks.bring(BALL);
+    this.wake();
   }
 
   dress(frame: Frame) {

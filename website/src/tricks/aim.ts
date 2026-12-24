@@ -12,6 +12,9 @@ export interface Point {
   reach: number;
 }
 
+/** Of the stage, in pixels. */
+export type Size = [width: number, height: number];
+
 /** Everything between two corners, in metres. */
 export type Box = [low: Vec, high: Vec];
 
@@ -47,10 +50,10 @@ export class Aim {
   readonly eye: Vec;
   readonly point: Point;
   private readonly view: Matrix;
-  private readonly size: [width: number, height: number];
+  private readonly size: Size;
   private readonly along: Vec;
 
-  constructor(camera: Camera, size: [width: number, height: number], point: Point) {
+  constructor(camera: Camera, size: Size, point: Point) {
     const [width, height] = size;
     const aspect = width / height;
     this.eye = camera.eye;
@@ -74,15 +77,15 @@ export class Aim {
 
   /**
    * Pixels between the point and the picture of a box, or Infinity where the box is not meant. However small it is
-   * there, it gets the room of a finger.
+   * there, it gets the room of a finger. Below `least` pixels along its longer side nobody sees it, or what it does.
    */
-  to([low, high]: Box): number {
+  to([low, high]: Box, least = LEAST): number {
     const places = Array.from({ length: 8 }, (_, i) => this.place(low.map((v, k) => (i & (1 << k) ? high[k] : v))));
     if (!places.every((place) => place !== null)) return Infinity;
     const { x, y, reach } = this.point;
     const [xs, ys] = [places.map((place) => place.x), places.map((place) => place.y)];
     const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    if (Math.max(right - left, bottom - top) < LEAST) return Infinity;
+    if (Math.max(right - left, bottom - top) < least) return Infinity;
     const beside = Math.max(left - x, x - right, 0);
     const over = Math.max(top - y, y - bottom, 0);
     const isNear = beside <= Math.max(0, reach - (right - left) / 2) && over <= Math.max(0, reach - (bottom - top) / 2);

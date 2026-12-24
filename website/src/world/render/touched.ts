@@ -5,8 +5,16 @@ import type { Value } from './gl.ts';
 
 const LEVERS = BREAKERS.map(() => 0);
 
-export const touched = ({ touched: { levers = LEVERS, rings = [] } = {} }: Frame): Record<string, Value> => ({
-  uLevers: levers,
-  uSent: rings.length,
-  ...(rings.length && { uRings: rings.flat() }),
+/** The things that move also move their shadows. */
+export const moved = ({ touched: { moved: list = [] } = {} }: Frame) => ({
+  uMoved: list.length,
+  ...(list.length && {
+    uRooms: list.flatMap(({ room }) => room),
+    uPlaces: list.flatMap(({ place }) => place),
+  }),
 });
+
+export const touched = (frame: Frame): Record<string, Value> => {
+  const { levers = LEVERS, rings = [] } = frame.touched ?? {};
+  return { uLevers: levers, uSent: rings.length, ...(rings.length && { uRings: rings.flat() }), ...moved(frame) };
+};

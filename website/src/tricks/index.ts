@@ -1,12 +1,15 @@
 // Small things in the scene that answer a touch. The story does not know them: they change its finished pictures.
 // Nothing in this folder touches the page.
 import type { Language } from '../i18n/languages.ts';
+import type { Model } from '../world/render/bodies.ts';
 import type { Frame } from '../world/render/frame.ts';
-import { Aim, type Point } from './aim.ts';
+import { Aim, type Point, type Size } from './aim.ts';
+import { Ball } from './ball.ts';
 import { Breakers } from './breakers.ts';
 import { Car } from './car.ts';
 import { Letters } from './letters.ts';
 import { Signal } from './signal.ts';
+import { Things } from './things.ts';
 import type { Found, Trick } from './trick.ts';
 import { Windows } from './windows.ts';
 
@@ -14,16 +17,25 @@ export type { Point } from './aim.ts';
 
 export class Tricks {
   private readonly all: Trick[];
+  private readonly ball: Ball;
   /** What the visitor sees: a finger means what lies under it there. */
-  private seen: { frame: Frame; size: [width: number, height: number] } | null = null;
+  private seen: { frame: Frame; size: Size } | null = null;
 
   constructor(language: Language) {
-    this.all = [new Letters(language), new Breakers(), new Car(), new Signal(), new Windows()];
+    const things = new Things();
+    this.ball = new Ball(things);
+    const others = [new Letters(language), new Breakers(), new Car(), new Signal(), new Windows()];
+    this.all = [things, this.ball, ...others];
+  }
+
+  /** The shape of the ball is there. */
+  bring(ball: Model) {
+    this.ball.model = ball;
   }
 
   /** Puts everything that has been changed into a picture for a stage of this size. */
-  dress(frame: Frame, size: [width: number, height: number]) {
-    const dressed = this.all.reduce((picture, trick) => trick.dress(picture), frame);
+  dress(frame: Frame, size: Size) {
+    const dressed = this.all.reduce((picture, trick) => trick.dress(picture, size), frame);
     this.seen = { frame: dressed, size };
     return dressed;
   }
