@@ -19,11 +19,15 @@ vec3 skyLight(vec3 d) {
   c *= pow(max(dot(c, LUMA), .05), -uSqueeze);
   return c * uSkyPower + uNight * mix(vec3(1.7, 1.55, 1.4), vec3(.8, .92, 1.05), smoothstep(0., .5, d.y));
 }
+// 0 at dawn, dusk and night, 1 by day. The slice of the sky picture follows the height of the sun: this begins at 3 degrees and ends at 12.
+float daylight() { return smoothstep(.685, .8, uSlice); }
+// Like film: deep in the shadows, soft in the lights. By day white walls keep their texture and colours are fuller.
 vec3 film(vec3 c) {
+  float day = daylight();
   c = max(c, 0.) * uExposure;
   c = mat3(.88, .05, .07, .07, .87, .07, .05, .08, .86) * c;
-  c = pow(c, vec3(1.42)); c = c / (c + .27); c = mix(vec3(dot(c, vec3(.3, .6, .1))), c, .92);
-  return pow(c, vec3(1. / 2.2));
+  c = pow(c, vec3(mix(1.42, 1.62, day))); c = c / (c + mix(.27, .25, day)) * mix(1., 1.13, day); c = mix(vec3(dot(c, vec3(.3, .6, .1))), c, mix(.92, 1.1, day));
+  return pow(clamp(c, 0., 1.), vec3(1. / 2.2));
 }
 vec4 finish(vec3 c, float a) { return vec4(film(c) + (hash(gl_FragCoord.xy + fract(uTime)) - .5) / 255., a); }
 vec3 haze(vec3 c, vec3 p) {
@@ -43,12 +47,19 @@ vec3 gathered(vec2 at) {
   vec2 uv = at / uLightSize; vec3 a = open3(texture(uLight0, uv).rgb), b = open3(texture(uLight1, uv).rgb), c = open3(texture(uLight2, uv).rgb);
   return a.x * uAmbient + (a.y * uSides.x + a.z * uSides.y) * uGlow + (dot(b, uLamps.xyz) + c.x * uLamps.w) * uLampColour + (c.y * uSides.z + c.z * uSides.w) * uSunColour * vec3(1., .93, .82);
 }
+float look(vec3 s, vec2 slope, vec2 step) { return texture(uShadow, vec3(s.xy + step, s.z + dot(step, slope))); }
+// 1 in the sun or moon, 0 in the shadow. Five looks tell whether a point lies near the edge of a shadow; only there twelve more make it soft.
+// Leaves have no surface of their own (n = 0) and are too small for more than five.
+// Every look is compared along the slope of the surface, so a surface never throws a shadow on itself and shadows start right at their object.
 float lit(vec3 p, vec3 n) {
-  vec3 s = (uShadowView * vec4(p + n * .035, 1.)).xyz * .5 + .5; if (any(lessThan(s, vec3(.002))) || any(greaterThan(s, vec3(.998)))) return 1.;
-  s.z -= .0006; float turn = hash(gl_FragCoord.xy) * 6.283, sum = 0.; mat2 m = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * uShadowSoft;
-  sum += texture(uShadow, vec3(s.xy + m * vec2(.0, .35), s.z)); sum += texture(uShadow, vec3(s.xy + m * vec2(.72, -.35), s.z));
-  sum += texture(uShadow, vec3(s.xy + m * vec2(-.7, -.5), s.z)); sum += texture(uShadow, vec3(s.xy + m * vec2(-.8, .55), s.z));
-  sum += texture(uShadow, vec3(s.xy + m * vec2(.62, .78), s.z)); return sum * .2;
+  vec3 s = (uShadowView * vec4(p + n * .012, 1.)).xyz * .5 + .5; vec2 edge = abs(s.xy - .5); float rim = smoothstep(.44, .497, max(edge.x, edge.y)); if (rim >= 1. || s.z > .999) return 1.;
+  mat3 m = mat3(uShadowView); vec3 a = m * n, wide = vec3(m[0].x, m[1].x, m[2].x), deep = vec3(m[0].z, m[1].z, m[2].z);
+  vec2 slope = a.xy * dot(deep, deep) / (dot(wide, wide) * max(-a.z, .12 * length(deep))); s.z -= .00012;
+  float turn = 6.2832 * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))); vec2 d = vec2(cos(turn), sin(turn)) * max(uShadowSoft, 2. / float(textureSize(uShadow, 0).x)), e = vec2(-d.y, d.x);
+  float sum = look(s, slope, vec2(0.)) + look(s, slope, d) + look(s, slope, -d) + look(s, slope, e) + look(s, slope, -e);
+  if (sum < .001 || sum > 4.999 || n == vec3(0.)) return mix(sum * .2, 1., rim);
+  for (float i = .5; i < 12.; i++) { d = mat2(-.7374, .6755, -.6755, -.7374) * d; sum += look(s, slope, d * sqrt(i / 12.)); }
+  return mix(sum / 17., 1., rim);
 }
 bool sunny() { return dot(uSunColour, uSunColour) > 1e-6; }
 ${SIGNAL}`;
