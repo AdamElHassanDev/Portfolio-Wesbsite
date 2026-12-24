@@ -1,6 +1,6 @@
 import { LIGHT, type Hole, type Style } from '../builder.ts';
-import { cross, dot, mix, type Vec } from '../math.ts';
-import { ALUMINIUM, INSIDE, IRON, WHITE } from './materials.ts';
+import { cross, dot, mix, norm, type Vec } from '../math.ts';
+import { ALUMINIUM, INSIDE, IRON, STEEL, WHITE } from './materials.ts';
 import type { Scene } from './scene.ts';
 
 export interface Opening {
@@ -8,8 +8,10 @@ export interface Opening {
   to: number;
   low: number;
   high: number;
-  kind: 'window' | 'grille' | 'door' | 'slide';
+  kind: 'window' | 'grille' | 'door' | 'slide' | 'shut';
   panes?: number;
+  /** The width of the curtain at either end, in metres. */
+  curtains?: [number, number];
 }
 
 export interface Wall {
@@ -24,21 +26,37 @@ export interface Wall {
   out: 1 | -1;
   outside: Style;
   open?: Opening[];
-  thick?: number;
-  innerFace?: boolean;
+  /** The upper edge of the inner face, if it is not the same; 0 leaves the face out. */
+  inside?: number;
 }
+
+/** Turns places on a wall into places in the scene: metres along it, height, and depth behind its outer face. */
+interface Place {
+  point: (s: number, y: number, depth: number) => Vec;
+  along: (d: number) => Vec;
+  outwards: Vec;
+  /** True where walking to the right, seen from outside, means going back along the axis. */
+  flip: boolean;
+}
+
+const THICK = 0.22;
+/** Frames sit this deep in the wall. */
+const DEEP = 0.1;
+const FRAME = 0.05;
 
 /** A wall with thickness, its openings, and what is in them. */
 export function wall(scene: Scene, w: Wall) {
-  const { axis, at, from, to, low, high, out, outside, open = [], thick = 0.22, innerFace = true } = w;
+  const { axis, at, from, to, low, high, out, outside, open = [], inside = high } = w;
   const b = scene.solid;
   const alongX = axis === 'x';
+  const place: Place = {
+    point: (s, y, depth) => (alongX ? [s, y, at - out * depth] : [at - out * depth, y, s]),
+    along: (d) => (alongX ? [d, 0, 0] : [0, 0, d]),
+    outwards: alongX ? [0, 0, out] : [out, 0, 0],
+    flip: alongX ? out < 0 : out > 0,
+  };
+  const { point, along, flip } = place;
   const length = to - from;
-  const tall = high - low;
-  const flip = alongX ? out < 0 : out > 0;
-  const point = (s: number, y: number, depth: number): Vec =>
-    alongX ? [s, y, at - out * depth] : [at - out * depth, y, s];
-  const along = (d: number): Vec => (alongX ? [d, 0, 0] : [0, 0, d]);
   const holes = (reverse: boolean) =>
     open.map((o): Hole =>
       reverse
@@ -46,79 +64,129 @@ export function wall(scene: Scene, w: Wall) {
         : [o.from - from, o.low - low, o.to - from, o.high - low],
     );
 
-  b.face(point(flip ? to : from, low, 0), along(flip ? -length : length), [0, tall, 0], outside, holes(flip));
-  if (innerFace)
-    b.face(point(flip ? from : to, low, thick), along(flip ? length : -length), [0, tall, 0], INSIDE, holes(!flip));
-
+  b.face(point(flip ? to : from, low, 0), along(flip ? -length : length), [0, high - low, 0], outside, holes(flip));
+  if (inside)
+    b.face(
+      point(flip ? from : to, low, THICK),
+      along(flip ? length : -length),
+      [0, inside - low, 0],
+      INSIDE,
+      holes(!flip),
+    );
   for (const o of open) {
-    const wide = o.to - o.from;
-    const up = o.high - o.low;
-    const reveal: Style = { ...outside, light: LIGHT.few };
-    const quad = (origin: Vec, u: Vec, v: Vec, towards: Vec) =>
-      dot(cross(u, v), towards) > 0 ? b.face(origin, u, v, reveal) : b.face(origin, v, u, reveal);
-    for (const [start, deep] of [
-      [0, 0.1],
-      [0.15, thick - 0.15],
-    ]) {
-      const inward: Vec = alongX ? [0, 0, -out * deep] : [-out * deep, 0, 0];
-      quad(point(o.from, o.low, start), inward, [0, up, 0], along(1));
-      quad(point(o.to, o.low, start), inward, [0, up, 0], along(-1));
-      quad(point(o.from, o.low, start), inward, along(wide), [0, 1, 0]);
-      quad(point(o.from, o.high, start), inward, along(wide), [0, -1, 0]);
-    }
-    fill(scene, o, point, along, out, alongX);
+    reveals(scene, o, place, outside);
+    fill(scene, o, place);
+    curtains(scene, o, place);
+  }
+}
+
+/** The four narrow sides of an opening, before and behind its frame. */
+function reveals(scene: Scene, o: Opening, { point, along, outwards }: Place, outside: Style) {
+  const b = scene.solid;
+  const wide = o.to - o.from;
+  const up = o.high - o.low;
+  const style: Style = { ...outside, light: LIGHT.few };
+  const quad = (origin: Vec, u: Vec, v: Vec, towards: Vec) =>
+    dot(cross(u, v), towards) > 0 ? b.face(origin, u, v, style) : b.face(origin, v, u, style);
+  for (const [start, deep] of [
+    [0, DEEP],
+    [DEEP + FRAME, THICK - DEEP - FRAME],
+  ]) {
+    const inward = outwards.map((x) => -x * deep) as Vec;
+    quad(point(o.from, o.low, start), inward, [0, up, 0], along(1));
+    quad(point(o.to, o.low, start), inward, [0, up, 0], along(-1));
+    quad(point(o.from, o.low, start), inward, along(wide), [0, 1, 0]);
+    quad(point(o.from, o.high, start), inward, along(wide), [0, -1, 0]);
   }
 }
 
 /** Frame, glass, bars and sill of one opening. */
-function fill(
-  scene: Scene,
-  o: Opening,
-  point: (s: number, y: number, depth: number) => Vec,
-  along: (d: number) => Vec,
-  out: number,
-  alongX: boolean,
-) {
-  const b = scene.solid;
-  const wide = o.to - o.from;
-  const up = o.high - o.low;
-  const deep = 0.1;
-  const f = 0.05;
+function fill(scene: Scene, o: Opening, { point, along, outwards, flip }: Place) {
+  const { from, to, low, high, kind } = o;
+  const f = FRAME;
   const slab = (s0: number, y0: number, s1: number, y1: number, d0: number, d1: number, style: Style) => {
-    const p = point(s0, y0, d0);
-    const q = point(s1, y1, d1);
-    const probe: Vec = alongX ? [0, 0, out * 0.12] : [out * 0.12, 0, 0];
-    b.box(Math.min(p[0], q[0]), y0, Math.min(p[2], q[2]), Math.max(p[0], q[0]), y1, Math.max(p[2], q[2]), {
+    const [p, q] = [point(s0, y0, d0), point(s1, y1, d1)];
+    const probe = outwards.map((x) => x * 0.12) as Vec;
+    scene.solid.box(Math.min(p[0], q[0]), y0, Math.min(p[2], q[2]), Math.max(p[0], q[0]), y1, Math.max(p[2], q[2]), {
       probe,
       ...style,
     });
   };
+  const frame: Style = kind === 'door' ? { ...IRON, colour: '#33383a' } : ALUMINIUM;
+  const front = DEEP + f;
+  slab(from, low, from + f, high, DEEP, front, frame);
+  slab(to - f, low, to, high, DEEP, front, frame);
+  slab(from, high - f, to, high, DEEP, front, frame);
+  slab(from, low, to, low + f, DEEP, front, frame);
 
-  const frame: Style = o.kind === 'door' ? { ...IRON, colour: '#2b2f33' } : ALUMINIUM;
-  slab(o.from, o.low, o.from + f, o.high, deep, deep + f, frame);
-  slab(o.to - f, o.low, o.to, o.high, deep, deep + f, frame);
-  slab(o.from, o.high - f, o.to, o.high, deep, deep + f, frame);
-  slab(o.from, o.low, o.to, o.low + f, deep, deep + f, frame);
-  const panes = o.panes ?? 2;
-  for (let i = 1; i < panes; i++) {
-    const s = mix(o.from, o.to, i / panes);
-    slab(s - f / 2, o.low, s + f / 2, o.high, deep, deep + f, frame);
+  if (kind === 'shut') {
+    // Closed shutters: slats between the sides of the frame.
+    const slat: Style = { colour: '#8b8f86', light: LIGHT.one };
+    for (let y = low + f; y < high - f; y += 0.075) slab(from + f, y, to - f, y + 0.06, DEEP + 0.005, front, slat);
+    return;
   }
 
-  const flip = alongX ? out < 0 : out > 0;
+  // The lower half of a door is closed, its glass begins above.
+  const glassFrom = kind === 'door' ? low + 0.98 : low;
+  if (kind === 'door') {
+    slab(from + f, low + f, to - f, glassFrom, DEEP + 0.015, front - 0.01, frame);
+    slab(from + 0.15, low + 0.17, to - 0.15, glassFrom - 0.13, DEEP + 0.002, DEEP + 0.02, frame);
+    slab(from + f, glassFrom - 0.03, to - f, glassFrom + 0.04, DEEP, front, frame);
+    for (const k of [0.25, 0.5, 0.75]) {
+      const s = mix(from, to, k);
+      slab(s - 0.009, glassFrom, s + 0.009, high - f, DEEP, DEEP + 0.018, frame);
+    }
+    slab(to - 0.12, low + 0.9, to - 0.095, low + 1.12, DEEP - 0.045, DEEP - 0.02, STEEL);
+  } else {
+    const panes = o.panes ?? 2;
+    for (let i = 1; i < panes; i++) {
+      const s = mix(from, to, i / panes);
+      slab(s - f / 2, low, s + f / 2, high, DEEP, front, frame);
+    }
+  }
   scene.glass.push({
-    origin: point(flip ? o.to : o.from, o.low, deep + 0.02),
-    u: along(flip ? -wide : wide),
-    v: [0, up, 0],
+    origin: point(flip ? to : from, glassFrom, DEEP + 0.02),
+    u: along(flip ? from - to : to - from),
+    v: [0, high - glassFrom, 0],
   });
 
-  if (o.kind === 'grille') {
-    for (let s = o.from + 0.12; s < o.to - 0.05; s += 0.13)
-      slab(s - 0.008, o.low, s + 0.008, o.high, -0.03, -0.014, IRON);
-    for (const y of [o.low + up * 0.3, o.low + up * 0.7]) slab(o.from, y - 0.01, o.to, y + 0.01, -0.034, -0.012, IRON);
+  if (kind === 'grille') {
+    for (let s = from + 0.12; s < to - 0.05; s += 0.13) slab(s - 0.008, low, s + 0.008, high, -0.03, -0.014, IRON);
+    for (const k of [0.3, 0.7]) {
+      const y = mix(low, high, k);
+      slab(from, y - 0.01, to, y + 0.01, -0.034, -0.012, IRON);
+    }
   }
-  if (o.kind === 'grille' || o.kind === 'window')
-    slab(o.from - 0.08, o.low - 0.07, o.to + 0.08, o.low, -0.07, 0.1, { ...WHITE, light: LIGHT.one });
+  if (kind === 'grille' || kind === 'window')
+    slab(from - 0.08, low - 0.07, to + 0.08, low, -0.07, 0.1, { ...WHITE, light: LIGHT.one });
+}
+
+/** Cloth hangs in folds behind the glass. It takes the light of the room, so it glows in the evening. */
+function curtains(scene: Scene, { from, to, low, high, curtains: widths }: Opening, place: Place) {
+  if (!widths) return;
+  const { point, along, outwards, flip } = place;
+  const [first, last] = [from + widths[0], to - widths[1]];
+  for (const [s0, s1] of [
+    [from - 0.04, first],
+    [last, to + 0.04],
+  ]) {
+    const folds = Math.round((s1 - s0) * 8);
+    const depth = 0.38;
+    scene.solid.surface(
+      folds * 4,
+      1,
+      (u, v) => {
+        const a = u * folds * Math.PI * 2;
+        const lean = along(Math.cos(a) * (flip ? -0.6 : 0.6));
+        const n = norm([lean[0] + outwards[0], 0, lean[2] + outwards[2]]);
+        return [
+          point(flip ? mix(s1, s0, u) : mix(s0, s1, u), mix(low + 0.03, high + 0.05, v), depth + Math.sin(a) * 0.03),
+          n,
+        ];
+      },
+      { colour: '#e6dfd1', probeAt: [point((s0 + s1) / 2, (low + high) / 2, depth + 0.12), [0, 0, 0]] },
+    );
+  }
 }
 
 /** The inside of a room, seen through its windows: floor, ceiling and three walls. The south wall has its own inner face. */

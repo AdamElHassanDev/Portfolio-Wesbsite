@@ -4,6 +4,7 @@ import { house } from './house.ts';
 import { kitchenGarden } from './kitchenGarden.ts';
 import { land } from './land.ts';
 import { neighbours } from './neighbours.ts';
+import { outerWalls } from './outerWalls.ts';
 import { plants } from './plants/index.ts';
 import { roofGear } from './roofGear.ts';
 import { Scene } from './scene.ts';
@@ -18,6 +19,7 @@ export function createScene() {
   house(scene);
   solar(scene);
   roofGear(scene);
+  outerWalls(scene);
   switchboard(scene);
   terrace(scene);
   garden(scene);
