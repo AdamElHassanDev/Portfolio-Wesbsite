@@ -24,6 +24,7 @@ const [HOME, MIDDLE]: Vec[] = [
 /** Metres a second, along the floor and up. */
 const KICK = [4.4, 1.5];
 const HOP = 1.3;
+const WIND: Vec = [1.1, 0, 0];
 /** How much of its speed is left after a wall, a thing, and the floor. */
 const [WALL, THING, FLOOR] = [0.62, 0.5, 0.55];
 /** What the tiles take from its speed in a second: a little of all, and always the same. */
@@ -34,8 +35,8 @@ const STEP = 1 / 120;
 /** Fewer pixels across are too small to be meant. */
 const LEAST = 6;
 
-/** The band lies across, so that one sees at once how it rolls. */
-const LYING = turned(norm([1, 0.2, 0.5]), 0.75, [0, 0, 0]);
+/** The band lies on top, so that one sees at once that it is a ball, and how it rolls. */
+const LYING = turned(norm([1, 0.2, 0.7]), 1.3, [0, 0, 0]);
 
 export class Ball implements Trick {
   /** It is there when its shape is, see ballShape.ts. */
@@ -61,7 +62,7 @@ export class Ball implements Trick {
     const away = Math.hypot(aim.point.x - middle.x, aim.point.y - middle.y);
     if (2 * size < LEAST || away > Math.max(size, aim.point.reach)) return null;
     // Below 0 is right on it: then it comes before the chairs around it.
-    return { away: away - size, depth: middle.away, thing: this, tap: () => this.kick(aim), lean: () => this.hint() };
+    return { away: away - size, depth: middle.away, thing: this, tap: () => this.kick(aim), lean: () => this.hop() };
   }
 
   /** Away from the finger and from whoever stands there, and a little towards the middle, where one can see it. */
@@ -77,9 +78,13 @@ export class Ball implements Trick {
     this.isAway = true;
   }
 
-  /** It hops on the spot. */
-  hint() {
+  private hop() {
     if (!this.isMoving) this.speed = [0, HOP, 0];
+  }
+
+  /** The wind rolls it a little to the side. */
+  hint() {
+    if (!this.isMoving) [this.speed, this.isAway] = [WIND, true];
   }
 
   get isMoving() {

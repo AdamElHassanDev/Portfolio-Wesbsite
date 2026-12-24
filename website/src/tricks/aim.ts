@@ -2,7 +2,7 @@
 import { RAD, add, dot, lookAt, mul, sub, transform, type Matrix, type Vec } from '../world/math.ts';
 import type { Camera } from '../world/render/frame.ts';
 import { viewOf } from '../world/render/renderer.ts';
-import { EAST, LIVING_SOUTH, NORTH, PLOT, ROOF, SOUTH, TERRACE, WEST } from '../world/scene/plan.ts';
+import { EAST, LIVING_SOUTH, NORTH, NOTCH, ROOF, SOUTH, TERRACE, UPPER_SOUTH, WEST } from '../world/scene/plan.ts';
 
 export interface Point {
   /** Pixels from the upper left corner of the stage. */
@@ -21,7 +21,7 @@ export type Box = [low: Vec, high: Vec];
 /** What is smaller in the picture than so many pixels, along its longer side, is not seen, so nobody means it. */
 const LEAST = 9;
 
-/** The two floors of the house, a little smaller than they are, so that what hangs on their walls is not behind them. */
+/** The ground floor, and the two halves of the floor above it. A little smaller than they are, so that what hangs on their walls is not behind them. */
 const HOUSE: Box[] = [
   [
     [WEST + 0.1, 0, NORTH + 0.1],
@@ -29,7 +29,11 @@ const HOUSE: Box[] = [
   ],
   [
     [WEST + 0.1, TERRACE - 0.2, NORTH + 0.1],
-    [EAST - 0.1, ROOF - 0.1, LIVING_SOUTH - 0.1],
+    [NOTCH - 0.1, ROOF - 0.1, LIVING_SOUTH - 0.1],
+  ],
+  [
+    [NOTCH - 0.2, TERRACE - 0.2, NORTH + 0.1],
+    [EAST - 0.1, ROOF - 0.1, UPPER_SOUTH - 0.1],
   ],
 ];
 
@@ -107,13 +111,9 @@ export class Aim {
     return steps > 0 && Number.isFinite(steps) ? add(this.eye, mul(this.along, steps)) : null;
   }
 
-  /** Where the look meets the house, or the ground inside the garden wall. */
-  atHome(): Vec | null {
-    const steps = Math.min(...HOUSE.map((box) => entry(box, this.eye, this.along)));
-    if (Number.isFinite(steps)) return add(this.eye, mul(this.along, steps));
-    const at = this.on(1, 0);
-    const isInside = at && at[0] > PLOT.x0 && at[0] < PLOT.x1 && at[2] > PLOT.z0 && at[2] < PLOT.z1;
-    return isInside ? at : null;
+  /** Where the look meets the house. */
+  onHouse() {
+    return this.at(Math.min(...HOUSE.map((box) => entry(box, this.eye, this.along))));
   }
 
   /** Whether the house stands in front of a place. */

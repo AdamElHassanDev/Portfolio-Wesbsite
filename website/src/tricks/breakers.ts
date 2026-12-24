@@ -137,6 +137,8 @@ export class Breakers implements Trick {
     const power: Record<Wired, number> = {
       board: this.power('board'),
       word: word.isOn ? start(word.since - RUN) : glow,
+      // It has a small battery of its own, as every router needs here.
+      router: 1,
     };
     return {
       ...frame,

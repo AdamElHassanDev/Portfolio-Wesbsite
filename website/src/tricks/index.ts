@@ -20,17 +20,17 @@ export type { Point } from './aim.ts';
 export class Tricks {
   private readonly all: Trick[];
   private readonly ball: Ball;
-  /** What gives a hint in every chapter. */
-  private readonly hints: Record<keyof typeof READABLE, Trick>;
+  /** What gives a hint in a chapter. In the opening only the name itself answers, and nobody plays with that but the visitor. */
+  private readonly hints: Partial<Record<keyof typeof READABLE, Trick>>;
   /** What the visitor sees: a finger means what lies under it there. */
   private seen: { frame: Frame; size: Size } | null = null;
 
   constructor(language: Language) {
     const things = new Things();
     this.ball = new Ball(things);
-    const [open, electrical, networks, software] = [new Letters(language), new Breakers(), new Signal(), new Windows()];
-    this.all = [things, this.ball, open, electrical, new Car(), new Panels(), networks, software];
-    this.hints = { open, solar: this.ball, electrical, networks, software };
+    const [electrical, networks, software] = [new Breakers(), new Signal(), new Windows()];
+    this.all = [things, this.ball, new Letters(language), electrical, new Car(), new Panels(), networks, software];
+    this.hints = { solar: this.ball, electrical, networks, software };
   }
 
   /** The shape of the ball is there. */
@@ -59,7 +59,7 @@ export class Tricks {
 
   /** Shows that something in this chapter can be touched. */
   hint(chapter: keyof typeof READABLE) {
-    this.hints[chapter].hint?.();
+    if (this.seen) this.hints[chapter]?.hint?.(this.seen.frame);
   }
 
   /** A finger is pulled across the stage. Tells whether something there follows it. */

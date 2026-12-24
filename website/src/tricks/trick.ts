@@ -21,7 +21,7 @@ export interface Trick {
   /** A finger is pulled across the picture. Tells whether something follows it. */
   stroke?: (aim: Aim, frame: Frame, isFirst: boolean) => boolean;
   /** Shows once, for those without a mouse, that something can be touched here. */
-  hint?: () => void;
+  hint?: (frame: Frame) => void;
   advance: (seconds: number) => void;
   /** Needs every picture. */
   readonly isMoving: boolean;

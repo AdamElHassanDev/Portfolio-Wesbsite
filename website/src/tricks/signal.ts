@@ -1,18 +1,19 @@
-// The net of the house. Whoever taps on it is a new device there: a ring runs out from the place, and when it has come
-// to the router, the router answers with one of its own.
+// The net of the house. Whoever taps on the house is a new device there: a ring runs out from the place, and when it has
+// come to the router, its lamp blinks and it answers with a ring of its own. Beside the house a tap belongs to the day.
 import { ROUTER } from '../story/router.ts';
-import { len, sub, type Vec } from '../world/math.ts';
-import type { Frame } from '../world/render/frame.ts';
+import { len, mul, sub, type Vec } from '../world/math.ts';
+import type { Dot, Flare, Frame } from '../world/render/frame.ts';
 import { REACH, RINGS } from '../world/render/shaders/signal.ts';
 import type { Aim } from './aim.ts';
-import type { Found, Trick } from './trick.ts';
+import { twitch, type Found, type Trick } from './trick.ts';
 
 /** Metres a second. The rings of the router creep along, this one is quick. */
 const SPEED = 10;
 /** A ring is seen only where the net is: the first wave has to be so many metres ahead, and the last one not yet on its way. */
 const [AHEAD, LAST] = [12, 81];
 
-const GARDEN: Vec = [-10.5, 0, 12];
+/** Seconds in which the lamp of the router blinks twice, and how dark it becomes. */
+const [BLINK, DIM] = [0.36, 0.8];
 
 interface Ring {
   from: Vec;
@@ -22,9 +23,11 @@ interface Ring {
 
 export class Signal implements Trick {
   private rings: Ring[] = [];
+  /** Seconds since the lamp began to blink. */
+  private blinked = BLINK;
 
   find(aim: Aim, { wave }: Frame): Found | null {
-    const at = wave && aim.atHome();
+    const at = wave && aim.onHouse();
     if (!at) return null;
     const reach = wave.now[3];
     const far = len(sub(at, ROUTER));
@@ -33,9 +36,9 @@ export class Signal implements Trick {
     return { away: aim.point.reach, depth: len(sub(at, aim.eye)), thing: this, tap: () => this.send(at, far) };
   }
 
-  /** Somebody in the garden looks at a phone. */
+  /** The router is busy with something. */
   hint() {
-    this.send(GARDEN, len(sub(GARDEN, ROUTER)));
+    this.blinked = 0;
   }
 
   private send(from: Vec, far: number) {
@@ -43,17 +46,30 @@ export class Signal implements Trick {
   }
 
   advance(seconds: number) {
-    if (!this.isMoving) return;
-    for (const ring of this.rings) ring.run += seconds * SPEED;
+    this.blinked += seconds;
+    for (const ring of this.rings) {
+      const isWaiting = ring.run < 0;
+      ring.run += seconds * SPEED;
+      if (isWaiting && ring.run >= 0) this.blinked = 0;
+    }
     this.rings = this.rings.filter(({ run }) => run < REACH);
   }
 
   get isMoving() {
-    return this.rings.length > 0;
+    return this.rings.length > 0 || this.blinked < BLINK;
   }
 
   dress(frame: Frame): Frame {
     const rings = this.rings.filter(({ run }) => run > 0).map(({ from, run }) => [...from, run]);
-    return frame.wave && rings.length ? { ...frame, touched: { ...frame.touched, rings } } : frame;
+    const lamp = 1 - DIM * twitch(this.blinked % (BLINK / 2), BLINK / 2) * (this.blinked < BLINK ? 1 : 0);
+    if (!frame.wave || (!rings.length && lamp === 1)) return frame;
+    const dim = <T extends Dot | Flare>(light: T): T =>
+      light.wired === 'router' ? { ...light, colour: mul(light.colour, lamp) } : light;
+    return {
+      ...frame,
+      dots: frame.dots.map(dim),
+      flares: frame.flares.map(dim),
+      touched: { ...frame.touched, rings },
+    };
   }
 }

@@ -10,7 +10,7 @@ import type { Frame } from '../../src/world/render/frame.ts';
 import { MOST } from '../../src/world/render/shaders/moved.ts';
 import { createScene } from '../../src/world/scene/index.ts';
 import { EAST, LIVING_SOUTH, NOTCH, ROOF, SOUTH, TERRACE, UPPER_SOUTH, WEST } from '../../src/world/scene/plan.ts';
-import { CHAIRS } from '../../src/world/scene/terrace.ts';
+import { CHAIRS, POTS } from '../../src/world/scene/terrace.ts';
 import { PLACES, nameOf } from './solar-screens.ts';
 import { LAPTOP, PHONE, Visitor } from './touching.ts';
 
@@ -75,6 +75,15 @@ test('in the picture of Solar a finger moves a chair on every screen', () => {
     visitor.wait(4);
     assert.equal(moved(visitor.see('solar', 0.5)), 0);
     assert.equal(visitor.tricks.isMoving, false);
+  }
+});
+
+test('the pots beside the door are not taken for a part of the house', () => {
+  for (const [x, y, z] of [POTS[4], POTS[5]]) {
+    const visitor = new Visitor(LAPTOP);
+    visitor.tap(visitor.see('solar', 0.5), [x, y + 0.5, z], 'a pot');
+    visitor.wait(0.2);
+    assert.equal(moved(visitor.see('solar', 0.5)), 1);
   }
 });
 
@@ -143,6 +152,18 @@ test('it rolls away from the finger, never leaves the terrace, and stops in the 
       assert.ok(seconds < 12, 'nobody waits longer for it');
     }
   }
+});
+
+test('for a hint the wind rolls the ball a little to the side, and not towards the word', () => {
+  const visitor = new Visitor(PHONE);
+  visitor.tricks.bring(BALL);
+  const [x, y, z] = ballOf(visitor.see('solar', 0.42));
+  visitor.tricks.hint('solar');
+  visitor.wait(4);
+  const at = ballOf(visitor.see('solar', 0.42));
+  assert.ok(at[0] > x + 0.4 && at[0] < x + 1.2, `${at[0] - x} m`);
+  assert.deepEqual(at.slice(1), [y, z]);
+  assert.equal(visitor.tricks.isMoving, false);
 });
 
 test('when nobody sees the terrace, a child brings the ball back', () => {

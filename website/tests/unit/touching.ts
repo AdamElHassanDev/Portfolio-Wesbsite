@@ -41,8 +41,8 @@ export class Visitor {
     return this.tricks.find(on(frame, this.place, at, reach));
   }
 
-  tap(frame: Frame, at: Vec, what: string) {
-    const found = this.find(frame, at);
+  tap(frame: Frame, at: Vec, what: string, reach = FINGER) {
+    const found = this.find(frame, at, reach);
     assert.ok(found, `${what} does not answer on ${this.place.width}x${this.place.height} ${this.place.language}`);
     found.tap();
   }

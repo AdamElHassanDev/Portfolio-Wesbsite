@@ -24,8 +24,6 @@ const TRIES = [
   [1.12, 0.1],
 ];
 const LAST = TRIES[TRIES.length - 1][0];
-/** The letter with a loose contact. */
-const LOOSE = 3;
 /** Then it needs so many seconds until it is as bright as the others. */
 const WARM = 0.5;
 
@@ -68,11 +66,6 @@ export class Letters implements Trick {
       ];
     });
     return found.sort((a, b) => a.away - b.away)[0] ?? null;
-  }
-
-  /** One of them has a loose contact. */
-  hint() {
-    this.since[LOOSE] = 0.9;
   }
 
   advance(seconds: number) {

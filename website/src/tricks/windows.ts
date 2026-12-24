@@ -1,5 +1,6 @@
-// The windows of the apartment block. A tap switches the lamp of one room, and a stroke across the front draws with
-// light. The people who live there have the last word: after a while the windows show again what they wrote before.
+// The windows of the apartment block. A click switches the lamp of one room, a finger those of a whole apartment, and a
+// stroke across the front draws with light. The people who live there have the last word: after a while the windows show
+// again what they wrote before.
 import { start } from '../story/evening.ts';
 import { add, clamp, mix } from '../world/math.ts';
 import type { Frame } from '../world/render/frame.ts';
@@ -21,10 +22,12 @@ const SETTLED = 0.6;
 /** So many seconds after the last touch people begin to switch back, and so long it takes until all have done it. */
 const [PATIENCE, PARTING] = [12, 3];
 
+/** An apartment has at most so many windows. They follow one after another, so many seconds apart. */
+const [ROOMS, LATER] = [3, 0.12];
 /** Seconds in which a window lights up for a mouse that passes. */
 const GLANCE = 0.45;
-/** The window that gives the hint, by its number: in the third row from below. */
-const HINT = 48 * 2 + 21;
+/** So many windows around a hint are dark, or else it would look like a part of the word. */
+const ALONE = 4;
 
 /** Not everybody reaches for the switch at the same time. */
 const chance = (i: number) => ((i * 7919) % 97) / 97;
@@ -46,19 +49,50 @@ export class Windows implements Trick {
   private idle = 0;
   /** Where the stroke has come. */
   private last: Cell | null = null;
+  /** Of a window on the stage, in pixels. */
+  private width = 0;
 
   find(aim: Aim, { block }: Frame): Found | null {
     const cell = block && this.cellAt(aim, block);
     if (!cell) return null;
     const i = cell[1] * block.columns + cell[0];
-    const isOn = this.lamps.get(i)?.isOn ?? block.light[i] > LIT;
-    const depth = aim.eye[2] - block.at[2];
-    return { away: 0, depth, thing: i, tap: () => this.set(i, !isOn), lean: () => this.glances.set(i, 0) };
+    const isOn = !this.isLit(block, i);
+    return {
+      away: 0,
+      depth: aim.eye[2] - block.at[2],
+      thing: i,
+      tap: () => this.rooms(aim, block, cell).forEach((room, k) => this.set(block, room, isOn, k * LATER)),
+      lean: () => this.glances.set(i, 0),
+    };
   }
 
-  /** In the dark below the word somebody tries a switch, twice. */
-  hint() {
-    this.glances.set(HINT, -0.5);
+  private isLit = ({ light }: Block, i: number) => this.lamps.get(i)?.isOn ?? light[i] > LIT;
+
+  /** The windows that a finger covers, or the mouse, on one floor and from the middle outwards. A single one would be lost under a thumb. */
+  private rooms(aim: Aim, { columns }: Block, [column, row]: Cell) {
+    const wide = Math.min(ROOMS, Math.ceil(aim.point.reach / this.width));
+    const first = clamp(column - Math.floor(wide / 2), 0, columns - wide);
+    const rooms = Array.from({ length: wide }, (_, k) => first + k);
+    return rooms.sort((a, b) => Math.abs(a - column) - Math.abs(b - column)).map((at) => row * columns + at);
+  }
+
+  /** Far from the word somebody tries the switch of a dark apartment, twice. */
+  hint({ block }: Frame) {
+    if (!block || block.isFixed) return;
+    const { columns, rows } = block;
+    const lit: Cell[] = [];
+    block.light.forEach((_, i) => this.isLit(block, i) && lit.push([i % columns, Math.floor(i / columns)]));
+    const middle = columns / 2;
+    let [found, best]: [Cell | null, number] = [null, Infinity];
+    for (let row = 1; row < rows - 1; row++)
+      for (let column = ALONE; column < columns - ALONE; column++) {
+        const isAlone = lit.every(([c, r]) => Math.max(Math.abs(c - column) - 1, Math.abs(r - row)) > ALONE);
+        const far = Math.abs(column - middle) + row;
+        if (isAlone && far < best) [found, best] = [[column, row], far];
+      }
+    if (!found) return;
+    const at = found[1] * columns + found[0];
+    for (const i of [at - 1, at, at + 1]) this.glances.set(i, -GLANCE);
   }
 
   /** A finger or the mouse is pulled across the front. */
@@ -69,17 +103,16 @@ export class Windows implements Trick {
       const steps = Math.max(1, ...cell.map((x, k) => Math.abs(x - from[k])));
       for (let i = 0; i <= steps; i++) {
         const [column, row] = cell.map((x, k) => Math.round(mix(from[k], x, i / steps)));
-        const at = row * block.columns + column;
-        if (!(this.lamps.get(at)?.isOn ?? block.light[at] > LIT)) this.set(at, true);
+        this.set(block, row * block.columns + column, true);
       }
     }
     this.last = cell ?? null;
     return !!cell || !isFirst;
   }
 
-  private set(i: number, isOn: boolean) {
-    this.lamps.set(i, { isOn, since: 0, isBack: false });
+  private set(block: Block, i: number, isOn: boolean, after = 0) {
     this.idle = 0;
+    if (this.isLit(block, i) !== isOn) this.lamps.set(i, { isOn, since: -after, isBack: false });
   }
 
   private cellAt(aim: Aim, { columns, rows, at, isFixed }: Block): Cell | null {
@@ -93,7 +126,8 @@ export class Windows implements Trick {
     ];
     if (cell[0] < 0 || cell[0] >= columns || cell[1] < 0 || cell[1] >= rows) return null;
     const [here, beside] = [aim.place(place), aim.place(add(place, [CELL[0], 0, 0]))];
-    return here && beside && beside.x - here.x > LEAST ? cell : null;
+    this.width = here && beside ? beside.x - here.x : 0;
+    return this.width > LEAST ? cell : null;
   }
 
   advance(seconds: number) {
@@ -131,7 +165,7 @@ export class Windows implements Trick {
     for (const [i, { isOn, since }] of this.lamps)
       light[i] = 255 * Math.sqrt(isOn ? 0.97 * start(since) : clamp(1 - since * 14));
     for (const [i, since] of this.glances)
-      light[i] = mix(light[i], light[i] > LIT ? 150 : 190, twitch(since, GLANCE) + twitch(since + 0.5, GLANCE));
+      light[i] = mix(light[i], light[i] > LIT ? 150 : 190, twitch(since, GLANCE) + twitch(since + GLANCE, GLANCE));
     return { ...frame, block: { ...block, light } };
   }
 

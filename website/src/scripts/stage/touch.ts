@@ -14,13 +14,7 @@ const [FINGER, MOUSE] = [22, 8];
 /** Seconds after which something else may have come under a mouse that rests. */
 const OFTEN = 0.15;
 /** Where each chapter gives its one hint, as progress of the chapter: the word can be read, and the thing can be seen. */
-const HINTS: Partial<Record<Name, number>> = {
-  open: 0.03,
-  solar: 0.42,
-  electrical: 0.73,
-  networks: 0.5,
-  software: 0.5,
-};
+const HINTS: Partial<Record<Name, number>> = { solar: 0.42, electrical: 0.73, networks: 0.5, software: 0.5 };
 /** So much of the chapter later it is too late for it. */
 const LATE = 0.12;
 
@@ -34,8 +28,10 @@ export class Touch {
   private rested = 0;
   /** What the mouse is on. */
   private over: unknown;
-  /** Chapters in which nobody needs a hint any more. */
-  private readonly known = new Set<Name>();
+  /** Chapters that have given their hint. */
+  private readonly hinted = new Set<Name>();
+  /** The visitor knows by now that things answer. */
+  private isFound = false;
   private readonly chapters: Chapters;
 
   constructor(chapters: Chapters, room: Room, wake: () => void, signal: AbortSignal) {
@@ -57,7 +53,7 @@ export class Touch {
     const found = this.tricks.find(this.pointAt(event, event.pointerType === 'mouse' ? MOUSE : FINGER));
     if (!found) return false;
     found.tap();
-    this.known.add(this.chapter.name);
+    this.isFound = true;
     this.wake();
     return true;
   }
@@ -66,7 +62,10 @@ export class Touch {
   stroke(to: Place, from?: Place) {
     const follows =
       (!from || this.tricks.stroke(this.pointAt(from, 0), true)) && this.tricks.stroke(this.pointAt(to, 0), false);
-    if (follows) this.wake();
+    if (follows) {
+      this.isFound = true;
+      this.wake();
+    }
     return follows;
   }
 
@@ -105,8 +104,9 @@ export class Touch {
   private hint() {
     const { name, t } = this.chapter;
     const at = HINTS[name];
-    if (name === 'contact' || at === undefined || t < at || t > at + LATE || this.known.has(name)) return;
-    this.known.add(name);
+    if (this.isFound || name === 'contact' || at === undefined || t < at || t > at + LATE || this.hinted.has(name))
+      return;
+    this.hinted.add(name);
     this.tricks.hint(name);
   }
 
