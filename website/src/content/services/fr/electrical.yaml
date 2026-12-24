@@ -1,8 +1,8 @@
 service: electrical
-title: Travaux d’électricité au Liban | ElHassan Services
+title: Électricien et travaux d’électricité au Liban | ElHassan Services
 description: Câblage de maisons, tableaux électriques, pompes triphasées et recherche de pannes, de la maison à l’industrie. Partout au Liban.
 heading: Chaque câble à sa place
-intro: Nous séparons les circuits et protégeons chacun d’eux. Si l’un tombe en panne, le reste de la maison garde le courant.
+intro: ElHassan Services fait tous les travaux d’électricité, de la maison à l’industrie, partout au Liban.
 work:
   title: Ce que nous faisons
   items:
@@ -33,10 +33,8 @@ questions:
   items:
     - question: Pourquoi le disjoncteur saute-t-il ?
       answer: Trop d’appareils sur la même ligne, ou un défaut dans un appareil ou un câble. S’il saute encore, laissez-le coupé et faites vérifier l’installation.
-    - question: Une prise chauffe. Est-ce dangereux ?
-      answer: Oui, un mauvais contact peut mettre le feu. N’utilisez plus cette prise et faites-la vérifier.
-    - question: La machine à laver donne de petites décharges. Est-ce normal ?
-      answer: Non, c’est dangereux. Ne l’utilisez plus et faites vérifier la mise à la terre.
+    - question: Quand faut-il appeler un électricien ?
+      answer: Quand une prise chauffe, que ça sent le brûlé ou qu’un appareil donne de petites décharges. N’y touchez plus, coupez la ligne au tableau et appelez-nous.
     - question: Faut-il refaire toute l’installation ?
       answer: Pas toujours. Parfois, un nouveau tableau et quelques lignes suffisent.
     - question: Quand faut-il du triphasé ?

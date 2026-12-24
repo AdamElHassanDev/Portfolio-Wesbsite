@@ -7,7 +7,7 @@ export interface ServiceMessages {
   name: string;
   /** What we do, in one sentence the owner approved. */
   sentence: string;
-  /** Everyday situations that end the line "Write to us if …". No technical words. */
+  /** Everyday situations that end the line "Talk to us if …". No technical words. */
   needs: [string, string, string];
   /** The button that opens WhatsApp, with the word WhatsApp in it, and the message it starts with. */
   ask: string;

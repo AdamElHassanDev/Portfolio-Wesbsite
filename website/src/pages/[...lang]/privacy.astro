@@ -3,11 +3,11 @@ import { render } from 'astro:content';
 import AskAgain from '../../components/AskAgain.astro';
 import Prose from '../../components/Prose.astro';
 import { BUSINESS } from '../../content/business.ts';
-import { pageText, textPaths } from '../../content/texts.ts';
-import type { Language } from '../../i18n/index.ts';
+import { pageText } from '../../content/texts.ts';
+import { languagePaths, type Language } from '../../i18n/index.ts';
 import Page from '../../layouts/Page.astro';
 
-export const getStaticPaths = textPaths;
+export const getStaticPaths = languagePaths;
 
 interface Props {
   language: Language;

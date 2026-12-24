@@ -22,7 +22,7 @@ const phrases = heading.split(/(?<=[,،.])\s+/);
       <span class="name">
         <Icon name={service} />
         {name}
-      </span>
+      </span>{' '}
       <span class="heading">{phrases.map((phrase) => [<span>{phrase}</span>, ' '])}</span>
     </h1>
     <p>{intro}</p>

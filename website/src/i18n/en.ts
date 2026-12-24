@@ -2,9 +2,9 @@ import type { Messages } from './messages.ts';
 
 export const en: Messages = {
   meta: {
-    title: 'ElHassan Services: solar, electrical, networks, software',
+    title: 'ElHassan Services, Lebanon: solar, electrical, networks, software',
     description:
-      'Solar systems, house wiring, internet and Wi-Fi, and software made to order. Based in North Lebanon, working across the country. Write on WhatsApp.',
+      'Solar systems, house wiring, internet and Wi-Fi, and custom software. Based in North Lebanon, working across the country.',
   },
   skip: 'Skip to content',
   header: {
@@ -15,12 +15,12 @@ export const en: Messages = {
     language: 'Language',
   },
   actions: {
-    whatsapp: 'Write on WhatsApp',
+    whatsapp: 'Chat on WhatsApp',
     call: 'Call',
     email: 'Send an email',
     next: (name) => `Next: ${name}`,
-    stop: 'Stop the movement',
-    move: 'Let it move',
+    stop: 'Stop the animation',
+    move: 'Start the animation',
   },
   message: 'Hello, I have a question.',
   open: {
@@ -31,7 +31,7 @@ export const en: Messages = {
     picture:
       'A house in the hills of North Lebanon at dusk, with its lights on and the name ElHassan Services as a lit sign behind it.',
   },
-  needs: 'Write to us if',
+  needs: 'Talk to us if',
   services: {
     solar: {
       name: 'Solar',
@@ -54,7 +54,7 @@ export const en: Messages = {
     },
     networks: {
       name: 'Networks',
-      sentence: 'Fiber and DSL up to your router, then Wi-Fi and cabling that reach the whole place.',
+      sentence: 'Fiber and DSL up to your router, then Wi-Fi and cabling for the whole place.',
       needs: ['the Wi-Fi does not reach every room', 'your building needs internet lines', 'every desk needs a cable'],
       ask: 'Ask about networks on WhatsApp',
       message: 'Hello, I have a question about internet and Wi-Fi.',
@@ -64,7 +64,7 @@ export const en: Messages = {
     },
     software: {
       name: 'Software',
-      sentence: 'Software made to order for your business.',
+      sentence: 'Custom software, websites and apps for your business.',
       needs: [
         'your orders are still in a notebook',
         'you count your stock by hand',
@@ -72,20 +72,20 @@ export const en: Messages = {
       ],
       ask: 'Ask about software on WhatsApp',
       message: 'Hello, I have a question about software for my business.',
-      more: 'What we can build',
+      more: 'Software we can build',
       picture: 'A large apartment building at night. Its lit windows spell the word Software.',
     },
   },
   films: {
-    play: 'Play the film',
-    pause: 'Stop the film',
-    failed: 'The film did not load.',
+    play: 'Play the video',
+    pause: 'Pause the video',
+    failed: 'The video did not load.',
     roof: {
-      label: 'Film: solar panels on a real roof, seen from the air',
-      caption: 'One of our roofs',
+      label: 'Video: solar panels on a real roof, seen from the air',
+      caption: 'One of our solar roofs',
     },
     cupboard: {
-      label: 'Film: two breaker boxes in a cupboard',
+      label: 'Video: two breaker boxes in a cupboard',
       caption: 'One of our breaker boxes',
     },
   },
@@ -96,7 +96,10 @@ export const en: Messages = {
   },
   contact: {
     title: 'Tell us what you need.',
-    text: ['You deal directly with the owner.', 'We come to you, with a team when the job needs one.'],
+    text: [
+      'You deal directly with the owner.',
+      'We come to you from North Lebanon, with a team when the job needs one.',
+    ],
     photo: 'A photo helps: the roof, the breaker box, the router.',
     phone: 'Phone and WhatsApp',
     email: 'Email',

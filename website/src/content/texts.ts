@@ -1,13 +1,7 @@
 // Hands the longer texts to the pages. A text that is missing in one language stops the build here.
 import { getEntry, type CollectionEntry } from 'astro:content';
-import { DEFAULT, languagePaths, type Language } from '../i18n/index.ts';
+import { DEFAULT, type Language } from '../i18n/index.ts';
 import type { Service } from './business.ts';
-
-/** The languages whose longer texts are written. */
-const WRITTEN: readonly Language[] = ['en'];
-
-/** Like languagePaths, for pages with a text in src/content. */
-export const textPaths = () => languagePaths().filter(({ props }) => WRITTEN.includes(props.language));
 
 /** Everything on a service page. The questions, for example, are in serviceText('en', 'solar').questions.items. */
 export async function serviceText(language: Language, service: Service): Promise<CollectionEntry<'services'>['data']> {

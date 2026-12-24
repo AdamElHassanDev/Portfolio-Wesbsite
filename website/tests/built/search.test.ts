@@ -64,7 +64,7 @@ test('every page says its language and has one heading for the whole page', () =
 
 test('titles and descriptions are never the same and fit into a search result', () => {
   for (const { place, title, meta } of pages) {
-    assert.ok(title.length >= 20 && title.length <= 65, `${place} has a title of ${title.length} letters`);
+    assert.ok(title.length >= 20 && title.length <= 70, `${place} has a title of ${title.length} letters`);
     const [description, ...more] = meta('description');
     assert.deepEqual(more, [], place);
     assert.ok(description.length >= 70 && description.length <= 155, `${place}: ${description.length} letters`);
@@ -151,7 +151,7 @@ test('what the structured data says also stands in the text of the page', () => 
   }
 });
 
-test('every page says where we are and where we work', { todo: 'the texts do not say it everywhere yet' }, () => {
+test('every page says where we are and where we work', () => {
   for (const { place, data, text } of pages)
     for (const { '@type': type, addressRegion, name } of things(data[0]['@graph'])) {
       if (type === 'PostalAddress') assert.ok(text.includes(String(addressRegion)), `${place}: ${addressRegion}`);

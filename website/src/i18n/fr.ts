@@ -3,7 +3,7 @@ import type { Messages } from './messages.ts';
 // French sets a space before : ; ? ! and inside « ». It is always a non-breaking one, so that no line starts with a sign.
 export const fr: Messages = {
   meta: {
-    title: 'ElHassan Services : solaire, électricité, réseaux, logiciels',
+    title: 'ElHassan Services, Liban : solaire, électricité, réseaux, logiciels',
     description:
       'Installations solaires, câblage de maisons, internet et Wi-Fi, logiciels sur mesure. Au Liban-Nord et dans tout le pays. Écrivez-nous sur WhatsApp.',
   },
@@ -65,7 +65,7 @@ export const fr: Messages = {
     },
     software: {
       name: 'Logiciels',
-      sentence: 'Des logiciels faits sur mesure pour votre entreprise.',
+      sentence: 'Logiciels, sites web et applications sur mesure pour votre entreprise.',
       needs: ['vous notez tout dans un cahier', 'vous comptez le stock à la main', 'on ne vous trouve pas en ligne'],
       ask: 'Parler d’un logiciel sur WhatsApp',
       message: 'Bonjour, j’ai une question sur un logiciel pour mon entreprise.',
@@ -95,7 +95,7 @@ export const fr: Messages = {
     title: 'Dites-nous ce qu’il vous faut.',
     text: [
       'Vous parlez à la personne qui fait le travail. En arabe ou en anglais.',
-      'Nous venons chez vous, en équipe s’il le faut.',
+      'Nous venons chez vous depuis le Liban-Nord, en équipe s’il le faut.',
     ],
     photo: 'Une photo nous aide : le toit, le tableau électrique, le routeur.',
     phone: 'Téléphone et WhatsApp',

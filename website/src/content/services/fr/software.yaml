@@ -1,8 +1,8 @@
 service: software
-title: Logiciels sur mesure pour entreprises | ElHassan Services
-description: 'Commandes, factures, stock ou site internet : des logiciels écrits pour votre façon de travailler. Au Liban ou à distance.'
+title: Logiciels et sites web sur mesure au Liban | ElHassan Services
+description: 'Commandes, factures, stock ou site web : des logiciels écrits pour votre façon de travailler. Au Liban ou à distance.'
 heading: Du cahier au logiciel
-intro: Nous regardons comment se passe votre journée, puis nous écrivons le programme qu’il vous faut. Au Liban ou à distance.
+intro: ElHassan Services crée des logiciels et des sites web sur mesure pour votre entreprise, au Liban ou à distance. Nous regardons d’abord comment se passe votre journée.
 work:
   title: Ce que nous faisons
   items:
@@ -10,7 +10,7 @@ work:
       text: Écrites une seule fois, faciles à retrouver.
     - title: Stock et achats
       text: Ce qui reste, et ce qu’il faut racheter.
-    - title: Site internet
+    - title: Site web
       text: Pour qu’on vous trouve et qu’on voie ce que vous proposez.
     - title: Votre propre application
       text: Un outil qui n’existe pas encore, écrit pour votre équipe.

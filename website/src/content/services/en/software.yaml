@@ -1,8 +1,8 @@
 service: software
-title: Software made to order for your business | ElHassan Services
-description: Software for orders, stock, invoices and bookings, websites and apps, built around your business. Based in Lebanon, working with businesses anywhere.
+title: Custom software and websites in Lebanon | ElHassan Services
+description: Software for orders, stock, invoices and bookings, websites and apps, built around your business. Based in Lebanon, for businesses anywhere.
 heading: Write the order once. The rest follows.
-intro: We build software around the way your business works, wherever you are.
+intro: ElHassan Services builds custom software and websites around the way your business works, in Lebanon and abroad.
 
 work:
   title: What we can build
@@ -14,7 +14,7 @@ work:
     - title: What customers owe
       text: Every account up to date, without the notebook.
     - title: Online bookings
-      text: Customers pick a free hour, and no hour is given twice.
+      text: Customers pick a free time, and nothing is booked twice.
     - title: A website
       text: One place online where people see what you do and how to reach you.
     - title: An app
