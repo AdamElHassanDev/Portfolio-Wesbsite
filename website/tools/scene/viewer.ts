@@ -19,6 +19,8 @@ export interface Shot {
   frame?: Partial<Frame>;
   /** Fingers that touch the picture, one after the other: a place on the screen, and the seconds that pass afterwards. */
   touches?: [x: number, y: number, seconds: number][];
+  /** What was touched for the last picture stays as it is. */
+  goesOn?: boolean;
   /** Shows where the text of the page stands. */
   text?: boolean;
 }
@@ -76,10 +78,14 @@ if (!isFirst)
 await prepare(renderer, [BALL]);
 console.log(`parts ${Math.round(made - start)} ms, graphics ${Math.round(performance.now() - made)} ms`);
 
-function draw({ chapter, t, clock, frame, touches = [], text: shown }: Shot) {
+let tricks: Tricks;
+
+function draw({ chapter, t, clock, frame, touches = [], goesOn, text: shown }: Shot) {
   const now: Clock = { time: 5, intro: 99, pointer: [0, 0], writing: { text: '', since: 99 }, ...clock };
-  const tricks = new Tricks(language);
-  tricks.bring(BALL);
+  if (!goesOn) {
+    tricks = new Tricks(language);
+    tricks.bring(BALL);
+  }
   const dressed = () => tricks.dress({ ...CHAPTERS[chapter](t, place(), now), ...frame }, [innerWidth, innerHeight]);
   for (const [x, y, seconds] of touches) {
     dressed();
