@@ -232,28 +232,40 @@
   [data-mode='live'] [data-chapter]:not([data-chapter='open']) > [data-panel] {
     min-block-size: var(--sheet);
   }
+}
 
-  /* Before the next sheet comes up this one goes down, and for a moment the whole window is picture. The animation has
-     single properties because the build would write its timeline into "animation", which browsers do not understand. */
-  @supports (animation-timeline: view()) {
-    [data-mode='live'] [data-chapter]:not([data-chapter='open'], [data-chapter='contact']) {
+/* Before the next text comes up this one goes, and for a moment the whole window is picture: the words of the opening
+   fade, and a sheet goes down. A column beside the picture hides nothing and stays. The animation has single properties
+   because the build would write its timeline into "animation", which browsers do not understand. */
+@supports (animation-timeline: view()) {
+  @media (min-height: 35rem) and (min-width: 20rem) {
+    [data-mode='live'] [data-chapter]:not([data-chapter='contact']) {
       view-timeline: --chapter block;
     }
 
-    [data-mode='live']
-      [data-chapter]:not([data-chapter='open'], [data-chapter='contact'])
-      > [data-panel]:not(:focus-within) {
-      animation-name: sheet-down;
+    [data-mode='live'] [data-chapter]:not([data-chapter='contact']) > [data-panel]:not(:focus-within) {
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: --chapter;
       animation-range: contain calc(100% - 36svh) contain 100%;
     }
+
+    [data-mode='live'] [data-chapter='open'] > [data-panel]:not(:focus-within) {
+      animation-name: words-away;
+    }
+  }
+
+  @media (min-height: 35rem) and (min-width: 20rem) and (orientation: portrait) {
+    [data-mode='live']
+      [data-chapter]:not([data-chapter='open'], [data-chapter='contact'])
+      > [data-panel]:not(:focus-within) {
+      animation-name: sheet-down;
+    }
   }
 }
 
-/* Down, and then out of sight: with the end of its chapter it would come up again behind the next sheet.
-   Cut off like this, the keyboard and a screen reader still find it. */
+/* At the end both are cut off as well. A sheet would come up again behind the next one, and buttons nobody can see
+   must not be pressed. Cut off like this, the keyboard and a screen reader still find them. */
 @keyframes sheet-down {
   99% {
     translate: 0 101%;
@@ -262,6 +274,18 @@
 
   100% {
     translate: 0 101%;
+    clip-path: inset(50%);
+  }
+}
+
+@keyframes words-away {
+  99% {
+    opacity: 0;
+    clip-path: none;
+  }
+
+  100% {
+    opacity: 0;
     clip-path: inset(50%);
   }
 }
