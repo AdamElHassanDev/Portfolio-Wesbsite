@@ -1,46 +1,46 @@
 service: networks
 title: Fiber, DSL and Wi-Fi installation in Lebanon | ElHassan Services
-description: Fiber or DSL internet lines to your router, then Wi-Fi and cabling inside, for homes, buildings and businesses across Lebanon.
+description: Fiber and DSL internet lines to your router, Wi-Fi coverage and network cabling for homes, offices and whole buildings across Lebanon.
 heading: Internet in every room
-intro: ElHassan Services installs internet lines, cables and Wi-Fi for homes, offices and whole buildings across Lebanon.
+intro: ElHassan Services installs fiber and DSL lines, network cabling and Wi-Fi for homes, offices and whole buildings across Lebanon. One contractor handles everything, from the incoming line to the last room.
 
 work:
   title: What we do
   items:
     - title: Fiber and DSL lines
-      text: 'We bring the line to your router: fiber through a thin glass cable, DSL through the telephone wire.'
+      text: 'We install the line up to your router: fiber over a thin glass cable, DSL over the telephone wire.'
     - title: Lines for whole buildings
-      text: Building owners get a line to every apartment.
-    - title: Wi-Fi that reaches everywhere
-      text: We add a Wi-Fi point wherever the signal gets weak.
+      text: For building owners, we install a line to every apartment.
+    - title: Wi-Fi coverage
+      text: We install access points, small Wi-Fi transmitters, wherever the signal is weak.
     - title: Offices and shops
-      text: A cable to every desk, and separate Wi-Fi for visitors.
-    - title: Equipment that suits you
-      text: We mostly install Cudy, but other brands too, each with its factory warranty.
+      text: A wired connection at every desk, and separate Wi-Fi for visitors.
+    - title: Choice of equipment
+      text: Mostly Cudy, or another brand where it suits you better, each with its manufacturer’s warranty.
 
 parts:
-  title: How the internet reaches you
-  text: From the street to every room.
+  title: How a home network works
+  text: From the street to every device.
   items:
-    - title: The line from the street
-      text: Fiber or DSL. It ends at the router.
+    - title: Incoming line
+      text: Fiber or DSL, from the street to your router.
     - title: Router
-      text: It shares the line between all your devices. Its own Wi-Fi reaches only the rooms around it.
-    - title: A Wi-Fi point on each floor
-      text: A small box (access point) that sends out the signal, linked to the router by cable.
-    - title: Cables
-      text: For the TV, the desk and the cameras. A cable is steadier than Wi-Fi.
+      text: It shares the connection between all your devices. Its own Wi-Fi covers only the rooms around it.
+    - title: Access points
+      text: They send out the Wi-Fi on every floor. A cable connects each one to the router.
+    - title: Network cables
+      text: For the television, the desk and the cameras. A cable is more stable than Wi-Fi.
 
 questions:
-  title: Questions
+  title: Common questions
   items:
     - question: Why is the Wi-Fi weak in one room?
-      answer: Walls and floors weaken the signal, stone and concrete most of all. A Wi-Fi point near that room, connected by cable, helps more than an extender or a stronger router.
+      answer: Walls and floors weaken the signal, stone and concrete most of all. An access point near that room, connected by cable, helps more than an extender or a stronger router.
     - question: Can you make my internet faster?
-      answer: Inside the house, often. The line itself is as fast as your provider makes it.
+      answer: Inside the building, often. The speed of the line itself is set by your provider.
     - question: Do you have to open the walls?
-      answer: Not always. Cables can go through pipes that are already in the walls, or in a slim channel on the wall.
+      answer: Not always. Cables can run through pipes that are already in the walls, or in a slim channel on the surface.
     - question: Does the internet stay on when the power goes out?
-      answer: Yes, with a small battery for the router, as long as your provider has power too.
-    - question: Fiber or DSL?
-      answer: Fiber, if it has reached your street. DSL gets slower the farther you are from the telephone exchange.
+      answer: Yes, with a small backup battery for the router, as long as your provider also has power.
+    - question: Should I choose fiber or DSL?
+      answer: Fiber, where it is available. DSL becomes slower the farther you are from the telephone exchange.
