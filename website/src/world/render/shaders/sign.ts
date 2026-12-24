@@ -47,7 +47,7 @@ void main() {
   } else if (vK > 67) { // trunks, and the neighbours on the slope: plaster, red tiles, and windows that go dark with the rest of the village
     vec3 light = uAmbient * (.55 + .3 * n.y) + uGlow * max(dot(n, west), 0.) * .5 + uSunColour * max(dot(n, uSunDir), 0.) * .8 + WARM * vLight.y + ball;
     if (vK < 71) c = (vK == 68 ? vec3(.075, .058, .044) : vK == 70 ? vec3(.15, .062, .042) : vec3(.36, .335, .30) * mix(1., .35, step(.5, n.y))) * (.8 + .3 * texture(uNoise, vQ.xy * .11 + vQ.z * .07).r) * light;
-    else { float home = float(vK - 71) / 57., kind = fract(home * 7.3); c = vec3(.03) * light + skyLight(normalize(reflect(-v, n) + vec3(0., .1, 0.))) * .1; if (home < uTown.x) c += mix(vec3(1., .50, .17), vec3(.95, .78, .52), step(.75, kind)) * (.16 + .5 * kind) * uTown.y; }
+    else { float home = float(vK - 71) / 57., kind = fract(home * 7.3); c = vec3(.03) * light + skyLight(normalize(reflect(-v, n) + vec3(0., .1, 0.))) * (.035 + .5 * fresnel(dot(n, v))); if (home < uTown.x) c += mix(vec3(1., .50, .17), vec3(.95, .78, .52), step(.75, kind)) * (.16 + .5 * kind) * uTown.y; }
   } else { // opal, or the steel around and behind it
     float front = dot(n, uFront), wide = texture(uNoise, vQ.xy * .031 + .4).g, fine = texture(uNoise, vQ.xy * .11 + .7).r; bool face = vK < 16;
     vec3 base = face ? vec3(.62, .605, .57) * (.9 + .1 * wide) : front > .5 && vK < 64 ? vec3(.24, .235, .225) : (vK == 64 ? vec3(.105, .100, .092) : vec3(.050, .049, .047)) * (.7 + .6 * wide);
@@ -89,6 +89,6 @@ void main() {
   for (int i = 0; i < 16; i++) { vec2 d = uLetters[i].xy - at; float w = step(.1, uLetters[i].z) / (1. + dot(d, d) * dot(d, d) * .003); sum += w * uLit[i]; all += w; }
   vI = sum / all; gl_Position = uView * uPlace * vec4(at, 1.7, 1.);
 }`,
-  fragment: `${COMMON} in vec2 vU; in float vI; out vec4 o; uniform sampler2D uHalo; 
+  fragment: `${COMMON} in vec2 vU; in float vI; out vec4 o; uniform sampler2D uHalo;
 void main() { float glow = texture(uHalo, vU).r; o = vec4(vec3(1., .78, .52) * glow * (1. - .8 * smoothstep(.40, .66, glow)) * vI * .42, 0.); }`,
 };
