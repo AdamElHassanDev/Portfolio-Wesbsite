@@ -23,9 +23,9 @@ const DOOR = 0.178;
 export const METER: Vec = [WEST - DOOR - 0.02, up(1022), across(864)];
 
 const LID: Style = { colour: '#e6e2d8' };
-const HOUSING: Style = { colour: '#a7a9a7' };
-const SHELL: Style = { colour: '#b7b9b7' };
-const BREAKER: Style = { colour: '#c6c8c6' };
+const HOUSING: Style = { colour: '#8c9091' };
+const SHELL: Style = { colour: '#9a9e9f' };
+const BREAKER: Style = { colour: '#dcddd9' };
 const PRINT: Style = { colour: '#8d908f' };
 const DARK: Style = { colour: '#1b1d20' };
 const RUST: Style = { colour: '#a85a36' };
@@ -60,7 +60,7 @@ export function switchboard(scene: Scene) {
       [384, top, 387, bottom],
       [1018, top, 1021, bottom],
     ] as Area[])
-      part(scene, edge, PLATE, PLATE + 0.004, { colour: '#7e8182' });
+      part(scene, edge, PLATE, PLATE + 0.004, { colour: '#6b6f70' });
   part(scene, [405, 560, 1012, 570], PLATE, PLATE + 0.003, RUST);
   part(scene, [405, 787, 1012, 800], PLATE, PLATE + 0.003, RUST);
   for (let i = 0; i < 12; i++)
@@ -72,7 +72,7 @@ export function switchboard(scene: Scene) {
   meter(scene, 804, 620);
   breaker(scene, 908);
 
-  part(scene, [490, 968, 644, 1104], PLATE, FRONT + 0.01, { colour: '#cfd1d0' });
+  part(scene, [490, 968, 644, 1104], PLATE, FRONT + 0.01, BREAKER);
   for (const area of [
     [500, 985, 541, 993],
     [500, 1002, 528, 1006],
@@ -167,7 +167,7 @@ function smallBreaker(scene: Scene, x: number) {
 
 /** Shows voltage and current. The numbers and the green lamps are there only on the one that is written on. */
 function meter(scene: Scene, x: number, y: number, numbers?: [string, string]) {
-  part(scene, [x, y, x + 101, y + 136 * (numbers ? 1 : 0.94)], PLATE, FRONT + 0.004, { colour: '#cbcdcc' });
+  part(scene, [x, y, x + 101, y + 136 * (numbers ? 1 : 0.94)], PLATE, FRONT + 0.004, BREAKER);
   const face = FRONT + 0.004;
   const windows: Area[] = [
     [x + 28, y + 15, x + 94, y + 51],
