@@ -77,7 +77,7 @@ Then search Google for the name and the town, with the same account. The entry c
 - **"Photos" > "Add photos":** Google takes JPG and PNG, ours are WebP. The command below puts copies into the folder Pictures. Never upload an original: it says where the house stands.
 
 ```
-نركّب أنظمة طاقة شمسية مع بطاريات ليثيوم للبيوت والشركات الصغيرة. ننفّذ تمديدات الكهرباء ولوحاتها ومضخّات 3 فاز. نمدّ خطوط إنترنت فايبر وDSL ونركّب الواي فاي. ونبني برامج ومواقع إلكترونية حسب طريقة عملكم. تتعاملون مباشرةً مع من ينفّذ العمل. نحن في شمال لبنان ونأتي إليكم في كل المناطق، ومعنا فريق عند الحاجة.
+ندرس أنظمة الطاقة الشمسية مع بطاريات الليثيوم ونركّبها. ننفّذ الأعمال الكهربائية، من تمديدات البيت إلى 3 فاز. نمدّ خطوط الفايبر وDSL ونركّب الواي فاي. نطوّر برامج ومواقع إلكترونية وتطبيقات. نحن في شمال لبنان ونأتي إليكم في كل المناطق.
 
 We design and install solar systems with lithium batteries for homes and small businesses. We carry out electrical installations for homes, businesses and industry: house wiring, breaker boxes and three-phase power. We install fiber and DSL lines, network cabling and Wi-Fi for homes, offices and whole buildings. We develop custom software, websites and apps. The owner is your direct contact from start to finish. Based in North Lebanon, we work on site across the country, with a team for larger projects.
 ```
