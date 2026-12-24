@@ -38,7 +38,7 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
         {player.backTo(chapters[i].name)}
       </span>
     ))}
-  </a>
+  </a>{' '}
   <button type="button" data-move="on">
     <span data-when="on">
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -52,7 +52,7 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
       </svg>
       <span class="unseen">{player.play}</span>
     </span>
-  </button>
+  </button>{' '}
   <a class="ahead" data-ahead href="#solar">
     {/* All of them share one place, so nothing moves when the name changes. */}
     <span class="names">
