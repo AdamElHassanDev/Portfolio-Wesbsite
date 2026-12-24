@@ -161,6 +161,28 @@ test.describe('a phone', () => {
     await expect.poll(() => moment(page)).toBeCloseTo(2 + READABLE.electrical, 2);
     await expect(page.locator('[data-stage] canvas')).toBeVisible();
   });
+
+  test('that is low leaves every word in the picture the quarter of the stage that it needs', async ({ page }) => {
+    await pause(page);
+    for (const path of ['/', '/ar/', '/fr/']) {
+      await page.goto(path);
+      for (const [width, height] of [
+        [375, 553],
+        [360, 512],
+        [360, 640],
+      ]) {
+        await page.setViewportSize({ width, height });
+        const shares = await page.evaluate(() => {
+          const top = document.querySelector<HTMLElement>('[data-stage]')!.offsetTop;
+          const room = document.querySelector('[data-player]')!.getBoundingClientRect().top - top;
+          const sheets = document.querySelectorAll<HTMLElement>('[data-chapter] ~ [data-chapter] > [data-panel]');
+          return [...sheets].map((sheet) => 1 - sheet.offsetHeight / room);
+        });
+        expect(shares).toHaveLength(5);
+        expect(Math.min(...shares), `${path} ${width} x ${height}`).toBeGreaterThan(0.25);
+      }
+    }
+  });
 });
 
 test('whoever moves with the Tab key sees the chapter of the link that has the focus', async ({ page }) => {

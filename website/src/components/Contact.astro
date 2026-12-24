@@ -127,6 +127,14 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
     margin-block-start: 0.25rem;
   }
 
+  /* Low phones: the number in the windows is the last picture of the day. It needs the room more than two lines that the
+     opening and the pages of the services have as well. */
+  @media (orientation: portrait) and (max-width: 39.99rem) and (max-height: 40.5rem) {
+    :global([data-mode='live']) li:not(:last-child) {
+      display: none;
+    }
+  }
+
   @media (orientation: landscape) and (min-width: 40rem) {
     .text {
       gap: calc(1.5 * var(--beat));
