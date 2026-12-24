@@ -32,7 +32,8 @@ vec3 stars(vec3 d) {
   if (uStars.x <= 0. || d.y < .01) return vec3(0.);
   float s = sin(uStars.y), k = cos(uStars.y); vec3 r = vec3(d.x, d.y * .82 - d.z * .57, d.y * .57 + d.z * .82); r = vec3(r.x * k - r.y * s, r.x * s + r.y * k, r.z);
   vec2 g = vec2(atan(r.y, r.x) * 60., r.z * 62.), id = floor(g), f = fract(g) - .5, off = (vec2(hash(id + 3.), hash(id + 9.)) - .5) * .7;
-  float h = hash(id), px = length(fwidth(g)) * .55, q = smoothstep(px * 1.5, 0., length(f - off));
+  vec2 wide = fwidth(g); wide.x = min(wide.x, fwidth(abs(g.x))); // the angle jumps from one end of its range to the other
+  float h = hash(id), px = length(wide) * .55, q = smoothstep(px * 1.5, 0., length(f - off));
   return vec3(1., .96, .9) * q * pow(h, 26.) * 3.2 * (.75 + .25 * sin(uTime * (2. + 5. * h) + h * 90.)) * uStars.x * smoothstep(.01, .22, d.y);
 }
 
