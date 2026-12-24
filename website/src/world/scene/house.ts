@@ -1,11 +1,12 @@
 import { clayRoof, roofAt } from './clayRoof.ts';
 import { RAIL, flatRoof } from './flatRoof.ts';
 import { CAP, CREAM, FLOOR, WHITE } from './materials.ts';
+import { OPENINGS } from './openings.ts';
 import { parapet } from './parapet.ts';
 import { EAST, INNER, LIVING_SOUTH, NORTH, NOTCH, ROOF, SOUTH, TERRACE, UPPER_SOUTH, WEST } from './plan.ts';
 import { rooms } from './rooms.ts';
 import type { Scene } from './scene.ts';
-import { room, wall, type Opening } from './walls.ts';
+import { room, wall } from './walls.ts';
 
 /** Cream belongs to the walls around the terrace. All others are white from the ground to the roof. */
 export function house(scene: Scene) {
@@ -20,37 +21,38 @@ export function house(scene: Scene) {
 }
 
 function groundFloor(scene: Scene) {
-  const grille = (from: number, to: number, panes = 2): Opening => ({
-    from,
-    to,
-    low: 1,
-    high: 2.35,
-    kind: 'grille',
-    panes,
-    curtains: [(to - from) * 0.22, (to - from) * 0.18],
-  });
-  const door: Opening = { from: 0.5, to: 1.5, low: 0.02, high: 2.25, kind: 'door' };
-  const store: Opening = { from: -5.4, to: -3.8, low: 1, high: 2.35, kind: 'shut' };
-  const base = { low: 0, high: TERRACE, outside: WHITE };
+  const base = { low: 0, high: TERRACE };
   wall(scene, {
     ...base,
+    outside: WHITE,
     axis: 'x',
     at: SOUTH,
     from: WEST,
     to: EAST,
     out: 1,
-    open: [grille(-6.4, -4.6), grille(-2.9, -1.1), door, grille(3.2, 5.5, 3)],
+    open: OPENINGS.south,
   });
   wall(scene, {
     ...base,
+    outside: WHITE,
     axis: 'z',
     at: EAST,
     from: NORTH,
     to: SOUTH,
     out: 1,
-    open: [grille(7.4, 9.2), grille(1.2, 2.9), store],
+    open: OPENINGS.east,
   });
-  wall(scene, { ...base, axis: 'x', at: NORTH, from: WEST, to: EAST, high: ROOF + RAIL, out: -1, inside: 0 });
+  wall(scene, {
+    ...base,
+    outside: WHITE,
+    axis: 'x',
+    at: NORTH,
+    from: WEST,
+    to: EAST,
+    high: ROOF + RAIL,
+    out: -1,
+    inside: 0,
+  });
 
   room(scene, [WEST + 0.22, 0.02, 6.4], [-0.1, 3, SOUTH - 0.22], '#8b7a66');
   room(scene, [0.1, 0.02, 0.4], [EAST - 0.22, 3, SOUTH - 0.22], '#94897a', 'x+');
@@ -65,19 +67,17 @@ function terraceFloor(scene: Scene) {
   b.box(WEST - 0.1, 3.02, LIVING_SOUTH, WEST, TERRACE, SOUTH, CAP, 'x+');
   const height = [TERRACE, TERRACE + 0.86];
   parapet(scene, [WEST, SOUTH - 0.18, EAST, SOUTH], height, WHITE);
-  parapet(scene, [EAST - 0.18, UPPER_SOUTH, EAST, SOUTH - 0.18], height, WHITE, { below: 'z-', joined: 'z+' });
-  parapet(scene, [WEST, LIVING_SOUTH, WEST + 0.18, SOUTH - 0.18], height, WHITE, { below: 'z-', joined: 'z+' });
+  parapet(scene, [EAST - 0.18, UPPER_SOUTH, EAST, SOUTH - 0.18], height, WHITE, {
+    below: 'z-',
+    joined: 'z+',
+  });
+  parapet(scene, [WEST, LIVING_SOUTH, WEST + 0.18, SOUTH - 0.18], height, WHITE, {
+    below: 'z-',
+    joined: 'z+',
+  });
 }
 
 function livingRoom(scene: Scene) {
-  const slide = (from: number, to: number, curtains: [number, number]): Opening => ({
-    from,
-    to,
-    low: 3.24,
-    high: 5.25,
-    kind: 'slide',
-    curtains,
-  });
   wall(scene, {
     axis: 'x',
     at: LIVING_SOUTH,
@@ -87,11 +87,7 @@ function livingRoom(scene: Scene) {
     high: roofAt(LIVING_SOUTH) - 0.1,
     out: 1,
     outside: CREAM,
-    open: [
-      slide(-7.5, -4.8, [0.55, 0.45]),
-      slide(-4.2, -1.5, [0.35, 0.45]),
-      { from: -1, to: 0, low: 4.05, high: 5.2, kind: 'window', curtains: [0.22, 0.2] },
-    ],
+    open: OPENINGS.living,
   });
 
   room(scene, [WEST + 0.22, 3.24, INNER + 0.22], [NOTCH - 0.22, 5.42, LIVING_SOUTH - 0.22], '#9b8568');
@@ -99,16 +95,6 @@ function livingRoom(scene: Scene) {
 
 /** The walls of the upper floor go on as the parapet of its roof. */
 function upperRooms(scene: Scene) {
-  const window = (from: number, to: number, panes = 2): Opening => ({
-    from,
-    to,
-    low: 4.1,
-    high: 5.45,
-    kind: 'window',
-    panes,
-    curtains: [(to - from) * 0.2, (to - from) * 0.16],
-  });
-  const door: Opening = { from: 1.1, to: 2, low: 3.24, high: 5.35, kind: 'door' };
   const upper = { low: TERRACE, high: ROOF + RAIL, inside: 6.2 };
   wall(scene, {
     ...upper,
@@ -118,7 +104,7 @@ function upperRooms(scene: Scene) {
     from: NOTCH,
     to: EAST,
     out: 1,
-    open: [door, window(3.6, 5.9, 3)],
+    open: OPENINGS.upper,
   });
   wall(scene, {
     ...upper,
@@ -128,7 +114,7 @@ function upperRooms(scene: Scene) {
     from: NORTH,
     to: UPPER_SOUTH,
     out: 1,
-    open: [window(-1.6, 0.4), window(-6.4, -4.8)],
+    open: OPENINGS.aboveEast,
   });
 
   room(scene, [NOTCH + 0.22, 3.24, -7.6], [EAST - 0.22, 6.2, UPPER_SOUTH - 0.22], '#8e8272', 'x+');
