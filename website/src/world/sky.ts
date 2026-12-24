@@ -1,6 +1,7 @@
 // The colour of the sky, calculated from how light scatters in the air, for twenty heights of the sun.
 // Method after Hillaire (2020): single scattering along each ray, plus an estimate of light scattered many times.
 // It runs once and fills one small 3D texture: angle from the sun × height above the horizon × height of the sun.
+// The first picture waits for it, so the inner loops work with plain numbers and build no arrays.
 import { RAD, clamp, mix, smooth, type Vec } from './math.ts';
 
 const HEIGHTS = [-18, -14, -11, -9, -7.5, -6, -5, -4, -3, -2, -1, 0, 1, 2.5, 5, 9, 15, 25, 40, 60];
@@ -107,14 +108,18 @@ function manyTimes(gas: Air, through: Lookup): Lookup {
         const fade = [1, 1, 1];
         for (let k = 0; k < 12; k++) {
           const s = end * ((k + 0.5) / 12) ** 2;
-          const ds = end * (((k + 1) / 12) ** 2 - (k / 12) ** 2);
-          const [px, py] = [x * s, r + y * s];
+          const ds = (end * (2 * k + 1)) / 144;
+          const px = x * s;
+          const py = r + y * s;
           const R = Math.sqrt(px * px + py * py + (q * q - x * x) * s * s);
           const h = Math.max(0, R - EARTH);
+          const inAir = air(h);
+          const inDust = dust(h);
+          const inOzone = ozone(h);
           through(R, (px * sunX + py * sun) / R, t);
           for (let m = 0; m < 3; m++) {
-            const scattered = gas.rayleigh[m] * air(h) + MIE * dust(h);
-            const lost = gas.rayleigh[m] * air(h) + MIE_LOST * dust(h) + gas.ozone[m] * ozone(h);
+            const scattered = gas.rayleigh[m] * inAir + MIE * inDust;
+            const lost = gas.rayleigh[m] * inAir + MIE_LOST * inDust + gas.ozone[m] * inOzone;
             const left = Math.exp(-lost * ds);
             const got = (fade[m] * scattered * (1 - left)) / Math.max(lost, 1e-9);
             light[m] += (got * t[m]) / (4 * Math.PI) / N;
@@ -203,16 +208,21 @@ function one(
       const sum = [0, 0, 0];
       for (let k = 0; k < steps; k++) {
         const s = end * ((k + 0.5) / steps) ** 2;
-        const ds = end * (((k + 1) / steps) ** 2 - (k / steps) ** 2);
-        const [px, py] = [dx * s, start + dy * s];
+        const ds = (end * (2 * k + 1)) / (steps * steps);
+        const px = dx * s;
+        const py = start + dy * s;
         const R = Math.sqrt(px * px + py * py + dz * dz * s * s);
         const h = Math.max(0, R - EARTH);
+        const inAir = air(h);
+        const inDust = dust(h);
+        const inOzone = ozone(h);
         const sun = (px * sx + py * sy) / R;
         through(R, sun, t1);
         again(R, sun, t2);
         for (let m = 0; m < 3; m++) {
-          const [p, q] = [gas.rayleigh[m] * air(h), MIE * dust(h)];
-          const lost = p + MIE_LOST * dust(h) + gas.ozone[m] * ozone(h);
+          const p = gas.rayleigh[m] * inAir;
+          const q = MIE * inDust;
+          const lost = p + MIE_LOST * inDust + gas.ozone[m] * inOzone;
           const left = Math.exp(-lost * ds);
           const source = (p * byAir + q * byDust) * t1[m] + (p + q) * t2[m];
           sum[m] += (fade[m] * source * (1 - left)) / Math.max(lost, 1e-9);
