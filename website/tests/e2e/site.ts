@@ -34,3 +34,5 @@ export const SCENE = scene(site.pages.find(({ path: one }) => one === '/')!);
 export const isScene = (address: string) => SCENE.includes(new URL(address).pathname);
 export const isLight = (address: string) => isScene(address) && address.endsWith('.webp');
 export const isFilm = (address: string) => new URL(address).pathname.startsWith('/media/');
+/** The films are not in git, so a fresh copy of the project has none. */
+export const hasFilms = [...site.files.keys()].some((name) => name.startsWith('/media/'));
