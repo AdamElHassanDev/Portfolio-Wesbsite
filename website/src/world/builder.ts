@@ -2,13 +2,24 @@
 //
 // Every surface owns a small rectangle (a "chart") in one shared light texture. Large surfaces get many
 // texels, small parts share a single one. The light itself is calculated beforehand by tools/bake.
-import { add, cross, dot, len, mix, mul, norm, sub, type Vec } from './math.ts';
+import { add, clamp, cross, dot, len, mix, mul, norm, sub, type Vec } from './math.ts';
 
 /** How finely a surface stores its light: a full map, a few texels, or one. */
 export const LIGHT = { map: 0, few: 1, one: 2 } as const;
 
 /** Gives the point and the normal for a place on a surface, both from 0 to 1. */
 export type Surface = (u: number, v: number) => [Vec, Vec];
+
+/** A surface that only knows its places. Where it looks follows from the places around, at an edge from those just inside it, so a tip has a direction too. */
+export const curved =
+  (place: (u: number, v: number) => Vec): Surface =>
+  (u, v) => {
+    const e = 1e-3;
+    const [s, t] = [clamp(u, e, 1 - e), clamp(v, e, 1 - e)];
+    const along = sub(place(s + e, t), place(s - e, t));
+    const up = sub(place(s, t + e), place(s, t - e));
+    return [place(u, v), norm(cross(along, up))];
+  };
 
 export interface Style {
   colour?: string | number[];
@@ -115,6 +126,41 @@ export class Builder {
     this.frame = before;
   }
 
+  /** Draws a shape and copies its mirror image to the other side of the upright plane z = 0, for example of a car. */
+  twice(draw: () => void) {
+    const [first, start, begin] = [this.corners, this.indices, this.charts.length];
+    draw();
+    const [corners, indices, charts] = [this.corners - first, this.indices - start, this.charts.length - begin];
+    const middle = this.frame?.origin ?? [0, 0, 0];
+    const across = this.frame?.turn([0, 0, 1]) ?? [0, 0, 1];
+    const other = (v: Vec) => add(v, mul(across, -2 * dot(v, across)));
+    const opposite = (p: Vec) => add(other(sub(p, middle)), middle);
+    for (const { width, height, at } of this.charts.slice(begin)) {
+      const there: Surface = (u, v) => {
+        const [p, n] = at(u, v);
+        return [opposite(p), other(n)];
+      };
+      this.charts.push({ width, height, at: there, x: 0, y: 0 });
+    }
+    while ((this.corners + corners) * 3 > this.position.length) this.widen();
+    const { position, normal, colour, place } = this;
+    colour.copyWithin(this.corners * 4, first * 4, this.corners * 4);
+    place.copyWithin(this.corners * 3, first * 3, this.corners * 3);
+    normal.copyWithin(this.corners * 4, first * 4, this.corners * 4);
+    for (let i = first; i < first + corners; i++) {
+      const to = i + corners;
+      position.set(opposite([...position.subarray(i * 3, i * 3 + 3)]), to * 3);
+      normal.set(other([...normal.subarray(i * 4, i * 4 + 3)]).map(Math.round), to * 4);
+      if (place[to * 3] >= begin) place[to * 3] += charts;
+    }
+    this.corners += corners;
+    // In a mirror a triangle turns the other way round.
+    for (let i = start; i < start + indices; i += 3) {
+      const [a, b, c] = this.index.subarray(i, i + 3);
+      this.triangle(a + corners, c + corners, b + corners);
+    }
+  }
+
   /** width and height in texels; at(u, v) gives the point and normal that a texel stands for. */
   addChart(width: number, height: number, at: Surface) {
     const f = this.frame;
@@ -128,29 +174,37 @@ export class Builder {
     return this.charts.length - 1;
   }
 
+  private widen() {
+    this.position = doubled(this.position);
+    this.normal = doubled(this.normal);
+    this.colour = doubled(this.colour);
+    this.place = doubled(this.place);
+  }
+
   vertex(p: Vec, n: Vec, style: Style, chart: number, u: number, v: number) {
     const c = channels(style.colour ?? '#ffffff');
     if (this.frame) {
       p = add(this.frame.turn(p), this.frame.origin);
       n = this.frame.turn(n);
     }
-    if (this.corners * 3 === this.position.length) {
-      this.position = doubled(this.position);
-      this.normal = doubled(this.normal);
-      this.colour = doubled(this.colour);
-      this.place = doubled(this.place);
-    }
+    if (this.corners * 3 === this.position.length) this.widen();
+    // Written out number by number: this runs for every corner of the set, and loops and lists would take twice as long.
+    const { position, normal, colour, place } = this;
     const [three, four] = [this.corners * 3, this.corners * 4];
-    for (let k = 0; k < 3; k++) {
-      this.position[three + k] = p[k];
-      this.normal[four + k] = Math.round(n[k] * 127);
-      this.colour[four + k] = c[k];
-    }
-    this.normal[four + 3] = style.material ?? 0;
-    this.colour[four + 3] = style.extra ?? 0;
-    this.place[three] = chart;
-    this.place[three + 1] = u;
-    this.place[three + 2] = v;
+    position[three] = p[0];
+    position[three + 1] = p[1];
+    position[three + 2] = p[2];
+    normal[four] = Math.round(n[0] * 127);
+    normal[four + 1] = Math.round(n[1] * 127);
+    normal[four + 2] = Math.round(n[2] * 127);
+    normal[four + 3] = style.material ?? 0;
+    colour[four] = c[0];
+    colour[four + 1] = c[1];
+    colour[four + 2] = c[2];
+    colour[four + 3] = style.extra ?? 0;
+    place[three] = chart;
+    place[three + 1] = u;
+    place[three + 2] = v;
     return this.corners++;
   }
 
