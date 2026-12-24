@@ -131,6 +131,19 @@ test.describe('for somebody who does not want movement', () => {
   });
 });
 
+test.describe('in the contrast themes of a device', () => {
+  test.use({ forcedColors: 'active' });
+
+  for (const size of [PHONE, LAPTOP])
+    test(`the buttons for WhatsApp have a frame, ${size.width} x ${size.height}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/');
+      const buttons = page.locator(HOOKS.whatsapp).filter({ visible: true });
+      await expect(buttons).not.toHaveCount(0);
+      for (const button of await buttons.all()) await expect(button).toHaveCSS('border-top-width', '3px');
+    });
+});
+
 test.describe('the opening loads the picture that it shows, and not the other one', () => {
   for (const [shown, when, options] of [
     ['sunset', 'until its film begins', {}],
