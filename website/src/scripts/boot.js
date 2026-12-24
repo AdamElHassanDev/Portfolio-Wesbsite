@@ -23,6 +23,8 @@
     var still =
       !window.WebGL2RenderingContext ||
       !CSS.supports('height', '1svh') ||
+      // Its pictures are prepared beside the page. Safari can do that since version 16.4.
+      !window.OffscreenCanvas ||
       matchMedia('(prefers-reduced-motion: reduce)').matches ||
       line.saveData ||
       line.effectiveType === 'slow-2g' ||

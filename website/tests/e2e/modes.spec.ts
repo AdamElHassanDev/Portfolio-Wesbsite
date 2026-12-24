@@ -78,6 +78,19 @@ test.describe('still pictures', () => {
     expect(asked.filter(isScene)).toEqual([]);
   });
 
+  test('because the browser cannot draw beside the page, and it says so before anything is shown', async ({ page }) => {
+    const asked = listen(page);
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(window, 'OffscreenCanvas');
+      new MutationObserver((changes) => {
+        if (changes.some(({ oldValue }) => oldValue === 'live')) console.error('the layout changes while it is read');
+      }).observe(document, { subtree: true, attributeFilter: ['data-mode'], attributeOldValue: true });
+    });
+    await page.goto('/');
+    await expectStills(page);
+    expect(asked.filter(isScene)).toEqual([]);
+  });
+
   test.describe('although the scene arrives', () => {
     test.use({ living: true });
     test.skip(!SCENE.length, NO_SCENE);
