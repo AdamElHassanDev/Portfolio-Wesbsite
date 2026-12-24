@@ -15,16 +15,17 @@ const RELEASE = 'films';
 const NOTES =
   'The films of elhassanservices.com, cut into pieces by website/tools/films.ts. Every build of the site fetches them from here.';
 
+/** Answers with what the program has written. When it fails, the error holds its complaint. */
 const run = (program: string, args: string[], input?: Buffer) =>
-  execFileSync(program, args, { cwd: ROOT, input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }).trim();
+  execFileSync(program, args, { cwd: ROOT, input, encoding: 'utf8', stdio: 'pipe' }).trim();
 
 /** Cloudflare and GitHub copy only the newest commit. */
 function fetchHistory() {
   try {
     if (run('git', ['rev-parse', '--is-shallow-repository']) === 'true')
       run('git', ['fetch', '--unshallow', '--quiet']);
-  } catch {
-    // Without the history the pages say nothing about their age.
+  } catch (error) {
+    console.log(`Without the history of git the pages say nothing about their age. ${String(error)}`);
   }
 }
 
@@ -56,7 +57,8 @@ function send() {
   let kept: { name: string }[] = [];
   try {
     kept = find();
-  } catch {
+  } catch (error) {
+    if (!String(error).includes('release not found')) throw error;
     gh('create', RELEASE, '--title', 'Films', '--notes', NOTES);
   }
   const isNew = (folder: string) => !kept.some(({ name }) => name === `${folder}.tar`);
