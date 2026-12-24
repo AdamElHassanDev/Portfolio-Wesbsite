@@ -73,6 +73,23 @@ test('nothing of the scene is asked for before the page is complete', async ({ p
   expect(later.filter(isScene)).toHaveLength(4);
 });
 
+test('the still pictures behind the scene are not loaded, and come when it goes', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (request) => asked.push(new URL(request.url()).pathname));
+  const stills = () => asked.filter((name) => /\/(electrical|networks|software)-\w+-en\.[^/]+\.avif$/.test(name));
+  await open(page);
+  // The one in the window stays until the scene has faded in.
+  await page.waitForTimeout(1000);
+  for (const chapter of ['electrical', 'networks', 'software']) {
+    await scrollToMoment(page, chapter, 0.5);
+    await page.waitForTimeout(300);
+  }
+  expect(stills()).toEqual([]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await isStill(page);
+  await expect.poll(stills).not.toEqual([]);
+});
+
 for (const [name, { device, others }] of Object.entries(DEVICES))
   test.describe(name, () => {
     test.use(device);
