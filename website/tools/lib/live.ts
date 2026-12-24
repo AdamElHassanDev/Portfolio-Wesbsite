@@ -1,0 +1,110 @@
+// Asks the site on the internet for everything that is in dist/. The answers must be the ones of tools/preview.ts.
+import { resolveMx } from 'node:dns/promises';
+import { DEFAULT, LANGUAGES, path } from '../../src/i18n/languages.ts';
+import { openSite } from '../budget/site.ts';
+import { openPages, type Answer } from './pages.ts';
+
+/** The headers that matter to a browser. Cloudflare adds others of its own. */
+const HEADERS = [
+  'content-type',
+  'cache-control',
+  'content-security-policy',
+  'strict-transport-security',
+  'x-content-type-options',
+  'referrer-policy',
+  'permissions-policy',
+  'cross-origin-opener-policy',
+  'access-control-allow-origin',
+  'speculation-rules',
+  'x-robots-tag',
+  'set-cookie',
+];
+const LANES = 8;
+const PATIENCE = 20_000;
+
+const ask = (url: URL | string, options: RequestInit = {}) =>
+  fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(PATIENCE), ...options });
+
+const reason = (error: unknown) => {
+  const { cause, message } = error as Error & { cause?: { code?: string } };
+  return `cannot be reached (${cause?.code ?? message})`;
+};
+
+/** How an answer from the internet differs from the one of this computer. */
+async function differences(url: URL, wanted: Answer, real: Response) {
+  if (real.status !== wanted.status) return [`answers with ${real.status} instead of ${wanted.status}`];
+  const goal = (headers: Headers) => new URL(headers.get('location') ?? '', url).href;
+  if (wanted.headers.has('location')) {
+    const [to, should] = [goal(real.headers), goal(wanted.headers)];
+    return to === should ? [] : [`leads to ${to} instead of ${should}`];
+  }
+  const found = HEADERS.flatMap((name) => {
+    const [is, should] = [real.headers.get(name), wanted.headers.get(name)];
+    return is === should ? [] : [`${name} is ${is ?? 'missing'} instead of ${should ?? 'nothing'}`];
+  });
+  // Nobody needs to load whole films for this.
+  if (!url.pathname.startsWith('/media/') && !wanted.body.equals(Buffer.from(await real.arrayBuffer())))
+    found.push(
+      real.headers.get('content-type')?.startsWith('text/html')
+        ? 'has other content: it is an older version, or a switch at Cloudflare changes the pages on their way'
+        : 'has other content',
+    );
+  return found;
+}
+
+/** Every address of a built site: its files, its pages, a wrong address in each language and the redirects. */
+function addresses(folder: string) {
+  const { files, pages } = openSite(folder);
+  const wrong = LANGUAGES.map((language) => path(language, 'nothing/here'));
+  return [...new Set([...files.keys(), ...pages.map((page) => page.path), ...wrong, `/${DEFAULT}/`])];
+}
+
+/** Compares a site on the internet with a built one, address by address. */
+export async function compare(folder: string, origin: string) {
+  const answer = openPages(folder);
+  const all = addresses(folder);
+  const faults: string[] = [];
+  const queue = all.values();
+  const lane = async () => {
+    for (const address of queue) {
+      const url = new URL(address, origin);
+      const method = address.startsWith('/media/') ? 'HEAD' : 'GET';
+      const found = await ask(url, { method })
+        .then((real) => differences(url, answer(url, new Headers(), method), real))
+        .catch((error: unknown) => [reason(error)]);
+      faults.push(...found.map((fault) => `${address} ${fault}`));
+    }
+  };
+  await Promise.all(Array.from({ length: LANES }, lane));
+  return { asked: all.length, faults };
+}
+
+/** Whether the home page on the internet is already the one of this computer. */
+export async function hasArrived(folder: string, origin: string) {
+  const { body } = openPages(folder)(new URL(origin));
+  const real = await ask(origin).then(
+    (response) => response.arrayBuffer(),
+    () => new ArrayBuffer(0),
+  );
+  return body.equals(Buffer.from(real));
+}
+
+/** What only the real domain has: https everywhere, no www, pages fetched ahead, and the email that arrives there. */
+export async function checkDomain(origin: string) {
+  const { hostname } = new URL(origin);
+  const leads = async (from: string, to: string, help: string) => {
+    const goal = await ask(from).then(({ headers }) => headers.get('location') ?? 'nowhere', reason);
+    return goal === to ? [] : [`${from} leads to ${goal} instead of ${to}: ${help}`];
+  };
+  const ahead = await ask(`${origin}/`, { headers: { 'sec-purpose': 'prefetch' } }).then(
+    ({ status }) => status,
+    reason,
+  );
+  const mail = await resolveMx(hostname).catch(() => []);
+  return [
+    ...(await leads(`http://${hostname}/`, `${origin}/`, 'switch on "Always Use HTTPS"')),
+    ...(await leads(`https://www.${hostname}/solar/`, `${origin}/solar/`, 'add the redirect for www')),
+    ...(ahead === 200 ? [] : [`a page fetched ahead answers with ${ahead}: switch off "Speed Brain"`]),
+    ...(mail.length ? [] : [`${hostname} has no MX records, so no email arrives there`]),
+  ];
+}
