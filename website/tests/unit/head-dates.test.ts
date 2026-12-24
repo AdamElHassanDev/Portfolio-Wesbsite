@@ -9,6 +9,9 @@ import { lastChange, source } from '../../src/content/dates.ts';
 import { PAGES } from '../../src/content/site.ts';
 import { LANGUAGES } from '../../src/i18n/languages.ts';
 
+// A commit hook hands its own repository down in the environment. This test writes, so it must never reach that one.
+for (const name of Object.keys(process.env)) if (name.startsWith('GIT_')) Reflect.deleteProperty(process.env, name);
+
 const WEBSITE = join(import.meta.dirname, '../..');
 const folder = mkdtempSync(join(tmpdir(), 'dates-'));
 after(() => rmSync(folder, { recursive: true }));
