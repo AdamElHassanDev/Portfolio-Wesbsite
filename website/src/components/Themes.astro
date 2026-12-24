@@ -71,9 +71,10 @@ const choices = [
     background: currentColor;
   }
 
+  /* Hangs from the lower edge of the bar. The button stands in the middle of it. */
   div {
     position: absolute;
-    inset-block-start: 100%;
+    inset-block-start: calc(50% + var(--header) / 2);
     inset-inline-end: 0;
     min-inline-size: 11rem;
     border: 1px solid var(--line);
