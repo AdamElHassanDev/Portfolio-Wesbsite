@@ -1,6 +1,6 @@
 import { LIGHT, type Style } from '../builder.ts';
 
-/** Numbers the surface shader knows. Keep in step with render/shaders/solid.ts. */
+/** Numbers the surface shader knows. Keep in step with render/shaders/surfaces.ts. */
 export const MATERIAL = {
   plain: 0,
   plaster: 1,

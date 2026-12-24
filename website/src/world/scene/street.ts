@@ -1,6 +1,6 @@
-import type { Style } from '../builder.ts';
+import { LIGHT, type Style } from '../builder.ts';
 import { add, mix, mul, type Vec } from '../math.ts';
-import { IRON, PLASTIC, STEEL, WOOD } from './materials.ts';
+import { PLASTIC, STEEL, WOOD } from './materials.ts';
 import { EAST, PLOT } from './plan.ts';
 import type { Scene } from './scene.ts';
 import { eastBend, ground } from './terrain.ts';
@@ -14,6 +14,8 @@ export const LINE = { from: add(head, [0, -0.45, -0.6]), to: [EAST, 6, 1.2], sag
 export const hanging = (from: Vec, to: Vec, sag: number, t: number): Vec =>
   add(add(mul(from, 1 - t), mul(to, t)), [0, -4 * sag * t * (1 - t), 0]);
 
+/** Wire in black rubber. It does not shine, so that from above it is no string of bright dots on the road. */
+const RUBBER: Style = { colour: '#1f2123', light: LIGHT.one };
 const TIMBER: Style = { ...WOOD, colour: '#75675a' };
 /** The four wires of the street, one below the other: metres under the top of the pole. */
 const WIRES = [0.35, 0.62, 0.89, 1.16];
@@ -74,7 +76,7 @@ function wire(scene: Scene, from: Vec, to: Vec, sag: number) {
   scene.solid.tube(
     Array.from({ length: steps + 1 }, (_, i) => hanging(from, to, sag, i / steps)),
     0.012,
-    IRON,
+    RUBBER,
     3,
   );
 }

@@ -118,35 +118,40 @@ function roadWalls(scene: Scene) {
   fence(scene, [x1 - 0.2, 0.82, z1 - 0.2], [x1 - 0.2, 0.82, gate]);
 }
 
+/** Posts of stone with a lamp on each. They stand on the wall a little behind its face, and on both sides of the gate. */
 function lamps(scene: Scene) {
   const b = scene.solid;
-  const { x1, z0, z1 } = PLOT;
+  const [east, south] = [PLOT.x1 - 0.3, PLOT.z1 - 0.3];
   for (const [x, z] of [
-    [x1 - 0.2, z1 - 0.2],
-    [x1 - 0.2, 6.2],
-    [x1 - 0.2, -4.5],
-    [x1 - 0.2, DRIVE.to + 0.3],
-    [x1 - 0.2, z0 + 0.1],
-    [1.2, z1 - 0.2],
-    [-8, z1 - 0.2],
+    [east, south],
+    [east, 6.2],
+    [east, -4.5],
+    [east, DRIVE.to + 0.3],
+    [east, PLOT.z0 + 0.1],
+    [1.2, south],
+    [-8, south],
   ]) {
     b.box(x - 0.27, -0.6, z - 0.27, x + 0.27, 2.12, z + 0.27, { ...STONE, light: LIGHT.few }, 'y-');
-    b.box(x - 0.33, 2.12, z - 0.33, x + 0.33, 2.2, z + 0.33, CAP);
+    b.box(x - 0.33, 2.12, z - 0.33, x + 0.33, 2.2, z + 0.33, CAP, 'y+');
+    // Right under the lamp the cap would be bleached: its light is measured a step beside it.
+    const aside: Style = { ...CAP, light: LIGHT.one, probe: [0.8, 0.05, 0.8] };
+    b.face([x - 0.33, 2.2, z + 0.33], [0.66, 0, 0], [0, 0, -0.66], aside);
     lantern(scene, [x, 2.2, z]);
   }
 }
 
-/** A globe on an iron stem. It stands high enough not to bleach the stone below it. */
+/** A globe in a small cup on an iron stem. */
 function lantern(scene: Scene, foot: Vec) {
   const b = scene.solid;
   const stem: [number, number][] = [
     [0.1, 0],
     [0.1, 0.025],
     [0.035, 0.07],
-    [0.028, 0.3],
-    [0.085, 0.36],
+    [0.028, 0.29],
+    [0.09, 0.35],
+    [0.09, 0.365],
   ];
-  b.turned(foot, stem, 9, { ...IRON, probeAt: [add(foot, [0.2, 0.15, 0.2]), [0, 0, 0]] });
+  b.turned(foot, stem, 10, { ...IRON, probeAt: [add(foot, [0.2, 0.15, 0.2]), [0, 0, 0]] });
   const globe: [number, number][] = [
     [0.05, 0],
     [0.13, 0.07],
