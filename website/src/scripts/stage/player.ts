@@ -105,7 +105,7 @@ export class Player {
     // A press on the scroll bar arrives as a press on the page itself.
     window.addEventListener('pointerdown', ({ target }) => target === root && this.take(), options);
     window.addEventListener('keydown', (event) => isScrolling(event) && this.take(), options);
-    document.addEventListener('click', (event) => this.follow(event), { signal });
+    document.addEventListener('click', (event) => this.open(event), { signal });
     control.line.onpull = (second, isOver) => this.pull(second, isOver);
     const notice = () => this.notice();
     chapters.onmove.add(notice);
@@ -130,7 +130,13 @@ export class Player {
     const { moment, present } = chapters;
     const isLink = Math.abs(moment - chapters.readable(present)) < TOP && !chapters.isPast;
     if (isLink && !control.isPaused) return this.cut(() => this.tape.cutTo(chapters.landing(present)));
-    this.tape.start(moment);
+    this.follow();
+  }
+
+  /** The day goes on from where the page is. Below the day it is over, and nothing is drawn that would notice it. */
+  private follow() {
+    this.tape.start(this.parts.chapters.moment);
+    if (this.tape.isOver) this.end();
   }
 
   /**
@@ -314,7 +320,7 @@ export class Player {
     // Nobody's hand: a link, the way back, the search of the browser or a screen reader.
     if (!press.isOn) attention.found();
     this.leave();
-    tape.start(chapters.moment);
+    this.follow();
   }
 
   // --- Ways to a chapter, or to any place on the line ---
@@ -342,7 +348,7 @@ export class Player {
   }
 
   /** Links to a chapter. */
-  private follow(event: MouseEvent) {
+  private open(event: MouseEvent) {
     const { attention, parts } = this;
     const { chapters, control } = parts;
     const { target, defaultPrevented, detail, ctrlKey, metaKey, shiftKey, altKey } = event;

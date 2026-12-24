@@ -11,6 +11,8 @@ const root = document.documentElement;
 const ROUNDING = 1.5;
 /** So many pictures later a browser may still tell an old place. */
 const LATE = 3;
+/** The day needs this way to come to a stop, as a part of the stage. */
+const BRAKE = 0.08;
 
 /** Height of the window while the bars of the browser are shown, and while they are hidden. */
 function windowHeights() {
@@ -105,10 +107,11 @@ export class Chapters {
     return this.past !== null;
   }
 
-  /** The next text begins to push this one away. */
+  /** The next text is about to push this one away. Whoever stops the day now still sees it standing. */
   get isLeaving() {
     const { chapter } = split(this.moment, this.names.length);
-    return chapter < this.names.length - 1 && this.tops[chapter + 1] - this.y <= this.stage.clientHeight + ROUNDING;
+    const way = this.tops[chapter + 1] - this.y;
+    return chapter < this.names.length - 1 && way <= this.stage.clientHeight * (1 + BRAKE);
   }
 
   /** Moves the page to a moment at once. */
