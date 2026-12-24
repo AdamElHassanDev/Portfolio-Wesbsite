@@ -27,8 +27,8 @@ const GRAIN = `
 uniform mediump sampler2DArray uGrain; uniform float uFine[${LAYERS.length}];
 // The layer, how many metres wide it is, how much it changes the brightness, and how rough it is.
 // Grass, earth, plaster, concrete, limestone, cement tiles, clay, asphalt, wood.
-const vec4 SMALL[9] = vec4[9](vec4(0., 2.3, .55, .55), vec4(3., 1.7, .45, .6), vec4(1., .8, .08, .2), vec4(1., 1.6, .15, .22), vec4(2., 1.3, .2, .3), vec4(1., .9, .06, .05), vec4(1., 1.1, .07, .1), vec4(1., 2.2, .14, .2), vec4(4., .55, .22, .25));
-const vec4 LARGE[9] = vec4[9](vec4(0., 8.3, .34, .3), vec4(3., 6.1, .2, .3), vec4(1., 3.1, .055, .16), vec4(2., 2.9, .1, .1), vec4(2., 4.7, .08, .1), vec4(0.), vec4(0.), vec4(2., 5.3, .06, 0.), vec4(0.));
+const vec4 SMALL[9] = vec4[9](vec4(0., 2.3, .55, .55), vec4(3., 1.7, .45, .6), vec4(1., .8, .08, .2), vec4(1., 1.6, .15, .22), vec4(2., 1.3, .2, .3), vec4(1., .9, .08, .08), vec4(1., 1.1, .07, .1), vec4(1., 2.2, .14, .2), vec4(4., .55, .22, .25));
+const vec4 LARGE[9] = vec4[9](vec4(0., 8.3, .34, .3), vec4(3., 6.1, .2, .3), vec4(1., 3.1, .055, .16), vec4(2., 2.9, .1, .1), vec4(2., 4.7, .08, .1), vec4(2., 1.9, .1, .09), vec4(0.), vec4(2., 5.3, .06, 0.), vec4(0.));
 
 /** x: how much lighter than the paint, yz: how steep it is along q. The pieces of a wall begin anywhere, so the card is told the size of a pixel. */
 vec3 grain(vec4 k, vec2 q, vec4 pixel, mat2 turn, vec2 piece) {
