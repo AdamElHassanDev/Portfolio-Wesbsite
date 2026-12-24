@@ -5,6 +5,7 @@ import { RAD, add, len, lerp, mix, mul, sub, type Vec } from '../world/math.ts';
 import type { Camera, Flare, Frame } from '../world/render/frame.ts';
 import { TERRACE } from '../world/scene/plan.ts';
 import { LINE, hanging } from '../world/scene/street.ts';
+import { lampsOfWord } from './afterglow.ts';
 import { blend, during, ease } from './blend.ts';
 import { corners, thrown, type Floor } from './floor.ts';
 import { fit } from './framing.ts';
@@ -105,11 +106,14 @@ export function networks(t: number, place: Place, clock: Clock): Frame {
   // It stays awake until the end and then flies on, as the cursor of the next chapter.
   const awake = ease(during(0.14, 0.17, t));
   const flash = Math.exp(-beat * 5) * (1 - ease(during(0.92, 0.99, t)));
-  if (awake > 0) Object.assign(frame, routerLight(frame, place, awake, flash));
+  const router = awake > 0 ? routerLight(frame, place, awake, flash) : { dots: [], flares: [] };
+  const word = lampsOfWord(frame.eye, place);
+  frame.dots = [...router.dots, ...word.dots];
   // The first light comes with the scrolling. After that one arrives for every ring that leaves.
   const calling = during(0.16, 0.2, t) * (1 - during(0.69, 0.73, t));
   frame.flares = [
-    ...frame.flares,
+    ...router.flares,
+    ...word.flares,
     ...runner(during(0.02, 0.145, t), 1, size),
     ...runner(beat * 2 - 1, 0.7 * calling, size),
   ];

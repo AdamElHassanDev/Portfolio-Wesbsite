@@ -2,6 +2,7 @@
 // and reaches the picture after it at t = 1, so the day runs without a cut although every chapter stands alone.
 import type { Frame } from '../world/render/frame.ts';
 import type { Vec } from '../world/math.ts';
+import { LIVE, lampsOfWord } from './afterglow.ts';
 import { calm } from './calm.ts';
 import { fit } from './framing.ts';
 import type { Clock, Place } from './place.ts';
@@ -30,15 +31,19 @@ export const afternoon: Handover = (place, clock) => ({
 });
 
 /** Just after sunset, rising from the west wall. */
-export const dusk: Handover = (place, clock) => ({
-  ...calm(clock),
-  ...fit({ points: HOUSE, from: [-0.62, 0.95, 0.8], fov: 34, margin: 0 }, place),
-  sun: { height: -3, azimuth: 298 },
-  lamps: [0.36, 0.36, 0.3, 0.6],
-  village: [0.4, 1],
-  cable: { pull: 1, current: [1.2, 0, 0.5, 0] },
-  board: 1,
-});
+export const dusk: Handover = (place, clock) => {
+  const camera = fit({ points: HOUSE, from: [-0.62, 0.95, 0.8], fov: 34, margin: 0 }, place);
+  return {
+    ...calm(clock),
+    ...camera,
+    ...lampsOfWord(camera.eye, place),
+    sun: { height: -3, azimuth: 298 },
+    lamps: [0.36, 0.36, 0.3, 0.6],
+    village: [0.4, 1],
+    cable: LIVE,
+    board: 1,
+  };
+};
 
 /** Night has come. The camera leaves the house and looks north-east, where the apartment block stands. */
 export const late: Handover = (place, clock) => {
@@ -51,7 +56,7 @@ export const late: Handover = (place, clock) => {
     lamps: [0.36, 0.36, 0.3, 0.6],
     village: [0.55, 1],
     stars: 0.8,
-    cable: { pull: 1, current: [1.2, 0, 0.5, 0] },
+    cable: LIVE,
     board: 1,
   };
 };
