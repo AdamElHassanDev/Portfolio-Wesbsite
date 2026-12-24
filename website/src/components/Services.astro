@@ -59,17 +59,6 @@ const home = page === '';
     --mark: var(--band-dot);
   }
 
-  /* How far this chapter has come, on the edge of the bar. scripts/stage.ts knows it. */
-  a[data-to]::after {
-    content: '';
-    position: absolute;
-    inset-block: var(--progress-at, auto 0);
-    inset-inline-start: 0;
-    inline-size: calc(100% * var(--progress, 0));
-    block-size: 0.1875rem;
-    background: currentColor;
-  }
-
   @media (hover: hover) {
     a:hover {
       --mark: var(--band-dot);

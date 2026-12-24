@@ -2,8 +2,8 @@
 import type { Chapters } from './chapters.ts';
 import type { Movement } from './clock.ts';
 import { follow, isJump } from './day.ts';
-import type { Films } from './films.ts';
 import type { Picture } from './picture.ts';
+import type { Player } from './player.ts';
 import type { Room } from './room.ts';
 
 /** Shortest time between two pictures in milliseconds. A little less than at 60 a second, for screens that are not exact. */
@@ -20,8 +20,8 @@ export interface Scene {
   chapters: Chapters;
   room: Room;
   movement: Movement;
-  films: Films;
   picture: Picture;
+  player: Player;
   /** Aborted when the scene is closed. */
   signal: AbortSignal;
 }
@@ -55,37 +55,35 @@ export class Loop {
     clearTimeout(this.timer);
     this.frame = 0;
     this.wasQuick = false;
-    this.scene.films.update(this.shown, false);
   }
 
-  /** Tells whether there was something to draw: a film can hide everything. */
   draw() {
-    const { chapters, room, movement, films, picture } = this.scene;
-    films.update(this.shown, movement.runs);
-    const seen = room.seenAt(chapters.y);
-    if (films.hide(seen)) return false;
-    picture.draw(this.shown, movement, seen);
-    return true;
+    const { chapters, room, movement, picture } = this.scene;
+    picture.draw(this.shown, movement, room.seenAt(chapters.y));
   }
 
   private next(now: number) {
-    const { chapters, movement, picture } = this.scene;
+    const { chapters, movement, picture, player } = this.scene;
     this.frame = 0;
     const passed = now - this.last;
     if (passed < QUICK) return this.wake();
     this.last = now;
     const seconds = Math.min(passed, LONGEST) / 1000;
 
-    if (!this.isLeaping) {
+    player.advance(seconds);
+    movement.advance(seconds);
+    // While everything is stopped, the picture belongs to the place of the page and to nothing else.
+    if (movement.isStopped) this.shown = chapters.moment;
+    else if (!this.isLeaping) {
       if (isJump(this.shown, chapters.moment)) void this.leap();
       else this.shown = follow(this.shown, chapters.moment, seconds);
     }
-    movement.advance(seconds);
 
     if (this.wasQuick) picture.note(passed);
-    const isQuick = movement.isQuick || (!this.isLeaping && this.shown !== chapters.moment);
-    this.wasQuick = this.draw() && isQuick;
-    if (isQuick) this.wake();
+    const isFollowing = !this.isLeaping && this.shown !== chapters.moment;
+    this.wasQuick = player.isMoving || movement.isQuick || isFollowing;
+    this.draw();
+    if (this.wasQuick) this.wake();
     else if (movement.runs) this.timer = window.setTimeout(() => this.wake(), REST);
   }
 

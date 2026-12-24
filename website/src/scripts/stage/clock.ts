@@ -1,10 +1,14 @@
 // What moves without scrolling: the wind, the film at the beginning, the mouse, and the name somebody types.
+import { EVENING } from '../../story/evening.ts';
 import type { Clock } from '../../story/place.ts';
+import { smooth } from '../../world/math.ts';
 
 /** More seconds than anything in the story lasts. */
 const OVER = 99;
-/** The opening film and a change of the windows are over by then, so 30 pictures a second are enough again. */
-const [FILM, CHANGE] = [12, 2];
+/** A change of the windows is over by then, so 30 pictures a second are enough again. */
+const CHANGE = 2;
+/** So many seconds after the last movement the wind stops, the last of them slowly. The device can rest, and the eyes. */
+const [BREEZE, CALMING] = [6, 2];
 /** Letters that fit into the windows of the building. */
 const LONGEST = 24;
 
@@ -22,14 +26,18 @@ export class Movement implements Clock {
   pointer: [number, number] = [0, 0];
   /** `before` is what the windows wrote until now. */
   writing = { text: '', since: OVER, before: '' };
+  /** Nothing moves by itself. */
+  isStopped = false;
   private mouse: [number, number] = [0, 0];
-  private stopped = false;
+  private wind = BREEZE;
 
   /** `onchange` is called when there is something new to draw. */
   constructor(onchange: () => void, signal: AbortSignal) {
     const point = (x: number, y: number) => {
+      if (this.isStopped) return;
       this.mouse = [x, y];
-      if (!this.stopped) onchange();
+      this.stir();
+      onchange();
     };
     window.addEventListener(
       'pointermove',
@@ -46,7 +54,8 @@ export class Movement implements Clock {
       const { text: before } = this.writing;
       const text = lettersOf(typed);
       if (text === before) return;
-      this.writing = { text, since: this.stopped ? OVER : 0, before };
+      this.writing = { text, since: this.isStopped ? OVER : 0, before };
+      this.stir();
       onchange();
     };
     input?.addEventListener('input', () => type(input.value), { signal });
@@ -55,36 +64,43 @@ export class Movement implements Clock {
     this.writing.text = lettersOf(input?.value ?? '');
   }
 
-  /** The film at the beginning. It runs once. */
+  /** The film at the beginning. */
   begin() {
-    if (!this.stopped) this.intro = 0;
+    this.intro = 0;
   }
 
-  /** Stops everything in its final state, or lets it go on. */
-  hold(stopped: boolean) {
-    this.stopped = stopped;
-    if (!stopped) return;
-    this.intro = this.writing.since = OVER;
-    this.pointer = this.mouse = [0, 0];
+  /** Stops everything where it is, or lets it go on. */
+  hold(isStopped: boolean) {
+    this.isStopped = isStopped;
+    this.stir();
+    if (!isStopped) return;
+    this.writing.since = OVER;
+    this.mouse = [...this.pointer];
+  }
+
+  /** Something has moved. From now on the wind blows for a while. */
+  stir() {
+    this.wind = BREEZE;
   }
 
   advance(seconds: number) {
-    if (this.stopped) return;
-    this.time += seconds;
+    if (this.isStopped) return;
+    this.wind = Math.max(0, this.wind - seconds);
+    this.time += seconds * smooth(0, CALMING, this.wind);
     this.intro += seconds;
     this.writing.since += seconds;
     const [x, y] = this.pointer;
     this.pointer = [drift(x, this.mouse[0], seconds), drift(y, this.mouse[1], seconds)];
   }
 
-  /** The wind blows. Nothing in the picture stands completely still. */
+  /** The wind blows. */
   get runs() {
-    return !this.stopped;
+    return !this.isStopped && this.wind > 0;
   }
 
   /** Something moves that would jerk at 30 pictures a second. */
   get isQuick() {
     const follows = this.pointer.some((x, i) => x !== this.mouse[i]);
-    return !this.stopped && (follows || this.intro < FILM || this.writing.since < CHANGE);
+    return !this.isStopped && (follows || this.intro < EVENING.end || this.writing.since < CHANGE);
   }
 }

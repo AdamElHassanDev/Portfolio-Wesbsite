@@ -17,9 +17,17 @@ export const ar: Messages = {
   actions: {
     whatsapp: 'اكتبوا لنا على واتساب',
     call: 'اتصلوا بنا',
+    photos: 'صور',
     next: (name) => `التالي: ${name}`,
-    stop: 'إيقاف الحركة',
-    move: 'تشغيل الحركة',
+  },
+  player: {
+    label: 'المشهد المتحرّك',
+    back: 'السابق',
+    backTo: (name) => `السابق: ${name}`,
+    pause: 'إيقاف مؤقّت',
+    play: 'تشغيل',
+    hint: 'مرّروا للتسريع أو الرجوع',
+    start: 'البداية',
   },
   message: 'مرحبا، عندي سؤال.',
   open: {

@@ -9,14 +9,21 @@ interface Props {
   language: Language;
 }
 const { language } = Astro.props;
-const { open } = messages(language);
+const { open, actions } = messages(language);
 // Both halves of the title have a line of their own.
 const lines = open.title.split(/(?<=[.!؟،])\s+/);
 ---
 
 <section id="top" data-chapter="open" aria-labelledby="title">
   <div data-still>
-    <Still name="open" {language} alt={open.picture} />
+    {/* At night the sign shines: this is the picture for everybody who gets no living scene. */}
+    <div class="night">
+      <Still name="open" {language} alt={open.picture} />
+    </div>
+    {/* The first moment of the film, until the living scene goes on from there. */}
+    <div class="sunset">
+      <Still name="sunset" {language} alt={open.picture} />
+    </div>
   </div>
   {/* Only as large as the words: the scene keeps its sign out of this box. */}
   <div data-panel>
@@ -29,6 +36,9 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     <div class="ways">
       <WhatsApp {language} place="picture" />
       <Call {language} number />
+      <a class="photos" href="#work">
+        {actions.photos}
+      </a>
     </div>
     <Next href="#solar" moving>
       <span class="scroll">{open.scroll} </span>
@@ -44,13 +54,58 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     background: var(--night);
   }
 
+  /* The sign stands at the top, away from the words, and is never cut off. */
+  .night,
+  .sunset {
+    block-size: 100%;
+    --cut: 50% 0;
+  }
+
+  /* The wide shape: see still.ts. */
+  @media (orientation: landscape) and (max-width: 47.99rem), (min-aspect-ratio: 11/10) {
+    .night {
+      --cut: 100% 0;
+    }
+
+    /* Here the scene has its sign and its house in a window of any width. The end of the name stands 0.22 heights
+       from the side of the picture, and stays in the narrowest windows too. */
+    .sunset {
+      --cut: min(65%, 100% + 0.22 * var(--room)) 0;
+    }
+
+    :global([dir='rtl']) .night {
+      --cut: 0 0;
+    }
+
+    :global([dir='rtl']) .sunset {
+      --cut: 35% 0;
+    }
+  }
+
+  .sunset {
+    display: none;
+  }
+
+  /* The film begins at sunset. It does not run for somebody who has stopped the scene before, and it runs only once:
+     when the scene has to be opened again, it is night. Its end changes nothing as long as the scene hides both. */
+  @media (min-height: 35rem) and (min-width: 20rem) {
+    :global([data-mode='live']:not([data-play='paused']):is(:not([data-lit]), [data-ready])) .night {
+      display: none;
+    }
+
+    :global([data-mode='live']:not([data-play='paused']):is(:not([data-lit]), [data-ready])) .sunset {
+      display: block;
+    }
+  }
+
   [data-panel] {
     position: relative;
     z-index: 1;
     display: grid;
     justify-items: start;
     gap: var(--beat);
-    margin: var(--space-5) var(--edge) var(--space-1);
+    margin: var(--space-5) var(--edge) 0;
+    padding-block-end: var(--space-1);
     max-inline-size: 40rem;
     color: var(--on-picture);
     --mark: var(--picture-dot);
@@ -64,7 +119,7 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     content: '';
     position: absolute;
     z-index: -1;
-    inset-block: -14rem calc(-1 * var(--space-2));
+    inset-block: -14rem -0.25rem;
     inset-inline-start: calc(-1 * var(--edge));
     inline-size: min(65rem, 100vw);
     background: radial-gradient(
@@ -80,6 +135,19 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
 
   :global([dir='rtl']) [data-panel]::before {
     --start: 100%;
+  }
+
+  /* The control of the scene stands on the bar below the words, or in the lower corner of the picture beside them. */
+  @media (min-height: 35rem) and (min-width: 20rem) {
+    :global([data-mode='live']) [data-panel] {
+      padding-block-end: 1rem;
+    }
+
+    @media (orientation: landscape) {
+      :global([data-mode='live']) [data-panel] {
+        padding-block-end: calc(var(--player) + 1rem);
+      }
+    }
   }
 
   h1 {
@@ -101,6 +169,19 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-block-start: calc(0.35 * var(--beat));
+  }
+
+  /* Quieter than the two buttons, and only where there is room beside them: on phones it would shorten the picture. */
+  .photos {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .photos {
+      display: inline-flex;
+      align-items: center;
+      padding-inline: 1rem;
+    }
   }
 
   .swipe {

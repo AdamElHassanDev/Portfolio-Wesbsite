@@ -1,6 +1,6 @@
 // Takes the still pictures of the home page, for every chapter, language and shape. Run it after a change of the scene:
 //   node tools/stills.ts                        all of them, about a minute
-//   node tools/stills.ts solar networks         only these chapters
+//   node tools/stills.ts sunset networks        only these
 // --lang    en,ar,fr         --shape   wide,tall
 // --at      another moment of the chapter than the one below, to try something
 // --quality 84; less makes smaller files as long as the scenes still change
@@ -9,12 +9,15 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import type { Area, CHAPTERS, Clock } from '../src/story/index.ts';
+import type { Language } from '../src/i18n/languages.ts';
+import type { Area, CHAPTERS, Clock, Place } from '../src/story/index.ts';
 import { openPage } from './lib/browser.ts';
 import { ROOT, serve } from './lib/server.ts';
 import type { Shot } from './scene/viewer.ts';
 
 type Chapter = keyof typeof CHAPTERS;
+/** The opening has two: the lit sign at night, and the sunset with which its film begins. */
+type Name = Chapter | 'sunset';
 type Shape = 'wide' | 'tall';
 
 interface Plan {
@@ -23,6 +26,8 @@ interface Plan {
   size: Record<Shape, [width: number, height: number]>;
   /** Where the word stands. The page cuts off what lies outside when its window has another shape. */
   free: Record<Shape, Area>;
+  /** Width of the window that the picture shall match, in pixels of the page. The scene makes room for the words of the page. */
+  window?: Record<Shape, number>;
 }
 
 /*
@@ -35,13 +40,21 @@ const SERVICE: Omit<Plan, 'at'> = {
   size: { wide: [1800, 1440], tall: [1080, 1080] },
   free: { wide: [-0.77, -0.6, 0.77, 0.6], tall: [-0.96, -0.64, 0.96, 0.64] },
 };
-const PLANS: Record<Chapter, Plan> = {
+const PLANS: Record<Name, Plan> = {
   // The words of the page stand on this picture: at the side on wide screens, in the lower part on tall ones. The sign
   // stands at the top and as wide as the screen, so the tall picture is as slim as the slimmest phone.
   open: {
     at: 0,
     size: { wide: [2400, 1200], tall: [1440, 2560] },
     free: { wide: [-1, -1, 1, 0.94], tall: [-1, 0.15, 1, 0.95] },
+  },
+  // The living scene takes this one over, so it is what the scene draws first on a common laptop and a common phone. On
+  // wide screens the scene keeps its size and shows more to the sides: so the picture is as wide as the widest of them.
+  sunset: {
+    at: 0,
+    size: { wide: [2400, 1090], tall: [1440, 2560] },
+    free: { wide: [-1, -1, 1, 1], tall: [-1, 0.2, 1, 1] },
+    window: { wide: 1536, tall: 390 },
   },
   solar: { at: 0.5, ...SERVICE },
   electrical: { at: 0.6, ...SERVICE },
@@ -59,7 +72,7 @@ const { values, positionals } = parseArgs({
     out: { type: 'string', default: join(ROOT, 'src/assets/stills') },
   },
 });
-const chapters = (positionals.length ? positionals : Object.keys(PLANS)) as Chapter[];
+const names = (positionals.length ? positionals : Object.keys(PLANS)) as Name[];
 const folder = resolve(values.out);
 mkdirSync(folder, { recursive: true });
 
@@ -67,17 +80,18 @@ mkdirSync(folder, { recursive: true });
 const mirrored = ([left, bottom, right, top]: Area): Area => [-right, bottom, -left, top];
 
 /** Runs inside the page: composes the picture for its place and lets the viewer draw it. */
-async function take({ chapter, t, place }: { chapter: Chapter; t: number; place: object }) {
+async function take({ name, t, place }: { name: Name; t: number; place: Place }) {
   const { CHAPTERS } = (await import('/src/story/index.ts' as string)) as typeof import('../src/story/index.ts');
-  const clock: Clock = { time: 5, intro: 99, pointer: [0, 0], writing: { text: '', since: 99 } };
-  const frame = CHAPTERS[chapter](t, place as never, clock);
+  const [chapter, time, intro] = name === 'sunset' ? (['open', 0, 0] as const) : ([name, 5, 99] as const);
+  const clock: Clock = { time, intro, pointer: [0, 0], writing: { text: '', since: 99 } };
+  const frame = CHAPTERS[chapter](t, place, clock);
   return (window as unknown as { draw(shot: Shot): number }).draw({ chapter, t, clock, frame });
 }
 
 const server = await serve();
-for (const language of values.lang.split(','))
+for (const language of values.lang.split(',') as Language[])
   for (const shape of values.shape.split(',') as Shape[]) {
-    const sizes = new Set(chapters.map((chapter) => PLANS[chapter].size[shape].join('x')));
+    const sizes = new Set(names.map((name) => PLANS[name].size[shape].join('x')));
     for (const size of sizes) {
       const [width, height] = size.split('x').map(Number);
       const { page, close } = await openPage(`${server.origin}/tools/scene/index.html?lang=${language}`, {
@@ -85,13 +99,14 @@ for (const language of values.lang.split(','))
         height,
       });
       await page.waitForFunction(() => document.title === 'ready', null, { timeout: 60_000 });
-      for (const chapter of chapters.filter((name) => PLANS[name].size[shape].join('x') === size)) {
-        const { at, free } = PLANS[chapter];
+      for (const name of names.filter((one) => PLANS[one].size[shape].join('x') === size)) {
+        const { at, free, window } = PLANS[name];
+        const scale = window ? window[shape] / width : 1;
         const area = language === 'ar' ? mirrored(free[shape]) : free[shape];
-        const t = Number(values.at ?? at);
-        const error = await page.evaluate(take, { chapter, t, place: { width, height, free: area, language } });
-        if (error) throw new Error(`WebGL error ${error} in ${chapter}`);
-        const file = join(folder, `${chapter}-${shape}-${language}.webp`);
+        const place: Place = { width: width * scale, height: height * scale, free: area, language };
+        const error = await page.evaluate(take, { name, t: Number(values.at ?? at), place });
+        if (error) throw new Error(`WebGL error ${error} in ${name}`);
+        const file = join(folder, `${name}-${shape}-${language}.webp`);
         const picture = await page.screenshot();
         execFileSync('magick', ['png:-', '-strip', '-quality', values.quality, '-define', 'webp:method=6', file], {
           input: picture,

@@ -43,7 +43,7 @@ for (const size of [PHONE, LAPTOP])
         await open(page);
         for (const [i, name] of CHAPTERS.slice(0, -1).entries()) {
           const [chapter, next] = [CHAPTERS[i], CHAPTERS[i + 1]].map((one) => page.locator(`[data-chapter="${one}"]`));
-          await chapter.locator(HOOKS.next).click();
+          await (isLiving ? page.locator(HOOKS.ahead) : chapter.locator(HOOKS.next)).click();
           await expect.poll(() => present(page), `after ${name}`).toBe(CHAPTERS[i + 1]);
           await expect(next.getByRole('heading', { level: 2 })).toBeInViewport({ ratio: 1 });
           // The address follows at the end of the way.

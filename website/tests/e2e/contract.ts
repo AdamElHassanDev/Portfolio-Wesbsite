@@ -5,17 +5,26 @@ export const HOOKS = {
   chapter: '[data-chapter]',
   still: '[data-still]',
   panel: '[data-panel]',
+  /** The photos: what comes after the last chapter. */
+  work: '[data-chapter] + section:not([data-chapter])',
   canvas: '[data-stage] canvas',
+  /** Leads to the next chapter: with still pictures at the end of every chapter, otherwise in the control of the scene. */
   next: '[data-next]',
+  player: '[data-player]',
+  /** The line of the control, and the way of the dot on it. */
+  line: '[data-line]',
+  dot: '[data-dot]',
+  ahead: '[data-ahead]',
+  back: '[data-back]',
   /** Leads from the bar to a chapter: data-to="solar". */
   tab: '[data-to]',
   themes: '[data-themes]',
   /** system, light or dark */
   choice: '[data-choice]',
   language: '[data-language]',
+  /** Pause and Play. */
   move: '[data-move]',
   naming: '[data-naming] input',
-  film: '[data-film]',
   whatsapp: 'a[href^="https://wa.me/"]',
   /** Waits above the screen until somebody comes to it with the keyboard. */
   skip: 'a[href="#content"]',
@@ -43,6 +52,8 @@ export const NAMES = [
 export const MODE = 'data-mode';
 /** Is there from the moment the 3D scene is drawn. */
 export const READY = 'data-ready';
+/** What the scene does: playing, paused or ended. */
+export const PLAY = 'data-play';
 
 export interface Size {
   width: number;

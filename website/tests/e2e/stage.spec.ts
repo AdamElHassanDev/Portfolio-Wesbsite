@@ -1,7 +1,8 @@
 // The moving day behind the home page: it starts late, follows the page, and goes away without a trace when it must.
 import { expect, test, type Page } from '@playwright/test';
-import { FILMS } from '../../src/story/films.ts';
 import { READABLE } from '../../src/story/readable.ts';
+import { moment } from './day.ts';
+import { pause } from './visit.ts';
 
 const LAPTOP = { viewport: { width: 1440, height: 900 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
@@ -16,19 +17,18 @@ test.use({ baseURL: `http://127.0.0.1:${process.env.SITE_PORT}`, ...LAPTOP });
 const isReady = (page: Page) => expect(page.locator('html')).toHaveAttribute('data-ready', '', { timeout: 30_000 });
 const isStill = (page: Page) => expect(page.locator('html')).toHaveAttribute('data-mode', 'still', { timeout: 30_000 });
 
+/** Opens the page as somebody who has pressed Pause before. Then only the test moves it. */
 async function open(page: Page, path = '/') {
+  await pause(page);
   await page.goto(path);
   await isReady(page);
 }
 
-/** Where the page is in its day: 2.5 is the middle of the third chapter. */
-const moment = (page: Page) =>
-  page.evaluate(() => {
-    const top = document.querySelector<HTMLElement>('[data-stage]')!.offsetTop;
-    const boxes = [...document.querySelectorAll('[data-chapter]')].map((section) => section.getBoundingClientRect());
-    const now = boxes.findLastIndex((box) => box.top <= top + 1);
-    return now + (top - boxes[now].top) / boxes[now].height;
-  });
+/** Opens the page as everybody else. The day begins to play. */
+async function openPlaying(page: Page, path = '/') {
+  await page.goto(path);
+  await isReady(page);
+}
 
 /** Moves the page to a moment, as a visitor with a very quick finger. */
 const scrollToMoment = (page: Page, chapter: string, t: number) =>
@@ -85,12 +85,13 @@ for (const [name, { device, others }] of Object.entries(DEVICES))
         await expect.poll(() => moment(page)).toBeCloseTo(i + 1 + READABLE[chapter], 2);
         await expect(page.locator('[aria-current="true"]:visible')).toHaveAttribute('data-to', chapter);
       }
-      await page.locator('[data-next][href="#contact"]').click();
-      await expect.poll(() => moment(page)).toBeCloseTo(5, 2);
+      await page.locator('[data-ahead][href="#contact"]').click();
+      await expect.poll(() => moment(page)).toBeCloseTo(6, 2);
       await expect(page.locator('[data-to][aria-current]')).toHaveCount(0);
     });
 
     test('a chapter in the address opens at that moment', async ({ page }) => {
+      await pause(page);
       await page.goto('/#networks');
       await expect.poll(() => moment(page)).toBeCloseTo(3 + READABLE.networks, 2);
       await isReady(page);
@@ -141,7 +142,7 @@ test.describe('a phone', () => {
 
 test('whoever moves with the Tab key sees the chapter of the link that has the focus', async ({ page }) => {
   await open(page);
-  await page.locator('[data-chapter="solar"] [data-next]').focus();
+  await page.locator('[data-chapter="solar"] a:visible').last().focus();
   await page.keyboard.press('Tab');
   await expect.poll(() => moment(page)).toBeCloseTo(2 + READABLE.electrical, 2);
 });
@@ -230,7 +231,7 @@ test('a browser that answers with noise when a canvas is read gets still picture
 
 test('nothing is drawn for a tab that nobody sees', async ({ page }) => {
   const pictures = await countPictures(page);
-  await open(page);
+  await openPlaying(page);
   await expect.poll(pictures).toBeGreaterThan(100);
   await setHidden(page, true);
   await page.waitForTimeout(200);
@@ -243,7 +244,7 @@ test('nothing is drawn for a tab that nobody sees', async ({ page }) => {
 
 test('nothing is drawn while everything stands still, but scrolling still moves the picture', async ({ page }) => {
   const pictures = await countPictures(page);
-  await open(page);
+  await openPlaying(page);
   await page.locator('[data-move]').click();
   await page.waitForTimeout(400);
   const before = await pictures();
@@ -256,7 +257,6 @@ test('nothing is drawn while everything stands still, but scrolling still moves 
 test('a name on the windows is drawn, and never leaves the browser', async ({ page }) => {
   const pictures = await countPictures(page);
   await open(page, '/#software');
-  await page.locator('[data-move]').click();
   await page.waitForTimeout(400);
   const before = await pictures();
   const address = page.url();
@@ -272,7 +272,7 @@ test('a name on the windows is drawn, and never leaves the browser', async ({ pa
 
 test('the last picture lives on until the photos come', async ({ page }) => {
   const pictures = await countPictures(page);
-  await open(page, '/#contact');
+  await openPlaying(page, '/#contact');
   await page.evaluate(() => document.querySelector('#contact')!.scrollIntoView({ block: 'end', behavior: 'instant' }));
   await page.waitForTimeout(500);
   const before = await pictures();
@@ -280,34 +280,17 @@ test('the last picture lives on until the photos come', async ({ page }) => {
   await isReady(page);
 });
 
-test('a film lies over the drawing only during its part of the chapter', async ({ page }) => {
-  await open(page);
-  const film = page.locator(`[data-film="${FILMS.solar.name}"]`);
-  test.skip(!(await film.count()), 'this page has no film');
-  const { from, to } = FILMS.solar;
-  await scrollToMoment(page, 'solar', from - 0.05);
-  await expect(page.locator('[aria-current="true"]:visible')).toHaveAttribute('data-to', 'solar');
-  await expect(film).not.toHaveAttribute('data-shown');
-  await scrollToMoment(page, 'solar', (from + to) / 2);
-  await expect(film).toHaveAttribute('data-shown');
-  await scrollToMoment(page, 'solar', to + 0.02);
-  await expect(film).not.toHaveAttribute('data-shown');
-});
-
-test('while everything stands still, a film shows its first picture and waits', async ({ page }) => {
-  await open(page);
-  const film = page.locator(`[data-film="${FILMS.solar.name}"]`);
-  test.skip(!(await film.count()), 'this page has no film');
-  await page.locator('[data-move]').click();
-  await scrollToMoment(page, 'solar', (FILMS.solar.from + FILMS.solar.to) / 2);
-  await expect(film).toHaveAttribute('data-shown');
-  await page.waitForTimeout(500);
-  await expect(film).toHaveAttribute('data-state', 'poster');
-  // Its own button is a wish, and wishes come true.
-  await film.getByRole('button').click();
-  await expect(film).toHaveAttribute('data-state', 'playing', { timeout: 15_000 });
-  await scrollToMoment(page, 'solar', 0.4);
-  await expect(film).toHaveAttribute('data-state', 'paused');
+test('a while after the end of the day nothing is drawn any more, until something moves', async ({ page }) => {
+  const pictures = await countPictures(page);
+  await openPlaying(page, '/#contact');
+  await expect(page.locator('html')).toHaveAttribute('data-play', 'ended', { timeout: 20_000 });
+  await page.waitForTimeout(8000);
+  const before = await pictures();
+  await page.waitForTimeout(1000);
+  expect(await pictures()).toBe(before);
+  await page.mouse.move(1100, 500);
+  await page.mouse.move(900, 400);
+  await expect.poll(pictures).toBeGreaterThan(before + 10);
 });
 
 test('the memory goes back when nobody has looked for a minute, and the scene comes back with the visitor', async ({

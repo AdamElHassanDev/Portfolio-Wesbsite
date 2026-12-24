@@ -1,9 +1,9 @@
 // The home page moves only where it can and may. Everywhere else it shows still pictures and loads nothing for 3D.
 import type { Page } from '@playwright/test';
-import { HOOKS, LAPTOP, MODE, PHONE, READY } from './contract.ts';
+import { HOOKS, LAPTOP, MODE, PHONE, PLAY, READY } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { SCENE, isFilm, isScene } from './site.ts';
-import { openLiving } from './visit.ts';
+import { openLiving, pause } from './visit.ts';
 
 const NO_SCENE = 'this build has no 3D scene';
 
@@ -63,6 +63,8 @@ test.describe('still pictures', () => {
       await page.goto('/');
       await expectStills(page);
       expect(asked.filter((address) => isScene(address) || isFilm(address))).toEqual([]);
+      // Here is no button that stops something, so it must come to rest by itself.
+      await expect.poll(() => movements(page)).toEqual([]);
     });
 
   test('because the browser has no WebGL2. Only the films may move.', async ({ page }) => {
@@ -105,6 +107,30 @@ test.describe('for somebody who does not want movement', () => {
   });
 });
 
+test.describe('the opening loads the picture that it shows, and not the other one', () => {
+  for (const [shown, when, options] of [
+    ['sunset', 'until its film begins', {}],
+    ['open', 'after Pause on an earlier page', { paused: true }],
+    ['open', 'for somebody who does not want movement', { reducedMotion: 'reduce' }],
+    ['open', 'without scripts', { javaScriptEnabled: false }],
+  ] as const)
+    test.describe(when, () => {
+      const { paused, ...context } = { paused: false, ...options };
+      test.use(context);
+
+      test(shown === 'open' ? 'the lit sign at night' : 'the first moment, at sunset', async ({ page }) => {
+        const asked = listen(page);
+        // The tiny previews are WebP pictures. The large ones come as AVIF.
+        const large = () => asked.flatMap((address) => /\/(open|sunset)-[^/]+\.avif$/.exec(address)?.[1] ?? []);
+        if (paused) await pause(page);
+        await page.goto('/');
+        await expect.poll(large).toContain(shown);
+        await expect(page.locator(`#top ${HOOKS.still} img:visible`).last()).toHaveJSProperty('complete', true);
+        expect(large()).toEqual([shown]);
+      });
+    });
+});
+
 for (const size of [PHONE, LAPTOP])
   test.describe(`living scene, ${size.width} x ${size.height}`, () => {
     test.use({ viewport: size, isMobile: !!size.touch, hasTouch: !!size.touch, living: true });
@@ -134,10 +160,11 @@ for (const size of [PHONE, LAPTOP])
     });
 
     test('its button stops everything that moves by itself', async ({ page }) => {
-      await openLiving(page, '/');
+      await openLiving(page, '/', { plays: true });
       const button = page.locator(HOOKS.move);
+      await expect(page.locator('html')).toHaveAttribute(PLAY, 'playing');
       await button.click();
-      await expect(button).toHaveAttribute('data-move', 'off');
+      await expect(page.locator('html')).toHaveAttribute(PLAY, 'paused');
       await page.waitForTimeout(1000);
       expect(await movements(page)).toEqual([]);
       const photo = () => page.locator(HOOKS.canvas).screenshot();
@@ -145,7 +172,7 @@ for (const size of [PHONE, LAPTOP])
       await page.waitForTimeout(500);
       expect(before.equals(await photo()), 'the picture stands still').toBe(true);
       await button.click();
-      await expect(button).toHaveAttribute('data-move', 'on');
+      await expect(page.locator('html')).toHaveAttribute(PLAY, 'playing');
     });
 
     test('after an accident of the graphics card it is opened once more, after a second one the stills stay', async ({

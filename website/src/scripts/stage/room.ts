@@ -41,13 +41,15 @@ export class Room {
   width = 1;
   height = 1;
   private readonly chapters: Chapters;
-  /** For every chapter, and for the end of the page. */
+  private readonly control: HTMLElement;
+  /** For every chapter, and for the end of the day. */
   private free: Area[] = [];
   private turns: number[] = [];
   private quiet: Quiet[] = [];
 
-  constructor(chapters: Chapters) {
+  constructor(chapters: Chapters, control: HTMLElement) {
     this.chapters = chapters;
+    this.control = control;
   }
 
   measure() {
@@ -55,7 +57,8 @@ export class Room {
     const { small, large } = windows;
     const box = stage.getBoundingClientRect();
     const whole: Box = { left: 0, top: 0, right: box.width, bottom: box.height };
-    const shown = { ...whole, bottom: box.height - (large - small) };
+    // The control stands at the lower edge while the bars of the browser are shown. No word may be behind it.
+    const shown = { ...whole, bottom: standing(this.control, box, small).top };
     const panels = sections.map((section) => section.querySelector<HTMLElement>(':scope > [data-panel]'));
 
     [this.width, this.height] = [box.width, box.height];
@@ -64,7 +67,7 @@ export class Room {
       const text = standing(panel, box, small);
       return toArea(atLeast(freeOf(shown, isClear(panel) ? wordsOf(panel, text) : text), shown), whole);
     });
-    this.free.push(this.freeAtEnd(shown.bottom - (bottom - tops[sections.length])));
+    this.free.push(this.free[this.free.length - 1]);
     // The end of a chapter enters the stage from below at this progress.
     const ends = [...tops.slice(1, -1), bottom];
     this.turns = ends.map((end, i) =>
@@ -86,14 +89,6 @@ export class Room {
       // After the last chapter the end of the page takes the place of its panel.
       return [{ from: tops[i] + from, to: i === seen.length - 1 ? Infinity : tops[i + 1] - to, seen: part }];
     });
-  }
-
-  /** What comes after the last chapter rises into the stage. Where it takes nearly everything, the picture stays as it is. */
-  private freeAtEnd(rise: number): Area {
-    const last = this.free[this.free.length - 1];
-    const [left, bottom, right, top] = last;
-    const raised = bottom + (Math.max(0, rise) / this.height) * 2;
-    return top - raised > (top - bottom) / 2 ? [left, raised, right, top] : last;
   }
 
   /** The part without text at a moment. While a chapter leaves, it turns into that of the next one. */

@@ -29,11 +29,25 @@ export interface Messages {
   actions: {
     whatsapp: string;
     call: string;
+    /** Goes from a service to its photos. */
+    photos: string;
     /** Goes to the next chapter. */
     next: (name: string) => string;
+  };
+  /** The control of the moving scene. */
+  player: {
+    /** What it is, for a screen reader. */
+    label: string;
+    /** The word that is seen, and the whole name. */
+    back: string;
+    backTo: (name: string) => string;
     /** Stops and starts everything that moves by itself. */
-    stop: string;
-    move: string;
+    pause: string;
+    play: string;
+    /** Stands in the opening, where nothing lies behind. On a phone it has room for two short lines. */
+    hint: string;
+    /** Name of the opening. */
+    start: string;
   };
   /** The first message on WhatsApp when no service was chosen. */
   message: string;
