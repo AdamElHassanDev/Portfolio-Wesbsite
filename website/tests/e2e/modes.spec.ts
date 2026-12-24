@@ -63,6 +63,8 @@ test.describe('still pictures', () => {
       await page.goto('/');
       await expectStills(page);
       expect(asked.filter((address) => isScene(address) || isFilm(address))).toEqual([]);
+      // Here is no button that stops something, so it must come to rest by itself.
+      await expect.poll(() => movements(page)).toEqual([]);
     });
 
   test('because the browser has no WebGL2. Only the films may move.', async ({ page }) => {
