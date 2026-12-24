@@ -184,9 +184,10 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
     padding-inline-end: 0.75rem;
   }
 
+  /* The buttons end at the lower edge and leave 0.5rem above them. The hint has the same middle. */
   [data-hint] {
     align-self: center;
-    margin-block-start: 0.875rem;
+    margin-block-start: 0.5rem;
     color: var(--soft);
     font-size: 0.875rem;
     text-wrap: balance;
