@@ -81,6 +81,7 @@ const UNIT = {
   uWord: 9,
   uGrid: 10,
   uGrain: 11,
+  uBond: 14,
 };
 
 /** Straight lines between points, for values chosen by eye. */
@@ -750,6 +751,7 @@ function createTextures(gl: WebGL2RenderingContext, parts: Parts) {
     smooth: false,
   });
   texture(gl, UNIT.uWord, { ...parts.rings, inside: gl.R8, format: gl.RED, mip: true });
+  texture(gl, UNIT.uBond, { ...parts.bond, inside: gl.RGBA8, format: gl.RGBA, smooth: false });
   // One pixel that nobody looks at holds the place of the fine surfaces until they come.
   gl.activeTexture(gl.TEXTURE0 + UNIT.uGrain);
   gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture());

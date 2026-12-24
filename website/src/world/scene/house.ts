@@ -1,6 +1,7 @@
 import { clayRoof, roofAt } from './clayRoof.ts';
 import { RAIL, flatRoof } from './flatRoof.ts';
-import { CAP, CREAM, FLOOR, WHITE } from './materials.ts';
+import { clad } from './masonry.ts';
+import { CAP, FLOOR } from './materials.ts';
 import { OPENINGS } from './openings.ts';
 import { parapet } from './parapet.ts';
 import { EAST, INNER, LIVING_SOUTH, NORTH, NOTCH, ROOF, SOUTH, TERRACE, UPPER_SOUTH, WEST } from './plan.ts';
@@ -8,7 +9,7 @@ import { rooms } from './rooms.ts';
 import type { Scene } from './scene.ts';
 import { room, wall } from './walls.ts';
 
-/** Cream belongs to the walls around the terrace. All others are white from the ground to the roof. */
+/** All walls are of limestone, from the ground to the edge of the roof. */
 export function house(scene: Scene) {
   groundFloor(scene);
   terraceFloor(scene);
@@ -24,7 +25,7 @@ function groundFloor(scene: Scene) {
   const base = { low: 0, high: TERRACE };
   wall(scene, {
     ...base,
-    outside: WHITE,
+    outside: clad('south'),
     axis: 'x',
     at: SOUTH,
     from: WEST,
@@ -34,7 +35,7 @@ function groundFloor(scene: Scene) {
   });
   wall(scene, {
     ...base,
-    outside: WHITE,
+    outside: clad('east'),
     axis: 'z',
     at: EAST,
     from: NORTH,
@@ -44,7 +45,7 @@ function groundFloor(scene: Scene) {
   });
   wall(scene, {
     ...base,
-    outside: WHITE,
+    outside: clad('north'),
     axis: 'x',
     at: NORTH,
     from: WEST,
@@ -66,12 +67,12 @@ function terraceFloor(scene: Scene) {
   b.box(EAST, 3.02, UPPER_SOUTH, EAST + 0.1, TERRACE, SOUTH, CAP, 'x-');
   b.box(WEST - 0.1, 3.02, LIVING_SOUTH, WEST, TERRACE, SOUTH, CAP, 'x+');
   const height = [TERRACE, TERRACE + 0.86];
-  parapet(scene, [WEST, SOUTH - 0.18, EAST, SOUTH], height, WHITE);
-  parapet(scene, [EAST - 0.18, UPPER_SOUTH, EAST, SOUTH - 0.18], height, WHITE, {
+  parapet(scene, [WEST, SOUTH - 0.18, EAST, SOUTH], height, clad('south'));
+  parapet(scene, [EAST - 0.18, UPPER_SOUTH, EAST, SOUTH - 0.18], height, clad('east'), {
     below: 'z-',
     joined: 'z+',
   });
-  parapet(scene, [WEST, LIVING_SOUTH, WEST + 0.18, SOUTH - 0.18], height, WHITE, {
+  parapet(scene, [WEST, LIVING_SOUTH, WEST + 0.18, SOUTH - 0.18], height, clad('west'), {
     below: 'z-',
     joined: 'z+',
   });
@@ -86,7 +87,7 @@ function livingRoom(scene: Scene) {
     low: TERRACE,
     high: roofAt(LIVING_SOUTH) - 0.1,
     out: 1,
-    outside: CREAM,
+    outside: clad('living'),
     open: OPENINGS.living,
   });
 
@@ -98,7 +99,7 @@ function upperRooms(scene: Scene) {
   const upper = { low: TERRACE, high: ROOF + RAIL, inside: 6.2 };
   wall(scene, {
     ...upper,
-    outside: CREAM,
+    outside: clad('upper'),
     axis: 'x',
     at: UPPER_SOUTH,
     from: NOTCH,
@@ -108,7 +109,7 @@ function upperRooms(scene: Scene) {
   });
   wall(scene, {
     ...upper,
-    outside: WHITE,
+    outside: clad('east'),
     axis: 'z',
     at: EAST,
     from: NORTH,
@@ -145,7 +146,7 @@ function gables(scene: Scene) {
     [0, 0, deep],
     [0, tall, 0],
     west.map(([z, y]) => [(z - NORTH) / deep, y / tall]),
-    WHITE,
+    clad('west'),
   );
   const [short, low] = [LIVING_SOUTH - UPPER_SOUTH, under(UPPER_SOUTH) - TERRACE];
   b.plate(
@@ -158,7 +159,7 @@ function gables(scene: Scene) {
       [1, 1],
       [0, (under(LIVING_SOUTH) - TERRACE) / low],
     ],
-    CREAM,
+    clad('notch'),
   );
-  b.face([NOTCH, 5.5, INNER], [0, 0, UPPER_SOUTH - INNER], [0, flat - 5.5, 0], CREAM);
+  b.face([NOTCH, 5.5, INNER], [0, 0, UPPER_SOUTH - INNER], [0, flat - 5.5, 0], clad('roof'));
 }

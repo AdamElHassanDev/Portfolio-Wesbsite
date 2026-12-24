@@ -8,6 +8,7 @@ import { pebble, thinWord, type Solid } from './lettering/solid.ts';
 import { RAD, add, cross, mul, norm, random } from './math.ts';
 import { haloPicture, leafPicture, noisePicture, wordPicture, type Box, type Picture } from './render/pictures.ts';
 import { createScene } from './scene/index.ts';
+import { bondPicture } from './scene/masonry.ts';
 import { GROUP, SPRITE, type Card, type Glow, type Quad, type Scene } from './scene/scene.ts';
 import { createSky, type Sky } from './sky.ts';
 
@@ -54,6 +55,8 @@ export interface Parts {
   sky: Sky;
   noise: Picture;
   leafPicture: Picture;
+  /** Which stone covers which piece of the house. */
+  bond: Picture;
   halo: Picture;
   haloBox: Box;
   lightSize: [number, number];
@@ -63,7 +66,7 @@ export interface Parts {
 export const LIGHT_WIDTH = 768;
 
 /** What needs nothing of the base, so a second worker can make it at the same time. It is about half of the work. */
-export type Rest = Pick<Parts, 'cable' | 'sky' | 'noise' | 'leafPicture'>;
+export type Rest = Pick<Parts, 'cable' | 'sky' | 'noise' | 'leafPicture' | 'bond'>;
 /** The scene itself, with everything the light falls on. */
 export type Base = Omit<Parts, keyof Rest>;
 
@@ -74,6 +77,7 @@ export const createRest = (language: Language): Rest => ({
   sky: createSky(),
   noise: noisePicture(),
   leafPicture: leafPicture(),
+  bond: bondPicture(),
 });
 
 export function createBase(language: Language): Base {

@@ -1,6 +1,6 @@
 import { LIGHT, type Hole, type Style } from '../builder.ts';
 import { cross, dot, mix, norm, type Vec } from '../math.ts';
-import { ALUMINIUM, INSIDE, IRON, STEEL, WHITE } from './materials.ts';
+import { ALUMINIUM, DRESSED, INSIDE, IRON, STEEL } from './materials.ts';
 import type { Scene } from './scene.ts';
 
 export interface Opening {
@@ -74,7 +74,7 @@ export function wall(scene: Scene, w: Wall) {
       holes(!flip),
     );
   for (const o of open) {
-    reveals(scene, o, place, outside);
+    reveals(scene, o, place);
     fill(scene, o, place);
     curtains(scene, o, place);
   }
@@ -84,11 +84,11 @@ export function wall(scene: Scene, w: Wall) {
 const hasSill = ({ kind }: Opening) => kind === 'grille' || kind === 'window';
 
 /** The four narrow sides of an opening, before and behind its frame. */
-function reveals(scene: Scene, o: Opening, { point, along, outwards }: Place, outside: Style) {
+function reveals(scene: Scene, o: Opening, { point, along, outwards }: Place) {
   const b = scene.solid;
   const wide = o.to - o.from;
   const up = o.high - o.low;
-  const style: Style = { ...outside, light: LIGHT.few };
+  const style: Style = { ...DRESSED, light: LIGHT.few };
   const quad = (origin: Vec, u: Vec, v: Vec, towards: Vec) =>
     dot(cross(u, v), towards) > 0 ? b.face(origin, u, v, style) : b.face(origin, v, u, style);
   for (const [start, deep] of [
@@ -162,7 +162,8 @@ function fill(scene: Scene, o: Opening, { point, along, outwards, flip }: Place)
       slab(from, y - 0.01, to, y + 0.01, -0.034, -0.012, IRON);
     }
   }
-  if (hasSill(o)) slab(from - 0.08, low - 0.07, to + 0.08, low, -0.07, 0.1, { ...WHITE, light: LIGHT.one });
+  // The sill carries the stones on both sides of the window.
+  if (hasSill(o)) slab(from - 0.2, low - 0.07, to + 0.2, low, -0.07, 0.1, { ...DRESSED, light: LIGHT.one });
 }
 
 /** Cloth hangs in folds behind the glass. It takes the light of the room, so it glows in the evening. */
