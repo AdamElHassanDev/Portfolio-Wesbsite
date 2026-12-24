@@ -2,6 +2,7 @@
 export class Awake {
   private lock: WakeLockSentinel | null = null;
   private isWanted = false;
+  private isAsking = false;
 
   constructor(signal: AbortSignal) {
     // Some browsers allow it only after a touch.
@@ -18,12 +19,16 @@ export class Awake {
   }
 
   private async ask() {
-    if (this.lock?.released === false) return;
+    // A second request would bring a second lock, and then nobody could give the first one back.
+    if (this.isAsking || this.lock?.released === false) return;
+    this.isAsking = true;
     try {
       this.lock = await navigator.wakeLock.request('screen');
-      if (!this.isWanted) await this.lock.release();
+      if (!this.isWanted) void this.lock.release();
     } catch {
       // An old browser, or a low battery. Then the screen goes dark as always.
+    } finally {
+      this.isAsking = false;
     }
   }
 }
