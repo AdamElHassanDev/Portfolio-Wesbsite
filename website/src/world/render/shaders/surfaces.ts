@@ -3,7 +3,8 @@ import { COMMON, LIGHTING } from './common.ts';
 
 /** Share of a pixel that a line covers. x: distance to its middle, r: half its width, w: width of a pixel. Far lines turn into an even tone and never flicker. */
 const LINE = `
-float line(float x, float r, float w) { return clamp((min(x + w * .5, r) - max(x - w * .5, -r)) / w, 0., 1.); }`;
+float line(float x, float r, float w) { return clamp((min(x + w * .5, r) - max(x - w * .5, -r)) / w, 0., 1.); }
+float even(float w) { return smoothstep(.45, .22, w); } // 0 where lines stand closer than about two pixels: together with the pixels they would draw waves`;
 
 /** By day the places without sun are lit by the blue sky more than by the warm walls around them. */
 const SHADE = `
@@ -59,15 +60,15 @@ void tiles(vec2 q, vec4 fine, vec4 wide, inout vec3 base, inout vec3 n, inout fl
 void clay(vec4 fine, vec4 wide, inout vec3 base, inout vec3 n, inout float shine) {
   base *= (.80 + .20 * wide.b + .16 * fine.r) * mix(vec3(1.), vec3(1.2, 1.4, 1.62), daylight()); shine = .08; // clay is paler in full sun than one remembers it
   if (vE < .5) { // only the courses are seen from far
-    float d = .5 - abs(fract(vP.y / .19) - .5);
-    base = mix(base, vec3(dot(base, vec3(.4))), .22) * (1. - .42 * line(d, .10, fwidth(vP.y) / .19)); return;
+    float d = .5 - abs(fract(vP.y / .19) - .5), w = fwidth(vP.y) / .19;
+    base = mix(base, vec3(dot(base, vec3(.4))), .22) * (1. - .42 * mix(.2, line(d, .10, w), even(w))); return;
   }
   float course = (vP.z + 1.72) / .3155, row = floor(course), x = vP.x / .217 + mod(row, 2.) * .5, id = floor(x), rib = fract(x * 2.) * 2. - 1.;
-  float w = fwidth(vP.x) / .1085, near = 1. - smoothstep(.35, 1.1, w), groove = line(1. - abs(rib), .15, w * 2.);
+  float w = fwidth(vP.x) / .1085, near = 1. - smoothstep(.35, 1.1, w), groove = mix(.15, line(1. - abs(rib), .15, w * 2.), even(w));
   vec2 tone = (vec2(hash(vec2(id, row)), hash(vec2(row, id + 4.))) - .5) * near;
   base *= (1. + .15 * tone.x) * (1. + vec3(.02, .07, .10) * tone.y) * (1. - .5 * groove);
-  base *= 1. - .42 * smoothstep(.10, .02, fract(course)); // the course above throws its shade
-  n = normalize(n + vec3(rib * rib * rib * .62 * near, 0., 0.) + (fine.rgb - .5) * .1);
+  base *= 1. - .42 * line(fract(course + .5) - .53, .03, max(fwidth(course), .035)); // the course above throws its shade
+  n = normalize(n + vec3(rib * rib * rib * .62 * even(w), 0., 0.) + (fine.rgb - .5) * .1);
 }
 
 /** Rough blocks in courses, set by hand. */
@@ -88,8 +89,8 @@ void meadow(vec4 fine, vec4 wide, inout vec3 base, inout vec3 n) {
   vec2 p = mat2(.8, .6, -.6, .8) * vP.xz;
   vec4 g = texture(uNoise, p * .31), tuft = mix(fine, texture(uNoise, p * 1.7 + g.xy * .12), .5), blade = mix(vec4(.5), texture(uNoise, vP.xz * 5.3), close(p));
   float grown = smoothstep(.30, .62, g.g * .5 + wide.b * .5);
-  base *= (.35 + .34 * g.r + .22 * wide.g + .60 * tuft.g + .26 * blade.r) * mix(vec3(1.17, 1.02, .86), vec3(.91, 1., 1.02), grown);
-  base *= mix(vec3(1.), vec3(.89, .97, .80), daylight()); // the green is only seen by day
+  base *= (.42 + .27 * g.r + .17 * wide.g + .60 * tuft.g + .29 * blade.r) * mix(vec3(1.08, 1.01, .93), vec3(.96, 1., 1.), grown);
+  base *= mix(vec3(1.), vec3(.89, .96, .84), daylight()); // the green is only seen by day
   n = normalize(n + (tuft.rgb - .5) * .75 + (g.rgb - .5) * .25);
 }
 
@@ -147,8 +148,8 @@ void main() {
   vec2 e = vec2(d.x, abs(cell.y * .5 - floor(cell.y * .5 + .5)) * 2. * CELL.y); float s = (w.x + w.y) * .5, corner = clamp((.0105 + s - e.x - e.y) / (2. * s), 0., 1.) * min(1., .0105 / s);
   float silver = max(max(line(d.x, .0013, w.x), line(d.y, .0008, w.y) * .7), max(corner, line(m.y - 1.139, .011, w.y)));
   silver = max(silver, line((fract(cell.x * 10.) - .5) * CELL.x * .1, .0004, w.x) * .06); // the fine wires on every cell
-  vec3 base = mix(vec3(.0070, .0092, .0285) * (.8 + .4 * hash(floor(cell) + sign(m.y - 1.139) * 7.)), vec3(.56, .57, .59), silver);
-  base = mix(base, vec3(.62, .63, .64), frame);
+  vec3 base = mix(vec3(.0068, .0094, .0420) * (.8 + .4 * hash(floor(cell) + sign(m.y - 1.139) * 7.)), vec3(.39, .43, .52), silver);
+  base = mix(base, vec3(.56, .59, .64), frame);
   vec3 light = gathered(vL) * shade(); float sun = max(dot(n, uSunDir), 0.); if (sunny()) light += uSunColour * sun * lit(vP, n);
   vec3 r = reflect(-v, n); r.y = max(r.y, .02); float dusty = texture(uNoise, vP.xz * .21).r, glass = .03 + .97 * fresnel(dot(n, v));
   vec3 c = base * light + (1. - frame) * vec3(.0055, .0052, .0046) * light * dusty;
