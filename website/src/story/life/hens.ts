@@ -5,13 +5,13 @@ import { act, type Step } from './act.ts';
 import { since, type Life, type Now } from './now.ts';
 
 /** Seconds of a round, after which each of them begins again where it was. */
-const ROUND = 44;
+export const ROUND = 44;
 
 const steps = (...list: [at: number, x: number, z: number][]): Step[] =>
   list.map(([at, x, z]) => ({ at, place: [x, 0, z] }));
 
 /** They stand where two steps have the same place, and there they peck. */
-const PATHS = [
+export const PATHS = [
   steps(
     [0, -10.1, 6.2],
     [5, -10.1, 6.2],

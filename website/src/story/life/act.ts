@@ -5,6 +5,8 @@ import { clamp, len, lerp, smooth, sub, type Vec } from '../../world/math.ts';
 export interface Step {
   at: number;
   place: Vec;
+  /** They only come past, and do not slow down. */
+  passes?: boolean;
 }
 
 export interface Going<S extends Step> {
@@ -53,13 +55,14 @@ export function act<S extends Step>(steps: S[], round: number) {
     const turned = Math.atan2(Math.sin(angle - before), Math.cos(angle - before));
     const isWay = far >= 0.01;
     // They set off softly and stop softly. In between they go evenly.
-    const soft = Math.min(SWING, long / 3);
-    const gone = isWay ? evenly(since, long, soft) : 0;
+    const [starts, stops] = [step, next].map(({ passes }) => (passes ? 0 : Math.min(SWING, long / 3)));
+    const gone = isWay ? evenly(since, long, starts, stops) : 0;
+    const swing = (seconds: number, now: number) => (seconds ? smooth(0, seconds, now) : 1);
     return {
       place: lerp(step.place, next.place, gone),
       angle: before + turned * smooth(0, TURN, since),
       metres: metres[i] + far * gone,
-      walks: isWay ? smooth(0, soft, since) * smooth(long, long - soft, since) : 0,
+      walks: isWay ? swing(starts, since) * swing(stops, long - since) : 0,
       step,
       next,
       share,
@@ -68,11 +71,11 @@ export function act<S extends Step>(steps: S[], round: number) {
   };
 }
 
-/** From 0 to 1 in `long` seconds, with a soft start and a soft end of `soft` seconds each. */
-function evenly(now: number, long: number, soft: number) {
+/** From 0 to 1 in `long` seconds. The first `starts` of them it becomes faster, in the last `stops` slower. */
+function evenly(now: number, long: number, starts: number, stops: number) {
   const t = clamp(now, 0, long);
-  const speed = 1 / (long - soft);
-  if (t < soft) return (speed * t * t) / (2 * soft);
-  if (t > long - soft) return 1 - (speed * (long - t) ** 2) / (2 * soft);
-  return speed * (t - soft / 2);
+  const speed = 1 / (long - (starts + stops) / 2);
+  if (t < starts) return (speed * t * t) / (2 * starts);
+  if (t > long - stops) return 1 - (speed * (long - t) ** 2) / (2 * stops);
+  return speed * (t - starts / 2);
 }

@@ -1,7 +1,24 @@
 // At sunset somebody lets the pigeons out. They circle over the roofs in one flock, and when it gets dark they come home.
 import { joint } from '../../world/life/figure.ts';
 import { PIGEONS, fly } from '../../world/life/pigeon.ts';
-import { RAD, TAU, add, cross, mix, mul, norm, placed, random, smooth, sub, type Vec } from '../../world/math.ts';
+import { PLATES } from '../../world/lettering/sign.ts';
+import {
+  RAD,
+  TAU,
+  add,
+  cross,
+  dot,
+  mix,
+  mul,
+  norm,
+  placed,
+  random,
+  smooth,
+  sub,
+  transform,
+  type Vec,
+} from '../../world/math.ts';
+import type { Setting } from '../composition.ts';
 import { glide } from '../glide.ts';
 import { hillside } from '../hillside.ts';
 import type { Place } from '../place.ts';
@@ -28,12 +45,22 @@ interface Air {
   spread: number;
 }
 
+/** Seconds between which they fly below the name on upright screens, and the least distance to it in metres. */
+const [BELOW, APART] = [[3, 5, 7], 2];
+
+let known: { setting: Setting; air: Air } | undefined;
+
 /**
  * Where the sky is free beside the sign, or below it on upright screens. They come in over the edge of the picture where
  * the sun goes down, turn before the first letter, and leave again.
  */
 function airOf(place: Place): Air {
   const setting = hillside(place, true);
+  if (known?.setting !== setting) known = { setting, air: airIn(setting, place) };
+  return known.air;
+}
+
+function airIn(setting: Setting, place: Place): Air {
   const { eye, target, fov } = glide(setting, 3.5);
   const [x, , z] = sub(target, eye);
   const ahead = norm([x, 0, z]);
@@ -42,12 +69,26 @@ function airOf(place: Place): Air {
   const aspect = place.width / place.height;
   const wide = Math.tan((fov * RAD) / 2) * aspect;
   const upright = aspect <= 1.2;
-  const [far, middle, reach, high] = upright ? [52, 1.02, 0.78, 12.5] : [60, 0.86, 0.46, 19];
+  const [far, middle, reach, deep] = upright ? [52, 1.02, 0.78, 9] : [60, 0.86, 0.46, 15];
   const at = add(eye, mul(add(ahead, mul(right, side * middle * wide)), far));
+  let high = upright ? 12.5 : 19;
+  if (upright) {
+    // A small screen has little room between the name and the roofs. They stay below every line of sight to its lower edge.
+    const { width, low } = PLATES[place.language === 'ar' ? 'arabic' : 'latin'];
+    for (const second of BELOW) {
+      const from = glide(setting, second).eye;
+      const depth = (point: Vec) => dot(sub(point, from), ahead);
+      for (const x of [0, width]) {
+        const edge = transform(setting.sign.matrix, [x, low, 0]).slice(0, 3);
+        const steep = (edge[1] - from[1]) / depth(edge);
+        for (const way of [-deep, deep]) high = Math.min(high, from[1] + (depth(at) + way) * steep - APART);
+      }
+    }
+  }
   return {
     middle: [at[0], high, at[2]],
     across: mul(right, reach * wide * far * -side),
-    ahead: mul(ahead, upright ? 9 : 15),
+    ahead: mul(ahead, deep),
     spread: upright ? 0.55 : 1,
   };
 }

@@ -24,7 +24,7 @@ export function deeds(scene: Pick<Shape, 'position' | 'index'>): Deed[] {
   const high = standing(scene, 4.2, EDGE, TERRACE + 1.5);
   const wall = (x: number): Vec => [x, high, EDGE];
   const floor = (x: number, z: number): Vec => [x, TERRACE, z];
-  const [bed, end, shade, jump] = [wall(4.9), wall(2.4), floor(4.7, 5), floor(5.4, 10.1)];
+  const [bed, end, shade, jump] = [wall(4.9), wall(2.4), floor(4.45, 4.8), floor(5.4, 10.1)];
   return [
     { at: 0, place: bed, stance: SLEEP },
     { at: 15.3, place: bed, stance: LIE, in: 0.5 },
