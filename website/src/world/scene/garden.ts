@@ -60,6 +60,9 @@ function ramp(scene: Scene) {
   const earth: Style = { colour: lawn(x1, middle), material: MATERIAL.ground };
   patch((u, v) => place(u, 1, 1 - v), earth, [8, 4]);
   patch((u, v) => place(u, -1, v), earth, [8, 4]);
+  // Behind all of it the edge of the garden is closed.
+  const [north, south] = [PLOT.z0, DRIVE.to + 0.1];
+  scene.solid.face([x0 - 0.01, -0.6, south], [0, 0, north - south], [0, 0.6, 0], earth);
 }
 
 /** Cut grass on a net of small cells, so its colour can change from place to place. */

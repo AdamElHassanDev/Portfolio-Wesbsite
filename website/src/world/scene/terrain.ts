@@ -95,16 +95,18 @@ export function slope(x: number, z: number, below = isBelow(x, z)): [number, num
   const [eastTurn, southTurn] = [eastBend(z), southBend(x)];
   const [east, south] = [toEastRoad(x, eastTurn), toSouthRoad(z, southTurn)];
   // The land below the garden walls begins right at them.
-  const at = below ? 0.01 : 0;
+  const at = 0.01;
   const beyond = Math.max(smooth(-8, 0, x - 17.7 - eastTurn), x + at > PLOT.x1 ? smooth(-17, -13, z) : 0);
   let y = hill(x, z) - Math.max(beyond * eastCut(z), below && z + at > PLOT.z1 + southTurn ? southCut(x) : 0);
-  if (!below) y -= RIM * smooth(14, 2.5, away);
+  // Towards the road in the east the fields rise again, so that they meet it without a step.
+  if (!below) y -= RIM * smooth(14, 2.5, away) * smooth(PLOT.x1, PLOT.x1 - 3, x);
   const [level, free] = pad(x, z, y);
   y = level;
   if (z < 26 && east < 7) y = mix(y, hill(17.7 + eastTurn, z) - eastCut(z), smooth(7, 3.1, east));
   if (below && x < 21 && south < 7) y = mix(y, hill(x, 22.3 + southTurn) - southCut(x), smooth(7, 3.1, south));
-  const near = smooth(9, 18, away) * smooth(135, 95, away);
-  return [y, near * free * smooth(3.4, 7, Math.min(east, south))];
+  const strength = smooth(9, 18, away) * smooth(135, 95, away) * free * smooth(3.4, 7, Math.min(east, south));
+  // A step lower than three centimetres is no step.
+  return [y, strength < 0.02 ? 0 : strength];
 }
 
 /** The same height on the terrace with the number `level`. */

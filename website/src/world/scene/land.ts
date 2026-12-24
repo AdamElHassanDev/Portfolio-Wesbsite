@@ -1,5 +1,5 @@
 import type { Style } from '../builder.ts';
-import { add, clamp, mix, noise2, norm, random, type Vec } from '../math.ts';
+import { add, clamp, mix, mul, noise2, norm, random, type Vec } from '../math.ts';
 import { ASPHALT, MATERIAL } from './materials.ts';
 import { PLOT } from './plan.ts';
 import type { Scene } from './scene.ts';
@@ -154,7 +154,7 @@ export function land(scene: Scene) {
           Math.min(three[0].level, three[1].level, three[2].level),
           Math.max(three[0].level, three[1].level, three[2].level),
         ];
-        if (low === high || road || three.every((c) => c.strength < 0.02)) {
+        if (low === high || road || three.every((c) => c.strength === 0)) {
           b.triangle(shared(three[0]), shared(three[1]), shared(three[2]));
           continue;
         }
@@ -188,12 +188,12 @@ function edges(scene: Scene) {
     seed: 21,
   });
   scene.solid.box(x0, -0.1, z0, x0 + 0.4, 0.34, z1, { colour: '#a89d87', material: MATERIAL.stone }, 'x-y-');
-  capStones(scene, [x0 + 0.18, 0.34, z0], [x0 + 0.18, 0.34, z1], 0.5, 22);
+  capStones(scene, { way: (s) => [x0 + 0.18, 0.34, z(s)], length: z1 - z0, deep: 0.5, seed: 22 });
   stoneWall(scene, {
     from: [x1, 0, z0],
     to: [x0, 0, z0],
     low: (s) => beside(mix(x1, x0, s), z0 - 0.3, false),
-    high: () => 0.02,
+    high: () => 0,
     seed: 23,
     size: [0.36, 0.6],
   });
@@ -204,28 +204,32 @@ function edges(scene: Scene) {
   const x = on(near[0], x0);
   const line = (px: number) => z1 + southBend(px);
   const road = (s: number) => beside(x(s), line(x(s)) + 0.2, true);
+  const top = (s: number) => Math.max(beside(x(s), line(x(s)) - 0.1, false), road(s));
   stoneWall(scene, {
     from: [near[0], 0, line(near[0])],
     to: [x0, 0, line(x0)],
+    way: (s) => [x(s), line(x(s))],
     low: road,
-    high: (s) => Math.max(beside(x(s), line(x(s)) - 0.1, false), road(s)) + 0.12,
+    high: (s) => top(s) + 0.05,
     seed: 24,
   });
+  // They also cover the joint between the wall and the field behind it.
+  capStones(scene, { way: (s) => [x(s), top(s), line(x(s)) - 0.14], length: x0 - near[0], deep: 0.5, seed: 25 });
+  // Far away it is only a plain face, and where the road lies higher than the field it looks the other way.
   const b = scene.solid;
   const style: Style = { colour: '#a89d87', material: MATERIAL.stone };
-  for (let i = 1; steps[i] <= near[0]; i++) {
+  for (let i = 1; i < steps.length; i++) {
     const [p, q] = [steps[i - 1], steps[i]];
+    const heights = (px: number) => [beside(px, line(px), true), beside(px, line(px), false)];
+    const [below, above] = heights((p + q) / 2);
+    const side = above > below ? 1 : -1;
+    if (side > 0 && p >= near[0]) continue;
     const at = (px: number, top: boolean): Vec => {
-      const pz = line(px);
-      const wide = px + eastBend(pz);
-      const edges = [beside(wide, pz, true) - 0.1, beside(wide, pz, false) + 0.05];
-      return [wide, top ? Math.max(...edges) : Math.min(...edges), pz];
+      const y = top ? Math.max(...heights(px)) + 0.05 : Math.min(...heights(px)) - 0.1;
+      return [px, y, line(px)];
     };
-    // Here and there the road lies higher than the field: then the wall looks the other way.
-    const middle = (p + q) / 2;
-    const side = beside(middle, line(middle), false) > beside(middle, line(middle), true) ? 1 : -1;
     const n: Vec = [0, 0, side];
-    const chart = b.single(add(at(p, false), [0, 0.3, 0.4 * side]), n);
+    const chart = b.single(add(at(p, false), [0, 0.4, 0.4 * side]), n);
     const [k, l, m, o] = [at(p, false), at(q, false), at(q, true), at(p, true)].map((c) =>
       b.vertex(c, n, style, chart, 0, 0),
     );
@@ -234,7 +238,10 @@ function edges(scene: Scene) {
   }
 }
 
-/** Cuts a flat piece at the lower edge of a terrace: what lies below, what lies above, and the line between them. */
+/**
+ * Cuts a flat piece at the lower edge of a terrace: what lies below, what lies above, and the line between them, which
+ * runs from left to right for somebody who stands below.
+ */
 function divide(piece: Corner[], level: number): [Corner[], Corner[], [Corner, Corner] | null] {
   const y = level * STEP;
   const [below, above, cut]: Corner[][] = [[], [], []];
@@ -259,27 +266,28 @@ function divide(piece: Corner[], level: number): [Corner[], Corner[], [Corner, C
     above.push(on);
     cut.push(on);
   });
-  return [below, above, cut.length === 2 ? [cut[0], cut[1]] : null];
+  if (cut.length !== 2) return [below, above, null];
+  const [a, c] = cut;
+  const low = below.find((corner) => corner.y < y) ?? a;
+  const toTheRight = (c.x - a.x) * (low.z - a.z) > (c.z - a.z) * (low.x - a.x);
+  return [below, above, toTheRight ? [a, c] : [c, a]];
 }
 
-/** Dry-stone walls hold the terraces. Flat stones lie on top, and in places the grass has grown over them. */
+/** In places the grass has grown over the flat stones on the walls. */
+const overgrown = ([x, , z]: Vec) => noise2(x * 0.23, z * 0.23 + 30) > 0.6;
+
+/** Dry-stone walls with flat stones on top hold the terraces. Where a step is low, only a bank of grass is left. */
 function walls(scene: Scene, cuts: [Corner, Corner][], chart: number) {
   const b = scene.solid;
   const r = random(61);
-  for (let [from, to] of cuts) {
-    if (Math.max(from.strength, to.strength) < 0.12) continue;
-    // Seen from below, the wall runs from left to right.
-    const rises = (to.x - from.x) * (from.south + to.south) - (to.z - from.z) * (from.east + to.east);
-    if (rises > 0) [from, to] = [to, from];
+  for (const [from, to] of cuts) {
+    const strength = Math.max(from.strength, to.strength);
+    if (strength === 0) continue;
     const length = Math.hypot(to.x - from.x, to.z - from.z);
-    if (length < 0.05) continue;
-    const out: Vec = [(from.z - to.z) / length, 0, (to.x - from.x) / length];
-    const far = Math.hypot(from.x, from.z);
-    const near = far < 52;
-    const stones = near ? Math.max(1, Math.round(length / 0.62)) : far < 90 ? 1 : 0;
+    if (length < 0.001) continue;
+    const along: Vec = [(to.x - from.x) / length, 0, (to.z - from.z) / length];
+    const out: Vec = [-along[2], 0, along[0]];
     const level = Math.round(from.y / STEP) - 1;
-    const tone = r.between(0.86, 1.02);
-    const wall: Style = { colour: [168 * tone, 156 * tone, 132 * tone], material: MATERIAL.stone };
     const at = (t: number, up: number, deep: number): Vec => [
       mix(from.x, to.x, t) - out[0] * deep,
       mix(terrace(from.y, from.strength, level + up), terrace(to.y, to.strength, level + up), t),
@@ -287,20 +295,32 @@ function walls(scene: Scene, cuts: [Corner, Corner][], chart: number) {
     ];
     const place = (t: number): [number, number] => [mix(from.u, to.u, t), mix(from.v, to.v, t)];
     const corner = (p: Vec, n: Vec, style: Style, t: number) => b.vertex(p, n, style, chart, ...place(t));
-    b.quad(
-      corner(add(at(0, 0, -0.12), [0, -0.1, 0]), out, wall, 0),
-      corner(add(at(1, 0, -0.12), [0, -0.1, 0]), out, wall, 1),
-      corner(at(1, 1, 0), out, wall, 1),
-      corner(at(0, 1, 0), out, wall, 0),
-    );
+    // It stands upright, so that it shares its corners with the next piece and no gap opens where the wall bends.
+    const face = (n: Vec, style: Style) =>
+      b.quad(
+        corner(add(at(0, 0, 0), [0, -0.1, 0]), n, style, 0),
+        corner(add(at(1, 0, 0), [0, -0.1, 0]), n, style, 1),
+        corner(at(1, 1, 0), n, style, 1),
+        corner(at(0, 1, 0), n, style, 0),
+      );
+    if (strength < 0.12) {
+      face(norm(add(out, [0, 1, 0])), { colour: field(from.x, from.z, level, strength), material: MATERIAL.ground });
+      continue;
+    }
+    const tone = r.between(0.86, 1.02);
+    face(out, { colour: [168 * tone, 156 * tone, 132 * tone], material: MATERIAL.stone });
+
+    const far = Math.hypot(from.x, from.z);
+    const near = far < 52;
+    const stones = length < 0.05 ? 0 : near ? Math.max(1, Math.round(length / 0.62)) : far < 90 ? 1 : 0;
     for (let i = 0; i < stones; i++) {
       const [s, t] = [(i + r.between(0, 0.04)) / stones, (i + r.between(0.95, 1)) / stones];
       const k = r.between(0.82, 1.1);
       const high = near ? r.between(0.04, 0.19) : r.between(0.02, 0.09);
       const deep = near ? r.between(0.26, 0.46) : 0.4;
       const pale: Style = { colour: [154 * k, 146 * k, 126 * k], material: MATERIAL.stone };
-      const [cx, , cz] = at((s + t) / 2, 1, 0);
-      if (noise2(cx * 0.23, cz * 0.23 + 30) > 0.6) continue;
+      const covered = (step: number) => overgrown(at((s + t) / 2 + step / stones, 1, 0));
+      if (covered(0)) continue;
       const lift: Vec = [0, high, 0];
       const top = [at(s, 1, -0.05), at(t, 1, -0.05), at(t, 1, deep), at(s, 1, deep)].map((p) => add(p, lift));
       const ends = [s, t, t, s];
@@ -315,7 +335,9 @@ function walls(scene: Scene, cuts: [Corner, Corner][], chart: number) {
         );
       if (!near) continue;
       side(0, 1, out);
-      side(2, 3, [-out[0], 0, -out[2]]);
+      side(2, 3, mul(out, -1));
+      if (covered(-1)) side(3, 0, mul(along, -1));
+      if (covered(1)) side(1, 2, along);
     }
   }
 }

@@ -17,6 +17,8 @@ interface StoneWall {
   /** The two ends of its foot, seen from the front from left to right. Heights are given apart. */
   from: Vec;
   to: Vec;
+  /** Where the foot stands at a share of the length, for a wall along a bend. */
+  way?: (share: number) => [number, number];
   /** Lower and upper edge at a share of the length. */
   low: (share: number) => number;
   high: (share: number) => number;
@@ -26,7 +28,9 @@ interface StoneWall {
 }
 
 /** Uneven courses of rounded blocks in front of a dark filling. */
-export function stoneWall(scene: Scene, { from, to, low, high, seed, size = [0.24, 0.42] }: StoneWall) {
+export function stoneWall(scene: Scene, wall: StoneWall) {
+  const { from, to, low, high, seed, size = [0.24, 0.42] } = wall;
+  const way = wall.way ?? ((share: number) => [mix(from[0], to[0], share), mix(from[2], to[2], share)]);
   const b = scene.solid;
   const r = random(seed);
   const run = sub([to[0], 0, to[2]], [from[0], 0, from[2]]);
@@ -36,11 +40,10 @@ export function stoneWall(scene: Scene, { from, to, low, high, seed, size = [0.2
   const shares = Array.from({ length: 17 }, (_, i) => i / 16);
   const [foot, top] = [Math.min(...shares.map(low)), Math.max(...shares.map(high))];
   const tall = top - foot;
-  const at = (s: number, y: number, deep: number): Vec => [
-    from[0] + dir[0] * s + out[0] * deep,
-    y,
-    from[2] + dir[2] * s + out[2] * deep,
-  ];
+  const at = (s: number, y: number, deep: number): Vec => {
+    const [x, z] = way(s / length);
+    return [x + out[0] * deep, y, z + out[2] * deep];
+  };
   const chart = b.addChart(Math.min(250, Math.ceil(length * 4)), Math.ceil(tall * 5) + 1, (u, v) => [
     at(u * length, mix(foot, top, v), 0.13),
     out,
@@ -81,31 +84,35 @@ export function stoneWall(scene: Scene, { from, to, low, high, seed, size = [0.2
     }
     y += course;
   }
+  // The filling goes a little further than the wall, so that no gap is left at a corner between two walls.
   const dark = [111, 102, 86];
-  for (let i = 1; i < shares.length; i++) {
-    const [a, c] = [shares[i - 1], shares[i]];
-    b.quad(
-      corner(a * length, low(a) - 0.1, 0.004, out, dark),
-      corner(c * length, low(c) - 0.1, 0.004, out, dark),
-      corner(c * length, high(c), 0.004, out, dark),
-      corner(a * length, high(a), 0.004, out, dark),
-    );
-  }
+  const filling = shares.map((share) => {
+    const s = mix(-0.02, length + 0.02, share);
+    return [corner(s, low(share) - 0.1, 0.004, out, dark), corner(s, high(share), 0.004, out, dark)];
+  });
+  for (let i = 1; i < filling.length; i++) b.quad(filling[i - 1][0], filling[i][0], filling[i][1], filling[i - 1][1]);
+}
+
+interface CapStones {
+  /** The middle of the row at a share of its length. */
+  way: (share: number) => Vec;
+  length: number;
+  deep: number;
+  seed: number;
 }
 
 /** A row of flat stones along the top of a wall, none of them quite straight. */
-export function capStones(scene: Scene, from: Vec, to: Vec, deep: number, seed: number) {
+export function capStones(scene: Scene, { way, length, deep, seed }: CapStones) {
   const b = scene.solid;
   const r = random(seed);
-  const run = sub(to, from);
-  const length = len(run);
-  const angle = Math.atan2(-run[2], run[0]);
   for (let s = 0; s < length;) {
     const wide = Math.min(length - s, r.between(0.38, 0.85));
     if (wide < 0.1) return;
-    const middle = add(from, mul(run, (s + wide / 2) / length));
+    const middle = way((s + wide / 2) / length);
+    const run = sub(way((s + wide) / length), way(s / length));
+    const angle = Math.atan2(-run[2], run[0]);
     const [half, side, high] = [wide / 2 - 0.012, (deep / 2) * r.between(0.88, 1.1), r.between(0.09, 0.16)];
-    b.within([middle[0], middle[1], middle[2]], angle + r.between(-0.05, 0.05), () =>
+    b.within(middle, angle + r.between(-0.05, 0.05), () =>
       b.box(-half, -0.03, -side, half, high, side, { ...STONE, colour: limestone(r, 0.98), light: LIGHT.one }, 'y-'),
     );
     s += wide;
