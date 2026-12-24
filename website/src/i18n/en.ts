@@ -17,6 +17,7 @@ export const en: Messages = {
   actions: {
     whatsapp: 'Chat on WhatsApp',
     call: 'Call',
+    photos: 'Photos',
     next: (name) => `Next: ${name}`,
     stop: 'Stop the animation',
     move: 'Start the animation',

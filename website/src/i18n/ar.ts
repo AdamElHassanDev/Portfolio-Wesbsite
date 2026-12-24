@@ -17,6 +17,7 @@ export const ar: Messages = {
   actions: {
     whatsapp: 'اكتبوا لنا على واتساب',
     call: 'اتصلوا بنا',
+    photos: 'صور',
     next: (name) => `التالي: ${name}`,
     stop: 'إيقاف الحركة',
     move: 'تشغيل الحركة',

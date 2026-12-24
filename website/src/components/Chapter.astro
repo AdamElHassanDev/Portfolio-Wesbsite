@@ -11,6 +11,8 @@ interface Props {
   service: Service;
   language: Language;
 }
+/** The services with photos of their own in "Our work". */
+const SHOWN: readonly Service[] = ['solar', 'electrical'];
 const { service, language } = Astro.props;
 const { services, needs, actions, contact } = messages(language);
 const text = services[service];
@@ -47,6 +49,7 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
         <WhatsApp {language} {service} />
         <div class="ways">
           <a href={path(language, service)}>{text.more}</a>
+          {SHOWN.includes(service) && <a href={`#work-${service}`}>{actions.photos}</a>}
           <Next href={after ? `#${after}` : '#contact'}>
             {actions.next(after ? services[after].name : contact.name)}
           </Next>
@@ -134,9 +137,11 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
     font-size: clamp(0.875rem, 4.1cqi, 0.9375rem);
   }
 
-  .ways > a:first-child {
+  .ways > a {
     display: inline-flex;
     align-items: center;
+    justify-content: end;
+    min-inline-size: var(--touch);
     min-block-size: var(--touch);
   }
 
