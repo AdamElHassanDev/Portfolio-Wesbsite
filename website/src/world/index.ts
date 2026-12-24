@@ -12,17 +12,21 @@ export interface Built {
   light: Uint8Array<ArrayBuffer>[];
 }
 
-function build(language: Language, signal: AbortSignal) {
+async function build(language: Language, signal: AbortSignal) {
   const worker = new Worker(new URL('./parts.worker.ts', import.meta.url), { type: 'module' });
-  return new Promise<Built>((resolve, reject) => {
-    // Instead of the scene, the worker can send the reason why there is none.
-    worker.addEventListener('message', ({ data }: MessageEvent<Built | string>) =>
-      typeof data === 'string' ? reject(new Error(data)) : resolve(data),
-    );
-    worker.addEventListener('error', () => reject(new Error('the builder of the scene did not start')));
-    signal.addEventListener('abort', () => reject(signal.reason));
-    worker.postMessage(language);
-  }).finally(() => worker.terminate());
+  try {
+    return await new Promise<Built>((resolve, reject) => {
+      // Instead of the scene, the worker can send the reason why there is none.
+      worker.addEventListener('message', ({ data }: MessageEvent<Built | string>) =>
+        typeof data === 'string' ? reject(new Error(data)) : resolve(data),
+      );
+      worker.addEventListener('error', () => reject(new Error('the builder of the scene did not start')));
+      signal.addEventListener('abort', () => reject(signal.reason));
+      worker.postMessage(language);
+    });
+  } finally {
+    worker.terminate();
+  }
 }
 
 /** Rejects when anything is missing: WebGL2, a readable canvas, or one of the files. */
