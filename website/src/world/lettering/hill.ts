@@ -29,7 +29,7 @@ const HOMES: [along: number, z: number, angle: number, wide: number, floors: num
 ];
 
 /** Place in shares of the sign and metres, and size in metres. */
-const LOW_TREES: [along: number, z: number, size: number][] = [
+const OLIVES: [along: number, z: number, size: number][] = [
   [0.47, 4.5, 1.5],
   [0.6, 6.5, 1.9],
   [0.71, 3.4, 1.3],
@@ -109,10 +109,27 @@ export function hill(m: Letters, { width, low }: Plate, rise: 1 | -1) {
     const size = mix(0.25, 0.8, r() ** 1.7) * (under ? 0.7 : 1);
     crown(m, [x, ground(x, z) + size * 0.3, z], [size, size * 0.8], 5, PART.leaves, r);
   }
-  // Low trees below the walkway, where the light of the letters falls on them.
-  for (const [s, z, size] of LOW_TREES) {
-    m.bar(on(s, z, -0.3), on(s, z, size * 0.8), 0.22, 1, PART.wood);
-    crown(m, on(s, z, size * 1.05), [size, size * 0.7], 40, PART.leaves, r);
+  // Olive trees below the walkway, where the light of the letters falls on them.
+  for (const [s, z, size] of OLIVES) {
+    branch(
+      m,
+      [on(s, z, -0.3), add(on(s, z, size * 0.35), [0.1, 0, 0]), on(s, z, size * 0.9)],
+      size * 0.24,
+      size * 0.12,
+    );
+    for (const [x, y, wide] of [
+      [-0.45, 0.95, 0.62],
+      [0.42, 1.02, 0.66],
+      [0, 1.32, 0.6],
+    ])
+      crown(
+        m,
+        add(on(s, z, size * y), [size * x, 0, (r() - 0.5) * size * 0.5]),
+        [size * wide, size * wide * 0.75],
+        30,
+        PART.leaves,
+        r,
+      );
   }
   for (const [s, z, tall] of PINES) pine(m, on(s, z), tall, r);
   return ground;
@@ -133,17 +150,38 @@ function crown(m: Letters, centre: Vec, [wide, tall]: [number, number], count: n
   }
 }
 
+/** A round piece of wood through the points, thinner towards its end. */
+function branch(m: Letters, points: Vec[], from: number, to: number) {
+  const [last, sides] = [points.length - 1, 6];
+  const rings = points.map((p, i) => {
+    const ahead = norm(sub(points[Math.min(i + 1, last)], points[Math.max(i - 1, 0)]));
+    const side = norm(cross(ahead, [0, 0, 1]));
+    const front = cross(side, ahead);
+    return Array.from({ length: sides }, (_, k) => {
+      const out = add(mul(side, Math.cos((k / sides) * TAU)), mul(front, Math.sin((k / sides) * TAU)));
+      return m.vertex(add(p, mul(out, mix(from, to, i / last) / 2)), out, PART.wood);
+    });
+  });
+  for (let i = 0; i < last; i++)
+    for (let k = 0; k < sides; k++) {
+      const next = (k + 1) % sides;
+      m.quad(rings[i][next], rings[i][k], rings[i + 1][k], rings[i + 1][next]);
+    }
+}
+
 /** An umbrella pine like those around the house: a bare leaning trunk, ribs, and a flat crown in clumps. */
 function pine(m: Letters, foot: Vec, tall: number, r: () => number) {
   const lean: Vec = [(r() - 0.5) * 1.8, 0, (r() - 0.5) * 1.2];
-  const trunk = [-0.08, 0.3, 0.6, 0.84].map((t) => add(foot, [lean[0] * t * t, tall * t, lean[2] * t * t]));
-  trunk.slice(1).forEach((p, i) => m.bar(trunk[i], p, 0.34 - i * 0.05, 1, PART.wood));
+  const trunk = [-0.08, 0.1, 0.25, 0.4, 0.55, 0.7, 0.84].map((t) =>
+    add(foot, [lean[0] * t * t, tall * t, lean[2] * t * t]),
+  );
+  branch(m, trunk, 0.4, 0.24);
   const [spread, clumps] = [tall * 0.44, 26];
   const top = add(foot, [lean[0], tall, lean[2]]);
   for (let i = 0; i < clumps; i++) {
     const [a, k] = [i * 2.39996 + r() * 0.5, Math.sqrt((i + 0.5) / clumps)];
     const c = add(top, [Math.cos(a) * spread * k, -spread * 0.3 * k * k + (r() - 0.5) * 0.3, Math.sin(a) * spread * k]);
-    if (i % 4 === 1) m.bar(trunk[3], c, 0.11, 1, PART.wood);
+    if (i % 4 === 1) branch(m, [trunk[6], c], 0.15, 0.07);
     crown(m, c, [spread * 0.27, spread * 0.15], 7, PART.needles, r);
   }
 }

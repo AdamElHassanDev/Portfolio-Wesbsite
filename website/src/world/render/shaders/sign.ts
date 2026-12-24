@@ -22,7 +22,7 @@ ${SPILL}
 void main() {
   vK = int(aNormal.w + .5); vec3 n = aNormal.xyz / 127.; bool leaf = vK == 66 || vK == 67; int k = vK & 31;
   vec4 p = uPlace * vec4(aPosition, 1.); vP = p.xyz; vQ = aPosition; vN = leaf ? n : mat3(uPlace) * n; gl_Position = uView * p;
-  float fall = vK > 64 ? 2.8 * exp(-max(aPosition.z, 0.) * .085) : vK == 64 ? 2.2 : 1.; // the slope below lies in the shade of its own crest
+  float fall = vK > 64 ? 2.8 * exp(-max(aPosition.z, 0.) * .085) : vK == 64 ? 2.6 : 1.; // the slope below lies in the shade of its own crest
   vLight = vec2(vK < 64 && k < 16 ? uLit[k] : 0., vK < 16 ? 0. : spill(aPosition, n, leaf ? 1. : vK == 64 || vK > 67 ? .25 : 0.) * fall);
 }`,
   fragment: `${COMMON}
@@ -37,10 +37,13 @@ void main() {
     vec2 at = (vN.xy * .5 + .5 + vec2(float(vK - 66), 0.)) * vec2(.25, 1.), size = fwidth(at * vec2(1024., 256.)); vec4 t = texture(uLeaves, at);
     float a = t.a * (1. + log2(max(max(size.x, size.y), 1.)) * .12); cover = clamp((a - .42) / max(fwidth(a), .0001) + .5, 0., 1.); if (cover < .05) discard;
     c = (vK == 66 ? vec3(.066, .084, .036) : vec3(.080, .082, .042)) * (t.rgb * 2.1 + .2) * (uAmbient * (.25 + .75 * vN.z) + uSunColour * (.05 + .30 * vN.z * vN.z) + WARM * vLight.y * (.2 + .6 * vN.z) + ball);
-  } else if (vK == 65) { // the hill: dry grass and earth
-    float wide = texture(uNoise, vP.xz * .021).g, fine = texture(uNoise, vP.xz * vec2(.21, .13)).r, tuft = texture(uNoise, vP.xz * 1.7).b;
-    vec3 base = mix(vec3(.125, .135, .075), vec3(.205, .168, .102), smoothstep(.3, .7, wide)) * (.45 + .45 * fine + .65 * tuft);
-    c = base * (uAmbient * (.5 + .4 * n.y) + uGlow * max(dot(n, west), 0.) * .4 + uSunColour * max(dot(n, uSunDir), 0.) + WARM * vLight.y + ball);
+  } else if (vK == 65) { // the hill: grass and earth on terraces, held by walls of loose stones that follow the slope at one height
+    vec2 at = mat2(.8, .6, -.6, .8) * vP.xz; float wide = texture(uNoise, vP.xz * .021).g, fine = texture(uNoise, at * .17).r, tuft = texture(uNoise, at * .63).b;
+    float level = vQ.y * .62 + (wide - .5) * 1.1 + (fine - .5) * .25, w = fwidth(level), k = fract(level);
+    float wall = smoothstep(.02, .06, 1. - n.y) * smoothstep(.30, .42, texture(uNoise, vP.xz * .013 + .37).r) * smoothstep(0., w, k) * smoothstep(.40 + w, .40, k) * smoothstep(.7, .3, w);
+    vec3 grass = mix(vec3(.125, .135, .075), vec3(.205, .168, .102), smoothstep(.3, .7, wide)) * (.45 + .45 * fine + .65 * tuft), stone = vec3(.27, .25, .215) * (.45 + .9 * texture(uNoise, vec2(at.x * .8, vQ.y * 1.3)).g);
+    n = normalize(mix(mix(n, vec3(0., 1., 0.), .6), vec3(n.x, .1, n.z), wall));
+    c = mix(grass, stone, wall) * (uAmbient * (.5 + .4 * n.y) + uGlow * max(dot(n, west), 0.) * .4 + uSunColour * max(dot(n, uSunDir), 0.) + WARM * vLight.y * mix(1.25, .3, wall) + ball);
   } else if (vK > 67) { // trunks, and the neighbours on the slope: plaster, red tiles, and windows that go dark with the rest of the village
     vec3 light = uAmbient * (.55 + .3 * n.y) + uGlow * max(dot(n, west), 0.) * .5 + uSunColour * max(dot(n, uSunDir), 0.) * .8 + WARM * vLight.y + ball;
     if (vK < 71) c = (vK == 68 ? vec3(.075, .058, .044) : vK == 70 ? vec3(.15, .062, .042) : vec3(.36, .335, .30) * mix(1., .35, step(.5, n.y))) * (.8 + .3 * texture(uNoise, vQ.xy * .11 + vQ.z * .07).r) * light;
