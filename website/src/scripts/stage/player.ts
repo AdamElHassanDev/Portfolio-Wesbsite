@@ -1,5 +1,6 @@
 // Plays the day by moving the page. Whoever turns the wheel, holds a side of the picture or pulls the line changes how
 // fast it goes and where to, and it goes on from there. Whoever moves the page with a finger has it in their hand.
+// Only Pause and the end of the day stop it. It waits for somebody who writes, chooses, or reads with the keyboard.
 import { EVENING } from '../../story/evening.ts';
 import { momentAfter, secondOf } from '../../story/pace.ts';
 import type { Answer } from './answer.ts';
@@ -12,7 +13,7 @@ import { heightOf, isNear, momentAt } from './day.ts';
 import { Press, type Side } from './press.ts';
 import { indexOfQuote, QUOTE } from './quote.ts';
 import { groundOf, isClear, type Room } from './room.ts';
-import { Hand, REST, RUN, Tape } from './tape.ts';
+import { Hand, RUN, Tape } from './tape.ts';
 
 /** The day sets off so many seconds before the film of the opening is over, and takes its swing along. */
 const EARLY = 1;
@@ -26,12 +27,14 @@ const FAR = 12;
 const NUDGE = 0.12;
 /** Seconds in which the browser may look for a quoted sentence once more. Chrome does so until 3 seconds after loading. */
 const SEARCH = 3.5;
+/** So many seconds the day leaves somebody alone with the sentence they have come for. */
+const READING = 10;
 /** What holds the day for less than so many seconds, such as a press on a link, does not change the button. */
 const BLINK = 0.3;
-/** On the way to a chapter the day seems to stand when it is slower than this, in seconds of the day a second. */
-const LANDING = 0.5;
-/** When the day has stood for so many seconds, the screen of a phone may go dark. The wind still blows then. */
+/** When the day has stood for so many seconds, the screen of a phone may go dark. */
 const PATIENCE = 5;
+/** The place is alive for so many seconds more, also at the end of the day. Then the device can rest. */
+const ALIVE = 45;
 /** These keys move the page, unless something else needs them. */
 const KEYS = /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/;
 
@@ -117,44 +120,47 @@ export class Player {
   /** The scene can be seen for the first time. */
   begin() {
     const { chapters, control, movement } = this.parts;
+    this.moved = now();
     if (!control.isPaused) control.state = 'playing';
     if (QUOTE) this.searched = now() + SEARCH;
     if (!control.isPaused && chapters.moment < TOP) return movement.begin();
     // Somebody came to a chapter through a link, or has scrolled already.
     this.light();
-    if (QUOTE) this.quote(QUOTE);
-    this.tape.rest(chapters.moment);
+    if (QUOTE) return this.quote(QUOTE);
+    const { moment, present } = chapters;
+    const isLink = Math.abs(moment - chapters.readable(present)) < TOP && !chapters.isPast;
+    if (isLink && !control.isPaused) return this.cut(() => this.tape.cutTo(chapters.landing(present)));
+    this.tape.start(moment);
   }
 
   /**
-   * Goes to where a quoted sentence can be read, and waits there for the reader. The browser stops somewhere in its
+   * Goes to where a quoted sentence can be read, and leaves the reader some time. The browser stops somewhere in its
    * chapter, often where the next text covers it.
    */
   private quote(words: string) {
-    const { chapters, control } = this.parts;
+    const { chapters } = this.parts;
     const texts = chapters.sections.map(({ textContent }) => textContent);
     const chapter = indexOfQuote(words, texts);
-    if (chapter < 0) return;
-    control.state = 'paused';
-    chapters.go(chapters.readable(chapter));
+    if (chapter >= 0) chapters.go(chapters.readable(chapter));
+    this.tape.start(chapters.moment, READING);
   }
 
   /** Somebody has stopped the day, or lets it go on: from here, and at its end once more from the beginning. */
   change() {
     const { attention, parts, tape } = this;
-    const { chapters, control, movement } = parts;
+    const { chapters, control } = parts;
     this.leave();
     tape.release();
     attention.wave();
     if (this.isHeld) tape.letGo(chapters.moment);
     this.isHeld = false;
-    if (control.isPaused) return;
-    tape.rests = 0;
-    if (chapters.moment < chapters.sections.length - LAST) return;
-    this.hasCut = true;
-    tape.rest(0, 0);
-    chapters.go(0);
-    movement.begin();
+    if (!control.isPaused && this.isAtEnd) this.restart();
+  }
+
+  /** From the beginning, with its film. */
+  private restart() {
+    this.cut(() => this.tape.start(0));
+    this.parts.movement.begin();
   }
 
   /** Nobody looks. Afterwards the day gets going softly. */
@@ -168,6 +174,8 @@ export class Player {
     const { attention, awake, hand, parts, press, tape } = this;
     const { chapters, control, movement } = parts;
     const time = now();
+    // Whoever has gone back from the end lets the day play again.
+    if (control.state === 'ended' && !this.isAtEnd) control.state = 'playing';
     const isPlaying = control.state === 'playing';
     awake.want(isPlaying && time - this.moved < PATIENCE);
     if (this.isHeld) {
@@ -177,24 +185,23 @@ export class Player {
     }
     const isFilm = movement.intro < EVENING.end - EARLY;
     if (movement.intro >= EVENING.end) this.light();
-    // A finger on the picture may still be a tap. The day waits for all others.
-    const isBusy = attention.holds(time) || (attention.isPressed && !press.isOn);
-    const isFree = isPlaying && !isBusy;
-    const plays = isFree && !(isFilm && chapters.moment < TOP);
+    // A finger on the picture may still be a tap. The day waits for all others. While the mouse aims at something in a
+    // text the day goes on, but not to the next text.
+    const isAiming = attention.isAiming && chapters.isLeaving;
+    const isBusy = attention.holds(time) || isAiming || (attention.isPressed && !press.isOn);
+    const plays = isPlaying && !isBusy && !(isFilm && tape.moment < TOP);
     const [wasMoving, wasWinding] = [this.isMoving, tape.isWinding];
     tape.step(seconds, press.side ? press.side * RUN : plays ? 1 : 0);
-    if (wasMoving || tape.speed) chapters.go(tape.moment);
+    if (wasMoving || tape.speed || this.hasCut) chapters.go(tape.moment);
     if (wasWinding && !tape.isWinding) {
       this.arrive?.();
       this.leave();
     }
     if (isFilm || tape.speed) this.moved = time;
     if (!isBusy) this.free = time;
-    const lands = tape.isWinding && Math.abs(tape.speed) < LANDING;
-    const goesOn = !tape.rests && !lands && time - this.free < BLINK;
     // The day may just have come to its end.
-    if (control.state === 'playing' && !this.isPulled) control.show(!!press.side || goesOn, tape.rests);
-    if (isFree || this.isMoving) movement.stir();
+    if (control.state === 'playing') control.show(this.isMoving || this.isPulled || time - this.free < BLINK);
+    if (this.isMoving || time - this.moved < ALIVE) movement.stir();
     if (tape.isOver) this.end();
   }
 
@@ -208,10 +215,9 @@ export class Player {
     if (control.state === 'playing') control.state = 'ended';
   }
 
-  /** The end of the day, where the next press begins once more. */
-  private get isLast() {
-    const { chapters, control } = this.parts;
-    return control.state === 'ended' && chapters.moment > chapters.sections.length - LAST;
+  private get isAtEnd() {
+    const { moment, sections } = this.parts.chapters;
+    return moment >= sections.length - LAST;
   }
 
   // --- A finger or the mouse on the picture ---
@@ -238,7 +244,8 @@ export class Player {
 
   private tap() {
     const { answer, control } = this.parts;
-    if (this.isLast) return;
+    // There the next press begins once more. That is for the button.
+    if (control.state === 'ended') return;
     control.toggle();
     answer.flash(control.isPaused ? 'pause' : 'play');
   }
@@ -252,7 +259,7 @@ export class Player {
       attention.release();
       if (side < 0 && control.state === 'ended') control.state = 'playing';
     }
-    answer.run(this.isLast ? 0 : root.dir === 'rtl' ? (-side as Side) : side);
+    answer.run(control.state === 'ended' ? 0 : root.dir === 'rtl' ? (-side as Side) : side);
     wake();
   }
 
@@ -285,7 +292,7 @@ export class Player {
     if (this.isHeld) return;
     this.isHeld = true;
     hand.take(this.turned, moment);
-    tape.rest(moment, 0);
+    tape.start(moment);
     this.leave();
   }
 
@@ -300,17 +307,14 @@ export class Player {
       hand.turn(this.turned, chapters.moment);
       return;
     }
-    if (QUOTE && now() < this.searched) {
-      this.quote(QUOTE);
-      return tape.rest(chapters.moment);
-    }
+    if (QUOTE && now() < this.searched) return this.quote(QUOTE);
     // The end of a swing, or the browser itself, for example because its bars come and go.
     const way = chapters.y - heightOf(tape.moment, chapters.tops);
     if (Math.abs(way) < NUDGE * innerHeight) return tape.shift(chapters.moment);
     // Nobody's hand: a link, the way back, the search of the browser or a screen reader.
     if (!press.isOn) attention.found();
     this.leave();
-    tape.rest(chapters.moment);
+    tape.start(chapters.moment);
   }
 
   // --- Ways to a chapter, or to any place on the line ---
@@ -327,18 +331,13 @@ export class Player {
     const { chapters, control, wake } = parts;
     if (!this.isPulled) {
       this.leave();
-      if (!this.isMoving) tape.rest(chapters.moment);
+      if (!this.isMoving) tape.start(chapters.moment);
       this.isHeld = false;
       if (control.state === 'ended') control.state = 'playing';
-      if (Math.abs(second - secondOf(chapters.moment)) > FAR) {
-        this.hasCut = true;
-        tape.rest(momentAfter(second));
-        chapters.go(momentAfter(second));
-      }
+      if (Math.abs(second - secondOf(chapters.moment)) > FAR) this.cut(() => tape.start(momentAfter(second)));
     }
     this.isPulled = !isOver;
-    // It waits under the finger. Where the day was stopped it stays exactly there.
-    tape.pullTo(second, isOver ? (control.isPaused ? REST : 0) : Infinity);
+    tape.pullTo(second, !isOver);
     wake();
   }
 
@@ -375,23 +374,36 @@ export class Player {
     });
   }
 
-  /** Forwards to a near chapter the day passes by. Everywhere else it leaves out what lies between. */
+  /**
+   * Forwards to a near chapter the day passes by. Everywhere else it leaves out what lies between. While the day plays
+   * it lands where the word of the chapter is about to be written, otherwise where it can be read.
+   */
   private windTo(chapter: number, arrive: () => void) {
     const { parts, tape } = this;
     const { chapters, control, wake } = parts;
     const { moment } = chapters;
-    const goal = chapters.readable(chapter);
-    if (!this.isMoving) tape.rest(moment);
-    if (goal >= moment && isNear(moment, goal)) tape.windTo(goal);
-    else {
-      this.hasCut = true;
-      tape.cutTo(goal);
-      // Behind the photos below the day nothing is drawn. Everywhere else the page moves with the next picture:
-      // before it, Firefox would show the new text for a moment, and only then let it come up.
-      if (chapters.isOver) chapters.go(tape.moment);
+    this.leave();
+    wake();
+    if (control.state === 'ended') control.state = 'playing';
+    if (!chapter && !control.isPaused) {
+      this.restart();
+      return arrive();
     }
+    const goal = control.isPaused ? chapters.readable(chapter) : chapters.landing(chapter);
+    if (!this.isMoving) tape.start(moment);
+    if (goal >= moment && isNear(moment, goal)) tape.windTo(goal);
+    else this.cut(() => tape.cutTo(goal));
     this.arrive = arrive;
     control.goal = chapter;
-    wake();
+  }
+
+  /** The day leaves something out. `turn` puts the tape somewhere else. */
+  private cut(turn: () => void) {
+    const { chapters } = this.parts;
+    this.hasCut = true;
+    turn();
+    // Behind the photos below the day nothing is drawn. Everywhere else the page moves with the next picture:
+    // before it, Firefox would show the new text for a moment, and only then let it come up.
+    if (chapters.isOver) chapters.go(this.tape.moment);
   }
 }

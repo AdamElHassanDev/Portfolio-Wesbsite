@@ -78,6 +78,11 @@ export class Attention {
     this.isSearching = this.isAway;
   }
 
+  /** The mouse is on a button or a link that goes away with its text. */
+  get isAiming() {
+    return !!this.aim?.isConnected;
+  }
+
   /** Tells whether something holds the day at this time, in seconds. */
   holds(time: number) {
     if (time - this.looked >= OFTEN) [this.looked, this.isBusy] = [time, this.look()];
@@ -89,7 +94,6 @@ export class Attention {
   look() {
     return (
       this.isSearching ||
-      !!this.aim?.isConnected ||
       this.isReadingByKeys() ||
       getSelection()?.isCollapsed === false ||
       !!document.querySelector('details[open], dialog[open]') ||

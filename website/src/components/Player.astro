@@ -256,7 +256,6 @@ const [next] = actions.next('').split(/\s?:/);
 
   button {
     grid-column: 2;
-    position: relative;
     display: grid;
     padding-inline: 1rem;
     background: var(--play);
@@ -264,27 +263,6 @@ const [next] = actions.next('').split(/\s?:/);
     font-size: 1.1875em;
     font-weight: var(--bold);
     --focus: var(--play-ink);
-  }
-
-  /* While the day only rests, the button fills up: then the day goes on by itself. */
-  button[data-rests]::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: currentColor;
-    opacity: 0.24;
-    transform-origin: 0 0;
-    animation: fill var(--rests) linear both;
-  }
-
-  :global([dir='rtl']) button[data-rests]::before {
-    transform-origin: 100% 0;
-  }
-
-  @keyframes fill {
-    from {
-      transform: scaleX(0);
-    }
   }
 
   [data-when] {
@@ -368,13 +346,16 @@ const [next] = actions.next('').split(/\s?:/);
     }
 
     .back,
-    .ahead {
+    .ahead,
+    [data-hint] {
       background: var(--paper);
     }
 
-    /* It is only there in the opening, where the picture is dark. */
+    /* As high as the buttons beside it. */
     [data-hint] {
-      color: var(--on-picture);
+      display: grid;
+      align-self: stretch;
+      align-content: center;
     }
 
     .line {
