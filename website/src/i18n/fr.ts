@@ -118,32 +118,32 @@ export const fr: Messages = {
     close: 'Fermer',
     items: {
       roof: {
-        caption: 'Panneaux au-dessus d’un toit plat',
-        alt: 'Vues du ciel, des rangées de panneaux solaires sur une structure en acier, au-dessus d’un toit plat.',
+        caption: 'Panneaux surélevés sur un toit plat',
+        alt: 'Trois groupes de panneaux solaires bleu foncé, vus du ciel.',
       },
       battery: {
         caption: 'Onduleur et batterie côte à côte',
-        alt: 'Au mur, un onduleur Deye blanc et ses câbles sous gaine. À droite, une batterie Dyness blanche.',
+        alt: 'Un onduleur Deye blanc au mur, avec les tableaux électriques dessous. À droite, une batterie Dyness blanche.',
       },
-      corner: {
-        caption: 'Onduleur, disjoncteurs et batterie murale',
-        alt: 'Un onduleur Growatt entre un tableau électrique et une grande batterie plate.',
+      hallway: {
+        caption: 'Système complet sur un mur étroit',
+        alt: 'Sur un mur carrelé, un onduleur Deye en haut, les disjoncteurs au milieu et une batterie Dyness en bas.',
       },
       basement: {
         caption: 'La batterie sous l’onduleur',
         alt: 'Une batterie Dyness blanche sous un onduleur Growatt. À droite, un petit tableau électrique.',
       },
-      hallway: {
-        caption: 'Tout le système sur un petit mur',
-        alt: 'Sur un mur carrelé, l’onduleur en haut, les disjoncteurs au milieu et la batterie en bas.',
+      breakers: {
+        caption: 'Deux tableaux électriques dans un placard',
+        alt: 'Deux tableaux électriques à porte transparente dans un placard gris. Des chiffres rouges indiquent la tension.',
+      },
+      corner: {
+        caption: 'Onduleur, disjoncteurs et batterie murale',
+        alt: 'Un onduleur Growatt entre un tableau électrique et une grande batterie murale Felicity.',
       },
       terminals: {
         caption: 'Raccordement d’un onduleur',
         alt: 'Une main guide un câble gris vers les bornes d’un onduleur Deye ouvert.',
-      },
-      breakers: {
-        caption: 'Deux tableaux dans un placard',
-        alt: 'Deux tableaux électriques à porte transparente dans un placard gris. Des chiffres rouges indiquent la tension.',
       },
     },
   },
