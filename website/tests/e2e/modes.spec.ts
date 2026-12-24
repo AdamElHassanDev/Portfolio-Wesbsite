@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { HOOKS, LAPTOP, MODE, PHONE, PLAY, READY } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { SCENE, isFilm, isScene } from './site.ts';
-import { openLiving } from './visit.ts';
+import { openLiving, pause } from './visit.ts';
 
 const NO_SCENE = 'this build has no 3D scene';
 
@@ -103,6 +103,30 @@ test.describe('for somebody who does not want movement', () => {
     expect(asked.filter((address) => isScene(address) || isFilm(address))).toEqual([]);
     expect(await movements(page)).toEqual([]);
   });
+});
+
+test.describe('the opening loads the picture that it shows, and not the other one', () => {
+  for (const [shown, when, options] of [
+    ['sunset', 'until its film begins', {}],
+    ['open', 'after Pause on an earlier page', { paused: true }],
+    ['open', 'for somebody who does not want movement', { reducedMotion: 'reduce' }],
+    ['open', 'without scripts', { javaScriptEnabled: false }],
+  ] as const)
+    test.describe(when, () => {
+      const { paused, ...context } = { paused: false, ...options };
+      test.use(context);
+
+      test(shown === 'open' ? 'the lit sign at night' : 'the first moment, at sunset', async ({ page }) => {
+        const asked = listen(page);
+        // The tiny previews are WebP pictures. The large ones come as AVIF.
+        const large = () => asked.flatMap((address) => /\/(open|sunset)-[^/]+\.avif$/.exec(address)?.[1] ?? []);
+        if (paused) await pause(page);
+        await page.goto('/');
+        await expect.poll(large).toContain(shown);
+        await expect(page.locator(`#top ${HOOKS.still} img:visible`).last()).toHaveJSProperty('complete', true);
+        expect(large()).toEqual([shown]);
+      });
+    });
 });
 
 for (const size of [PHONE, LAPTOP])
