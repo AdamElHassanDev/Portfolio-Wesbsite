@@ -53,16 +53,17 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 
 - **Layers.** Each chapter holds a still picture and a text panel, both `position: sticky` in the same grid cell. The canvas lies fixed between them: above the stills, below the text. It fades in when the first 3D picture is ready, so nothing jumps.
 - **Two modes.** `<html data-mode="live">` has tall chapters that move the story. `data-mode="still"` has short chapters with one still each. `public/boot.js` chooses before the first paint: still for reduced motion, data saver, slow lines, old graphics, and whenever anything fails.
+- **Two pictures of the opening.** At sunset its film begins, so that picture stands there until the scene goes on from it. Without the scene there is the night, when the sign shines. Only the one that is seen is loaded.
 - **The day.** `scripts/stage.ts` turns the scroll position into a chapter and its progress from 0 to 1. `story/` turns that into a `Frame`, and `world/` draws it.
 - **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen.
-- **Loading.** Text first, then a line drawing as a sketch of the picture, then the still, then the 3D scene. Each step is optional.
+- **Loading.** Text first, then a tiny picture out of focus, then the still, then the 3D scene. Each step is optional.
 
 ## Rules of the code
 
 - No visible text in components, no colours outside `tokens.css`, no code or style inside the page. The security policy in `public/_headers` allows none.
 - Logical CSS properties only, so Arabic uses the same rules.
 - Strict types, no `any`, no unused code or packages. Comments say why, not what.
-- The scene has a fixed random seed. After a change of its shapes, run `node tools/bake.ts` and commit the new light.
+- The scene has a fixed random seed. After a change of its shapes, run `node tools/bake.ts` and then `node tools/stills.ts`, and commit the new light and the new pictures.
 
 ## Put it online
 
