@@ -115,6 +115,8 @@ const { title, close } = messages(language).jobs;
 
   [data-track] :global(img) {
     position: absolute;
+    /* In the row the photos lie behind the frame of their link. Here they would lie behind their own previews. */
+    z-index: auto;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
