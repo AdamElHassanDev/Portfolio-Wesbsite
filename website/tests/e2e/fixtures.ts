@@ -29,7 +29,7 @@ export const test = base.extend<{ allowed: RegExp; living: boolean; quiet: undef
 
   /** Fails on errors in the console, on everything the security policy blocks and on files that do not arrive. */
   quiet: [
-    async ({ page, allowed }, use) => {
+    async ({ page, allowed, javaScriptEnabled }, use) => {
       const complaints: string[] = [];
       page.on('pageerror', (error) => complaints.push(`error: ${error.message}`));
       page.on('console', (message) => {
@@ -41,6 +41,8 @@ export const test = base.extend<{ allowed: RegExp; living: boolean; quiet: undef
       });
       page.on('requestfailed', (request) => {
         const why = request.failure()?.errorText ?? '';
+        // With scripts switched off, the browser refuses those that the page names in its head. They are never sent for.
+        if (!javaScriptEnabled && why === 'csp' && request.url().endsWith('.js')) return;
         // A page that closes or a film that is no longer needed ends its requests.
         if (why !== 'net::ERR_ABORTED') complaints.push(`${why} ${request.url()}`);
       });
