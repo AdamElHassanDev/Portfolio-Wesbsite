@@ -4,8 +4,8 @@ import { add, clamp, cross, len, mix, mul, norm, random, sub, type Random, type 
 import { MATERIAL } from './materials.ts';
 import type { Scene } from './scene.ts';
 
-/** `extra` tells the shader that these stones are real shapes: it need not draw any on them. */
-const STONE: Style = { material: MATERIAL.stone, extra: 1 };
+/** These stones are real shapes, so they do not take the material that draws stones on a flat wall. */
+const STONE: Style = { material: MATERIAL.concrete };
 
 const limestone = (r: Random, light = 1) => {
   const tone = r.between(0.78, 1.02) * light;
