@@ -3,7 +3,7 @@
 import { getImage } from 'astro:assets';
 import { SERVICES } from '../content/business.ts';
 import { modified } from '../content/dates.ts';
-import { jobsOf } from '../content/jobs.ts';
+import { jobsOf, photoOf } from '../content/jobs.ts';
 import { graph, toScript, type PageFacts } from '../content/schema.ts';
 import { absolute, address, alternates, chatTitle, siteName, type PageName } from '../content/site.ts';
 import { serviceText } from '../content/texts.ts';
@@ -28,7 +28,7 @@ if (!picture) throw new Error(`src/assets/share/${file} is missing. Run node too
 const image = absolute(picture.src);
 
 /** The photos on the home page. */
-const jobs = page === '' ? jobsOf().map(photo) : [];
+const jobs = page === '' ? jobsOf().filter(photoOf).map(photo) : [];
 
 const facts: PageFacts = {
   language,

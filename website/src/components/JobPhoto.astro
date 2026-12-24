@@ -1,14 +1,12 @@
 ---
-import { jobText, type Job } from '../content/jobs.ts';
-import type { Language } from '../i18n/index.ts';
+import type { Job } from '../content/jobs.ts';
 import { photo, preview, sources, uprightPhoto } from './photo.ts';
 
 interface Props {
   job: Job;
-  language: Language;
+  alt: string;
 }
-const { job, language } = Astro.props;
-const { caption, alt } = jobText(language, job);
+const { job, alt } = Astro.props;
 
 /** Where a wide photo has little width. The same words stand in Jobs.astro. */
 const NARROW = '(orientation: portrait), (max-width: 39.99rem)';
@@ -28,53 +26,31 @@ const sizes = [
 ].join(', ');
 ---
 
-<figure>
-  <a href={webp.largest} data-photo>
-    <picture class="preview">
-      {part && <source media={NARROW} srcset={await preview(part)} width={part.width} height={part.height} />}
-      <img
-        src={await preview(whole)}
-        width={whole.width}
-        height={whole.height}
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
-    </picture>
-    <picture class="photo">
-      {upright.map(({ type, srcset, width: across, height }) => (
-        <source
-          media={NARROW}
-          {type}
-          {srcset}
-          sizes={part && width(part, 64, 83)}
-          width={across}
-          {height}
-          data-upright
-        />
-      ))}
-      <source type={avif.type} srcset={avif.srcset} {sizes} width={avif.width} height={avif.height} />
-      <img
-        src={webp.largest}
-        srcset={webp.srcset}
-        {sizes}
-        width={webp.width}
-        height={webp.height}
-        {alt}
-        loading="lazy"
-        decoding="async"
-        draggable="false"
-      />
-    </picture>
-  </a>
-  <figcaption>{caption}</figcaption>
-</figure>
+<a href={webp.largest} data-photo>
+  <picture class="preview">
+    {part && <source media={NARROW} srcset={await preview(part)} width={part.width} height={part.height} />}
+    <img src={await preview(whole)} width={whole.width} height={whole.height} alt="" loading="lazy" decoding="async" />
+  </picture>
+  <picture class="photo">
+    {upright.map(({ type, srcset, width: across, height }) => (
+      <source media={NARROW} {type} {srcset} sizes={part && width(part, 64, 83)} width={across} {height} data-upright />
+    ))}
+    <source type={avif.type} srcset={avif.srcset} {sizes} width={avif.width} height={avif.height} />
+    <img
+      src={webp.largest}
+      srcset={webp.srcset}
+      {sizes}
+      width={webp.width}
+      height={webp.height}
+      {alt}
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+    />
+  </picture>
+</a>
 
 <style>
-  figure {
-    margin: 0;
-  }
-
   a {
     position: relative;
     isolation: isolate;
@@ -104,15 +80,6 @@ const sizes = [
     block-size: 100%;
     transform: scale(1.08);
     filter: blur(1rem);
-  }
-
-  /* As wide as the photo, never wider. */
-  figcaption {
-    inline-size: 0;
-    min-inline-size: 100%;
-    padding-block-start: var(--space-2);
-    line-height: 1.35;
-    text-wrap: balance;
   }
 
   /* Two rings inside the photo: the white one shows on dark walls, the dark one around it on white cabinets. */

@@ -21,7 +21,7 @@ A static site in English, Arabic and French, in a light and a dark theme. Built 
 | Pages about a service      | `src/content/services/<language>/<service>.yaml`                 |
 | Privacy page               | `src/content/pages/<language>/privacy.md`                        |
 | Colours, type, spacing     | `src/styles/tokens.css`                                          |
-| Photos of our work         | `src/content/jobs.ts`, see below                                 |
+| Photos and films of jobs   | `src/content/jobs.ts`, see below                                 |
 
 A text that is missing in one language stops the build. There is no silent fallback to English.
 
@@ -34,6 +34,8 @@ A text that is missing in one language stops the build. There is no silent fallb
 5. Run `pnpm check`. It stops when something is missing.
 
 To take a photo away, delete its entry and its words, then run `node tools/jobs.ts`.
+
+A film stands in the same list, with `film` instead of `photo`, and needs the same words. Its name comes from `src/content/films.ts`, and `node tools/films.ts` makes its files. Until then the page leaves it out.
 
 ## Where things are
 

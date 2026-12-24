@@ -47,8 +47,6 @@ export interface Messages {
     /** Starts a film that has reached its end. */
     again: string;
     failed: string;
-    roof: { label: string; caption: string };
-    cupboard: { label: string; caption: string };
   };
   naming: { label: string; clear: string };
   /** `name` is the word after "Next". `phone` and `email` stand only in llms.txt. */
@@ -63,7 +61,7 @@ export interface Messages {
     close: string;
     /**
      * One for every name in content/jobs.ts, which tests/unit/jobs.test.ts makes sure of. The caption says what to
-     * notice, `alt` describes the whole photo to somebody who does not see it.
+     * notice, `alt` describes the whole photo or film to somebody who does not see it.
      */
     items: Partial<Record<string, { caption: string; alt: string }>>;
   };

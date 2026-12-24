@@ -1,9 +1,10 @@
 ---
-// Our work: photos of real jobs in one row that goes off the edge of the window.
+// Our work: photos and films of real jobs in one row that goes off the edge of the window.
 import { SERVICES, type Service } from '../content/business.ts';
-import { jobsOf, type Job } from '../content/jobs.ts';
+import { filmOf, jobsOf, jobText, type Job } from '../content/jobs.ts';
 import { messages, type Language } from '../i18n/index.ts';
 import Arrow from './Arrow.astro';
+import Film from './Film.astro';
 import Photo from './JobPhoto.astro';
 import Large from './JobsLarge.astro';
 
@@ -16,7 +17,7 @@ const { language, service } = Astro.props;
 const { title, of, previous, next } = messages(language).jobs;
 const jobs = jobsOf(service);
 
-/** Links such as #work-solar lead to the first photo of a service. */
+/** Links such as #work-solar lead to the first item of a service. */
 const places = new Map<Job, string>();
 for (const name of service ? [service] : SERVICES) {
   const first = jobsOf(name).find((job) => !places.has(job));
@@ -32,7 +33,7 @@ for (const name of service ? [service] : SERVICES) {
         <span data-count>1</span>
         {` ${of} ${jobs.length}`}
       </p>
-      <button type="button" data-step="-1">
+      <button type="button" data-step="-1" aria-disabled="true">
         <span class="unseen">{previous}</span>
         <Arrow back />
       </button>
@@ -42,11 +43,24 @@ for (const name of service ? [service] : SERVICES) {
       </button>
     </div>
     <ul role="list" data-row>
-      {jobs.map((job) => (
-        <li id={places.get(job)}>
-          <Photo {job} {language} />
-        </li>
-      ))}
+      {jobs.map((job) => {
+        const { caption, alt } = jobText(language, job);
+        const film = filmOf(job);
+        return (
+          <li id={places.get(job)}>
+            <figure>
+              {film ? (
+                <div class="film">
+                  <Film name={film} label={alt} {language} />
+                </div>
+              ) : (
+                <Photo {job} {alt} />
+              )}
+              <figcaption>{caption}</figcaption>
+            </figure>
+          </li>
+        );
+      })}
     </ul>
     <Large {language} />
     <script>
@@ -161,6 +175,25 @@ for (const name of service ? [service] : SERVICES) {
     scroll-snap-align: center;
     /* A link to a photo also shows the title of the row. */
     scroll-margin-block-start: calc(var(--button-height) + 2 * var(--space-4));
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  /* As wide as its shape says. The photos have the same height. */
+  .film {
+    max-inline-size: var(--widest);
+    block-size: var(--height);
+  }
+
+  /* As wide as the picture, never wider. */
+  figcaption {
+    inline-size: 0;
+    min-inline-size: 100%;
+    padding-block-start: var(--space-2);
+    line-height: 1.35;
+    text-wrap: balance;
   }
 
   @media (hover: hover) {

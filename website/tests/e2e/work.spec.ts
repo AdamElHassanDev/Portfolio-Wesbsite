@@ -1,11 +1,15 @@
-// Our work: a row of photos that moves sideways, by hand, with its two buttons, and with the keys of the large view.
+// Our work: a row of photos and films that moves sideways, by hand, with its two buttons, and with the keys of the large
+// view.
 import type { Page } from '@playwright/test';
-import { jobsOf } from '../../src/content/jobs.ts';
+import { filmOf, jobsOf, photoOf } from '../../src/content/jobs.ts';
 import { LAPTOP, PHONE, SIZES } from './contract.ts';
 import { expect, test } from './fixtures.ts';
+import { hasFilms } from './site.ts';
 import { settle } from './visit.ts';
 
 const COUNT = jobsOf().length;
+/** Where the photos stand in the row. Only they open large. */
+const PHOTOS = jobsOf().flatMap((job, at) => (photoOf(job) ? [at] : []));
 
 const row = (page: Page) => page.locator('#work [data-row]');
 const items = (page: Page) => row(page).locator('> li');
@@ -36,7 +40,7 @@ for (const size of [PHONE, LAPTOP])
     test.use({ viewport: size, isMobile: !!size.touch, hasTouch: !!size.touch });
 
     for (const path of ['/', '/ar/'])
-      test(`the buttons lead through all photos and back, on ${path}`, async ({ page }) => {
+      test(`the buttons lead through the whole row and back, on ${path}`, async ({ page }) => {
         await open(page, path);
         await expect(button(page, -1)).toHaveAttribute('aria-disabled', 'true');
         for (let at = 1; at < COUNT - 1; at++) {
@@ -72,8 +76,8 @@ for (const size of [PHONE, LAPTOP])
       await expect(large(page).locator('[data-large]').nth(1)).toBeInViewport({ ratio: 1 });
       await page.keyboard.press('Escape');
       await expect(large(page)).toBeHidden();
-      await expect(items(page).nth(1).locator('a[data-photo]')).toBeFocused();
-      await expect(count(page)).toHaveText('2');
+      await expect(items(page).nth(PHOTOS[1]).locator('a[data-photo]')).toBeFocused();
+      await expect(count(page)).toHaveText(String(PHOTOS[1] + 1));
     });
   });
 
@@ -90,7 +94,7 @@ test.describe('on a laptop', () => {
   });
 
   for (const path of ['/', '/ar/'])
-    test(`a link leads to the first photo of a service, on ${path}`, async ({ page }) => {
+    test(`a link leads to the first work of a service, on ${path}`, async ({ page }) => {
       await page.goto(`${path}#work-electrical`);
       const item = page.locator('#work-electrical');
       await expect(item).toBeInViewport({ ratio: 0.9 });
@@ -99,21 +103,34 @@ test.describe('on a laptop', () => {
       await expect(count(page)).toHaveText(String(at + 1));
     });
 
-  test('only the photos near the middle are loaded', async ({ page }) => {
-    const photos: string[] = [];
+  test('only the pictures near the middle are loaded', async ({ page }) => {
+    const pictures: string[] = [];
     page.on('response', async (response) => {
       const { pathname } = new URL(response.url());
-      const name = jobsOf().find((job) => pathname.startsWith(`/_astro/${job}.`));
-      // The previews of all photos together are smaller than one photo.
-      if (name && Number(response.headers()['content-length']) > 2000) photos.push(name);
+      const name = jobsOf().find((job) =>
+        pathname.startsWith(photoOf(job) ? `/_astro/${job}.` : `/_astro/${filmOf(job)}-`),
+      );
+      // The previews of the whole row together are smaller than one picture.
+      if (name && Number(response.headers()['content-length']) > 2000) pictures.push(name);
     });
     await page.goto('/');
     await page.waitForTimeout(1000);
-    expect(photos, 'at the top of the page').toEqual([]);
+    expect(pictures, 'at the top of the page').toEqual([]);
     await open(page);
-    await expect.poll(() => new Set(photos).size).toBe(3);
+    await expect.poll(() => new Set(pictures).size).toBe(3);
     await page.waitForTimeout(500);
-    expect([...new Set(photos)].sort()).toEqual(jobsOf().slice(0, 3).sort());
+    expect([...new Set(pictures)].sort()).toEqual(jobsOf().slice(0, 3).sort());
+  });
+
+  test('a film plays once it lies still in the middle, and stays in its place', async ({ page }) => {
+    test.skip(!hasFilms, 'the films are not on this computer');
+    const at = jobsOf().findIndex(filmOf);
+    await open(page);
+    for (let step = 0; step < at; step++) await button(page, 1).click();
+    const film = items(page).nth(at).locator('[data-film]');
+    await expect(film).toHaveAttribute('data-state', 'ended', { timeout: 20_000 });
+    expect(await fromMiddle(page, at)).toBeLessThan(2);
+    await expect(large(page)).toBeHidden();
   });
 });
 

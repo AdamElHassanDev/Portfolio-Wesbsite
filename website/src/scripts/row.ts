@@ -16,20 +16,29 @@ function connect(section: HTMLElement) {
   /** How far the row is scrolled when each item stands in the middle, or as close to it as the ends of the row allow. */
   let places: number[] = [];
   let end = 0;
+  /** The page comes with the first one. */
   let current = 0;
   /** The item on its way to the middle, until the row has arrived. */
   let target: number | undefined;
   let timer = 0;
   let isSeen = false;
 
-  /** The browser waits with everything that the row hides. Asked for here, the next photos are there in time. */
+  /** The browser waits with everything that the row hides. Asked for here, the next pictures are there in time. */
   function load() {
     if (!isSeen) return;
-    for (const item of items.slice(Math.max(0, current - 1), current + 3))
-      for (const image of item.querySelectorAll('img')) image.loading = 'eager';
+    items.forEach((item, at) => {
+      const isNext = at >= current - 1 && at <= current + 2;
+      for (const image of item.querySelectorAll('img')) {
+        // All previews together are only a few hundred bytes, and with them no place is ever empty.
+        const isPreview = !image.alt;
+        // Of a film in two shapes one is hidden, and has no width.
+        if (image.offsetWidth && (isNext || isPreview)) image.loading = 'eager';
+      }
+    });
   }
 
   function show(at: number) {
+    if (at === current) return;
     current = at;
     count.textContent = String(at + 1);
     for (const button of buttons)
@@ -55,6 +64,7 @@ function connect(section: HTMLElement) {
     // Where everything fits into the window there is nothing to press.
     section.toggleAttribute('data-moves', end > 1);
     show(find());
+    load();
   }
 
   /** Waits until the row has come to rest. */
@@ -119,8 +129,6 @@ function connect(section: HTMLElement) {
     observer.disconnect();
     isSeen = true;
     load();
-    // The first picture of every item is its tiny preview: a few hundred bytes, and no place is ever empty.
-    for (const item of items) item.querySelector('img')!.loading = 'eager';
   }).observe(row);
 }
 

@@ -89,14 +89,6 @@ export const fr: Messages = {
     pause: 'Arrêter la vidéo',
     again: 'Revoir la vidéo',
     failed: 'La vidéo ne s’est pas chargée.',
-    roof: {
-      label: 'Vidéo : des panneaux solaires sur un toit, vus du ciel',
-      caption: 'Une de nos installations solaires',
-    },
-    cupboard: {
-      label: 'Vidéo : deux tableaux électriques dans un placard',
-      caption: 'Un de nos tableaux électriques',
-    },
   },
   naming: {
     label: 'Tapez le nom de votre entreprise',
@@ -124,33 +116,41 @@ export const fr: Messages = {
         caption: 'Panneaux alignés bord à bord',
         alt: 'Trois groupes de panneaux solaires bleu foncé sur des structures métalliques, au-dessus d’un toit plat, vus du ciel. À côté, un toit de tuiles rouges.',
       },
+      cupboard: {
+        caption: 'Tableaux électriques cachés dans un placard',
+        alt: 'Vidéo : une main ouvre la porte d’un placard gris. Derrière, deux tableaux électriques blancs avec des chiffres rouges.',
+      },
       hallway: {
         caption: 'Système complet sur un mur étroit',
         alt: 'Sur un mur carrelé, un onduleur Deye en haut, les disjoncteurs au milieu et une batterie Dyness en bas.',
       },
-      building: {
-        caption: 'Panneaux et chauffe-eau sur le même toit',
-        alt: 'Trois groupes de panneaux solaires et trois chauffe-eau solaires sur le toit plat d’un immeuble, vus du ciel.',
+      house: {
+        caption: 'Les panneaux surélevés laissent le toit libre',
+        alt: 'Vidéo : vol vers une maison aux tuiles rouges. Des panneaux solaires sur de hautes structures au-dessus de son toit plat.',
       },
       terminals: {
         caption: 'Raccordement d’un onduleur',
         alt: 'Une main tient un gros câble blanc devant un onduleur Deye ouvert. À droite, un coffret avec des disjoncteurs.',
       },
+      building: {
+        caption: 'Panneaux et chauffe-eau sur le même toit',
+        alt: 'Trois groupes de panneaux solaires et trois chauffe-eau solaires sur le toit plat d’un immeuble, vus du ciel.',
+      },
+      battery: {
+        caption: 'La batterie a son propre disjoncteur',
+        alt: 'Vidéo : un onduleur Deye blanc, puis les tableaux électriques en dessous. Un petit coffret avec un disjoncteur le relie à la batterie Dyness blanche, à droite.',
+      },
+      flight: {
+        caption: 'Vingt panneaux sur un seul toit',
+        alt: 'Vidéo : vol au ras de trois groupes de panneaux solaires bleu foncé sur un toit plat, à côté d’un toit de tuiles rouges.',
+      },
       corner: {
         caption: 'Une batterie plate au mur',
         alt: 'Un onduleur Growatt entre un tableau électrique et une grande batterie plate Felicity.',
       },
-      garage: {
-        caption: 'La batterie a son propre disjoncteur',
-        alt: 'Un onduleur Deye blanc au-dessus de deux tableaux électriques. Un petit coffret avec un disjoncteur le relie à la batterie Dyness blanche, à droite.',
-      },
-      house: {
-        caption: 'Sous les panneaux surélevés, le toit reste libre',
-        alt: 'Une maison aux tuiles rouges, vue du ciel. Des panneaux solaires sur de hautes structures au-dessus de son toit plat.',
-      },
-      basement: {
-        caption: 'Câbles réunis dans une seule goulotte',
-        alt: 'Un onduleur Growatt avec un petit tableau électrique à droite, au-dessus d’une batterie Dyness blanche. Les câbles passent dans une goulotte grise.',
+      sunset: {
+        caption: 'Le soir sous les panneaux',
+        alt: 'Vidéo : des panneaux solaires vus d’en bas, sombres devant le ciel du soir jaune et rouge au-dessus d’une ville.',
       },
     },
   },
