@@ -41,17 +41,21 @@ const scrollToMoment = (page: Page, chapter: string, t: number) =>
     { chapter, t },
   );
 
-/** Goes down to the photos. In windows of other sizes they still stand where they were. */
+/** Goes down to the photos. In windows of other sizes they still begin where the bar at the top ends. */
 async function expectSamePhotos(page: Page, sizes: string[]) {
   const photos = page.locator('[data-chapter] + section:not([data-chapter])');
-  const top = () => photos.evaluate((section) => section.getBoundingClientRect().top);
+  const belowBar = () =>
+    photos.evaluate((section) => {
+      const bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart);
+      return Math.abs(section.getBoundingClientRect().top - bar);
+    });
   await photos.evaluate((section) => section.scrollIntoView({ behavior: 'instant' }));
   await settle(page);
-  const before = await top();
+  expect(await belowBar()).toBeLessThanOrEqual(1);
   for (const size of sizes) {
     const [width, height] = size.split('x').map(Number);
     await page.setViewportSize({ width, height });
-    await expect.poll(async () => Math.abs((await top()) - before), { message: size }).toBeLessThanOrEqual(1);
+    await expect.poll(belowBar, { message: size }).toBeLessThanOrEqual(1);
   }
 }
 
@@ -193,7 +197,8 @@ for (const [name, { device, others }] of Object.entries(DEVICES))
         await page.setViewportSize({ width, height });
         await expect.poll(() => moment(page)).toBeCloseTo(2.3, 2);
         // The canvas has the shape of the stage, so nothing is stretched.
-        const [picture, stage] = await page.locator('[data-stage] canvas').evaluate((canvas: HTMLCanvasElement) => {
+        const canvas = page.locator('[data-stage] canvas').first();
+        const [picture, stage] = await canvas.evaluate((canvas: HTMLCanvasElement) => {
           return [canvas.width / canvas.height, canvas.clientWidth / canvas.clientHeight];
         });
         expect(picture).toBeCloseTo(stage, 1);

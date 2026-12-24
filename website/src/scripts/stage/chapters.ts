@@ -8,6 +8,8 @@ const root = document.documentElement;
 
 /** Browsers round the position of a page, and not all of them in the same way. */
 const ROUNDING = 1.5;
+/** So many pictures later a browser may still tell an old place. */
+const LATE = 3;
 
 /** Height of the window while the bars of the browser are shown, and while they are hidden. */
 function windowHeights() {
@@ -46,9 +48,14 @@ export class Chapters {
   private arrivals: number[] = [];
   /** How far below the upper edge of the window a chapter begins to be the present one: at the edge of the stage. */
   private line = 0;
-  /** Where this script has put the page, and the exact moment it meant. */
-  private put = { y: NaN, moment: 0 };
-  /** The way from the end of the last chapter to the window, once something below the day can be seen. */
+  /** The last places where this script has put the page, and the exact moment it meant. Some browsers tell them late. */
+  private put: { places: number[]; moment: number } = { places: [], moment: 0 };
+  /** Height of the bar at the top. */
+  private bar = 0;
+  /**
+   * What follows the day has come into the window. Its upper edge is so far below the bar: as a part of the window,
+   * and in pixels when it has gone behind the bar. That is less than 0.
+   */
   private past: number | null = null;
 
   constructor(stage: HTMLElement, sections: HTMLElement[]) {
@@ -78,7 +85,7 @@ export class Chapters {
 
   /** The page stands where this script has put it. Nobody else has moved it since. */
   get isOwn() {
-    return Math.abs(scrollY - this.put.y) < ROUNDING;
+    return this.put.places.some((y) => Math.abs(scrollY - y) < ROUNDING);
   }
 
   /** The best moment of a chapter: its word can be read. The last one is best at the end of the day. */
@@ -89,8 +96,10 @@ export class Chapters {
 
   /** Moves the page to a moment at once. */
   go(moment: number) {
-    scrollTo({ top: heightOf(moment, this.tops) - this.line, behavior: 'instant' });
-    this.put = { y: scrollY, moment };
+    const top = heightOf(moment, this.tops) - this.line;
+    scrollTo({ top, behavior: 'instant' });
+    // Where it was sent, and where it is: at the end of the page that can be less.
+    this.put = { places: [top, scrollY, ...this.put.places.slice(0, 2 * LATE)], moment };
     this.read();
   }
 
@@ -110,6 +119,7 @@ export class Chapters {
     this.live = root.dataset.mode === 'live' && this.stage.clientHeight > 0;
     this.line = this.live ? this.stage.offsetTop : innerHeight * 0.4;
     this.windows = windowHeights();
+    this.bar = parseFloat(getComputedStyle(root).scrollPaddingBlockStart) || 0;
     const boxes = this.sections.map((section) => section.getBoundingClientRect());
     this.bottom = boxes[boxes.length - 1].bottom + scrollY;
     const tops = [...boxes.map(({ top }) => top + scrollY), this.live ? this.end() : this.bottom];
@@ -150,8 +160,10 @@ export class Chapters {
     const { live, moment, past } = this;
     const moved = this.locate();
     // What follows the day has no moments. There the page goes along with the end of the day.
-    if (moved && past !== null) scrollTo({ top: this.bottom + past, behavior: 'instant' });
-    else if (this.live !== live) this.land(split(moment, this.names.length).chapter);
+    if (moved && past !== null) {
+      const { bar, bottom } = this;
+      scrollTo({ top: bottom - bar - past * (past > 0 ? innerHeight - bar : 1), behavior: 'instant' });
+    } else if (this.live !== live) this.land(split(moment, this.names.length).chapter);
     else if (live && moved) this.go(moment);
     this.read();
     for (const tell of this.onlayout) tell();
@@ -164,9 +176,12 @@ export class Chapters {
   }
 
   private read() {
+    if (!this.isOwn) this.put.places = [];
     this.moment = this.isOwn ? this.put.moment : momentAt(this.y, this.tops);
     this.present = split(momentAt(this.y, this.arrivals), this.names.length).chapter;
-    this.past = this.y > this.tops[this.names.length] + ROUNDING ? scrollY - this.bottom : null;
+    const below = this.bottom - scrollY - this.bar;
+    const isPast = this.y > this.tops[this.names.length] + ROUNDING;
+    this.past = isPast ? below / (below > 0 ? innerHeight - this.bar : 1) : null;
     this.mark();
     for (const tell of this.onmove) tell();
   }
