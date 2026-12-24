@@ -2,9 +2,11 @@
 import { phoneFile } from './phone.ts';
 import type { Page, Site } from './site.ts';
 
-/** Every script holds the names of the others: the ones it cannot start without, and the ones it may load later. */
+/** Every script holds the names of others: those it cannot start without, its workers, and those it may load later. */
 const NEEDED = /(?:^|[;}\n])\s*(?:import|export)\b[^'"`()]*["'`]([^"'`]+\.js)["'`]/g;
-const LATER = /\b(?:import|URL)\(\s*["'`]([^"'`]+\.js)["'`]/g;
+const WORKER = /\bURL\(\s*["'`]([^"'`]+\.js)["'`]/g;
+const LATER = /\bimport\(\s*["'`]([^"'`]+\.js)["'`]/g;
+const ALL = [NEEDED, WORKER, LATER];
 
 const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
 
@@ -63,11 +65,12 @@ export function openWeights(site: Site) {
   /** The scripts with the shaders, the ones that lead to them, their workers, and the pictures with the light. */
   function scene(page: Page) {
     const first = firstScripts(page);
-    const every = [...follow([...first], [NEEDED, LATER])];
+    const every = [...follow([...first], ALL)];
     const drawing = every.filter((script) => site.get(script).text.includes('#version 300 es'));
-    const leading = every.filter((script) => drawing.some((goal) => follow([script], [NEEDED, LATER]).has(goal)));
+    const leading = every.filter((script) => drawing.some((goal) => follow([script], ALL).has(goal)));
     const light = [...site.files.keys()].filter((name) => /\/light(-exact)?[.-][\w-]+\.webp$/.test(name));
-    const scripts = [...leading, ...follow(drawing, [NEEDED, LATER])].filter((script) => !first.has(script));
+    // What it may load later, such as the player of the films, is not needed for the drawing.
+    const scripts = [...leading, ...follow(drawing, [NEEDED, WORKER])].filter((script) => !first.has(script));
     return [...scripts, ...(drawing.length ? light : [])];
   }
 

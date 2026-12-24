@@ -14,10 +14,15 @@ const FILES_BY_HAND = 1000;
 const FILES = 20_000;
 const FILE = 25 * 1024 * 1024;
 
-const site = openSite(process.argv[2] ?? join(import.meta.dirname, '../dist'));
+const folder = process.argv[2] ?? join(import.meta.dirname, '../dist');
+const site = openSite(folder);
 const { weigh, firstView, scene } = openWeights(site);
 const kB = (bytes: number) => bytes / 1000;
 const homes = site.pages.filter(({ path }) => /^\/(\w\w\/)?$/.test(path));
+if (!homes.length) {
+  console.error(styleText('red', `✖ There is no home page in ${folder}. The build is not complete.`));
+  process.exit(1);
+}
 const heaviest = homes
   .map((page) => {
     const parts = Object.entries(firstView(page)).map(([part, files]) => ({ part, weight: weigh(files) }));

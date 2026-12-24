@@ -150,9 +150,10 @@ test('the first view and the scene are weighed apart', () => {
       '_astro/hls.js': code(50_000, ''),
       '_astro/world.js': code(
         4000,
-        'var s=`#version 300 es`;new Worker(new URL("/_astro/worker-1.js",import.meta.url))',
+        'var s=`#version 300 es`;new Worker(new URL("/_astro/worker-1.js",import.meta.url));import("./player.js")',
       ),
       '_astro/worker-1.js': code(6000, ''),
+      '_astro/player.js': code(9000, ''),
       '_astro/light.a1.webp': noise(7000),
       '_astro/light-exact-b_2.webp': noise(8000),
     }),

@@ -48,7 +48,10 @@ const wrong = (language: Language, pattern: RegExp) =>
 const withoutNames = (text: string) => NAMES.reduce((rest, name) => rest.replaceAll(name, ''), text);
 
 test('every language has the same texts, and none is empty', () => {
-  const places = (language: Language) => collect(messages(language)).map(([place]) => place);
+  const places = (language: Language) =>
+    collect(messages(language))
+      .map(([place]) => place)
+      .sort();
   for (const language of LANGUAGES) {
     assert.deepEqual(places(language), places(DEFAULT), language);
     assert.deepEqual(wrong(language, /^\s*$|^\s|\s$| {2}/), []);
