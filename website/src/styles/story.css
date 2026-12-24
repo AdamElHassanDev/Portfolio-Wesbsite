@@ -275,6 +275,23 @@
   }
 }
 
+/* The same for browsers that cannot do this alone. scripts/sheets.ts shows them the right moment of the animation. */
+@supports not (animation-timeline: view()) {
+  @media (min-height: 32rem) and (min-width: 20rem) {
+    [data-mode='live'] [data-chapter='open'] > [data-panel]:not(:focus-within) {
+      animation: words-away 1s linear both paused;
+    }
+  }
+
+  @media (min-height: 32rem) and (min-width: 20rem) and (orientation: portrait) {
+    [data-mode='live']
+      [data-chapter]:not([data-chapter='open'], [data-chapter='contact'])
+      > [data-panel]:not(:focus-within) {
+      animation: sheet-down 1s linear both paused;
+    }
+  }
+}
+
 /* At the end both are cut off as well. A sheet would come up again behind the next one, and buttons nobody can see
    must not be pressed. Cut off like this, the keyboard and a screen reader still find them. */
 @keyframes sheet-down {
