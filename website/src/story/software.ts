@@ -89,7 +89,7 @@ export function software(t: number, place: Place, clock: Clock): Frame {
   const { shown, lamps, letters } = write(t, clock.writing, place.language, grid);
   const light = new Uint8Array(lamps.length);
   // Weak lamps need fine steps, so the picture holds the root of the brightness.
-  lamps.forEach((v, i) => (light[i] = Math.round(Math.sqrt(Math.max(v, shown.awake[i] * 0.03)) * 255)));
+  lamps.forEach((v, i) => (light[i] = Math.round(Math.sqrt(Math.max(v, shown.awake[i] * 0.055)) * 255)));
 
   // The camera always drifts a little to the side, so the balconies move in front of their windows.
   const seen = (side: number): Vec => [side + clock.pointer[0] * 0.03, clock.pointer[1] * 0.012 - 0.06, 1];

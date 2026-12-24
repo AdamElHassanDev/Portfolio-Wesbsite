@@ -1,6 +1,7 @@
 // What stands around the apartment block: shops and a street at its foot, cars, trees, small houses and the hill behind.
 import { mix, noise2, random, smooth, type Random, type Vec } from '../math.ts';
 import { ground } from '../scene/land.ts';
+import { HOMES } from '../scene/neighbours.ts';
 import type { Shapes } from './shapes.ts';
 import { CELL, CONCRETE, FLATS, KIND, STEEL, TOWER } from './storey.ts';
 
@@ -8,7 +9,11 @@ import { CELL, CONCRETE, FLATS, KIND, STEEL, TOWER } from './storey.ts';
 export interface Cards {
   /** Middle and size. */
   at: Float32Array<ArrayBuffer>;
-  /** What it is (0 leaves, 1 the glow of a street lamp, 2 a lamp far away), turn, shade, and height for a width of 1. */
+  /**
+   * What it is, one number of its own, shade, and height for a width of 1.
+   * 0: leaves and their turn. 1: glow of a street lamp. 2: a lamp far away. 3: lamp of a moving car (red if the shade is
+   * negative) and the car's direction.
+   */
   style: Float32Array<ArrayBuffer>;
   count: number;
 }
@@ -51,7 +56,19 @@ export function createStreet(s: Shapes, [width, height]: [number, number], [atX,
 
   // Parked cars on both sides of the street, with gaps.
   for (const z of [5.4, 11.4])
-    for (let x = left + 5; x < right - 6; x += r.between(5.1, 6.4)) if (r() < 0.62) car(s, r, x, z);
+    for (let x = left + 5; x < right - 6; x += r.between(5.1, 6.4))
+      if (r() < 0.62) car(s, r, x, z, r() < 0.5 ? 1 : -1, KIND.plain);
+  // One in each direction is on its way. The shader moves them.
+  for (const [way, z] of [
+    [-1, 7.3],
+    [1, 9.6],
+  ]) {
+    car(s, r, 0, z, way, KIND.moving + (way > 0 ? 8 : 0));
+    for (const side of [-0.6, 0.6]) {
+      lights.push(way * 2.25, STREET + 0.68, z + side, 1.1, 3, way, 1, 1);
+      lights.push(way * -2.15, STREET + 0.8, z + side, 0.55, 3, way, -0.5, 1);
+    }
+  }
 
   const taken: [number, number][] = [];
   const free = (x: number, z: number, room: number) => {
@@ -71,6 +88,14 @@ export function createStreet(s: Shapes, [width, height]: [number, number], [atX,
     else if (pick < 0.62) cypress(leaves, r, [x, y, z], Math.min(room, r.between(6, 11)));
     else bush(leaves, r, [x, y, z], Math.min(room, r.between(3, 5)));
   }
+
+  // Olive trees stand in rows on the meadow in front, between the houses of the valley.
+  for (let z = 62; z < 126; z += 8.5)
+    for (let x = -92; x < 52; x += 7.5) {
+      const at = [x + r.between(-1.5, 1.5), z + r.between(-1.5, 1.5)];
+      const near = HOMES.some((home) => Math.hypot(home.x - atX - at[0], home.z - atZ - at[1]) < 13);
+      if (!near && r() < 0.6) olive(leaves, r, [at[0], land(at[0], at[1]), at[1]], r.between(3, 4.4));
+    }
 
   for (const [x, z, wide, deep, floors] of [
     [-half - 34, -6, 13, 10, 3],
@@ -138,9 +163,10 @@ function shops(s: Shapes, half: number) {
     s.box([x - 0.24, STREET, 0.3], [x + 0.24, -0.5, 1.3], concrete, ['front', 'left', 'right']);
 }
 
-function car(s: Shapes, r: Random, x: number, z: number) {
+/** `way`: 1 looks to the east, -1 to the west. */
+function car(s: Shapes, r: Random, x: number, z: number, way: number, kind: number) {
   const colour = r.pick(['#c9c7c2', '#8e9196', '#2c2f35', '#5b2b26', '#d8d6d0', '#4a5561', '#a49b8a']);
-  const [long, tall, way] = [r.between(0.94, 1.08), r.between(0.95, 1.16), r() < 0.5 ? 1 : -1];
+  const [long, tall] = [r.between(0.94, 1.08), r.between(0.95, 1.16)];
   const profile: [number, number][] = [
     [0, 0.3],
     [2.15, 0.32],
@@ -156,8 +182,7 @@ function car(s: Shapes, r: Random, x: number, z: number) {
   const place = ([a, b]: [number, number]): [number, number] => [x + a * long * way, STREET + b * tall];
   const outline = profile.map(place);
   if (way < 0) outline.reverse();
-  const glass = { kind: KIND.plain, colour: '#12161b' };
-  s.slab(outline, z - 0.85, z + 0.85, () => ({ kind: KIND.plain, colour }));
+  s.slab(outline, z - 0.85, z + 0.85, () => ({ kind, colour }));
   const windows = [
     [1.12, 1.02],
     [0.48, 1.35],
@@ -167,7 +192,7 @@ function car(s: Shapes, r: Random, x: number, z: number) {
   if (way < 0) windows.reverse();
   s.polygon(
     windows.map(([a, b]) => [a, b, z + 0.87]),
-    glass,
+    { kind, colour: '#12161b' },
   );
   for (const wheel of [-1.35, 1.35])
     s.polygon(
@@ -175,7 +200,7 @@ function car(s: Shapes, r: Random, x: number, z: number) {
         const a = (i / 8) * Math.PI * 2;
         return [x + wheel * long + Math.cos(a) * 0.33, STREET + 0.33 + Math.sin(a) * 0.33, z + 0.88];
       }),
-      { kind: KIND.plain, colour: '#0c0c0d' },
+      { kind, colour: '#0c0c0d' },
     );
 }
 
@@ -212,6 +237,17 @@ function bush(leaves: number[], r: Random, [x, y, z]: Vec, tall: number) {
     const d = Math.sqrt(1 - b * b) * tall * 0.4;
     const at = [x + Math.cos(a) * d, y + tall * (0.55 + 0.36 * b), z + Math.sin(a) * d];
     leaf(leaves, r, at, tall * r.between(0.2, 0.3), mix(0.5, 1, b * 0.5 + 0.5));
+  }
+}
+
+/** A low, round crown with silvery leaves on top. The first card is the dark ground under it. */
+function olive(leaves: number[], r: Random, [x, y, z]: Vec, tall: number) {
+  leaf(leaves, r, [x, y + tall * 0.2, z], tall * 0.56, 0.35, 0.36);
+  for (let i = 0; i < 8; i++) {
+    const [a, up] = [(i / 8 + r() * 0.1) * Math.PI * 5, i / 7];
+    const d = tall * 0.27 * (1 - up * up * 0.75);
+    const at = [x + Math.cos(a) * d, y + tall * (0.36 + 0.42 * up), z + Math.sin(a) * d];
+    leaf(leaves, r, at, tall * r.between(0.3, 0.36), mix(0.7, 1.7, up));
   }
 }
 

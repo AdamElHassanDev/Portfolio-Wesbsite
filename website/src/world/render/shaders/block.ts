@@ -1,6 +1,12 @@
 import type { Shader } from '../gl.ts';
 import { COMMON } from './common.ts';
 
+/** Where the car is that goes west (-1) or east (1), and how much of its light is left near the end of the street. */
+const TRAFFIC = `
+float travel(float way) { return way * (mod(uTime * (8.6 + way * .7) + 262. + way * 41., 520.) - 260.); }
+float driving(float x) { return smoothstep(18., 6., abs(x) - uCells.x * 1.2); }
+`;
+
 /** Lamps in the street: one for every two flats. Measures as in ../street.ts. */
 const STREET = `
 uniform vec2 uCells;
@@ -20,18 +26,26 @@ vec3 street(vec3 q, vec3 n) { // q: place, seen from the foot of the first flat 
 export const BLOCK: Shader = {
   attributes: ['aPosition', 'aNormal', 'aColour'],
   vertex: `
-in vec3 aPosition; in vec4 aNormal, aColour; uniform mat4 uView; uniform vec3 uBlock; uniform float uStorey; out vec3 vP, vQ, vN, vC; out float vX; flat out int vKind;
+in vec3 aPosition; in vec4 aNormal, aColour; uniform mat4 uView; uniform vec3 uBlock; uniform vec2 uCells; uniform float uStorey, uTime; out vec3 vP, vQ, vN, vC; out float vX; flat out int vKind;
+${TRAFFIC}
 float chance(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 void main() {
   int kind = int(aNormal.w); float floor_ = float(gl_InstanceID);
-  vQ = aPosition + vec3(0., floor_ * uStorey, 0.); vP = vQ + uBlock; vN = aNormal.xyz / 127.; vC = pow(aColour.rgb, vec3(2.2)); vX = aColour.a; vKind = kind & 7; gl_Position = uView * vec4(vP, 1.);
+  vQ = aPosition + vec3(0., floor_ * uStorey, 0.); if ((kind & 7) == 7) vQ.x += travel(kind > 7 ? 1. : -1.); vP = vQ + uBlock; vN = aNormal.xyz / 127.; vC = pow(aColour.rgb, vec3(2.2)); vX = aColour.a; vKind = kind & 7; gl_Position = uView * vec4(vP, 1.);
   if (vKind == 5) { vKind = 0; if (chance(vec2(floor_ + float(kind >> 3) * 31., floor(aPosition.x / 19.2 + 64.))) > aColour.a) gl_Position = vec4(2., 2., 2., 1.); }
+  if (vKind == 7) { vKind = 0; if (abs(vQ.x) > uCells.x * 1.2 + 19.) gl_Position = vec4(2., 2., 2., 1.); }
 }`,
-  fragment: `${COMMON}${STREET}
+  fragment: `${COMMON}${STREET}${TRAFFIC}
 in vec3 vP, vQ, vN, vC; in float vX; flat in int vKind; out vec4 o; uniform sampler2D uNoise, uGrid; uniform vec3 uAmbient, uGlow; uniform vec4 uLamp;
 const vec2 CELL = vec2(2.4, 3.);
 float line(float x, float half_, float px) { return clamp((half_ - abs(x)) / px + .5, 0., 1.) * min(1., 2. * half_ / px); }
 float area(vec2 p, vec2 lo, vec2 hi, vec2 px) { vec2 a = clamp((p - lo) / px + .5, 0., 1.) * clamp((hi - p) / px + .5, 0., 1.); return a.x * a.y; }
+
+/** What the headlights of a car throw in front of it. */
+vec3 beam(vec3 n, float way) {
+  float x = travel(way); vec3 d = vQ - vec3(x + way * 1.8, -3.5, way > 0. ? 9.6 : 7.3); float r = length(d);
+  return vec3(1., .80, .54) * 9. * driving(x) * smoothstep(.72, .99, way * d.x / r) * (.3 + .7 * max(-dot(n, d) / r, 0.)) / (r * r + 14.);
+}
 
 /** A room behind a window. p: place in the opening, x from its middle, y from the floor. d: the look into the room. */
 vec3 room(vec3 p, vec3 d, vec4 r) {
@@ -63,6 +77,7 @@ void main() {
   // Light from the rooms falls on whatever stands across their windows: the floor, the ceiling and the sides of a balcony.
   vec2 there = (s + n.xy * vec2(.55, .34)) / size; float inside = vQ.y > 0. ? 1. : 0., near = texture(uGrid, there).r, air = texture(uGrid, s / size).g;
   light += WARM * inside * (near * near * (1. - abs(n.z)) * .62 / (1. + max(vQ.z, 0.) * .55) + air * (front ? mix(.05, .10, recess * up) : .035));
+  if (vQ.y < 0. && vQ.z > 0.) light += beam(n, -1.) + beam(n, 1.);
   if (vQ.y < -.3 && vQ.z > .5 && abs(vQ.x) < size.x * 1.2) { // open shops light the street in front of them
     float b = s.x * .5, f = fract(b); light += vec3(1., .80, .56) * mix(opened(floor(b)), opened(floor(b) + sign(f - .5)), .5 * smoothstep(.2, .5, abs(f - .5))) * .34 / (1. + .12 * vQ.z * vQ.z) * (.35 + .65 * abs(n.y));
   }
@@ -115,16 +130,19 @@ void main() {
 export const BLOCK_CARDS: Shader = {
   attributes: ['aCorner', 'aAt', 'aStyle'],
   vertex: `
-in vec2 aCorner; in vec4 aAt, aStyle; uniform mat4 uView; uniform vec3 uBlock, uRight, uUp; uniform float uPixel, uTime; out vec2 vU; out vec3 vP, vQ; flat out vec4 vS;
+in vec2 aCorner; in vec4 aAt, aStyle; uniform mat4 uView; uniform vec3 uBlock, uRight, uUp; uniform vec2 uCells; uniform float uPixel, uTime; out vec2 vU; out vec3 vP, vQ; flat out vec4 vS;
+${TRAFFIC}
 void main() {
   float size = aAt.w; vec3 at = aAt.xyz + uBlock; vec2 k = aCorner * vec2(1., aStyle.w);
-  if (aStyle.x > 1.5) size = max(size, 1.3 * uPixel * (uView * vec4(at, 1.)).w); else if (aStyle.x < .5) k.x += sin(uTime * .9 + at.x) * .02;
-  vP = at + (uRight * k.x + uUp * k.y) * size; vQ = vP - uBlock; vS = aStyle; vU = aCorner; gl_Position = uView * vec4(vP, 1.);
+  vS = aStyle; if (aStyle.x > 2.5) { float x = travel(aStyle.y); at.x += x; vS.z *= driving(x); }
+  else if (aStyle.x > 1.5) size = max(size, 1.3 * uPixel * (uView * vec4(at, 1.)).w); else if (aStyle.x < .5) k.x += sin(uTime * .9 + at.x) * .02;
+  vP = at + (uRight * k.x + uUp * k.y) * size; vQ = vP - uBlock; vU = aCorner; gl_Position = uView * vec4(vP, 1.);
 }`,
   fragment: `${COMMON}${STREET}
 in vec2 vU; in vec3 vP, vQ; flat in vec4 vS; out vec4 o; uniform sampler2D uNoise; uniform vec3 uAmbient;
 void main() {
   float r = dot(vU, vU); if (r > 1.) discard;
+  if (vS.x > 2.5) { o = vec4(film((vS.z > 0. ? vec3(1., .86, .66) : vec3(1., .07, .03)) * abs(vS.z) * (pow(1. - r, 5.) * .25 + pow(max(1. - r * 9., 0.), 2.) * 1.1)), 0.); return; }
   if (vS.x > .5) { o = vec4(film(WARM * vec3(1., 1.12, 1.35) * vS.z * (vS.x > 1.5 ? smoothstep(1., .1, r) * .5 : pow(1. - r, 4.) * .13 + pow(max(1. - r * 14., 0.), 2.) * .8)), 0.); return; }
   vec4 leaf = texture(uNoise, vU * vec2(.17, .17 * vS.w) + vS.y); float a = smoothstep(.50, .62, leaf.g + .34 * leaf.a - .62 * r * r); if (a < .02) discard;
   vec3 c = vec3(.075, .095, .045) * (.35 + 1.1 * leaf.b) * vS.z * (uAmbient * 1.1 + street(vQ, normalize(vec3(vU * .5, .6))) * 1.4);

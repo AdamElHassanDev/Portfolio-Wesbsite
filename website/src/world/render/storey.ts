@@ -25,6 +25,8 @@ export const KIND = {
   thing: 5,
   /** A small house with a few windows. */
   house: 6,
+  /** A car on its way through the street: to the west, or with 8 more to the east. */
+  moving: 7,
 };
 /** Things that come and go together need the same number, so the kind of a thing counts on from KIND.thing in steps of 8. */
 const thing = (group: number, colour: string, share: number) => ({
