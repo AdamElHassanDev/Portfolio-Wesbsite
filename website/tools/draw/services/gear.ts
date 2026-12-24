@@ -1,4 +1,4 @@
-// What we install, drawn with the strong line. Everything is a little larger than in life, so it can be read on a phone.
+// What we install, drawn with the strong line. Everything is a little larger than life, so it can be read on a phone.
 import { RAD, type Vec } from '../../../src/world/math.ts';
 import { rounded, type Look, type Model, type Point } from '../model.ts';
 import { seen } from './eye.ts';
@@ -167,7 +167,7 @@ const half = ([x, y, z]: Vec, r: number, h: number): Vec[] =>
     return [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r];
   });
 
-/** A pump on its pressure tank. Gives the place where the pipe to the roof begins, and where the cable ends on the paper. */
+/** A pump on its pressure tank. Gives the places where the pipe to the roof begins and where the cable ends. */
 export function pump(m: Model, [x, y, z]: Vec): { outlet: Vec; motor: Point } {
   // Seen exactly from the side, so it stays clear when it is small.
   const part = (outline: Point[], near = 0) =>

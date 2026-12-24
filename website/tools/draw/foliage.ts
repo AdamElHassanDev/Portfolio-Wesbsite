@@ -1,68 +1,72 @@
 // Trees and bushes as a pen draws them: a loose row of arcs around the crown and a few marks inside.
-import { TAU, random, type Vec } from '../../src/world/math.ts';
+import { TAU, random, sub, type Vec } from '../../src/world/math.ts';
 import type { Card } from '../../src/world/scene/scene.ts';
 import type { Point } from './model.ts';
 import { sizeOf, type Flat } from './paper.ts';
 import { along, type Arc } from './pen.ts';
 import type { View } from './view.ts';
 
-/** Here and there the pen leaves the paper: this share of the arcs is left out. */
-const OPEN = 0.12;
+/** Here and there the pen leaves the paper and skips an arc, but never soon after the last time. */
+const SKIP = { chance: 0.16, after: 3 };
 
-/** A ball of leaves of the scene. */
+/** A cushion of leaves of the scene: half of its width, and half of its height. */
 export interface Puff {
   middle: Vec;
   radius: number;
-  sprite: number;
+  high: number;
 }
 
-/** A ball of leaves on the sheet. */
+/** A cushion of leaves on the sheet. */
 interface Disc {
   x: number;
   y: number;
   r: number;
+  /** Nearness of its front. */
   near: number;
 }
 
-/** Cards of one ball share a place in the light texture. */
-export function puffs(cards: Card[]): Puff[] {
-  const groups = new Map<number, Card[]>();
-  for (const card of cards) groups.set(card.chart, [...(groups.get(card.chart) ?? []), card]);
-  return [...groups.values()].map((group) => {
-    const middle = [0, 1, 2].map((k) => group.reduce((sum, c) => sum + c.at[k], 0) / group.length);
-    const off = (c: Card) => Math.hypot(...c.at.map((x, k) => x - middle[k]));
-    const size = Math.hypot(...group[0].right);
-    return {
-      middle,
-      radius: Math.sqrt(group.reduce((sum, c) => sum + off(c) ** 2, 0) / group.length) + size * 0.7,
-      sprite: group[0].sprite,
-    };
-  });
+/**
+ * The plants of the scene. Leaves of one cushion share a place in the light texture, and the places of one plant follow
+ * each other.
+ */
+export function plants(cards: Card[]): Puff[][] {
+  const places = new Map<number, Card[]>();
+  for (const card of cards) places.set(card.chart, [...(places.get(card.chart) ?? []), card]);
+  const out: Puff[][] = [];
+  let last = -1;
+  for (const chart of [...places.keys()].sort((a, b) => a - b)) {
+    const next = cushions(places.get(chart)!);
+    const plant = out[out.length - 1];
+    // Now and then a place has no leaves.
+    if (chart === last + 1 || (chart === last + 2 && isAbove(plant[plant.length - 1], next[0]))) plant.push(...next);
+    else out.push(next);
+    last = chart;
+  }
+  return out;
 }
 
-/** Balls of leaves that touch belong to one plant. */
-export function plants(all: Puff[]): Puff[][] {
-  const root = all.map((_, i) => i);
-  const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i])));
-  all.forEach((a, i) => {
-    for (let j = i + 1; j < all.length; j++) {
-      const b = all[j];
-      if (a.sprite !== b.sprite) continue;
-      const [x, y, z] = a.middle.map((v, k) => Math.abs(v - b.middle[k]));
-      const reach = a.radius + b.radius;
-      // Tall slim trees often touch each other; only what stands on the same foot is one of them.
-      const upright = y > Math.hypot(x, z) * 2;
-      if (Math.hypot(x, y, z) < reach * (upright || a.radius > 0.8 ? 1.2 : 0.8)) root[find(j)] = find(i);
-    }
+const isAbove = ({ middle: [x, , z], radius }: Puff, { middle: [a, , c] }: Puff) => Math.hypot(a - x, c - z) < radius;
+
+/** Leaves in a long row, as on a wall or in a bed, make several cushions. */
+function cushions(cards: Card[]): Puff[] {
+  const leaf = Math.hypot(...cards[0].right) * 0.6;
+  const [x, y, z] = [0, 1, 2].map((k) => {
+    const all = cards.map((c) => c.at[k]);
+    const [low, high] = [Math.min(...all), Math.max(...all)];
+    return { low, middle: (low + high) / 2, half: (high - low) / 2 + leaf };
   });
-  const out = new Map<number, Puff[]>();
-  all.forEach((p, i) => out.set(find(i), [...(out.get(find(i)) ?? []), p]));
-  return [...out.values()];
+  const [k, long, wide] = x.half > z.half ? [0, x, z] : [2, z, x];
+  const count = Math.round(long.half / wide.half);
+  if (count < 2) return [{ middle: [x.middle, y.middle, z.middle], radius: (x.half + z.half) / 2, high: y.half }];
+  const rows = Array.from({ length: count }, (): Card[] => []);
+  const step = (2 * (long.half - leaf)) / count;
+  for (const card of cards) rows[Math.min(count - 1, Math.floor((card.at[k] - long.low) / step))].push(card);
+  return rows.filter((row) => row.length).flatMap(cushions);
 }
 
 export interface Forest {
   crowns: Flat[];
-  /** The set of the tree that a trunk belongs to. It is null if the tree is not drawn, and undefined if there is none. */
+  /** The set of the tree that a trunk belongs to: null if that tree is not drawn, undefined if there is none. */
   treeOn: (trunk: Vec[]) => string | null | undefined;
 }
 
@@ -70,7 +74,7 @@ export interface Forest {
 export function forest(trees: Puff[][], view: View, name: string): Forest {
   const crowns = trees.flatMap((tree, i) => {
     const flat = crown(tree, view, i + 1);
-    const large = flat && sizeOf(flat.shape, view.sheet) > 26 * view.sheet.pixel;
+    const large = flat && sizeOf(flat.shape, view.sheet) > 22 * view.sheet.pixel;
     return large ? [{ ...flat, set: `${name} ${i}` }] : [];
   });
   const standing = new Set(crowns.map((c) => c.set));
@@ -96,20 +100,35 @@ function nearest(trees: Puff[][], [x, y, z]: Vec) {
 const BOW = [9, 32];
 
 function crown(plant: Puff[], view: View, seed: number): Flat | null {
+  const flat = flatness(plant, view);
   const discs = plant.flatMap(({ middle, radius }): Disc[] => {
     const spot = view.spot(middle);
-    return spot ? [{ x: spot[0], y: spot[1], r: radius * view.scale(middle), near: spot[2] }] : [];
+    if (!spot) return [];
+    const front = Math.max(1 / spot[2] - radius, 0.1);
+    return [{ x: spot[0], y: spot[1] / flat, r: radius * view.scale(middle), near: 1 / front }];
   });
   if (discs.length < plant.length) return null;
   const { width, height, pixel } = view.sheet;
-  if (discs.every((d) => d.x + d.r < 0 || d.x - d.r > width || d.y + d.r < 0 || d.y - d.r > height)) return null;
+  const above = (d: Disc) => (d.y + d.r) * flat < 0;
+  const below = (d: Disc) => (d.y - d.r) * flat > height;
+  if (discs.every((d) => d.x + d.r < 0 || d.x - d.r > width || above(d) || below(d))) return null;
 
-  const edge = around(discs);
+  const edge = around(discs).map(([x, y]): Point => [x, y * flat]);
   // About fifteen bows go around a small bush.
   const most = Math.min(BOW[1] * pixel, Math.max(...discs.map((d) => d.r)), sizeOf(edge, view.sheet) / 4.5);
   const bow = Math.max(BOW[0] * pixel, most);
   const leaves = leafy(bridged(edge, bow), bow, seed);
   return leaves && { ...leaves, near: Math.max(...discs.map((d) => d.near)) };
+}
+
+/** The height of a cushion on the sheet in relation to its width: flat from the side, round from above. */
+function flatness(plant: Puff[], { eye }: View) {
+  const each = plant.map(({ middle, radius, high }) => {
+    const [x, y, z] = sub(eye, middle);
+    const up = Math.atan2(y, Math.hypot(x, z));
+    return Math.hypot(high * Math.cos(up), radius * Math.sin(up)) / radius;
+  });
+  return each.reduce((a, b) => a + b) / each.length;
 }
 
 /** Puts a row of arcs along any closed line that runs clockwise on the sheet. */
@@ -122,9 +141,14 @@ export function leafy(edge: Point[], bump: number, seed: number) {
     const swell = r.between(0.36, 0.8);
     return [a, [(a[0] + b[0]) / 2 + (b[1] - a[1]) * swell, (a[1] + b[1]) / 2 - (b[0] - a[0]) * swell], b];
   });
+  let drawn = 0;
+  const isDrawn = () => {
+    drawn = drawn >= SKIP.after && r() < SKIP.chance ? 0 : drawn + 1;
+    return drawn > 0;
+  };
   return {
     shape: arcs.flatMap((arc) => [0, 0.25, 0.5, 0.75].map((t) => along(arc, t))),
-    arcs: arcs.filter(() => r() > OPEN),
+    arcs: arcs.filter(isDrawn),
   };
 }
 

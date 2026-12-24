@@ -1,20 +1,22 @@
 // Remembers every shape as it was asked for. A cable can then be drawn as one line, not as the edges of a thin tube.
 import { Builder, type Hole, type Style, type Surface } from '../../src/world/builder.ts';
-import { add, type Vec } from '../../src/world/math.ts';
+import { add, dot, len, mul, sub, type Vec } from '../../src/world/math.ts';
 
 export interface Shape {
   /** 'loose' shapes were put together from single triangles. */
-  kind: 'box' | 'face' | 'bar' | 'tube' | 'turned' | 'surface' | 'loose';
+  kind: 'box' | 'face' | 'bar' | 'tube' | 'disc' | 'turned' | 'surface' | 'loose';
   /** The part of the scene it belongs to, for example 'terrace'. */
   part: string;
-  /** The scene places it together with others as one thing, for example as a chair. */
-  placed: boolean;
+  /** The scene builds some things in one place and then moves them, a chair or a house. Their shapes share a number. */
+  thing?: number;
   style: Style;
   /** Three numbers of points for each triangle. */
   triangles: number[];
   /** The middle line of long thin shapes, and their thickness. */
   path?: Vec[];
   thick?: number;
+  /** A corner of a box and its three edges, the shortest first. */
+  box?: { corner: Vec; edges: Vec[] };
   /** The corners of a wall that has openings. */
   wall?: Vec[];
   /** Foot, radius and height of its rings, and the number of its sides, if it is turned around an upright axis. */
@@ -23,6 +25,8 @@ export interface Shape {
   crease: number;
 }
 
+type Known = Omit<Shape, 'part' | 'thing' | 'triangles'>;
+
 export class Recorder extends Builder {
   readonly shapes: Shape[] = [];
   part = '';
@@ -30,7 +34,10 @@ export class Recorder extends Builder {
   private loose: Shape | null = null;
   private last: Style = {};
   private moved = (p: Vec) => p;
-  private placed = false;
+  private things = 0;
+  private thing: number | undefined;
+  /** The number of the next corner. */
+  private next = 0;
 
   /** All corner points in the scene, by number. */
   points(): Vec[] {
@@ -42,17 +49,46 @@ export class Recorder extends Builder {
     const before = this.moved;
     const [c, s] = [Math.cos(angle), Math.sin(angle)];
     this.moved = (p) => add([p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c], origin);
-    this.placed = true;
+    this.thing = this.things++;
     super.within(origin, angle, draw);
     this.moved = before;
-    this.placed = false;
+    this.thing = undefined;
   }
 
+  /** The mirror image of every shape is a shape of its own. */
+  override twice(draw: () => void) {
+    const [first, start] = [this.shapes.length, this.next];
+    super.twice(() => {
+      draw();
+      // From here on the builder copies one triangle after the other, without saying to which shape it belongs.
+      this.open = this.blank({ kind: 'loose', style: {}, crease: 0 });
+    });
+    this.open = this.loose = null;
+
+    const middle = this.moved([0, 0, 0]);
+    const across = sub(this.moved([0, 0, 1]), middle);
+    const mirrored = (p: Vec) => sub(p, mul(across, 2 * dot(sub(p, middle), across)));
+    const corners = this.next - start;
+    this.next += corners;
+    // In a mirror a triangle turns the other way round.
+    const swapped = [0, 1, -1];
+    for (const shape of this.shapes.slice(first))
+      this.shapes.push({
+        ...shape,
+        path: shape.path?.map(mirrored),
+        box: undefined,
+        turned: shape.turned && { ...shape.turned, centre: mirrored(shape.turned.centre) },
+        triangles: shape.triangles.map((_, i, all) => all[i + swapped[i % 3]] + corners),
+      });
+  }
+
+  private blank = (known: Known): Shape => ({ ...known, part: this.part, thing: this.thing, triangles: [] });
+
   /** Shapes are made of simpler ones; only the one that was asked for is remembered. */
-  private remember(shape: Omit<Shape, 'part' | 'placed' | 'triangles'>, build: () => void) {
+  private remember(known: Known, build: () => void) {
     if (this.open) return build();
     this.loose = null;
-    this.open = { ...shape, part: this.part, placed: this.placed, triangles: [] };
+    this.open = this.blank(known);
     this.shapes.push(this.open);
     build();
     this.open = null;
@@ -61,14 +97,7 @@ export class Recorder extends Builder {
   private get current() {
     if (this.open) return this.open;
     if (!this.loose) {
-      this.loose = {
-        kind: 'loose',
-        part: this.part,
-        placed: this.placed,
-        style: this.last,
-        triangles: [],
-        crease: 25,
-      };
+      this.loose = this.blank({ kind: 'loose', style: this.last, crease: 25 });
       this.shapes.push(this.loose);
     }
     return this.loose;
@@ -77,7 +106,9 @@ export class Recorder extends Builder {
   override vertex(p: Vec, n: Vec, style: Style, chart: number, u: number, v: number) {
     if (!this.open && style.colour !== this.last.colour) this.loose = null;
     this.last = style;
-    return super.vertex(p, n, style, chart, u, v);
+    const corner = super.vertex(p, n, style, chart, u, v);
+    this.next = corner + 1;
+    return corner;
   }
 
   override triangle(a: number, b: number, c: number) {
@@ -85,30 +116,36 @@ export class Recorder extends Builder {
     super.triangle(a, b, c);
   }
 
-  override quad(a: number, b: number, c: number, d: number) {
-    this.current.triangles.push(a, b, c, a, c, d);
-    super.quad(a, b, c, d);
+  override box(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, style: Style, skip = '') {
+    const edges: Vec[] = [
+      [x1 - x0, 0, 0],
+      [0, y1 - y0, 0],
+      [0, 0, z1 - z0],
+    ];
+    this.remember(this.boxed([x0, y0, z0], edges, style), () => super.box(x0, y0, z0, x1, y1, z1, style, skip));
   }
 
-  override box(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, style: Style, skip = '') {
-    const [a, b]: Vec[] = [
-      [x0, y0, z0],
-      [x1, y1, z1],
-    ];
-    const size = b.map((v, k) => v - a[k]);
-    const longest = size.indexOf(Math.max(...size));
-    const middle = a.map((v, k) => (v + b[k]) / 2);
-    const path = [a, b].map((end) => this.moved(middle.map((v, k) => (k === longest ? end[k] : v))));
-    const thick = [...size].sort((p, q) => p - q)[1];
-    this.remember({ kind: 'box', style, path, thick, crease: 25 }, () =>
-      super.box(x0, y0, z0, x1, y1, z1, style, skip),
-    );
+  override block(corner: Vec, u: Vec, v: Vec, w: Vec, style: Style) {
+    this.remember(this.boxed(corner, [u, v, w], style), () => super.block(corner, u, v, w, style));
+  }
+
+  private boxed(corner: Vec, sides: Vec[], style: Style): Known {
+    const [thin, thick, long] = [...sides].sort((a, b) => len(a) - len(b));
+    const start = add(corner, mul(add(thin, thick), 0.5));
+    const path = [start, add(start, long)].map((p) => this.moved(p));
+    const from = this.moved(corner);
+    const edges = [thin, thick, long].map((side) => sub(this.moved(add(corner, side)), from));
+    return { kind: 'box', style, path, thick: len(thick), box: { corner: from, edges }, crease: 25 };
   }
 
   override face(origin: Vec, u: Vec, v: Vec, style: Style, holes: Hole[] = []) {
     const corners = [origin, add(origin, u), add(add(origin, u), v), add(origin, v)];
     const wall = holes.length ? corners.map((p) => this.moved(p)) : undefined;
     this.remember({ kind: 'face', style, wall, crease: 25 }, () => super.face(origin, u, v, style, holes));
+  }
+
+  override plate(origin: Vec, u: Vec, v: Vec, corners: [number, number][], style: Style) {
+    this.remember({ kind: 'face', style, crease: 25 }, () => super.plate(origin, u, v, corners, style));
   }
 
   override surface(columns: number, rows: number, at: Surface, style: Style, size?: [number, number]) {
@@ -122,9 +159,24 @@ export class Recorder extends Builder {
     );
   }
 
+  override disc(centre: Vec, normal: Vec, radius: number, style: Style, sides = 14) {
+    this.remember({ kind: 'disc', style, crease: 25 }, () => super.disc(centre, normal, radius, style, sides));
+  }
+
+  override drum(a: Vec, b: Vec, radius: number, style: Style, sides = 14) {
+    const line = { path: [a, b].map((p) => this.moved(p)), thick: radius * 2, crease: 360 / sides + 5 };
+    this.remember({ kind: 'disc', style, ...line }, () => super.drum(a, b, radius, style, sides));
+  }
+
   override tube(points: Vec[], radius: number, style: Style, sides = 5) {
     const line = { path: points.map((p) => this.moved(p)), thick: radius * 2, crease: 360 / sides + 5 };
     this.remember({ kind: 'tube', style, ...line }, () => super.tube(points, radius, style, sides));
+  }
+
+  override limb(points: Vec[], radii: number[], style: Style, sides = 5) {
+    const thick = (radii.reduce((sum, r) => sum + r, 0) / radii.length) * 2;
+    const line = { path: points.map((p) => this.moved(p)), thick, crease: 360 / sides + 5 };
+    this.remember({ kind: 'tube', style, ...line }, () => super.limb(points, radii, style, sides));
   }
 
   override bar(a: Vec, b: Vec, thickness: number, style: Style) {

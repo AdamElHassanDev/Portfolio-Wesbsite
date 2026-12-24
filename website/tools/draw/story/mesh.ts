@@ -52,7 +52,7 @@ export function leavesOf({ at, style, count }: Cards, origin: Vec): Puff[][] {
   for (let i = 0; i < count; i++) {
     if (style[i * 4] !== 0) continue;
     const [x, y, z, size] = at.subarray(i * 4, i * 4 + 4);
-    const puff: Puff = { middle: add(origin, [x, y, z]), radius: size * 0.9, sprite: 0 };
+    const puff: Puff = { middle: add(origin, [x, y, z]), radius: size * 0.9, high: size * 0.9 };
     const tree = trees[trees.length - 1];
     const touches = tree?.some(
       ({ middle, radius }) =>

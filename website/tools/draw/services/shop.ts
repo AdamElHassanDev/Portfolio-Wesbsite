@@ -82,7 +82,7 @@ export function rack(m: Model, x0: number, x1: number, y: number, z: number): Po
 
 const PHONE = { wide: 2.2, high: 4.5, tilt: 6 };
 
-/** A phone in a hand, close to us. The place is the middle of its lower edge on the paper; the line leaves it at `level`. */
+/** A phone in a hand, close to us. The place is the middle of its lower edge; the line leaves it at `level`. */
 export function phone(m: Model, [x, y]: Point, level: number): { send: Point; layers: Layer[] } {
   const [c, s] = [Math.cos(PHONE.tilt * RAD), Math.sin(PHONE.tilt * RAD)];
   const { wide, high } = PHONE;
