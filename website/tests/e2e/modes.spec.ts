@@ -49,29 +49,32 @@ async function expectStills(page: Page) {
 test.describe('still pictures', () => {
   test.use({ viewport: PHONE, isMobile: true, hasTouch: true });
 
-  /** What a browser says about itself, changed before the page can ask. */
-  const LIMITS: Record<string, () => void> = {
-    'the data saver is on': () => {
-      const line = Object.assign(new EventTarget(), { saveData: true, effectiveType: '4g' });
-      Object.defineProperty(Navigator.prototype, 'connection', { get: () => line });
-    },
-    'the line is very slow': () => {
-      const line = Object.assign(new EventTarget(), { saveData: false, effectiveType: '2g' });
-      Object.defineProperty(Navigator.prototype, 'connection', { get: () => line });
-    },
-    'the browser has no WebGL2': () => {
-      Reflect.deleteProperty(window, 'WebGL2RenderingContext');
-      HTMLCanvasElement.prototype.getContext = () => null;
-    },
-  };
-  for (const [reason, limit] of Object.entries(LIMITS))
+  for (const [reason, line] of [
+    ['the data saver is on', { saveData: true, effectiveType: '4g' }],
+    ['the line is very slow', { saveData: false, effectiveType: '2g' }],
+  ] as const)
     test(`because ${reason}`, async ({ page }) => {
       const asked = listen(page);
-      await page.addInitScript(limit);
+      // The browser says so itself, so it has to be changed before the page can ask.
+      await page.addInitScript((says) => {
+        const connection = Object.assign(new EventTarget(), says);
+        Object.defineProperty(Navigator.prototype, 'connection', { get: () => connection });
+      }, line);
       await page.goto('/');
       await expectStills(page);
       expect(asked.filter((address) => isScene(address) || isFilm(address))).toEqual([]);
     });
+
+  test('because the browser has no WebGL2. Only the films may move.', async ({ page }) => {
+    const asked = listen(page);
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(window, 'WebGL2RenderingContext');
+      HTMLCanvasElement.prototype.getContext = () => null;
+    });
+    await page.goto('/');
+    await expectStills(page);
+    expect(asked.filter(isScene)).toEqual([]);
+  });
 
   test.describe('although the scene arrives', () => {
     test.use({ living: true });

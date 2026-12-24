@@ -3,7 +3,7 @@ import type { Request } from '@playwright/test';
 import { messages } from '../../src/i18n/index.ts';
 import { HOOKS, MODE, PHONE } from './contract.ts';
 import { expect, test } from './fixtures.ts';
-import { HOMES, SCENE, isFilm, isLight, isScene, site } from './site.ts';
+import { HOMES, SCENE, hasFilms, isFilm, isLight, isScene } from './site.ts';
 import { visit } from './visit.ts';
 
 test.use({ viewport: PHONE, isMobile: true, hasTouch: true, allowed: /ERR_FAILED|Failed to fetch|status of 500/ });
@@ -41,16 +41,24 @@ test('the server has a bad day', async ({ page }) => {
   expect(await visit(page)).toEqual([]);
 });
 
-for (const { path, language } of HOMES)
-  test(`a film that does not arrive says so on ${path}`, async ({ page }) => {
-    await page.route('**/*', (route) => (isFilm(route.request().url()) ? route.abort('failed') : route.continue()));
-    await page.goto(path);
-    const films = page.locator(HOOKS.film);
-    test.skip(!(await films.count()) || ![...site.files.keys()].some((name) => name.startsWith('/media/')), 'no films');
-    for (const film of await films.all()) {
-      await film.scrollIntoViewIfNeeded();
-      await film.getByRole('button').first().click();
-      await expect(film).toHaveAttribute('data-state', 'failed', { timeout: 20_000 });
-      await expect(film.getByText(messages(language).films.failed)).toBeVisible();
-    }
-  });
+// With still pictures the films stand in the page, each with its own button.
+test.describe('films', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test.skip(!hasFilms, 'the films are not on this computer');
+
+  for (const { path, language } of HOMES)
+    test(`a film that does not arrive says so on ${path}`, async ({ page }) => {
+      await page.route(
+        ({ href }) => isFilm(href),
+        (route) => route.abort('failed'),
+      );
+      await page.goto(path);
+      const films = page.locator(HOOKS.film).filter({ has: page.locator('video') });
+      await expect(films).not.toHaveCount(0);
+      for (const film of await films.all()) {
+        await film.getByRole('button').click();
+        await expect(film).toHaveAttribute('data-state', 'failed', { timeout: 20_000 });
+        await expect(film.getByText(messages(language).films.failed)).toBeVisible();
+      }
+    });
+});
