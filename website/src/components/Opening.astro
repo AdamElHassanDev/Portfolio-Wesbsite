@@ -16,7 +16,14 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
 
 <section id="top" data-chapter="open" aria-labelledby="title">
   <div data-still>
-    <Still name="open" {language} alt={open.picture} />
+    {/* At night the sign shines: this is the picture for everybody who gets no living scene. */}
+    <div class="night">
+      <Still name="open" {language} alt={open.picture} />
+    </div>
+    {/* The first moment of the film, until the living scene goes on from there. */}
+    <div class="sunset">
+      <Still name="sunset" {language} alt={open.picture} />
+    </div>
   </div>
   {/* Only as large as the words: the scene keeps its sign out of this box. */}
   <div data-panel>
@@ -42,6 +49,50 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
   section {
     overflow-x: clip;
     background: var(--night);
+  }
+
+  /* The sign stands at the top, away from the words, and is never cut off. */
+  .night,
+  .sunset {
+    block-size: 100%;
+    --cut: 50% 0;
+  }
+
+  /* The wide shape: see still.ts. */
+  @media (orientation: landscape) and (max-width: 47.99rem), (min-aspect-ratio: 11/10) {
+    .night {
+      --cut: 100% 0;
+    }
+
+    /* Here the scene has its sign and its house in a window of any width. The end of the name stands 0.22 heights
+       from the side of the picture, and stays in the narrowest windows too. */
+    .sunset {
+      --cut: min(65%, 100% + 0.22 * var(--room)) 0;
+    }
+
+    :global([dir='rtl']) .night {
+      --cut: 0 0;
+    }
+
+    :global([dir='rtl']) .sunset {
+      --cut: 35% 0;
+    }
+  }
+
+  .sunset {
+    display: none;
+  }
+
+  /* The film begins at sunset. It does not run for somebody who has stopped the scene before, and it runs only once:
+     when the scene has to be opened again, it is night. Its end changes nothing as long as the scene hides both. */
+  @media (min-height: 35rem) and (min-width: 20rem) {
+    :global([data-mode='live']:not([data-play='paused']):is(:not([data-lit]), [data-ready])) .night {
+      display: none;
+    }
+
+    :global([data-mode='live']:not([data-play='paused']):is(:not([data-lit]), [data-ready])) .sunset {
+      display: block;
+    }
   }
 
   [data-panel] {
