@@ -10,6 +10,7 @@ test.use({ viewport: PHONE, isMobile: true, hasTouch: true, allowed: /ERR_FAILED
 const LOST: Record<string, { lost: (request: Request) => boolean; still?: boolean }> = {
   'no script': { lost: (request) => request.resourceType() === 'script' },
   'no 3D scene': { lost: (request) => isScene(request.url()), still: true },
+  'no builder of the scene': { lost: (request) => /\.worker/.test(request.url()), still: true },
   'no light for the scene': { lost: (request) => isLight(request.url()), still: true },
   'no film': { lost: (request) => isFilm(request.url()) },
   'no picture': { lost: (request) => request.resourceType() === 'image' },

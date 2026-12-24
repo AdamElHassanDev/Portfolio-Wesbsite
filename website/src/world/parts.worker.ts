@@ -48,9 +48,13 @@ async function load(url: URL) {
   return answer.blob();
 }
 
+/** Asked for at once, while the page still prepares its order. */
+const pictures = canRead() && Promise.all(LIGHT.map(load));
+// Nobody listens to it before the order comes.
+if (pictures) pictures.catch(() => undefined);
+
 async function build({ language, block }: Order) {
-  if (!canRead()) throw new Error('the canvas cannot be read');
-  const pictures = Promise.all(LIGHT.map(load));
+  if (!pictures) throw new Error('the canvas cannot be read');
   const parts = createParts(language);
   scatter(parts.leaves);
   const [soft, exact] = await pictures;

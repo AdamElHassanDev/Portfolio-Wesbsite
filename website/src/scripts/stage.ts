@@ -4,6 +4,7 @@ import { Chapters } from './stage/chapters.ts';
 import { Control } from './stage/control.ts';
 import { followFocus } from './stage/focus.ts';
 import { goStill } from './stage/still.ts';
+import { hireAhead } from '../world/hire.ts';
 
 const end = new AbortController();
 
@@ -69,7 +70,11 @@ function begin(stage: HTMLElement, player: HTMLElement, sections: HTMLElement[])
     });
   usable()
     .then(roomy)
-    .then(() => (signal.aborted ? undefined : import('./stage/show.ts')))
+    .then(() => {
+      if (signal.aborted) return undefined;
+      hireAhead(signal);
+      return import('./stage/show.ts');
+    })
     .then((module) => module?.show(chapters, control, fail, signal))
     .catch(fail);
 }
