@@ -20,8 +20,12 @@ type Search = JSHandle<{ bring: (number: number) => boolean; missed: () => strin
 /** Part of a screen between two looks. Less than what the bars leave free on the lowest screen. */
 const STEP = 0.4;
 
-/** The visitor has pressed Pause before. While they do not press Play, only they move the page. */
-export const pause = (page: Page) => page.addInitScript(() => sessionStorage.setItem('play', 'paused'));
+/** The visitor has pressed Pause on another page of this site. While they do not press Play, only they move the page. */
+export const pause = (page: Page) =>
+  page.addInitScript(() => {
+    sessionStorage.setItem('play', 'paused');
+    Object.defineProperty(document, 'referrer', { get: () => `${location.origin}/privacy/` });
+  });
 
 /** Opens the home page and waits for its 3D scene, which stands still. The test needs `living: true`, see fixtures.ts. */
 export async function openLiving(page: Page, path: string, { plays = false } = {}) {
@@ -38,7 +42,7 @@ export const settle = (page: Page) =>
   page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
 
 /** Waits until the words of a chapter have come up. After a jump over several chapters they do that softly. */
-const arrive = (page: Page) =>
+export const arrive = (page: Page) =>
   page.evaluate(async () => {
     const isOwn = ({ constructor }: Animation) => constructor === Animation;
     await Promise.allSettled(document.getAnimations().flatMap((one) => (isOwn(one) ? one.finished : [])));

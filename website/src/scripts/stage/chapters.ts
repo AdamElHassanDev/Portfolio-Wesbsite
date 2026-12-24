@@ -1,5 +1,6 @@
 // The chapters of the page: where they stand, which moment of the day the page shows, and the mark in the navigation.
-import { READABLE } from '../../story/readable.ts';
+import { momentAfter, secondOf } from '../../story/pace.ts';
+import { EARLIER, READABLE } from '../../story/readable.ts';
 import { heightOf, momentAt, split } from './day.ts';
 
 export type Name = keyof typeof READABLE | 'contact';
@@ -10,6 +11,8 @@ const root = document.documentElement;
 const ROUNDING = 1.5;
 /** So many pictures later a browser may still tell an old place. */
 const LATE = 3;
+/** The day needs this way to come to a stop, as a part of the stage. */
+const BRAKE = 0.08;
 
 /** Height of the window while the bars of the browser are shown, and while they are hidden. */
 function windowHeights() {
@@ -92,6 +95,23 @@ export class Chapters {
   readable(chapter: number) {
     const name = this.names[chapter];
     return chapter + (name === 'contact' ? 1 : READABLE[name]);
+  }
+
+  /** Where the day comes to a chapter while it plays: the word is about to be written. */
+  landing(chapter: number) {
+    return Math.max(chapter, momentAfter(secondOf(this.readable(chapter)) - EARLIER));
+  }
+
+  /** What follows the day has come into the window. */
+  get isPast() {
+    return this.past !== null;
+  }
+
+  /** The next text is about to push this one away. Whoever stops the day now still sees it standing. */
+  get isLeaving() {
+    const { chapter } = split(this.moment, this.names.length);
+    const way = this.tops[chapter + 1] - this.y;
+    return chapter < this.names.length - 1 && way <= this.stage.clientHeight * (1 + BRAKE);
   }
 
   /** Moves the page to a moment at once. */

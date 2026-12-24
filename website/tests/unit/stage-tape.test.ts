@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Hand, REST, RUN, Tape } from '../../src/scripts/stage/tape.ts';
+import { Hand, RUN, Tape } from '../../src/scripts/stage/tape.ts';
 import { LENGTH, momentAfter, secondOf } from '../../src/story/pace.ts';
 
 /** Lets a tape run and notes where it is after every step, in seconds of the day. `wish` is the speed it should have. */
@@ -51,6 +51,14 @@ test('it plays the whole day and stops at its end', () => {
   assert.equal(tape.speed, 0);
 });
 
+test('whoever comes to the end of the day finds it over', () => {
+  const tape = new Tape();
+  tape.start(momentAfter(LENGTH));
+  assert.equal(tape.isOver, true);
+  tape.start(momentAfter(LENGTH - 0.1));
+  assert.equal(tape.isOver, false);
+});
+
 test('whoever holds a side lets it run at one even speed, and then it plays on without a stop', () => {
   const tape = playing(2.2);
   const [before, ahead] = [at(tape), run(tape, 2, RUN)];
@@ -73,10 +81,18 @@ test('held on the other side it runs back, and after that it turns round softly'
   near(last(on).speed, 1, 0.01);
 });
 
-test('whoever holds a side does not wait until a rest is over', () => {
+test('it gives a reader some seconds, but never somebody who holds a side or presses Play', () => {
   const tape = new Tape();
-  tape.rest(2.5);
+  tape.start(2.5, 6);
+  run(tape, 5.9);
+  near(tape.moment, 2.5, 1e-6);
+  run(tape, 2);
+  assert.ok(tape.speed > 0.9);
+  tape.start(2.5, 6);
   assert.ok(last(run(tape, 0.5, RUN)).speed > 1);
+  tape.start(2.5, 6);
+  tape.release();
+  assert.ok(last(run(tape, 0.5)).speed > 0.1);
 });
 
 test('a push of the wheel goes as far as the page would have gone, on top of the day itself', () => {
@@ -89,14 +105,14 @@ test('a push of the wheel goes as far as the page would have gone, on top of the
   near(last(way).speed, 1, 0.01);
 });
 
-test('a push back turns it round at once. It rests there for a moment and plays on', () => {
+test('a push back turns it round at once, and it plays on without a stop', () => {
   const tape = playing(3.5);
   const before = at(tape);
   tape.push(-2);
-  const way = run(tape, 5);
-  near(Math.min(...way.map(({ second }) => second)), before - 2, 0.02);
-  const still = way.filter(({ speed }) => Math.abs(speed) < 0.1).length / 60;
-  near(still, 1.5, 0.3, 'the rest');
+  const way = run(tape, 3);
+  const furthest = before - Math.min(...way.map(({ second }) => second));
+  assert.ok(furthest > 1.6 && furthest < 2, `${furthest}`);
+  assert.ok(way.filter(({ speed }) => Math.abs(speed) < 0.1).length < 12, 'nobody sees it stand');
   near(last(way).speed, 1, 0.01);
 });
 
@@ -118,16 +134,16 @@ test('who turns it slowly lets it get faster gently', () => {
   near(last(way).speed, 1, 0.01);
 });
 
-test('who turns it back by hand sees it run back a little, rest, and play on', () => {
+test('who turns it back by hand sees it run back a little, turn round softly and play on', () => {
   const tape = new Tape();
   tape.letGo(3.5, -3);
-  const way = run(tape, 5);
+  const way = run(tape, 3);
   const turn = way.findIndex(({ speed }) => speed > 0);
-  assert.ok(way.slice(0, turn).every(({ speed }) => speed <= 0));
-  near(turn / 60, 2.5, 0.05, 'until it plays on');
+  assert.ok(turn / 60 < 0.6, 'nothing stands still');
+  assert.ok(way.slice(turn).every(({ speed }) => speed > 0));
   const furthest = secondOf(3.5) - way[turn - 1].second;
-  assert.ok(furthest > 0.3 && furthest < 1.2, `${furthest}`);
-  assert.ok(jolt(way) < 0.2);
+  assert.ok(furthest > 0.2 && furthest < 1.2, `${furthest}`);
+  assert.ok(jolt(way) < 0.25);
   near(last(way).speed, 1, 1e-3);
 });
 
@@ -142,12 +158,11 @@ test('a wild hand does not make it race', () => {
 
 test('it never leaves the day', () => {
   const tape = new Tape();
-  tape.letGo(0.05, -5);
-  run(tape, 1);
-  assert.equal(tape.moment, 0);
+  const least = (way: Way) => Math.min(...way.map(({ second }) => second));
+  tape.letGo(0.01, -5);
+  near(least(run(tape, 1)), 0, 1e-6);
   tape.push(-9);
-  run(tape, 1);
-  assert.equal(tape.moment, 0);
+  near(least(run(tape, 1)), 0, 1e-6);
   tape.letGo(5.99, 5);
   run(tape, 1);
   assert.equal(tape.isOver, true);
@@ -164,12 +179,30 @@ test('a pause stops it at once, but not with a jerk, and it goes on softly', () 
   near(last(on).speed, 1, 0.01);
 });
 
-test('on the way to a chapter it sets off at once, lands softly and rests there', () => {
+test('on the way to a chapter it sets off at once and slows down softly, and the day takes over its speed', () => {
   const tape = new Tape();
-  tape.rest(1.44);
+  tape.start(1.44);
+  tape.windTo(2.5);
+  const way = run(tape, 5);
+  assert.ok(isForwards(way));
+  assert.ok(way[11].speed > 3, 'after a fifth of a second it can be seen');
+  const there = way.findIndex(({ second }) => second >= secondOf(2.5));
+  assert.ok(there / 60 < 3, `it took ${there / 60} seconds`);
+  assert.ok(
+    way.slice(20).every(({ speed }) => speed > 0.99),
+    'it never stands still',
+  );
+  assert.ok(jolt(way) < 1);
+  assert.equal(tape.isWinding, false);
+  near(last(way).speed, 1, 0.01);
+});
+
+test('where nothing plays it lands softly at the exact moment and stays there', () => {
+  const tape = new Tape();
+  tape.start(1.44);
   tape.windTo(2.5);
   const all = secondOf(2.5) - secondOf(1.44);
-  const way = run(tape, 4);
+  const way = run(tape, 4, 0);
   assert.ok(isForwards(way));
   assert.ok(way[11].speed > 3, 'after a fifth of a second it can be seen');
   assert.ok(
@@ -180,10 +213,9 @@ test('on the way to a chapter it sets off at once, lands softly and rests there'
   assert.ok(jolt(way) < 1);
   near(tape.moment, 2.5, 1e-6);
   assert.equal(tape.isWinding, false);
-  assert.ok(tape.rests > REST - 1.2 && tape.rests < REST, 'a rest');
   assert.equal(tape.speed, 0);
-  run(tape, REST + 1);
-  assert.ok(tape.moment > 2.5);
+  run(tape, 2);
+  assert.ok(tape.moment > 2.5, 'until somebody presses Play');
 });
 
 test('a cut leaves out the way and comes from just before the goal, moving', () => {
@@ -193,8 +225,8 @@ test('a cut leaves out the way and comes from just before the goal, moving', () 
   assert.ok(before > 1 && before < 3);
   assert.ok(tape.speed > 2);
   const way = run(tape, 2.5);
-  assert.ok(isForwards(way));
-  near(tape.moment, 2.5, 1e-6);
+  assert.ok(isForwards(way) && way.every(({ speed }) => speed > 0.99));
+  assert.ok(at(tape) > secondOf(2.5));
   assert.equal(tape.isWinding, false);
 });
 
@@ -215,7 +247,7 @@ test('it winds to the end even while something would make it wait', () => {
 
 test('a second wish on the way takes over the speed', () => {
   const tape = new Tape();
-  tape.rest(1.44);
+  tape.start(1.44);
   tape.windTo(2.5);
   const first = run(tape, 0.8);
   tape.windTo(3.5);
@@ -226,7 +258,7 @@ test('a second wish on the way takes over the speed', () => {
 
 test('whoever turns round on the way is not carried far in the old direction', () => {
   const tape = new Tape();
-  tape.rest(1.44);
+  tape.start(1.44);
   tape.windTo(2.5);
   run(tape, 0.8);
   const turn = at(tape);
@@ -239,15 +271,18 @@ test('whoever turns round on the way is not carried far in the old direction', (
 test('whoever pulls the line has the day under the finger, and it waits there', () => {
   const tape = playing(1.5);
   const goal = secondOf(1.5) + 8;
-  tape.pullTo(goal, Infinity);
+  tape.pullTo(goal, true);
   run(tape, 0.4);
   near(at(tape), goal, 0.6, 'after 0.4 seconds');
   run(tape, 10);
   near(at(tape), goal, 1e-6);
-  // Let go, it plays on from there.
-  tape.pullTo(goal, 0);
+  // Let go, it plays on from there. Stopped, it stays exactly there.
+  tape.pullTo(goal, false);
   run(tape, 2);
   assert.ok(at(tape) > goal + 0.7);
+  tape.pullTo(goal, false);
+  run(tape, 2, 0);
+  near(at(tape), goal, 1e-6);
 });
 
 test('what the browser moves by itself changes nothing but the place', () => {
@@ -308,16 +343,6 @@ test('the day takes over a swing when it is only as quick as the day itself', ()
   assert.equal(late.hand.isOver(late.time, true), true);
   assert.equal(late.hand.isOver(late.time, false), false, 'without a day that plays nothing takes over');
   assert.equal(late.hand.isOver(late.time + 0.2, false), true, 'the page has come to rest');
-});
-
-test('who has turned it back and then rests still wants to see it once more', () => {
-  const hand = new Hand();
-  hand.take(0, 2.5);
-  for (let i = 1; i <= 30; i++) hand.turn(i / 60, 2.5 - i / 100);
-  const tape = new Tape();
-  tape.letGo(2.2, hand.speed(3));
-  assert.ok(run(tape, 2.4).every(({ speed }) => speed <= 0));
-  assert.ok(last(run(tape, 1)).speed > 0);
 });
 
 test('a hand that never touched it has no speed', () => {

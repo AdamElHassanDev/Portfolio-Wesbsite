@@ -16,6 +16,8 @@ export interface Place {
 export interface Clock {
   /** Seconds, for wind, clouds and water. */
   time: number;
+  /** 1 while everything moves, 0 when it has come to rest. Whoever walks puts their feet down with it. 1 if it is missing. */
+  lively?: number;
   /** Seconds since the first picture. The opening plays once. */
   intro: number;
   /** How large the still picture was when the film went on from it. 1 is its own size. */

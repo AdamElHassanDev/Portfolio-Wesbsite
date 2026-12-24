@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { READABLE } from '../../src/story/readable.ts';
 import { expectPlaying, moment } from './day.ts';
-import { pause, settle } from './visit.ts';
+import { arrive, pause, settle } from './visit.ts';
 
 const LAPTOP = { viewport: { width: 1440, height: 900 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
@@ -208,12 +208,13 @@ for (const [name, { device, others }] of Object.entries(DEVICES))
 
     test('a day that plays goes on from there in a window of another size', async ({ page }) => {
       await openPlaying(page, '/#networks');
-      const from = 3 + READABLE.networks;
+      await expect.poll(() => moment(page)).toBeGreaterThan(3 + READABLE.networks);
+      const from = await moment(page);
       const [width, height] = others[0].split('x').map(Number);
       await page.setViewportSize({ width, height });
-      await expect.poll(() => moment(page)).toBeCloseTo(from, 2);
-      await expectPlaying(page);
-      expect(await moment(page)).toBeLessThan(from + 0.4);
+      await settle(page);
+      await expect.poll(() => moment(page)).toBeGreaterThan(from + 0.02);
+      expect(await moment(page)).toBeLessThan(from + 0.3);
     });
 
     test('the photos below the day stay in their place in a window of another size', async ({ page }) => {
@@ -286,6 +287,8 @@ test('whoever moves with the Tab key sees the chapter of the link that has the f
 test('when less movement is wanted while the page is open, the text stays where it is', async ({ page }) => {
   await open(page);
   await scrollToMoment(page, 'networks', 0.4);
+  await settle(page);
+  await arrive(page);
   // The line in the middle of the window is probably the one that is being read.
   const line = await page.evaluateHandle(() => {
     const away = (text: Element) => {
@@ -310,9 +313,11 @@ test('after the graphics card has lost the scene it is opened once more, and the
 }) => {
   await open(page);
   await scrollToMoment(page, 'electrical', 0.5);
+  // After a jump the last picture still lies over the scene for a moment, on a canvas of its own.
   const lose = () =>
     page
       .locator('[data-stage] canvas')
+      .first()
       .evaluate((canvas: HTMLCanvasElement) =>
         canvas.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext(),
       );
@@ -416,18 +421,26 @@ test('the last picture lives on until the photos come', async ({ page }) => {
   await isReady(page);
 });
 
-test('a while after the end of the day nothing is drawn any more, until something moves', async ({ page }) => {
-  const pictures = await countPictures(page);
-  await openPlaying(page, '/#contact');
-  await expect(page.locator('html')).toHaveAttribute('data-play', 'ended', { timeout: 20_000 });
-  await page.waitForTimeout(8000);
-  const before = await pictures();
-  await page.waitForTimeout(1000);
-  expect(await pictures()).toBe(before);
-  await page.mouse.move(1100, 500);
-  await page.mouse.move(900, 400);
-  await expect.poll(pictures).toBeGreaterThan(before + 10);
-});
+test(
+  'a while after the end of the day nothing is drawn any more, until something moves',
+  { tag: '@full' },
+  async ({ page }) => {
+    test.setTimeout(120_000);
+    const pictures = await countPictures(page);
+    await openPlaying(page, '/#contact');
+    await expect(page.locator('html')).toHaveAttribute('data-play', 'ended', { timeout: 20_000 });
+    await page.waitForTimeout(5000);
+    const alive = await pictures();
+    await expect.poll(pictures, 'the wind and the cars go on for a while').toBeGreaterThan(alive + 10);
+    await page.waitForTimeout(50_000);
+    const before = await pictures();
+    await page.waitForTimeout(1000);
+    expect(await pictures()).toBe(before);
+    await page.mouse.move(1100, 500);
+    await page.mouse.move(900, 400);
+    await expect.poll(pictures).toBeGreaterThan(before + 10);
+  },
+);
 
 test('the memory goes back when nobody has looked for a minute, and the scene comes back with the visitor', async ({
   page,

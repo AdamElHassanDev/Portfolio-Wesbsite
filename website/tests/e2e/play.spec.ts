@@ -1,10 +1,10 @@
-// The day plays by itself like a short film. Whoever scrolls, holds a side of the picture or pulls the line changes how
-// fast it goes and where to, and one control leads through it.
+// The day plays by itself like a short film, and only Pause stops it. Whoever scrolls, holds a side of the picture or
+// pulls the line changes how fast it goes and where to, and one control leads through it.
 import type { Locator, Page } from '@playwright/test';
 import { SERVICES } from '../../src/content/business.ts';
 import { messages } from '../../src/i18n/index.ts';
 import { LENGTH, momentAfter, secondOf } from '../../src/story/pace.ts';
-import { READABLE } from '../../src/story/readable.ts';
+import { EARLIER, READABLE } from '../../src/story/readable.ts';
 import { HOOKS, LAPTOP, MODE, PHONE, PLAY } from './contract.ts';
 import { expectMoment, expectPlaying, expectRest, moment, watch } from './day.ts';
 import { expect, test } from './fixtures.ts';
@@ -25,12 +25,35 @@ const expectOffer = (page: Page, offer: 'Pause' | 'Play', timeout?: number) =>
   expect(page.locator(HOOKS.move)).toHaveAttribute('data-move', offer === 'Pause' ? 'on' : 'off', { timeout });
 const boxOf = async (part: Locator) => (await part.boundingBox())!;
 
-/** Comes through a link and does not wait until the rest there is over. */
+/** Comes through a link. The day plays from there. */
 async function play(page: Page, path: string) {
   await open(page, path);
-  await expectOffer(page, 'Play');
-  await page.locator(HOOKS.move).click();
   await expectPlaying(page);
+}
+
+/** The day has come to a chapter, before its word can be read, and plays on there. */
+async function expectArrival(page: Page, chapter: number, readable: number) {
+  await expect.poll(async () => Math.floor(await moment(page)), { timeout: 10_000 }).toBe(chapter);
+  const now = secondOf(await moment(page));
+  expect(now, 'the word is still being written').toBeLessThan(secondOf(chapter + readable));
+  await expect.poll(async () => secondOf(await moment(page))).toBeGreaterThan(secondOf(chapter + readable) - EARLIER);
+  await expectPlaying(page);
+}
+
+/** The day comes to a stop, although nobody has pressed Pause. */
+async function expectWaiting(page: Page) {
+  await expect.poll(async () => new Set(await watch(page, 0.5)).size, { timeout: 10_000 }).toBe(1);
+  await expectRest(page, 3);
+}
+
+/** What the button offers from now on, every offer once. */
+async function noteOffers(page: Page) {
+  const offers = await page.locator(HOOKS.move).evaluateHandle((button) => {
+    const seen = new Set([button.dataset.move]);
+    new MutationObserver(() => seen.add(button.dataset.move)).observe(button, { attributes: true });
+    return seen;
+  });
+  return () => offers.evaluate((seen) => [...seen]);
 }
 
 /** A person needs about so many milliseconds for a tap. */
@@ -76,11 +99,10 @@ for (const { name, size, use } of DEVICES)
       await expectPlaying(page);
     });
 
-    test('whoever comes to a chapter sees its word in peace, and then the day goes on', async ({ page }) => {
+    test('whoever comes to a chapter sees its word being written', async ({ page }) => {
       await open(page, '/#electrical');
-      await expectMoment(page, 2 + READABLE.electrical);
-      await expectRest(page, 1.5);
-      await expectPlaying(page);
+      await expectArrival(page, 2, READABLE.electrical);
+      await expectOffer(page, 'Pause');
     });
 
     for (const { path, language } of HOMES)
@@ -92,24 +114,23 @@ for (const { name, size, use } of DEVICES)
         await expect(page.getByText(player.hint[size.touch ? 'touch' : 'mouse'])).toBeVisible();
 
         await next.click();
-        expect(new Set(await watch(page, 1)).size, 'the day passes by on the way').toBeGreaterThan(15);
-        await expectMoment(page, 1 + READABLE.solar);
+        expect(new Set(await watch(page, 0.6)).size, 'the day passes by on the way').toBeGreaterThan(10);
+        await expectArrival(page, 1, READABLE.solar);
         await expect(next).toHaveAccessibleName(actions.next(services.electrical.name));
         await expect(back).toHaveAccessibleName(player.backTo(player.start));
         await expect(page).toHaveURL(`${path}#solar`);
-        await expectRest(page, 1.5, 'the word can be read');
 
         // Whoever presses again on the way goes one chapter further.
         await next.click();
         await next.click();
         await expect(next).toHaveAccessibleName(actions.next(services.software.name));
-        await expectMoment(page, 3 + READABLE.networks);
+        await expectArrival(page, 3, READABLE.networks);
         await back.click();
-        await expectMoment(page, 2 + READABLE.electrical);
+        await expectArrival(page, 2, READABLE.electrical);
 
         for (let i = 0; i < 2; i++) await next.click();
         await expect(next).toHaveAccessibleName(actions.next(contact.name));
-        // The very end, where the phone number stands in the windows.
+        // It plays on to the very end, where the phone number stands in the windows.
         await next.click();
         await expectMoment(page, 6);
         await expect(back).toHaveAccessibleName(player.backTo(services.software.name));
@@ -121,31 +142,40 @@ for (const { name, size, use } of DEVICES)
         await expect(work.getByRole('heading', { name: jobs.title })).toBeInViewport({ ratio: 1 });
       });
 
-    test('the button says what happens: after Next the day rests, and then it goes on', async ({ page }) => {
+    test('no way through the day stops it: Next, Back, a far chapter and a press on the line', async ({ page }) => {
       await open(page, '/');
-      await expectOffer(page, 'Pause');
-      await page.locator(HOOKS.ahead).click();
-      await expectMoment(page, 1 + READABLE.solar);
-      await expectOffer(page, 'Play');
-      await expect(page.locator(HOOKS.move)).toHaveAttribute('data-rests');
-      await expectState(page, 'playing');
-      await expectOffer(page, 'Pause', 10_000);
-      await expectPlaying(page);
-      // Whoever does not want to wait presses Play.
-      await page.locator(HOOKS.back).click();
-      await page.locator(HOOKS.ahead).click();
-      await expectMoment(page, 1 + READABLE.solar);
-      await expectOffer(page, 'Play');
+      const offers = await noteOffers(page);
+      const { x, y, width } = await boxOf(page.locator(HOOKS.line));
+      for (const [way, go] of [
+        ['Next', () => page.locator(HOOKS.ahead).click()],
+        ['Next once more', () => page.locator(HOOKS.ahead).click()],
+        ['Back', () => page.locator(HOOKS.back).click()],
+        ['a far chapter', () => page.locator('[data-to="software"]:visible').click()],
+        ['the line', () => page.mouse.click(x + width * 0.4, y)],
+      ] as const) {
+        await go();
+        await page.waitForTimeout(2500);
+        const seen = await watch(page, 1);
+        expect(new Set(seen.map(Math.round)).size, `after ${way} it moves on`).toBeGreaterThan(20);
+      }
+      expect(await offers(), 'the button never says Play by itself').toEqual(['on']);
       await page.locator(HOOKS.move).click();
-      await expectOffer(page, 'Pause', 500);
-      await expectPlaying(page);
+      await expectOffer(page, 'Play');
+    });
+
+    test('from the first chapter Back leads to the film of the opening', async ({ page }) => {
+      await play(page, '/#solar');
+      await page.locator(HOOKS.back).click();
+      await expectMoment(page, 0);
+      await expectRest(page, 2, 'the film is seen in peace');
+      await expectOffer(page, 'Pause');
+      await expect.poll(() => moment(page), { timeout: 20_000 }).toBeGreaterThan(0.05);
     });
 
     test('a press on the line goes there, and the handle can be pulled', async ({ page }) => {
-      await open(page, '/');
-      await page.locator(HOOKS.move).click();
       for (const { path, language } of HOMES) {
         await open(page, path);
+        await page.locator(HOOKS.move).click();
         const [line, handle] = [page.locator(HOOKS.line), page.locator(HOOKS.handle)];
         const { x, y, width } = await boxOf(line);
         const at = (share: number) => x + width * (language === 'ar' ? 1 - share : share);
@@ -189,7 +219,7 @@ for (const { name, size, use } of DEVICES)
         await page.evaluate(() => scrollBy({ top: 0.5 * innerHeight, behavior: 'instant' }));
         await expectMoment(page, i + 1 + READABLE[service]);
         await expectRest(page, 4);
-        await expectState(page, 'paused');
+        await expectState(page, 'playing');
         const isFree = await page.getByText(sentence).evaluate((words) => {
           const { x, y, width, height } = words.getBoundingClientRect();
           return words.contains(document.elementFromPoint(x + width / 2, y + height / 2));
@@ -216,10 +246,11 @@ for (const { name, size, use } of DEVICES)
       await open(page, '/#contact');
       await expectMoment(page, 6);
       await expectState(page, 'ended');
-      await page.evaluate(() => scrollBy({ top: -500, behavior: 'instant' }));
       await expectRest(page, 5, 'the day has ended');
-      await page.locator(HOOKS.move).click();
+      // Whoever goes back from there sees it play again.
+      await page.evaluate(() => scrollBy({ top: -500, behavior: 'instant' }));
       await expectState(page, 'playing');
+      await expectOffer(page, 'Pause');
       await expectPlaying(page, 'from here to the end');
       await expect(page.locator('html')).toHaveAttribute(PLAY, 'ended', { timeout: 20_000 });
       await expectOffer(page, 'Play');
@@ -247,22 +278,22 @@ for (const { name, size, use } of DEVICES)
 test.describe('with a mouse', () => {
   test.use(DEVICES[1].use);
 
-  test('turning the wheel back goes back, and after a rest the day goes on again', async ({ page }) => {
-    await open(page, '/#electrical');
+  test('turning the wheel back goes back, and from there the day goes on', async ({ page }) => {
+    await play(page, '/#electrical');
     await page.mouse.move(1000, 500);
     const from = await page.evaluate(() => scrollY);
     for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
-    const way = await watch(page, 6);
+    const way = await watch(page, 3);
     const least = Math.min(...way);
     const turn = way.indexOf(least);
-    expect(least).toBeLessThan(from - 390);
+    expect(least).toBeLessThan(from - 200);
     expect(
       way.slice(0, turn).every((y, i) => !i || y <= way[i - 1] + 1),
       'all the way back',
     ).toBe(true);
-    // Without any movement for a while: the visitor can see what they went back for.
-    expect(way.filter((y) => isNear(y, least)).length).toBeGreaterThan(40);
-    expect(way.at(-1)).toBeGreaterThan(least + 20);
+    expect(way.filter((y) => isNear(y, least)).length, 'it turns round without a stop').toBeLessThan(40);
+    expect(way.at(-1)).toBeGreaterThan(least + 100);
+    await expectOffer(page, 'Pause');
   });
 
   test('turning the wheel makes the day quicker for a moment', async ({ page }) => {
@@ -293,13 +324,17 @@ test.describe('with a mouse', () => {
     await expectOffer(page, 'Play');
   });
 
-  test('it waits while the mouse is over a button, and goes on when it leaves', async ({ page }) => {
-    await play(page, '/#networks');
-    await page.locator(`#networks ${HOOKS.whatsapp}`).hover();
-    await expectOffer(page, 'Play');
-    await page.waitForTimeout(500);
-    await expectRest(page, 5);
-    await expectState(page, 'playing');
+  test('a button under the mouse does not stop the day, but it does not run away either', async ({ page }) => {
+    await open(page, '/#networks');
+    await expect.poll(() => moment(page), { timeout: 10_000 }).toBeGreaterThan(3 + READABLE.networks);
+    const button = page.locator(`#networks ${HOOKS.whatsapp}`);
+    await button.hover();
+    const place = await boxOf(button);
+    await expectPlaying(page);
+    await expectOffer(page, 'Pause');
+    // The next text would push it away. The day waits for the mouse.
+    await expect.poll(async () => new Set(await watch(page, 0.5)).size, { timeout: 20_000 }).toBe(1);
+    expect(await boxOf(button)).toEqual(place);
     await page.mouse.move(1000, 500);
     await expectPlaying(page);
     await expectOffer(page, 'Pause');
@@ -332,8 +367,7 @@ test.describe('with a mouse', () => {
     await input.click();
     await page.mouse.move(1000, 500);
     await input.pressSequentially('Hotel');
-    await page.waitForTimeout(6500);
-    await expectRest(page, 1);
+    await expectWaiting(page);
     await input.press('Enter');
     await expect(input).not.toBeFocused();
     await expectPlaying(page);
@@ -343,8 +377,7 @@ test.describe('with a mouse', () => {
     await open(page, '/#networks');
     await page.locator(`${HOOKS.themes} summary`).click();
     await page.mouse.move(1000, 500);
-    await page.waitForTimeout(6500);
-    await expectRest(page, 1);
+    await expectWaiting(page);
     await page.keyboard.press('Escape');
     await page.evaluate(() => (document.activeElement as HTMLElement).blur());
     await expectPlaying(page);
@@ -354,8 +387,7 @@ test.describe('with a mouse', () => {
     await open(page, '/#networks');
     await page.locator('#networks h2').dblclick();
     await page.mouse.move(1000, 500);
-    await page.waitForTimeout(6500);
-    await expectRest(page, 1);
+    await expectWaiting(page);
     await page.mouse.click(1000, 500);
     await expectPlaying(page);
   });
@@ -371,18 +403,19 @@ test.describe('with a finger', () => {
       finger.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x, y }] });
   }
 
-  test('pushing the page back goes back, and after a rest the day goes on again', async ({ page }) => {
-    await open(page, '/#electrical');
+  test('pushing the page back goes back, and from there the day goes on', async ({ page }) => {
+    await play(page, '/#electrical');
     const from = await page.evaluate(() => scrollY);
     const touch = await takeFinger(page);
     await touch('touchStart', 150);
     for (let y = 150; y <= 420; y += 15) await touch('touchMove', y);
     await touch('touchEnd');
-    const way = await watch(page, 7);
+    const way = await watch(page, 3);
     const least = Math.min(...way);
-    expect(least).toBeLessThan(from - 200);
-    expect(way.filter((y) => isNear(y, least)).length).toBeGreaterThan(40);
-    expect(way.at(-1)).toBeGreaterThan(least + 20);
+    expect(least).toBeLessThan(from - 150);
+    expect(way.filter((y) => isNear(y, least)).length, 'it turns round without a stop').toBeLessThan(40);
+    expect(way.at(-1)).toBeGreaterThan(least + 100);
+    await expectOffer(page, 'Pause');
   });
 
   test('a tap on the picture or on a text stops the day, and the next one lets it go on', async ({ page }) => {
@@ -447,8 +480,8 @@ test.describe('with a finger', () => {
       // The browser has found a word further down.
       scrollBy({ top: 0.6 * innerHeight, behavior: 'instant' });
     });
-    await page.waitForTimeout(7000);
-    await expectRest(page, 1);
+    await page.waitForTimeout(1000);
+    await expectRest(page, 3);
     await expectOffer(page, 'Play');
     const touch = await takeFinger(page);
     await touch('touchStart', 200);
@@ -465,8 +498,8 @@ test.describe('with the keyboard', () => {
     await open(page, '/#networks');
     await page.keyboard.press('Tab');
     await page.locator('#networks a').first().focus();
-    await page.waitForTimeout(6500);
-    await expectRest(page, 1);
+    await page.waitForTimeout(1000);
+    await expectRest(page, 3);
     await page.evaluate(() => (document.activeElement as HTMLElement).blur());
     await expectPlaying(page);
   });
@@ -476,15 +509,16 @@ test.describe('with the keyboard', () => {
     const next = page.locator(HOOKS.ahead);
     await next.focus();
     await page.keyboard.press('Enter');
-    await expectMoment(page, 1 + READABLE.solar);
+    await expectArrival(page, 1, READABLE.solar);
     await expect(next).toBeFocused();
     await expect(page.locator(HOOKS.player).getByRole('status')).toHaveText(messages('en').services.solar.name);
     await page.keyboard.press('Enter');
-    await expectMoment(page, 2 + READABLE.electrical);
+    await expectArrival(page, 2, READABLE.electrical);
     await expect(next).toBeFocused();
     // Back disappears in the opening. The focus must not get lost.
     await page.locator(HOOKS.back).focus();
     await page.keyboard.press('Enter');
+    await expectArrival(page, 1, READABLE.solar);
     await page.keyboard.press('Enter');
     await expectMoment(page, 0);
     await expect(next).toBeFocused();
@@ -498,10 +532,13 @@ test('Pause stops the day in every language until somebody presses Play', async 
   // It stops softly.
   await page.waitForTimeout(600);
   await expectRest(page, 5);
+  const before = await moment(page);
   await page.mouse.wheel(0, 300);
-  await expect.poll(() => moment(page)).toBeGreaterThan(1.5);
-  await page.goto('/ar/#networks');
+  await expect.poll(() => moment(page)).toBeGreaterThan(before + 0.05);
+  await page.locator('[hreflang="ar"]:visible').click();
+  await expect(page).toHaveURL(/\/ar\//);
   await expectState(page, 'paused');
+  await page.locator('[data-to="networks"]:visible').click();
   await expectMoment(page, 3 + READABLE.networks);
   await expectRest(page, 5);
   // The control still leads through the day.
@@ -511,20 +548,24 @@ test('Pause stops the day in every language until somebody presses Play', async 
   await page.locator(HOOKS.move).click();
   await expectState(page, 'playing');
   await expectPlaying(page);
+  // A pause is over when somebody opens the page anew.
+  await page.locator(HOOKS.move).click();
+  await expectState(page, 'paused');
   await page.reload();
   await expectState(page, 'playing');
+  await expectPlaying(page);
 });
 
-test('below the day nothing plays, also after coming back', async ({ page }) => {
+test('below the day nothing plays, and it goes on when somebody comes back', async ({ page }) => {
   await open(page, '/#networks');
   await page.locator(HOOKS.work).evaluate((work) => work.scrollIntoView({ behavior: 'instant' }));
   await expectState(page, 'ended');
   await expectRest(page, 4);
   await expect(page.locator(HOOKS.player)).toBeHidden();
   await page.locator('[data-to="solar"]:visible').click();
-  await expectMoment(page, 1 + READABLE.solar);
+  await expectArrival(page, 1, READABLE.solar);
   await expect(page.locator(HOOKS.player)).toBeVisible();
-  await expectRest(page, 4);
+  await expectOffer(page, 'Pause');
 });
 
 test.describe('for somebody who does not want movement', () => {

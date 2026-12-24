@@ -13,9 +13,11 @@ const OLDEST = ['chrome90', 'edge90', 'firefox90', 'safari15', 'ios15'];
 
 const NEWER = [
   // The heights of a window whose bars slide away. "100vh" comes near to "100svh".
-  { unit: /(?<=\d)[sld]vh\b/g, known: '(height: 1svh)', within: /^supports \(height/, older: 'vh' },
+  { part: /(?<=\d)[sld]vh\b/g, known: '(height: 1svh)', within: /^supports \(height/, older: 'vh' },
   // Parts of a container. There is nothing like it, so the line before stands: "font-size: 12vw; font-size: 14cqi".
-  { unit: /(?<=\d)cq[whib]\b/g, known: '(inline-size: 1cqi)', within: /^(container |supports \(inline-size)/ },
+  { part: /(?<=\d)cq[whib]\b/g, known: '(inline-size: 1cqi)', within: /^(container |supports \(inline-size)/ },
+  // Mixed colours. Without them the colour before stands.
+  { part: /color-mix\(/g, known: '(color: color-mix(in srgb, red, red))', within: /^supports \(color/ },
 ];
 
 /** Whether a rule stands in a part of the styles that other browsers never read. */
@@ -26,20 +28,20 @@ function isWithin(rule: Rule, part: RegExp) {
 }
 
 /**
- * Moves values with newer units into a rule of their own, for the browsers that know them. Two lines in one rule would
- * not do: a browser takes every value with a variable in it, and finds out too late that it cannot use it.
+ * Moves newer values into a rule of their own, for the browsers that know them. Two lines in one rule would not do: a
+ * browser takes every value with a variable in it, and finds out too late that it cannot use it.
  */
-const newerUnits: Plugin = {
-  postcssPlugin: 'newer-units',
+const newerValues: Plugin = {
+  postcssPlugin: 'newer-values',
   Once(root, { AtRule }) {
-    for (const { unit, known, within, older } of NEWER)
+    for (const { part, known, within, older } of NEWER)
       root.walkRules((rule) => {
         if (isWithin(rule, within)) return;
         const twin = rule.clone({ nodes: [] });
         rule.each((node) => {
-          if (node.type !== 'decl' || !node.value.match(unit)) return;
+          if (node.type !== 'decl' || !node.value.match(part)) return;
           twin.append(node.clone());
-          if (older) node.value = node.value.replace(unit, older);
+          if (older) node.value = node.value.replace(part, older);
           else node.remove();
         });
         if (twin.nodes.length) rule.after(new AtRule({ name: 'supports', params: known, nodes: [twin] }));
@@ -52,7 +54,7 @@ export const olderBrowsers = (): AstroIntegration => ({
   name: 'older-browsers',
   hooks: {
     'astro:config:setup': ({ updateConfig }) => {
-      updateConfig({ vite: { build: { cssTarget: OLDEST }, css: { postcss: { plugins: [newerUnits] } } } });
+      updateConfig({ vite: { build: { cssTarget: OLDEST }, css: { postcss: { plugins: [newerValues] } } } });
     },
   },
 });
