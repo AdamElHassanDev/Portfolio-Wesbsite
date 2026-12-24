@@ -17,6 +17,7 @@ import {
   type Matrix,
   type Vec,
 } from '../math.ts';
+import { TABLE, pose } from '../lettering/cable.ts';
 import type { Parts } from '../parts.ts';
 import { SKY, skyAt } from '../sky.ts';
 import { createBlock } from './block.ts';
@@ -158,6 +159,7 @@ export class Renderer {
   private readonly shadowSize: number;
   private readonly shadowFrame: WebGLFramebuffer;
   private shadowState: number[] = [];
+  private readonly cable = { pull: -1, table: new Float32Array(TABLE.width * TABLE.height * 4) };
   private shadowView: Matrix = UNCHANGED;
   private block?: { mesh: Mesh; size: [number, number]; columns: number; rows: number; grid: WebGLTexture };
 
@@ -271,13 +273,23 @@ export class Renderer {
       this.triangles(meshes.word);
     }
     if (f.cable) {
-      this.use('cableDepth', { ...UNIT, uView, uPull: [f.cable.pull, ...this.parts.cable.size, 0] });
+      this.use('cableDepth', { ...UNIT, uView, uRadius: this.parts.cable.radius });
       this.triangles(meshes.cable);
     }
     this.use('leavesDepth', { ...UNIT, uView });
     this.cards(meshes.leaves, this.parts.leaves.casting);
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  /** Moves the cables, when the work on them has gone on since the last picture. */
+  private setCable(pull: number) {
+    const { gl, cable } = this;
+    if (pull === cable.pull) return;
+    cable.pull = pull;
+    pose(this.parts.cable, pull, cable.table);
+    gl.activeTexture(gl.TEXTURE0 + UNIT.uPath);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TABLE.width, TABLE.height, gl.RGBA, gl.FLOAT, cable.table);
   }
 
   /** The block is built when it is first needed, and again if the screen turns. */
@@ -392,6 +404,7 @@ export class Renderer {
     const { gl, meshes, parts } = this;
     const [width, height] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
     const aspect = width / height;
+    if (f.cable) this.setCable(f.cable.pull);
     const common = this.common(f, aspect);
     const use = (name: Name, more: Record<string, Value> = {}) => this.use(name, { ...common, ...more });
 
@@ -419,7 +432,7 @@ export class Renderer {
       this.triangles(block.mesh);
     }
     if (f.cable) {
-      use('cable', { uPull: [f.cable.pull, ...parts.cable.size, 0], uCurrent: f.cable.current });
+      use('cable', { uRadius: parts.cable.radius, uCurrent: f.cable.current });
       this.triangles(meshes.cable);
     }
     for (const dot of f.dots) {
@@ -553,12 +566,11 @@ function createTextures(gl: WebGL2RenderingContext, parts: Parts) {
   texture(gl, UNIT.uLeaves, { ...parts.leafPicture, inside: gl.RGBA8, format: gl.RGBA, mip: true });
   texture(gl, UNIT.uHalo, { ...parts.halo, inside: gl.R8, format: gl.RED });
   texture(gl, UNIT.uPath, {
-    width: parts.cable.width,
-    height: parts.cable.height,
+    ...TABLE,
     inside: gl.RGBA32F,
     format: gl.RGBA,
     type: gl.FLOAT,
-    data: parts.cable.data,
+    data: null,
     smooth: false,
   });
   texture(gl, UNIT.uWord, { ...parts.rings, inside: gl.R8, format: gl.RED, mip: true });

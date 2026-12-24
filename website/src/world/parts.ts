@@ -2,13 +2,12 @@
 import type { Language } from '../i18n/languages.ts';
 import type { SolidArrays } from './builder.ts';
 import { spell } from './lettering/alphabet.ts';
-import { createCable, type Cable, type Place } from './lettering/cable.ts';
+import { createCable, type Cable } from './lettering/cable.ts';
 import { createSign, type Sign } from './lettering/sign.ts';
 import { pebble, thinWord, type Solid } from './lettering/solid.ts';
 import { RAD, add, cross, mul, norm, random } from './math.ts';
 import { haloPicture, leafPicture, noisePicture, wordPicture, type Box, type Picture } from './render/pictures.ts';
 import { createScene } from './scene/index.ts';
-import { BOARD, WEST } from './scene/plan.ts';
 import { GROUP, SPRITE, type Card, type Glow, type Quad, type Scene } from './scene/scene.ts';
 import { createSky, type Sky } from './sky.ts';
 
@@ -78,7 +77,7 @@ export function createParts(language: Language): Parts {
     sign,
     shadowWord: thinWord(spell(words.shadow, 120)),
     dot: pebble(),
-    cable: createCable(words.cable, language === 'ar' ? FROM_BOARD : FROM_ROOF),
+    cable: createCable(words.cable),
     rings: wordPicture(spell(words.rings, 92)),
     sky: createSky(),
     noise: noisePicture(),
@@ -89,40 +88,6 @@ export function createParts(language: Language): Parts {
     exactRows: b.exactRows,
   };
 }
-
-/** The cable word sits in the middle of the free wall. It comes down from the panels and ends in the distribution board. */
-const FROM_ROOF: Place = {
-  wall: WEST,
-  from: -6.1,
-  to: 7.9,
-  y: 1.12,
-  largest: 1.3,
-  feed: ({ z, y, size }) => [
-    [-7.35, 7.02],
-    [-7.35, y + 0.65 * size, 0.42],
-    [z + 0.9 * size, y + 0.65 * size],
-  ],
-  end: ({ y }) => [[BOARD.z - BOARD.width / 2, y]],
-};
-
-/** Arabic runs the other way: out of the board, through the word, and up to the roof. */
-const FROM_BOARD: Place = {
-  wall: WEST,
-  from: -6.1,
-  to: 7.9,
-  y: 1.45,
-  largest: 1.5,
-  feed: ({ z, y, size }) => [
-    [BOARD.z, BOARD.y + BOARD.height],
-    [BOARD.z, y + 1.95 * size, 0.4],
-    [z + 7.2 * size, y + 1.95 * size],
-  ],
-  end: ({ z, y, size }) => [
-    [z + 0.98 * size, y],
-    [-7.35, y, 0.42],
-    [-7.35, 7.02],
-  ],
-};
 
 function quads(scene: Scene, list: Quad[]): QuadArrays {
   const position: number[] = [];
