@@ -1,0 +1,123 @@
+// Trees and bushes as a pen draws them: a loose row of arcs around the crown and a few marks inside.
+import { TAU, random, type Vec } from '../../src/world/math.ts';
+import type { Card } from '../../src/world/scene/scene.ts';
+import type { Point } from './model.ts';
+import type { Flat } from './paper.ts';
+import { along, type Arc } from './pen.ts';
+import type { View } from './view.ts';
+
+/** Here and there the pen leaves the paper: this share of the arcs is left out. */
+const OPEN = 0.12;
+
+/** A ball of leaves of the scene. */
+export interface Puff {
+  middle: Vec;
+  radius: number;
+  sprite: number;
+}
+
+/** A ball of leaves on the sheet. */
+interface Disc {
+  x: number;
+  y: number;
+  r: number;
+  near: number;
+}
+
+/** Cards of one ball share a place in the light texture. */
+export function puffs(cards: Card[]): Puff[] {
+  const groups = new Map<number, Card[]>();
+  for (const card of cards) groups.set(card.chart, [...(groups.get(card.chart) ?? []), card]);
+  return [...groups.values()].map((group) => {
+    const middle = [0, 1, 2].map((k) => group.reduce((sum, c) => sum + c.at[k], 0) / group.length);
+    const off = (c: Card) => Math.hypot(...c.at.map((x, k) => x - middle[k]));
+    const size = Math.hypot(...group[0].right);
+    return {
+      middle,
+      radius: Math.sqrt(group.reduce((sum, c) => sum + off(c) ** 2, 0) / group.length) + size * 0.7,
+      sprite: group[0].sprite,
+    };
+  });
+}
+
+/** Balls of leaves that touch belong to one plant. */
+export function plants(all: Puff[]): Puff[][] {
+  const root = all.map((_, i) => i);
+  const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i])));
+  all.forEach((a, i) => {
+    for (let j = i + 1; j < all.length; j++) {
+      const b = all[j];
+      if (a.sprite !== b.sprite) continue;
+      const [x, y, z] = a.middle.map((v, k) => Math.abs(v - b.middle[k]));
+      const reach = a.radius + b.radius;
+      // Tall slim trees often touch each other; only what stands on the same foot is one of them.
+      const upright = y > Math.hypot(x, z) * 2;
+      if (Math.hypot(x, y, z) < reach * (upright || a.radius > 0.8 ? 1.2 : 0.8)) root[find(j)] = find(i);
+    }
+  });
+  const out = new Map<number, Puff[]>();
+  all.forEach((p, i) => out.set(find(i), [...(out.get(find(i)) ?? []), p]));
+  return [...out.values()];
+}
+
+/** Draws one plant. `bump` is the usual length of an arc in units of the drawing. */
+export function crown(plant: Puff[], view: View, bump: number, seed: number): Flat | null {
+  const discs = plant.flatMap(({ middle, radius }): Disc[] => {
+    const spot = view.spot(middle);
+    return spot ? [{ x: spot[0], y: spot[1], r: radius * view.scale(middle), near: spot[2] }] : [];
+  });
+  if (discs.length < plant.length) return null;
+  const { width, height } = view.sheet;
+  if (discs.every((d) => d.x + d.r < 0 || d.x - d.r > width || d.y + d.r < 0 || d.y - d.r > height)) return null;
+
+  const r = random(seed);
+  const corners = spaced(around(discs), bump, r);
+  if (corners.length < 5) return null;
+  const arcs = corners.map((a, i): Arc => {
+    const b = corners[(i + 1) % corners.length];
+    const swell = r.between(0.36, 0.8);
+    return [a, [(a[0] + b[0]) / 2 + (b[1] - a[1]) * swell, (a[1] + b[1]) / 2 - (b[0] - a[0]) * swell], b];
+  });
+  return {
+    shape: arcs.flatMap((arc) => [0, 0.25, 0.5, 0.75].map((t) => along(arc, t))),
+    near: Math.max(...discs.map((d) => d.near)),
+    arcs: arcs.filter(() => r() > OPEN),
+  };
+}
+
+/** The outline of all discs together, seen from their middle. */
+function around(discs: Disc[]): Point[] {
+  const weight = discs.reduce((sum, d) => sum + d.r, 0);
+  const [cx, cy] = [
+    discs.reduce((sum, d) => sum + d.x * d.r, 0) / weight,
+    discs.reduce((sum, d) => sum + d.y * d.r, 0) / weight,
+  ];
+  return Array.from({ length: 240 }, (_, i): Point => {
+    const a = (i / 240) * TAU;
+    const [ux, uy] = [Math.cos(a), Math.sin(a)];
+    let far = 0;
+    for (const { x, y, r } of discs) {
+      const along = (x - cx) * ux + (y - cy) * uy;
+      const off = (x - cx) * uy - (y - cy) * ux;
+      if (Math.abs(off) < r) far = Math.max(far, along + Math.sqrt(r * r - off * off));
+    }
+    return [cx + ux * far, cy + uy * far];
+  });
+}
+
+/** Points along a closed line at uneven distances, as a hand would set them. */
+function spaced(edge: Point[], step: number, r: ReturnType<typeof random>): Point[] {
+  const out: Point[] = [];
+  let left = 0;
+  edge.forEach((a, i) => {
+    const b = edge[(i + 1) % edge.length];
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    let at = left;
+    while (at < long) {
+      out.push([a[0] + ((b[0] - a[0]) * at) / long, a[1] + ((b[1] - a[1]) * at) / long]);
+      at += step * r.between(0.6, 1.5);
+    }
+    left = at - long;
+  });
+  return out;
+}
