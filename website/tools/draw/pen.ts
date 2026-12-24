@@ -1,0 +1,286 @@
+// Goes along every line of the scene, keeps what the eye can see, and leaves out what would only blur the drawing.
+import { dot, noise2, type Vec } from '../../src/world/math.ts';
+import type { DepthPicture } from './depth.ts';
+import type { Look, Point, Weight } from './model.ts';
+import type { Sheet, Spot, View } from './view.ts';
+
+/** A visible piece of a line on the sheet. */
+export interface Piece {
+  points: Point[];
+  weight: Weight;
+  round: boolean;
+  rank: number;
+  /** How large the shape is that it belongs to, in units of the drawing. */
+  size: number;
+}
+
+/** A swelling line, as for leaves: its start, the point it leans towards, and its end. */
+export type Arc = [Point, Point, Point];
+
+export const along = ([a, b, c]: Arc, t: number) =>
+  a.map((x, k) => (1 - t) ** 2 * x + 2 * t * (1 - t) * b[k] + t * t * c[k]) as Point;
+
+export interface Hand {
+  /** Smallest distance between two lines that run side by side, in pixels. */
+  gap: number;
+  /** Lines shorter than this are left out, in pixels. */
+  shortest: number;
+}
+
+/** A line that may be drawn. An edge shows only where the picture really changes beside it, a stroke wherever nothing hides it. */
+export interface Candidate extends Look {
+  points: Vec[];
+  edge: boolean;
+  size: number;
+}
+
+/** How far beside a line the pen looks, in units of the drawing. */
+const BESIDE = 0.8;
+/** Two surfaces with less than this angle between them (as a cosine) look like one. */
+const FLAT = 0.985;
+
+/** A line is an outline when what lies behind it is farther away by at least this share. */
+const STEP = 0.06;
+
+type State = Weight | null;
+
+interface Sample {
+  at: Point;
+  state: State;
+  corner: boolean;
+}
+
+/** Everything of a line that can be seen, cut where its weight changes. */
+export function visible(line: Candidate, view: View, depth: DepthPicture): Piece[] {
+  const pieces: Piece[] = [];
+  let run: Sample[] = [];
+  const close = () => {
+    for (const part of runs(run))
+      pieces.push({ ...part, round: line.round ?? false, rank: line.rank ?? 0, size: line.size });
+    run = [];
+  };
+  for (let i = 1; i < line.points.length; i++) {
+    const segment = view.segment(line.points[i - 1], line.points[i]);
+    const inside = segment && within(segment, view.sheet);
+    if (!inside) {
+      close();
+      continue;
+    }
+    const [a, b] = inside;
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (length < 1e-6) continue;
+    const [dx, dy] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+    const steps = Math.ceil(length);
+    for (let k = run.length ? 1 : 0; k <= steps; k++) {
+      const t = k / steps;
+      const spot: Spot = [a[0] + dx * length * t, a[1] + dy * length * t, a[2] + (b[2] - a[2]) * t];
+      // The very ends of an edge touch other surfaces, so the pen looks a little before them.
+      const calm = Math.min(Math.max(t, 0.6 / steps), 1 - 0.6 / steps);
+      const look: Spot = [a[0] + dx * length * calm, a[1] + dy * length * calm, a[2] + (b[2] - a[2]) * calm];
+      run.push({
+        at: [spot[0], spot[1]],
+        state: state(line, look, dx, dy, depth, view.sheet.pixel),
+        corner: k === steps,
+      });
+    }
+    if (inside[1] !== segment[1]) close();
+  }
+  close();
+  return pieces;
+}
+
+function state(line: Candidate, [x, y, near]: Spot, dx: number, dy: number, depth: DepthPicture, pixel: number): State {
+  const distance = 1 / near;
+  const slack = 0.02 + distance * 0.0006;
+  const left = depth.at(x + dy * BESIDE, y - dx * BESIDE);
+  const right = depth.at(x - dy * BESIDE, y + dx * BESIDE);
+  const [a, b] = [depth.distance(left, x, y), depth.distance(right, x, y)];
+  if (Math.max(a, b) < distance - slack) return null;
+  const inner = !line.edge || depth.owner(left) === depth.owner(right);
+  if (inner && line.hint !== undefined && !hinted(line.hint, x, y, pixel)) return null;
+  const step = Math.abs(a - b);
+  if (line.edge && step < slack) {
+    if (left === right || left < 0 || right < 0) return null;
+    if (Math.abs(dot(depth.normal(left), depth.normal(right))) > FLAT) return null;
+  }
+  return line.weight ?? (line.edge && step > distance * STEP ? 'outline' : 'detail');
+}
+
+/** Whether a line that is only hinted at is drawn here. The patches are wider than high, like rows of tiles. */
+const hinted = (share: number, x: number, y: number, pixel: number) =>
+  noise2(x / pixel / 70, y / pixel / 28 + 40) < 0.2 + share * 0.6;
+
+const covered = ([x, y]: Point, near: number, depth: DepthPicture) =>
+  x < 0 || y < 0 || x > depth.width || y > depth.height || depth.distance(depth.at(x, y), x, y) < 1 / near - 0.05;
+
+/** The same for a line that was drawn directly on the sheet. */
+export function visibleFlat(points: Point[], near: number, look: Look, depth: DepthPicture): Piece[] {
+  const samples: Sample[] = [];
+  for (let i = 1; i < points.length; i++) {
+    const [a, b] = [points[i - 1], points[i]];
+    const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
+    for (let k = i === 1 ? 0 : 1; k <= steps; k++) {
+      const at: Point = [a[0] + ((b[0] - a[0]) * k) / steps, a[1] + ((b[1] - a[1]) * k) / steps];
+      samples.push({ at, state: covered(at, near, depth) ? null : (look.weight ?? 'detail'), corner: k === steps });
+    }
+  }
+  const size = length(points);
+  return runs(samples).map((part) => ({ ...part, round: look.round ?? false, rank: look.rank ?? 0, size }));
+}
+
+/** Rows of arcs of which nothing is hidden. */
+export function visibleArcs(arcs: Arc[], near: number, depth: DepthPicture): Arc[][] {
+  const rows: Arc[][] = [];
+  for (const arc of arcs) {
+    if ([0.15, 0.5, 0.85].some((t) => covered(along(arc, t), near, depth))) continue;
+    const row = rows[rows.length - 1];
+    if (row?.at(-1)?.[2] === arc[0]) row.push(arc);
+    else rows.push([arc]);
+  }
+  return rows;
+}
+
+/** Cuts a row of samples into visible pieces. Very short breaks are drawn over, and each piece has one weight. */
+function runs(samples: Sample[]) {
+  const out: { points: Point[]; weight: Weight }[] = [];
+  let [from, to] = [-1, -1];
+  const close = () => {
+    const part = samples.slice(from, to + 1);
+    if (from >= 0 && part.length > 1) {
+      const points = part.filter((s, k) => k === 0 || k === part.length - 1 || s.corner).map((s) => s.at);
+      const heavy = part.filter((s) => s.state === 'outline').length;
+      out.push({ points, weight: heavy > part.length / 2 ? 'outline' : 'detail' });
+    }
+    from = -1;
+  };
+  samples.forEach(({ state }, i) => {
+    if (!state) return;
+    if (from >= 0 && i - to > 4) close();
+    if (from < 0) from = i;
+    to = i;
+  });
+  close();
+  return out;
+}
+
+/** The part of a segment on the sheet. Nearness is a straight function along it, so cutting is safe. */
+function within([a, b]: [Spot, Spot], { width, height }: Sheet): [Spot, Spot] | null {
+  let [from, to] = [0, 1];
+  for (const [start, move, low, high] of [
+    [a[0], b[0] - a[0], 0, width],
+    [a[1], b[1] - a[1], 0, height],
+  ]) {
+    if (Math.abs(move) < 1e-9) {
+      if (start < low || start > high) return null;
+      continue;
+    }
+    const [p, q] = [(low - start) / move, (high - start) / move];
+    from = Math.max(from, Math.min(p, q));
+    to = Math.min(to, Math.max(p, q));
+  }
+  if (from >= to) return null;
+  const at = (t: number): Spot => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  return [from === 0 ? a : at(from), to === 1 ? b : at(to)];
+}
+
+const length = (points: Point[]) =>
+  points.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1]) : 0), 0);
+
+/** Puts the pieces on the sheet, the most important ones first, and drops whatever would run too close beside them. */
+export function choose(pieces: Piece[], { pixel }: Sheet, hand: Hand): Piece[] {
+  const gap = hand.gap * pixel;
+  const shortest = hand.shortest * pixel;
+  const placed = new Neighbours(gap);
+  const heavy = (p: Piece) => (p.weight === 'outline' ? 1 : 0);
+  const order = pieces
+    .map((piece) => ({ piece, long: length(piece.points) }))
+    .sort((a, b) => heavy(b.piece) - heavy(a.piece) || b.piece.rank - a.piece.rank || b.long - a.long);
+
+  const out: Piece[] = [];
+  for (const { piece, long } of order) {
+    if (long < shortest) continue;
+    for (const points of placed.free(piece.points)) {
+      if (length(points) < shortest) continue;
+      placed.add(points);
+      out.push({ ...piece, points });
+    }
+  }
+  return out;
+}
+
+/** Knows which lines are already on the sheet around a place. */
+class Neighbours {
+  private readonly cells = new Map<number, number[]>();
+  private readonly gap: number;
+
+  constructor(gap: number) {
+    this.gap = Math.max(gap, 0.5);
+  }
+
+  private key = (x: number, y: number) => Math.floor(x / this.gap) * 100_003 + Math.floor(y / this.gap);
+
+  private *steps(points: Point[]) {
+    for (let i = 1; i < points.length; i++) {
+      const [a, b] = [points[i - 1], points[i]];
+      const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const count = Math.max(1, Math.ceil(long / 1.5));
+      const [dx, dy] = [(b[0] - a[0]) / (long || 1), (b[1] - a[1]) / (long || 1)];
+      for (let k = i === 1 ? 0 : 1; k <= count; k++)
+        yield {
+          x: a[0] + (b[0] - a[0]) * (k / count),
+          y: a[1] + (b[1] - a[1]) * (k / count),
+          dx,
+          dy,
+          end: k === count,
+        };
+    }
+  }
+
+  add(points: Point[]) {
+    for (const { x, y, dx, dy } of this.steps(points)) {
+      const key = this.key(x, y);
+      const cell = this.cells.get(key);
+      if (cell) cell.push(x, y, dx, dy);
+      else this.cells.set(key, [x, y, dx, dy]);
+    }
+  }
+
+  private crowded(x: number, y: number, dx: number, dy: number) {
+    for (const i of [-1, 0, 1])
+      for (const j of [-1, 0, 1]) {
+        const cell = this.cells.get(this.key(x + i * this.gap, y + j * this.gap));
+        if (!cell) continue;
+        for (let k = 0; k < cell.length; k += 4) {
+          if (Math.abs(cell[k + 2] * dx + cell[k + 3] * dy) < 0.94) continue;
+          const [ox, oy] = [cell[k] - x, cell[k + 1] - y];
+          // Only what lies beside counts: a line may go on where another one ends.
+          if (Math.abs(ox * dx + oy * dy) < 1 && Math.abs(ox * dy - oy * dx) < this.gap) return true;
+        }
+      }
+    return false;
+  }
+
+  /** The parts of a line that keep their distance from the lines already there. */
+  free(points: Point[]): Point[][] {
+    const out: Point[][] = [];
+    let part: Point[] = [];
+    const close = () => {
+      if (part.length > 1) out.push(part);
+      part = [];
+    };
+    let last: Point | null = null;
+    for (const { x, y, dx, dy, end } of this.steps(points)) {
+      if (this.crowded(x, y, dx, dy)) {
+        if (last && part.length) part.push(last);
+        close();
+        last = null;
+        continue;
+      }
+      if (!part.length || end) part.push([x, y]);
+      last = [x, y];
+    }
+    if (last && part.length && part[part.length - 1] !== last) part.push(last);
+    close();
+    return out;
+  }
+}

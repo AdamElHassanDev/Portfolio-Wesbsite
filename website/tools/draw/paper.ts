@@ -1,0 +1,52 @@
+// Draws a model from one point of view: finds its lines, keeps the visible ones and joins them into strokes.
+import { DepthPicture } from './depth.ts';
+import { edges } from './edges.ts';
+import { join, type Stroke } from './join.ts';
+import type { Look, Model, Point } from './model.ts';
+import { choose, visible, visibleArcs, visibleFlat, type Arc, type Hand, type Piece } from './pen.ts';
+import type { View } from './view.ts';
+
+/** Something drawn directly on the sheet: its outline hides what is behind it. */
+export interface Flat extends Look {
+  shape: Point[];
+  near: number;
+  strokes?: Point[][];
+  arcs?: Arc[];
+}
+
+export interface Picture {
+  strokes: Stroke[];
+  /** Trees and bushes: rows of arcs. */
+  crowns: { size: number; rows: Arc[][] }[];
+}
+
+/** The side of a square as large as the shape. */
+export function sizeOf(shape: Point[]) {
+  const [x, y] = [shape.map((p) => p[0]), shape.map((p) => p[1])];
+  return Math.sqrt((Math.max(...x) - Math.min(...x)) * (Math.max(...y) - Math.min(...y)));
+}
+
+export function draw(model: Model, view: View, hand: Hand, flats: Flat[] = []): Picture {
+  const depth = new DepthPicture(view.sheet);
+  model.solids.forEach(({ faces }, i) => faces.forEach((face) => depth.add(view, face, i)));
+  for (const { shape, near } of flats) depth.addFlat(shape, near);
+
+  const pieces: Piece[] = [];
+  for (const { faces, crease = 25, silent, ...look } of model.solids) {
+    const size = silent ? 0 : view.extent(faces.flat());
+    if (!size) continue;
+    for (const points of edges(faces, view.eye, crease))
+      pieces.push(...visible({ points, edge: true, size, ...look }, view, depth));
+  }
+  for (const line of model.lines)
+    pieces.push(...visible({ edge: false, size: view.extent(line.points), ...line }, view, depth));
+  for (const { strokes = [], near, weight, round, rank } of flats)
+    for (const points of strokes) pieces.push(...visibleFlat(points, near, { weight, round, rank }, depth));
+
+  return {
+    strokes: join(choose(pieces, view.sheet, hand), 2 * view.sheet.pixel),
+    crowns: flats.flatMap(({ arcs, near, shape }) => {
+      return arcs ? [{ size: sizeOf(shape), rows: visibleArcs(arcs, near, depth) }] : [];
+    }),
+  };
+}
