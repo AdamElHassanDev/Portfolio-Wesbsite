@@ -7,6 +7,8 @@ import { RADIUS } from './wheel.ts';
 /** Where the axles are, and how wide the arches over the wheels are cut. */
 export const AXLES = [-1.27, 1.33];
 export const ARCH = 0.368;
+/** An arch has so many corners, in the skin and in the well behind it. */
+const ROUND = 18;
 /** The wheels stand in wells that reach so far towards the middle of the car, down to the height of its floor. */
 const WELL = 0.56;
 const FLOOR = 0.19;
@@ -21,7 +23,7 @@ interface Part {
   arch?: Way;
 }
 const arch = (axle: number): Part => ({
-  columns: 12,
+  columns: ROUND,
   way: (u) => beside(axle - ARCH * Math.cos(u * Math.PI)),
   arch: (u) => RADIUS + ARCH * Math.sin(u * Math.PI),
 });
@@ -73,13 +75,13 @@ function wall(b: Builder, { columns, way, arch }: Part, paint: Style) {
 
 /** The dark inside of an arch, closed towards the middle of the car. */
 function well(b: Builder, axle: number) {
-  const columns = 14;
+  const columns = ROUND + 2;
   /** Up at the back of the wheel, over it and down again. */
   const edge = (u: number): [number, number] => {
     const k = u * columns;
     if (k < 1) return [axle - ARCH, mix(FLOOR, RADIUS, k)];
     if (k > columns - 1) return [axle + ARCH, mix(RADIUS, FLOOR, k - columns + 1)];
-    const angle = ((k - 1) / (columns - 2)) * Math.PI;
+    const angle = ((k - 1) / ROUND) * Math.PI;
     return [axle - ARCH * Math.cos(angle), RADIUS + ARCH * Math.sin(angle)];
   };
   const inside = curved((u, v) => {
@@ -131,15 +133,15 @@ export function bonnet(b: Builder, paint: Style) {
   b.surface(8, angles.length - 1, sheet, paint, [5, 4]);
 }
 
-/** A narrow ledge under the windows and around the tail. */
+/** A narrow ledge under the windows and around the tail. It ends below the bonnet. */
 function ledge(b: Builder, paint: Style) {
-  const angles = EDGE.slice(0, BEGIN + 1);
+  const angles = EDGE.slice(0, BEGIN + 2);
   const way = list(angles);
   const sheet = curved((u, v) => {
     const angle = way(u);
     const [px, py, pz] = place(angle, belt(x(angle)));
     const [nx, nz] = BODY.outwards(angle);
-    return [px - nx * 0.1 * v, py + 0.004 * v, pz - nz * 0.1 * v];
+    return [px - nx * 0.14 * v, py + 0.004 * v, pz - nz * 0.14 * v];
   });
   b.surface(angles.length - 1, 1, sheet, paint, [8, 1]);
 }

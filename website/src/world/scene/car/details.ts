@@ -43,11 +43,11 @@ export function details(b: Builder, paint: Style) {
     piece(
       TRIM,
       1,
-      6,
+      14,
       (u) => beside(from + 0.007 * u),
       level(low),
       (u) => belt(x(beside(from + 0.007 * u))) - 0.01,
-      0.006,
+      0.009,
     );
   joint(0.72, 0.29);
   joint(-0.37, 0.29);
