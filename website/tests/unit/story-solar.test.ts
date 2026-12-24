@@ -2,17 +2,18 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Language } from '../../src/i18n/languages.ts';
 import { droneView } from '../../src/story/drone.ts';
-import { FILMS } from '../../src/story/films.ts';
 import { afternoon, night } from '../../src/story/handover.ts';
 import type { Clock, Place } from '../../src/story/place.ts';
-import { LETTERS, shadowOf, thinLetters } from '../../src/story/shadowWord.ts';
+import { LETTERS, shadowOf } from '../../src/story/shadowWord.ts';
 import { solar } from '../../src/story/solar.ts';
 import { spell } from '../../src/world/lettering/alphabet.ts';
+import { TABLE, createCable, pose } from '../../src/world/lettering/cable.ts';
 import { thinWord } from '../../src/world/lettering/solid.ts';
-import { compass, len, sub, transform } from '../../src/world/math.ts';
+import { compass, len, sub, transform, type Vec } from '../../src/world/math.ts';
 import { WORDS } from '../../src/world/parts.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
 import { EAST, LIVING_SOUTH, SOUTH, TERRACE, WEST } from '../../src/world/scene/plan.ts';
+import { covered } from './covered.ts';
 import { CLOCK, PLACES, nameOf } from './solar-screens.ts';
 
 const at = (t: number, place: Place) => solar(t, place, CLOCK);
@@ -67,19 +68,36 @@ test('the measures of the letters are those of the drawn word', () => {
   }
 });
 
-test('the drone view stands still while the film appears, and the word is gone before the terrace is seen again', () => {
+/** Where the tangle of the next chapter comes over the edge of the roof. The rest of it hangs on the outer side of the west wall. */
+const overTheEdge = Object.fromEntries(
+  Object.entries(WORDS).map(([language, { cable }]) => {
+    const table = pose(createCable(cable), 0, new Float32Array(TABLE.width * TABLE.height * 4));
+    const rings = [0, 3, 6].flatMap((row) =>
+      Array.from({ length: TABLE.width }, (_, i) => (row * TABLE.width + i) * 4),
+    );
+    return [language, rings.map((i): Vec => [table[i], table[i + 1], table[i + 2]]).filter(([x]) => x > WEST)];
+  }),
+);
+
+test('the camera comes close to the panels, and there nobody sees the letters go and the cables come', () => {
   for (const place of PLACES) {
-    for (const t of steps(0.79, 0.86, 7)) {
-      const { eye, target, fov, shift } = at(t, place);
-      const drone = droneView(place);
-      [eye, target, [fov], shift ?? []].forEach((value, i) =>
-        assert.ok(
-          len(sub([...value, 0, 0], [...[drone.eye, drone.target, [drone.fov], drone.shift ?? []][i], 0, 0])) < 1e-6,
-        ),
-      );
+    const frames = steps(0.7, 0.9, 200).map((t) => at(t, place));
+    const { eye } = droneView(place);
+    assert.ok(Math.min(...frames.map((frame) => len(sub(frame.eye, eye)))) < 0.2, nameOf(place));
+
+    const change = frames.findIndex(({ word }) => !word);
+    assert.deepEqual([!!frames[change - 1].cable, !!frames[change].cable], [false, true]);
+    const now = frames[change];
+    const view = viewOf(now, place.width / place.height);
+    const [left, bottom, right, top] = place.free;
+    for (const corner of shadowOf(place.language, now.sun))
+      assert.ok(transform(view, corner)[1] < bottom, `${nameOf(place)}: the shadow can still be seen`);
+    assert.ok(now.eye[0] > WEST, `${nameOf(place)}: the west wall can already be seen`);
+    for (const ring of overTheEdge[place.language]) {
+      const [x, y] = transform(view, ring);
+      const outside = x < left || x > right || y < bottom || y > top;
+      assert.ok(outside || covered(now.eye, ring), `${nameOf(place)}: the cables come where one can see them`);
     }
-    assert.deepEqual(at(FILMS.solar.from, place).word, thinLetters(place.language));
-    assert.equal(at(0.86, place).word, undefined);
   }
 });
 
