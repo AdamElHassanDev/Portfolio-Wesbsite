@@ -13,7 +13,9 @@ function world(others: Record<string, Response> = {}) {
   const sent: { host: string; key: string; urlList: string[] }[] = [];
   const lines: string[] = [];
   const fetch = async (to: string, options?: RequestInit) => {
-    if (others[to]) return others[to];
+    const name = new Headers(options?.headers).get('User-Agent') ?? '';
+    if (others[name]) return others[name];
+    if (others[to]) return others[to].clone();
     if (options?.method === 'POST') {
       sent.push(JSON.parse(String(options.body)));
       return new Response(null, { status: 200 });
@@ -65,6 +67,12 @@ test('a site that is not ready is not announced', async () => {
   await stops({ [HOME]: new Response('', { status: 301 }) }, /com\/ answers 301/);
   await stops({ [HOME]: new Response('', { headers: { 'X-Robots-Tag': 'noindex' } }) }, /forbids/);
   await stops({ [`${HOME}${INDEXNOW_KEY}.txt`]: new Response('A page') }, /another key/);
+});
+
+test('whoever is shut out by name is reported', async () => {
+  const { lines, ...rest } = world({ GPTBot: new Response('', { status: 403 }) });
+  await announce({ ...rest, announced: everything });
+  assert.match(lines.join(), /shuts out GPTBot\./);
 });
 
 test('a sitemap without dates needs --all', async () => {

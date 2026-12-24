@@ -3,6 +3,13 @@
 import { absolute, INDEXNOW_KEY } from '../../src/content/site.ts';
 
 const ENDPOINT = 'https://api.indexnow.org/indexnow';
+const HOME = absolute('/');
+
+/**
+ * Cloudflare can shut out programs by their name, in groups: those that search, that look something up for a person,
+ * that learn, and that show previews. Each group has a name here.
+ */
+const PROGRAMS = ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'PerplexityBot', 'ChatGPT-User', 'GPTBot', 'WhatsApp'];
 
 const MEANING: Record<number, string> = {
   200: 'They have received it. Whether a page is listed is still their own choice.',
@@ -39,6 +46,11 @@ async function fault(address: string, fetch: Task['fetch']) {
   if (address.endsWith('.txt') && (await answer.text()).trim() !== INDEXNOW_KEY) return `${address} has another key`;
 }
 
+async function findShutOut(fetch: Task['fetch']) {
+  const answers = await Promise.all(PROGRAMS.map((name) => fetch(HOME, { headers: { 'User-Agent': name } })));
+  return PROGRAMS.filter((_, i) => !answers[i].ok);
+}
+
 /** Returns the new record of what has been announced. */
 export async function announce({ all, send, announced, fetch, log }: Task): Promise<Announced> {
   const sitemap = await fetch(absolute('/sitemap.xml'));
@@ -48,6 +60,9 @@ export async function announce({ all, send, announced, fetch, log }: Task): Prom
     throw new Error(
       'The sitemap has no dates, so nothing tells what has changed. Use --all, or build with the full git history.',
     );
+
+  const shutOut = await findShutOut(fetch);
+  if (shutOut.length) log(`Cloudflare shuts out ${shutOut.join(', ')}. LAUNCH.md, step 1, tells where to change that.`);
 
   const changed = Object.keys(pages).filter((address) => all || pages[address] !== announced[address]);
   if (!changed.length) {
@@ -69,7 +84,7 @@ export async function announce({ all, send, announced, fetch, log }: Task): Prom
   const answer = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    body: JSON.stringify({ host: new URL(absolute('/')).host, key: INDEXNOW_KEY, urlList: changed }),
+    body: JSON.stringify({ host: new URL(HOME).host, key: INDEXNOW_KEY, urlList: changed }),
   });
   const meaning = `${answer.status}: ${MEANING[answer.status] ?? 'Not in their list of answers.'}`;
   if (!answer.ok) throw new Error(meaning);
