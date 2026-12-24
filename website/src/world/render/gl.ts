@@ -39,15 +39,39 @@ export function compile(gl: GL, { attributes, vertex, fragment }: Shader): Progr
   return { program, uniforms: {} };
 }
 
+const pause = (ms = 0) => new Promise<void>((done) => setTimeout(done, ms));
+
+let started = 0;
+/** Between two pieces of long work: once it has taken longer than half a frame, the page may answer a finger first. */
+export async function breathe() {
+  if (performance.now() - started < 8) return;
+  await pause();
+  started = performance.now();
+}
+
+/** Resolves when the graphics card has done everything it was told so far. Asking it directly would block the page. */
+export async function settled(gl: GL) {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  while (fence && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) {
+    if (gl.isContextLost()) break;
+    await pause(1);
+  }
+  gl.deleteSync(fence);
+  if (gl.isContextLost()) throw new Error('context lost');
+}
+
 /** Waits until every program is ready, without blocking the page while the graphics driver works. */
 export async function ready(gl: GL, programs: Program[]) {
   const parallel = gl.getExtension('KHR_parallel_shader_compile');
   if (parallel)
     while (programs.some((p) => !gl.getProgramParameter(p.program, parallel.COMPLETION_STATUS_KHR))) {
       if (gl.isContextLost()) throw new Error('context lost');
-      await new Promise((r) => setTimeout(r, 30));
+      await pause(30);
     }
+  else await settled(gl);
   for (const p of programs) {
+    await breathe();
     if (!gl.getProgramParameter(p.program, gl.LINK_STATUS)) {
       const logs = (gl.getAttachedShaders(p.program) ?? []).map((s) => gl.getShaderInfoLog(s));
       throw new Error([gl.getProgramInfoLog(p.program), ...logs].join('\n'));
@@ -92,24 +116,54 @@ export interface Attribute {
 export interface Mesh {
   vao: WebGLVertexArrayObject;
   count: number;
+  buffers: WebGLBuffer[];
+  /** What is still on its way to the graphics card. Empty for small meshes. */
+  rest: (() => void)[];
 }
+
+/** Bytes that are sent at once. More than this in one go is felt on a phone. */
+const SLICE = 1 << 18;
 
 export function mesh(gl: GL, attributes: Attribute[], index?: Uint32Array<ArrayBuffer>): Mesh {
   const vao = gl.createVertexArray();
+  const made: Mesh = { vao, count: index?.length ?? 0, buffers: [], rest: [] };
+  const fill = (target: number, data: ArrayBufferView<ArrayBuffer>) => {
+    const buffer = gl.createBuffer();
+    made.buffers.push(buffer);
+    gl.bindBuffer(target, buffer);
+    if (data.byteLength <= SLICE) return gl.bufferData(target, data, gl.STATIC_DRAW);
+    gl.bufferData(target, data.byteLength, gl.STATIC_DRAW);
+    const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+    for (let at = 0; at < bytes.length; at += SLICE)
+      made.rest.push(() => {
+        gl.bindBuffer(target, buffer);
+        gl.bufferSubData(target, at, bytes, at, Math.min(SLICE, bytes.length - at));
+      });
+  };
   gl.bindVertexArray(vao);
   attributes.forEach(({ data, size, type = gl.FLOAT, normalized = false, instanced = false }, location) => {
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    fill(gl.ARRAY_BUFFER, data);
     gl.enableVertexAttribArray(location);
     gl.vertexAttribPointer(location, size, type, normalized, 0, 0);
     if (instanced) gl.vertexAttribDivisor(location, 1);
   });
-  if (index) {
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
-  }
+  if (index) fill(gl.ELEMENT_ARRAY_BUFFER, index);
   gl.bindVertexArray(null);
-  return { vao, count: index?.length ?? 0 };
+  return made;
+}
+
+/** Sends the rest of big meshes, slice by slice. */
+export async function filled(meshes: Mesh[]) {
+  for (const { rest } of meshes)
+    for (const send of rest.splice(0)) {
+      await breathe();
+      send();
+    }
+}
+
+export function drop(gl: GL, { vao, buffers }: Mesh) {
+  gl.deleteVertexArray(vao);
+  for (const buffer of buffers) gl.deleteBuffer(buffer);
 }
 
 export interface TextureOptions {

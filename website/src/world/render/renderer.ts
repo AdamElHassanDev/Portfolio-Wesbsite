@@ -22,7 +22,7 @@ import type { Parts } from '../parts.ts';
 import { SKY, skyAt } from '../sky.ts';
 import { createBlock, spread } from './block.ts';
 import type { Camera, Frame } from './frame.ts';
-import { compile, mesh, ready, set, texture, type Mesh, type Program, type Value } from './gl.ts';
+import { compile, drop, filled, mesh, ready, set, texture, type Mesh, type Program, type Value } from './gl.ts';
 import { FLARE, GLOW, SKYDOME } from './shaders/air.ts';
 import { BLOCK, BLOCK_CARDS, BLOCK_GLOW } from './shaders/block.ts';
 import { CABLE, CABLE_DEPTH, CABLE_SHADE } from './shaders/cable.ts';
@@ -169,28 +169,31 @@ export interface RendererOptions {
 export class Renderer {
   readonly gl: WebGL2RenderingContext;
   private readonly parts: Parts;
-  private readonly programs = {} as Record<Name, Program>;
+  /** The part of the canvas that can be seen: left, bottom, width and height in pixels. Nothing else is drawn. */
+  window: [number, number, number, number] | null = null;
+  /** Share of the leaves that is drawn. Below 1 the grass is left out. */
+  leaves = 1;
+  private readonly programs: Record<Name, Program>;
   private readonly meshes: Record<string, Mesh>;
-  private readonly shadowSize: number;
-  private readonly shadowFrame: WebGLFramebuffer;
+  private shadowSize = 0;
+  private shadowMap: WebGLTexture | null = null;
+  private shadowFrame: WebGLFramebuffer | null = null;
   private shadowState: number[] = [];
   private readonly cable = { pull: -1, table: new Float32Array(TABLE.width * TABLE.height * 4) };
   private shadowView: Matrix = UNCHANGED;
   private block?: Block;
 
-  private constructor(gl: WebGL2RenderingContext, parts: Parts, options: RendererOptions) {
+  private constructor(gl: WebGL2RenderingContext, parts: Parts, programs: Record<Name, Program>) {
     this.gl = gl;
     this.parts = parts;
-    for (const [name, shader] of Object.entries(SHADERS)) this.programs[name as Name] = compile(gl, shader);
+    this.programs = programs;
     this.meshes = createMeshes(gl, parts);
     createTextures(gl, parts);
     this.setLight(null);
-    this.shadowSize = options.shadowSize ?? 2048;
-    this.shadowFrame = this.createShadow();
   }
 
   /** Returns null where WebGL2 is missing. Rejects when the graphics driver refuses a program. */
-  static async create(canvas: HTMLCanvasElement, parts: Parts, options: RendererOptions = {}) {
+  static async create(canvas: HTMLCanvasElement, parts: Parts | Promise<Parts>, options: RendererOptions = {}) {
     const gl = canvas.getContext('webgl2', {
       antialias: true,
       alpha: false,
@@ -198,9 +201,21 @@ export class Renderer {
       preserveDrawingBuffer: options.keep ?? false,
     });
     if (!gl) return null;
-    const renderer = new Renderer(gl, parts, options);
-    await ready(gl, Object.values(renderer.programs));
+    // The driver can work on the programs while the parts are still being calculated.
+    const programs = {} as Record<Name, Program>;
+    for (const [name, shader] of Object.entries(SHADERS)) programs[name as Name] = compile(gl, shader);
+    const renderer = new Renderer(gl, await parts, programs);
+    renderer.setShadowSize(options.shadowSize ?? 2048);
+    await filled(Object.values(renderer.meshes));
+    await ready(gl, Object.values(programs));
     return renderer;
+  }
+
+  /** Changes the number of pixels. The canvas is empty afterwards, so a picture must follow before the browser shows it. */
+  resize(width: number, height: number) {
+    const { canvas } = this.gl;
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
   }
 
   /** The three pictures with baked light. Until they arrive, everything stands in an even, soft light. */
@@ -222,9 +237,15 @@ export class Renderer {
       });
   }
 
-  private createShadow() {
-    const { gl, shadowSize: size } = this;
-    const map = texture(gl, UNIT.uShadow, {
+  /** Width and height of the shadow map in pixels. A smaller one is quicker and a little softer. */
+  setShadowSize(size: number) {
+    const { gl } = this;
+    if (size === this.shadowSize) return;
+    this.shadowSize = size;
+    this.shadowState = [];
+    gl.deleteTexture(this.shadowMap);
+    gl.deleteFramebuffer(this.shadowFrame);
+    this.shadowMap = texture(gl, UNIT.uShadow, {
       width: size,
       height: size,
       inside: gl.DEPTH_COMPONENT24,
@@ -233,12 +254,11 @@ export class Renderer {
       data: null,
       compare: true,
     });
-    const frame = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0);
+    this.shadowFrame = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFrame);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.shadowMap, 0);
     gl.drawBuffers([gl.NONE]);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    return frame;
   }
 
   private use(name: Name, values: Record<string, Value>) {
@@ -265,7 +285,7 @@ export class Renderer {
   private drawShadow(direction: Vec, f: Frame) {
     const { gl, meshes, shadowSize: size } = this;
     const { middle, reach } = f.shadow;
-    const state = [...direction, ...middle, reach, ...(f.word ?? []), f.cable?.pull ?? -1];
+    const state = [...direction, ...middle, reach, this.leaves, ...(f.word ?? []), f.cable?.pull ?? -1];
     if (state.length === this.shadowState.length && state.every((x, i) => Math.abs(x - this.shadowState[i]) < 1e-5))
       return;
     this.shadowState = state;
@@ -296,7 +316,7 @@ export class Renderer {
       }
     }
     this.use('leavesDepth', { ...UNIT, uView });
-    this.cards(meshes.leaves, this.parts.leaves.casting);
+    this.cards(meshes.leaves, Math.ceil(this.parts.leaves.casting * this.leaves));
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
@@ -321,7 +341,10 @@ export class Renderer {
   private setBlock({ columns, rows, light, at }: NonNullable<Frame['block']>): Block {
     const { gl } = this;
     if (this.block?.columns !== columns || this.block.rows !== rows) {
-      if (this.block) gl.deleteTexture(this.block.grid);
+      if (this.block) {
+        gl.deleteTexture(this.block.grid);
+        for (const old of [this.block.storey, this.block.rest, this.block.cards]) drop(gl, old);
+      }
       this.block = putBlock(gl, columns, rows, at);
     }
     const { grid, picture } = this.block;
@@ -424,6 +447,10 @@ export class Renderer {
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, width, height);
+    if (this.window) {
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(...this.window);
+    }
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
     gl.depthFunc(gl.LEQUAL);
@@ -464,7 +491,7 @@ export class Renderer {
     }
     gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     use('leaves', { uCalm: 3 });
-    this.cards(meshes.leaves, parts.leaves.count);
+    this.cards(meshes.leaves, this.leaves < 1 ? Math.ceil(parts.leaves.casting * this.leaves) : parts.leaves.count);
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
 
     const [right, up] = [common.uRight as Vec, common.uUp as Vec];
@@ -517,6 +544,7 @@ export class Renderer {
     gl.bindVertexArray(null);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
+    gl.disable(gl.SCISSOR_TEST);
   }
 
   /** Gives the graphics memory back at once. */
