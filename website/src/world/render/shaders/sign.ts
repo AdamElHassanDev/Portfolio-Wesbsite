@@ -27,7 +27,7 @@ void main() {
 }`,
   fragment: `${COMMON}
 in vec3 vP, vN, vQ; in vec2 vLight; flat in int vK; out vec4 o;
-uniform sampler2D uNoise, uLeaves, uHalo; uniform vec3 uAmbient, uGlow, uFront, uBallColour; uniform vec4 uHaloBox, uBall, uTown;
+uniform sampler2D uNoise, uLeaves, uHalo; uniform vec3 uAmbient, uGlow, uFront, uBallColour; uniform vec4 uHaloBox, uBall, uTown; uniform float uSeen;
 const vec3 WARM = vec3(1., .78, .52);
 void main() {
   vec3 v = normalize(uEye - vP), n = normalize(vN), west = normalize(vec3(uSunSide.x, .1, uSunSide.y)), c;
@@ -57,7 +57,7 @@ void main() {
       c += vLight.x * mix(vec3(.92, .46, .17), vec3(2.25, 1.40, .66), deep) * (.94 + .5 * (fine - .5) + .2 * (wide - .5) + .12 * (hash(vec2(float(vK), 3.)) - .5));
     } else c += base * WARM * vLight.y * 1.6 + vLight.x * WARM * (front > .5 ? .36 : .03) + (front > .5 ? skyLight(normalize(vec3(-v.x, max(-v.y, .01) + .1, -v.z))) * .42 * (1. - vLight.x) : vec3(0.));
   }
-  o = finish(haze(c, mix(uEye, vP, .5)), cover);
+  o = finish(haze(c, mix(uEye, vP, .5)), cover * uSeen);
 }`,
 };
 

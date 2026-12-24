@@ -509,12 +509,17 @@ export class Renderer {
     this.triangles(meshes.solid);
     use('panel');
     this.triangles(meshes.panels);
-    if (f.sign) {
+    // The hill with the sign belongs to the evening. When the night is complete it has melted into the dark land.
+    const hill = smooth(-14, -12.7, f.sun.height);
+    if (f.sign && hill > 0) {
+      const fading = hill < 1;
       gl.enable(gl.CULL_FACE);
-      gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+      gl.enable(fading ? gl.BLEND : gl.SAMPLE_ALPHA_TO_COVERAGE);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       const [sun] = f.flares;
       use('letters', {
         uPlace: f.sign.matrix,
+        uSeen: hill,
         uLit: f.sign.lit,
         uFront: f.sign.front,
         uLetters: parts.sign.lamps,
@@ -523,7 +528,7 @@ export class Renderer {
         uBallColour: sun ? sun.colour : [0, 0, 0],
       });
       this.triangles(meshes.sign);
-      gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+      gl.disable(fading ? gl.BLEND : gl.SAMPLE_ALPHA_TO_COVERAGE);
       gl.disable(gl.CULL_FACE);
     }
     const block = f.block && this.setBlock(f.block);

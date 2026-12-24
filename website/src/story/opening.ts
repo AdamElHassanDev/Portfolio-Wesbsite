@@ -26,9 +26,6 @@ import { night } from './handover.ts';
 import { hillside } from './hillside.ts';
 import type { Clock, Place } from './place.ts';
 
-/** This far the hill goes down, in metres, so that nothing of it is left in the picture at the end. */
-const SINK = 11;
-
 function film(second: number, place: Place, clock: Clock): Frame {
   const setting = hillside(place);
   const { sign, sunset } = setting;
@@ -82,17 +79,15 @@ export function opening(t: number, place: Place, clock: Clock): Frame {
   // Who scrolls early sees the rest of the film on the way.
   const first = film(intro + (EVENING.end - intro) * ease(t / 0.35), place, clock);
   const frame = { ...blend(first, { ...last, village: [0, 0, 0] }, ease(t)), ...lifted(first, last, t) };
-  return { ...frame, ...leaving(first, frame, place, t) };
+  return { ...frame, ...leaving(first, frame, place) };
 }
 
-/** What stands on the hill goes with the sign, not with the time of day. When nobody sees the letters any more their light fades, and the hill sinks into the dark land. */
-function leaving({ sign, dots, flares }: Frame, camera: Camera, place: Place, t: number): Partial<Frame> {
-  if (!sign || t <= 0) return {};
+/** What stands on the hill goes with the sign, not with the time of day. When nobody sees the letters any more, their light on the land fades. */
+function leaving({ sign, dots, flares }: Frame, camera: Camera, place: Place): Partial<Frame> {
+  if (!sign) return {};
   const above = lowestLetter(sign.matrix, camera, place);
   const light = smooth(1.9, 1.1, above);
-  const matrix = [...sign.matrix];
-  matrix[13] -= SINK * smooth(0.5, 0.97, t);
-  return { sign: { ...sign, matrix, lit: sign.lit.map((v) => v * light) }, dots: above < 1.4 ? dots : [], flares };
+  return { sign: { ...sign, lit: sign.lit.map((v) => v * light) }, dots: above < 1.4 ? dots : [], flares };
 }
 
 /** Height of the lower end of the writing on the screen: over 1 it has left the picture. */
