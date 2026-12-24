@@ -1,49 +1,57 @@
 ---
-import type { HTMLAttributes } from 'astro/types';
-import type { Job } from '../content/business.ts';
-import { messages, type Language } from '../i18n/index.ts';
-import { preview, sources } from './photo.ts';
+import { jobText, type Job } from '../content/jobs.ts';
+import type { Language } from '../i18n/index.ts';
+import { photo, preview, sources, uprightPhoto } from './photo.ts';
 
-interface Props extends HTMLAttributes<'figure'> {
+interface Props {
   job: Job;
   language: Language;
 }
-const { job, language, ...rest } = Astro.props;
-const { caption, alt } = messages(language).jobs.items[job];
+const { job, language } = Astro.props;
+const { caption, alt } = jobText(language, job);
 
-/** The share of the window that the photo takes beside others, on tablets and on wide screens. See Jobs.astro. */
-const SHARES: Record<Job, [tablet: number, wide: number]> = {
-  roof: [100, 100],
-  battery: [57, 33],
-  hallway: [43, 25],
-  basement: [52, 22],
-  breakers: [38, 17],
-  corner: [52, 53],
-  terminals: [44, 43],
-};
-const [tablet, wide] = SHARES[job];
-// On phones a photo is as wide as the window. Where they have three pixels per point, two are enough for the eye.
-const phone = '(max-width: 34.99rem) and (min-resolution: 2.5dppx) 67vw, (max-width: 34.99rem) 100vw';
-const sizes = `${phone}, (min-width: 60rem) ${wide}vw, (orientation: landscape) and (min-width: 40rem) ${wide}vw, ${tablet}vw`;
-const [avif, webp] = await sources(job);
-const upright = job === 'roof' ? await sources('roof-tall') : [];
-const small = await preview(job);
+/** Where a wide photo has little width. The same words stand in Jobs.astro. */
+const NARROW = '(orientation: portrait), (max-width: 39.99rem)';
+
+const whole = photo(job);
+const part = uprightPhoto(job);
+const [avif, webp] = await sources(whole);
+const upright = part ? await sources(part) : [];
+
+/** How wide the photo is, from the height of the row in Jobs.astro. */
+const width = ({ width: across, height }: ImageMetadata, high: number, wide: number) =>
+  `min(${Math.round((high * across) / height)}vh, ${wide}vw)`;
+/** In this list a comma separates the cases, so the two parts of NARROW stand alone. */
+const sizes = [
+  ...NARROW.split(', ').map((window) => `${window} ${width(whole, 64, 83)}`),
+  width(whole, 70, Math.min(90, Math.round((44 * whole.width) / whole.height))),
+].join(', ');
 ---
 
-<figure {...rest}>
-  <a href={webp.largest}>
-    <img
-      class="preview"
-      src={small.src}
-      width={webp.width}
-      height={webp.height}
-      alt=""
-      loading="lazy"
-      decoding="async"
-    />
-    <picture>
-      {upright.map(({ type, srcset, width, height }) => (
-        <source media="(max-width: 34.99rem)" {type} {srcset} sizes={phone} {width} {height} />
+<figure>
+  <a href={webp.largest} data-photo>
+    <picture class="preview">
+      {part && <source media={NARROW} srcset={await preview(part)} width={part.width} height={part.height} />}
+      <img
+        src={await preview(whole)}
+        width={whole.width}
+        height={whole.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+    <picture class="photo">
+      {upright.map(({ type, srcset, width: across, height }) => (
+        <source
+          media={NARROW}
+          {type}
+          {srcset}
+          sizes={part && width(part, 64, 83)}
+          width={across}
+          {height}
+          data-upright
+        />
       ))}
       <source type={avif.type} srcset={avif.srcset} {sizes} width={avif.width} height={avif.height} />
       <img
@@ -55,6 +63,7 @@ const small = await preview(job);
         {alt}
         loading="lazy"
         decoding="async"
+        draggable="false"
       />
     </picture>
   </a>
@@ -71,53 +80,39 @@ const small = await preview(job);
     isolation: isolate;
     display: block;
     overflow: hidden;
-    aspect-ratio: var(--shape);
-    background: var(--night);
     cursor: zoom-in;
   }
 
-  /* Behind the frame that the link gets from the keyboard. */
+  /* Both pictures stand behind the frame that the link gets from the keyboard. */
   img {
-    position: absolute;
     z-index: -1;
+    object-fit: cover;
+  }
+
+  /* As high as the row and as wide as its shape says, also before it has loaded. */
+  .photo img {
+    position: relative;
+    inline-size: auto;
+    max-inline-size: var(--widest);
+    block-size: var(--height);
+  }
+
+  .preview img {
+    position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
-    object-fit: cover;
-    object-position: var(--from, 50% 50%);
-  }
-
-  .preview {
     transform: scale(1.08);
     filter: blur(1rem);
   }
 
-  /* Older browsers show the whole photo in its own shape. */
-  @supports not (aspect-ratio: 1) {
-    picture img {
-      position: relative;
-      display: block;
-      block-size: auto;
-    }
-  }
-
+  /* As wide as the photo, never wider. */
   figcaption {
-    padding-block-start: 0.75rem;
-    color: var(--soft);
-    font-size: var(--text-small);
-    line-height: 1.4;
+    inline-size: 0;
+    min-inline-size: 100%;
+    padding-block-start: var(--space-2);
+    line-height: 1.35;
     text-wrap: balance;
-  }
-
-  /* White cabinets would be the brightest thing on a dark page. */
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) picture img {
-      filter: brightness(0.88);
-    }
-  }
-
-  :global(:root[data-theme='dark']) picture img {
-    filter: brightness(0.88);
   }
 
   /* Two rings inside the photo: the white one shows on dark walls, the dark one around it on white cabinets. */
@@ -132,11 +127,5 @@ const small = await preview(job);
     position: absolute;
     inset: 0;
     border: 0.1875rem solid var(--night);
-  }
-
-  @media (hover: hover) {
-    figure:hover figcaption {
-      color: var(--ink);
-    }
   }
 </style>

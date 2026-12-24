@@ -1,172 +1,197 @@
 ---
+// Our work: photos of real jobs in one row that goes off the edge of the window.
+import { SERVICES, type Service } from '../content/business.ts';
+import { jobsOf, type Job } from '../content/jobs.ts';
 import { messages, type Language } from '../i18n/index.ts';
+import Arrow from './Arrow.astro';
 import Photo from './JobPhoto.astro';
 import Large from './JobsLarge.astro';
 
 interface Props {
   language: Language;
+  /** Only the work of this service. A service without photos shows nothing. */
+  service?: Service;
 }
-const { language } = Astro.props;
+const { language, service } = Astro.props;
+const { title, of, previous, next } = messages(language).jobs;
+const jobs = jobsOf(service);
+
+/** Links such as #work-solar lead to the first photo of a service. */
+const places = new Map<Job, string>();
+for (const name of service ? [service] : SERVICES) {
+  const first = jobsOf(name).find((job) => !places.has(job));
+  if (first) places.set(first, `work-${name}`);
+}
 ---
 
-<section id="jobs" data-jobs aria-labelledby="jobs-title">
-  <h2 id="jobs-title">{messages(language).jobs.title}</h2>
-  <Photo job="roof" class="roof" {language} />
-  <div class="page">
-    <div class="pair batteries">
-      <Photo job="battery" class="battery" {language} />
-      <Photo job="hallway" class="hallway" {language} />
+{jobs.length > 0 && (
+  <section id="work" data-jobs aria-labelledby="work-title">
+    <h2 id="work-title">{title}</h2>
+    <div class="ways">
+      <p aria-live="polite">
+        <span data-count>1</span>
+        {` ${of} ${jobs.length}`}
+      </p>
+      <button type="button" data-step="-1">
+        <span class="unseen">{previous}</span>
+        <Arrow back />
+      </button>
+      <button type="button" data-step="1">
+        <span class="unseen">{next}</span>
+        <Arrow />
+      </button>
     </div>
-    <div class="pair shelf">
-      <Photo job="basement" class="basement" {language} />
-      <Photo job="breakers" class="breakers" {language} />
-    </div>
-    <div class="pair hands">
-      <Photo job="corner" class="corner" {language} />
-      <Photo job="terminals" class="terminals" {language} />
-    </div>
-  </div>
-  <Large {language} />
-</section>
+    <ul role="list" data-row>
+      {jobs.map((job) => (
+        <li id={places.get(job)}>
+          <Photo {job} {language} />
+        </li>
+      ))}
+    </ul>
+    <Large {language} />
+    <script>
+      import '../scripts/row.ts';
+    </script>
+  </section>
+)}
 
 <style>
+  /* The row is the main thing on the screen: 70 % of the window, or less where the widest photo would leave no room for
+     a piece of the next one. */
   section {
-    padding-block: var(--space-7) var(--space-6);
+    --window: 100vh;
+    --gap: var(--space-3);
+    --widest: calc(100vw - 2 * var(--edge) - 3.5rem);
+    --height: min(0.7 * var(--window), var(--widest) / 2.06);
+    display: grid;
+    grid-template: auto auto / minmax(0, 1fr) auto;
+    align-items: end;
+    row-gap: var(--space-4);
+    padding-block-start: var(--space-7);
+  }
+
+  /* On the home page it stands above the footer. */
+  section:last-of-type {
+    padding-block-end: var(--space-6);
+  }
+
+  /* On phones the bars of the browser come and go. The photos keep their size. */
+  @supports (block-size: 1svh) {
+    section {
+      --window: 100svh;
+    }
   }
 
   h2 {
-    padding: 0 var(--edge) var(--space-5);
+    padding-inline-start: var(--edge);
     font-size: var(--title);
   }
 
-  /* Phones: one photo after the other, each as wide as the screen. */
-  .page,
-  .pair {
+  .ways {
+    display: flex;
+    align-items: center;
+    padding-inline-end: var(--edge);
+    visibility: hidden;
+  }
+
+  [data-moves] .ways {
+    visibility: visible;
+  }
+
+  /* Without scripts nothing would happen. */
+  :global(:root:not([data-mode])) .ways {
+    display: none;
+  }
+
+  p {
+    margin-inline-end: var(--space-4);
+    font-size: var(--text-large);
+    font-variant-numeric: tabular-nums;
+  }
+
+  button {
     display: grid;
-    gap: var(--space-5);
+    place-items: center;
+    inline-size: var(--button-height);
+    block-size: var(--button-height);
+    border: 0.125rem solid currentColor;
   }
 
-  .page {
-    margin-block-start: var(--space-5);
+  button + button {
+    margin-inline-start: -0.125rem;
   }
 
-  figure :global(figcaption) {
+  button[aria-disabled='true'] {
+    color: var(--idle);
+    cursor: default;
+  }
+
+  /* Its frame lies over that of a button without a way. */
+  button:not([aria-disabled='true']) {
+    z-index: 1;
+  }
+
+  ul {
+    position: relative;
+    grid-column: 1 / -1;
+    display: flex;
+    gap: var(--gap);
     padding-inline: var(--edge);
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
   }
 
-  .roof {
-    --shape: 1;
+  /* Without scripts a link to a photo or the keyboard would bring it to the edge, and the row would snap back. */
+  :global(:root:not([data-mode])) ul {
+    scroll-snap-type: none;
   }
 
-  .battery {
-    --shape: 2540 / 3090;
+  /* Whoever has the buttons needs no bar. */
+  [data-moves] ul {
+    scrollbar-width: none;
   }
 
-  /* Without the floor. */
-  .hallway {
-    --shape: 2200 / 3370;
-    --from: 0 0;
+  [data-moves] ul::-webkit-scrollbar {
+    display: none;
   }
 
-  .basement {
-    --shape: 1890 / 2922;
+  li {
+    flex: none;
+    scroll-snap-align: center;
+    /* A link to a photo also shows the title of the row. */
+    scroll-margin-block-start: calc(var(--button-height) + 2 * var(--space-4));
   }
 
-  .breakers {
-    --shape: 1720 / 3020;
-  }
-
-  .corner {
-    --shape: 3000 / 1580;
-  }
-
-  .terminals {
-    --shape: 1940 / 1220;
-  }
-
-  /* Tablets: a printed page. The photos of a row stand on one line and have their captions below it. */
-  @media (min-width: 35rem) {
-    .roof {
-      --shape: 3065 / 1258;
-    }
-
-    /* Never higher than the window. */
-    .roof :global(a) {
-      inline-size: 100%;
-      max-block-size: calc(100svh - var(--header));
-    }
-
-    .page {
-      gap: var(--space-6);
-      margin-block-start: var(--space-6);
-      padding-inline: var(--edge);
-    }
-
-    .pair {
-      grid-template-rows: auto auto;
-      gap: 0 var(--space-4);
-    }
-
-    .pair figure {
-      display: grid;
-      grid-row: span 2;
-      grid-template-rows: 1fr auto;
-      grid-template-rows: subgrid;
-    }
-
-    .pair figure :global(a) {
-      align-self: end;
-    }
-
-    .pair figure :global(figcaption) {
-      padding-inline: 0;
-    }
-
-    .hallway {
-      --shape: 1720 / 3935;
-      --from: 62.5% 0;
-    }
-
-    /* The batteries of three homes have the same size, and their lids lie on one line. So does the shelf between the
-       two breaker boxes. All widths follow from that. */
-    .batteries {
-      grid-template-columns: minmax(0, 2.766fr) minmax(0, 1.643fr);
-    }
-
-    .shelf {
-      grid-template-columns: minmax(0, 1.877fr) minmax(0, 1.379fr);
-    }
-
-    .hands {
-      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    }
-
-    /* As high as the photo beside it, and off the page on the other side. */
-    .terminals {
-      --shape: auto;
-      margin-inline-end: calc(-1 * var(--edge));
-    }
-
-    .pair .terminals :global(a) {
-      align-self: stretch;
+  @media (hover: hover) {
+    button:not([aria-disabled='true']):hover {
+      background: var(--ink);
+      color: var(--paper);
     }
   }
 
-  /* Wide windows: four in a row. */
-  @media (min-width: 60rem), (min-width: 40rem) and (orientation: landscape) {
-    .page {
-      grid-template-columns: minmax(0, 2.766fr) minmax(0, 1.643fr) minmax(0, 1.877fr) minmax(0, 1.379fr);
-      gap: 0 var(--space-4);
+  /* Upright and narrow windows: wide photos show an upright part, 4 wide and 5 high. */
+  @media (orientation: portrait), (max-width: 39.99rem) {
+    section {
+      --gap: var(--space-2);
+      --widest: 83vw;
+      --height: min(0.64 * var(--window), var(--widest) * 1.25);
+      grid-template: auto auto auto / minmax(0, 1fr);
+      row-gap: var(--space-3);
     }
 
-    .pair {
-      display: contents;
+    h2 {
+      padding-inline-end: var(--edge);
     }
 
-    .corner,
-    .terminals {
-      grid-column-end: span 2;
-      margin-block-start: var(--space-6);
+    /* Under the photos, where the thumb is. */
+    .ways {
+      grid-row: 3;
+      padding-inline-start: var(--edge);
+    }
+
+    p {
+      margin-inline-end: auto;
     }
   }
 </style>

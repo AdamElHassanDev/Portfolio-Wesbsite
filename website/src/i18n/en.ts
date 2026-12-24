@@ -110,35 +110,42 @@ export const en: Messages = {
   },
   jobs: {
     title: 'Our work',
+    of: 'of',
+    previous: 'Previous picture',
+    next: 'Next picture',
     close: 'Close',
     items: {
       roof: {
         caption: 'Panels lined up edge to edge',
-        alt: 'Three groups of dark blue solar panels, seen from the air.',
-      },
-      battery: {
-        caption: 'The battery has its own breaker',
-        alt: 'A white Deye inverter above two breaker boxes. A small box with one breaker links it to the white Dyness battery on the right.',
+        alt: 'Three groups of dark blue solar panels on metal frames above a flat roof, seen from the air. Beside them is a roof with red tiles.',
       },
       hallway: {
         caption: 'Everything on one narrow wall',
         alt: 'On a tiled wall, a Deye inverter at the top, breaker boxes in the middle and a Dyness battery at the bottom.',
       },
-      basement: {
-        caption: 'Cables gathered in one duct',
-        alt: 'A Growatt inverter with a small breaker box beside it, above a white Dyness battery. The cables run through a gray duct.',
+      building: {
+        caption: 'Panels and water heaters share the roof',
+        alt: 'Three groups of solar panels and three solar water heaters on the flat roof of an apartment building, seen from the air.',
       },
-      breakers: {
-        caption: 'Breaker boxes hidden in a cupboard',
-        alt: 'Two white breaker boxes in a gray cupboard, one above the shelf and one below it. Red digits show the voltage.',
+      terminals: {
+        caption: 'Connecting an inverter',
+        alt: 'A hand holds a thick white cable in front of an open Deye inverter. On the right is a box with breakers.',
       },
       corner: {
         caption: 'A flat battery on the wall',
         alt: 'A Growatt inverter between a breaker box and a large flat Felicity battery.',
       },
-      terminals: {
-        caption: 'Connecting an inverter',
-        alt: 'A hand holds a thick white cable in front of an open Deye inverter. On the right is a box with breakers.',
+      garage: {
+        caption: 'The battery has its own breaker',
+        alt: 'A white Deye inverter above two breaker boxes. A small box with one breaker links it to the white Dyness battery on the right.',
+      },
+      house: {
+        caption: 'Under the raised panels, the roof stays free',
+        alt: 'A house with red tiles, seen from the air. Solar panels stand on high frames above its flat roof.',
+      },
+      basement: {
+        caption: 'Cables gathered in one duct',
+        alt: 'A Growatt inverter with a small breaker box beside it, above a white Dyness battery. The cables run through a gray duct.',
       },
     },
   },

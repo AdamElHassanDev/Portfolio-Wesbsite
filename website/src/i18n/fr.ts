@@ -115,35 +115,42 @@ export const fr: Messages = {
   },
   jobs: {
     title: 'Nos chantiers',
+    of: 'sur',
+    previous: 'Image précédente',
+    next: 'Image suivante',
     close: 'Fermer',
     items: {
       roof: {
-        caption: 'Panneaux surélevés sur un toit plat',
-        alt: 'Trois groupes de panneaux solaires bleu foncé, vus du ciel.',
-      },
-      battery: {
-        caption: 'Onduleur et batterie côte à côte',
-        alt: 'Un onduleur Deye blanc au mur, avec les tableaux électriques dessous. À droite, une batterie Dyness blanche.',
+        caption: 'Panneaux alignés bord à bord',
+        alt: 'Trois groupes de panneaux solaires bleu foncé sur des structures métalliques, au-dessus d’un toit plat, vus du ciel. À côté, un toit de tuiles rouges.',
       },
       hallway: {
         caption: 'Système complet sur un mur étroit',
         alt: 'Sur un mur carrelé, un onduleur Deye en haut, les disjoncteurs au milieu et une batterie Dyness en bas.',
       },
-      basement: {
-        caption: 'La batterie sous l’onduleur',
-        alt: 'Une batterie Dyness blanche sous un onduleur Growatt. À droite, un petit tableau électrique.',
-      },
-      breakers: {
-        caption: 'Deux tableaux électriques dans un placard',
-        alt: 'Deux tableaux électriques à porte transparente dans un placard gris. Des chiffres rouges indiquent la tension.',
-      },
-      corner: {
-        caption: 'Onduleur, disjoncteurs et batterie murale',
-        alt: 'Un onduleur Growatt entre un tableau électrique et une grande batterie murale Felicity.',
+      building: {
+        caption: 'Panneaux et chauffe-eau sur le même toit',
+        alt: 'Trois groupes de panneaux solaires et trois chauffe-eau solaires sur le toit plat d’un immeuble, vus du ciel.',
       },
       terminals: {
         caption: 'Raccordement d’un onduleur',
-        alt: 'Une main guide un câble gris vers les bornes d’un onduleur Deye ouvert.',
+        alt: 'Une main tient un gros câble blanc devant un onduleur Deye ouvert. À droite, un coffret avec des disjoncteurs.',
+      },
+      corner: {
+        caption: 'Une batterie plate au mur',
+        alt: 'Un onduleur Growatt entre un tableau électrique et une grande batterie plate Felicity.',
+      },
+      garage: {
+        caption: 'La batterie a son propre disjoncteur',
+        alt: 'Un onduleur Deye blanc au-dessus de deux tableaux électriques. Un petit coffret avec un disjoncteur le relie à la batterie Dyness blanche, à droite.',
+      },
+      house: {
+        caption: 'Sous les panneaux surélevés, le toit reste libre',
+        alt: 'Une maison aux tuiles rouges, vue du ciel. Des panneaux solaires sur de hautes structures au-dessus de son toit plat.',
+      },
+      basement: {
+        caption: 'Câbles réunis dans une seule goulotte',
+        alt: 'Un onduleur Growatt avec un petit tableau électrique à droite, au-dessus d’une batterie Dyness blanche. Les câbles passent dans une goulotte grise.',
       },
     },
   },
