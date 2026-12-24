@@ -35,7 +35,7 @@ export const NAMES = [
   'English',
   'Français',
   'Cloudflare',
-  ...['Longi', 'Deye', 'Dyness', 'Growatt', 'Cudy'],
+  ...['Longi', 'Deye', 'Dyness', 'Felicity', 'Growatt', 'Cudy'],
   ...['DSL', 'IP'],
 ];
 

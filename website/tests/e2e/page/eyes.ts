@@ -88,7 +88,8 @@ function open(skip: string) {
       for (const { left, right, top, bottom, width, height } of range.getClientRects()) {
         if (width <= 1) continue;
         const [middle, half] = [(top + bottom) / 2, Math.min(size, height) * 0.35];
-        const text = node.data.replace(/\s+/g, ' ').trim().slice(0, 60);
+        // Enough to recognise it, and only whole words.
+        const [text] = /^.{0,60}\S*/.exec(node.data.replace(/\s+/g, ' ').trim())!;
         found.push({ element, text, left, right, top: middle - half, bottom: middle + half });
       }
     }

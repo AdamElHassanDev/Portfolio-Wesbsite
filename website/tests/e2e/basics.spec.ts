@@ -4,7 +4,6 @@ import { BUSINESS, SERVICES, whatsapp } from '../../src/content/business.ts';
 import { LANGUAGES, NAMES as LANGUAGE_NAMES, direction, messages, path as pathOf } from '../../src/i18n/index.ts';
 import { LAPTOP, NAMES, PHONE, WHATSAPP_ADDRESS } from './contract.ts';
 import { expect, test } from './fixtures.ts';
-import { openEyes } from './page/eyes.ts';
 import { PAGES } from './site.ts';
 
 /** The page as a screen reader gets it: what every part is, and how it is called. */
@@ -108,9 +107,9 @@ for (const size of [PHONE, LAPTOP])
 
         if (language === 'ar')
           await test.step('nothing in Latin letters except names', async () => {
-            const eyes = await openEyes(page);
-            const texts = await eyes.evaluate((all) => [
-              ...all.lines().map((line) => line.text),
+            const texts = await page.evaluate(() => [
+              // Whole lines, because a long address may stand in several parts.
+              ...document.body.innerText.split('\n'),
               ...['alt', 'title', 'aria-label', 'placeholder'].flatMap((attribute) =>
                 [...document.querySelectorAll(`body [${attribute}]`)].map((element) =>
                   element.getAttribute(attribute)!,
