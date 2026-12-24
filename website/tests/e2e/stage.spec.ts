@@ -91,6 +91,35 @@ test('nothing of the scene is asked for before the page is complete', async ({ p
   expect(later.filter(isScene)).toHaveLength(4);
 });
 
+test('the scene comes again after a reload further down than the address says', async ({ page }) => {
+  await open(page, '/#networks');
+  await scrollToMoment(page, 'software', 0.8);
+  await page.reload();
+  await isReady(page);
+});
+
+test('the scene does not wait for a picture that never comes', async ({ page }) => {
+  await page.route(/\/sunset-.*\.avif$/, () => undefined);
+  await openPlaying(page);
+});
+
+test('the still pictures behind the scene are not loaded, and come when it goes', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (request) => asked.push(new URL(request.url()).pathname));
+  const stills = () => asked.filter((name) => /\/(electrical|networks|software)-\w+-en\.[^/]+\.avif$/.test(name));
+  await open(page);
+  // The one in the window stays until the scene has faded in.
+  await page.waitForTimeout(1000);
+  for (const chapter of ['electrical', 'networks', 'software']) {
+    await scrollToMoment(page, chapter, 0.5);
+    await page.waitForTimeout(300);
+  }
+  expect(stills()).toEqual([]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await isStill(page);
+  await expect.poll(stills).not.toEqual([]);
+});
+
 for (const [name, { device, others }] of Object.entries(DEVICES))
   test.describe(name, () => {
     test.use(device);

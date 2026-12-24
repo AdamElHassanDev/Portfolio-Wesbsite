@@ -1,4 +1,5 @@
 // The scene as the page uses it: built in a worker, then handed to the graphics card.
+import { getBuilder } from './hire.ts';
 import type { Language, Parts } from './parts.ts';
 import type { BlockShape } from './render/block.ts';
 import type { Frame } from './render/frame.ts';
@@ -22,7 +23,7 @@ export interface Built {
 }
 
 async function build(order: Order, signal: AbortSignal) {
-  const worker = new Worker(new URL('./parts.worker.ts', import.meta.url), { type: 'module' });
+  const worker = getBuilder();
   try {
     return await new Promise<Built>((resolve, reject) => {
       // Instead of the scene, the worker can send the reason why there is none.

@@ -143,8 +143,12 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     }
   }
 
-  /* As large as the screen allows, so it must not grow with the text size of the device: it would cover the sign. */
+  /* As large as the screen allows, so it must not grow with the text size of the device: it would cover the sign.
+     And as wide as its longest line, which nearly fills the box of the words. In the font that stands in for ours it is
+     longer than that box, and with one line more everything would move when ours arrives. */
   h1 {
+    inline-size: max-content;
+    max-inline-size: calc(100vw - 2 * var(--edge));
     --size: clamp(1.75rem, min(9.4vw, 9.5svh), 4.5rem);
     font-size: max(1.1rem, var(--size) - 2.3 * var(--grown));
   }
