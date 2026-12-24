@@ -34,15 +34,8 @@ export function follow(shown: number, goal: number, seconds: number) {
   return Math.abs(goal - next) < REST ? goal : next;
 }
 
-/** Further than a chapter there is nothing to follow: the picture fades out and comes back at the new place. */
+/** Further than a chapter there is nothing to follow: the old picture dissolves into the new one. */
 export const isJump = (shown: number, goal: number) => Math.abs(goal - shown) > 1;
 
-/** On a short way the day passes by. A long one is a jump. */
+/** On a short way the day passes by. A long one is a cut. */
 export const isNear = (from: number, to: number) => Math.abs(to - from) < 1.7;
-
-/** How far along a line a moment is, when the stops of the day stand on it at even distances. */
-export function shareOf(moment: number, stops: number[]) {
-  let i = 0;
-  while (i < stops.length - 2 && moment >= stops[i + 1]) i++;
-  return clamp((i + (moment - stops[i]) / (stops[i + 1] - stops[i])) / (stops.length - 1));
-}

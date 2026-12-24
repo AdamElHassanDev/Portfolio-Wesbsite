@@ -48,8 +48,9 @@ const chapters = Object.values(PACE).map((points, i, all) => ({
   ),
 }));
 
-/** Seconds of the whole day. */
-export const LENGTH = chapters.reduce((sum, { length }) => sum + length, 0);
+/** Seconds of every chapter, and of the whole day. */
+export const LENGTHS = chapters.map(({ length }) => length);
+export const LENGTH = LENGTHS.reduce((sum, length) => sum + length, 0);
 
 /** The moment of the day after so many seconds: 2.5 is the middle of the third chapter. */
 export function momentAfter(second: number) {
