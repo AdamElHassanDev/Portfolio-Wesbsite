@@ -38,12 +38,16 @@ export class Touch {
     this.chapters = chapters;
     this.room = room;
     this.wake = wake;
-    const move = ({ pointerType, clientX, clientY, target }: PointerEvent) => {
-      if (pointerType !== 'mouse' || !(target instanceof Element)) return;
-      this.mouse = stage.contains(target) || isGap(target) ? { clientX, clientY } : null;
+    const follow = (mouse: Place | null) => {
+      this.mouse = mouse;
       this.frame ||= requestAnimationFrame(() => this.look());
     };
+    const move = ({ pointerType, clientX, clientY, target }: PointerEvent) => {
+      if (pointerType !== 'mouse' || !(target instanceof Element)) return;
+      follow(stage.contains(target) || isGap(target) ? { clientX, clientY } : null);
+    };
     window.addEventListener('pointermove', move, { passive: true, signal });
+    document.documentElement.addEventListener('pointerleave', () => follow(null), { signal });
     signal.addEventListener('abort', () => cancelAnimationFrame(this.frame));
   }
 

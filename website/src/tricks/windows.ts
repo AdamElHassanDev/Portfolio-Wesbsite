@@ -15,6 +15,8 @@ type Cell = [column: number, row: number];
 const LEAST = 4.5;
 /** From here on a window counts as lit. Neighbours who are still awake have weaker lamps. */
 const LIT = 100;
+/** A window that the building leaves dark shines like those of the word. */
+const BRIGHT = 251;
 /** When so many lit windows have gone dark by themselves, the building writes something else, and every change is over. */
 const REWRITTEN = 12;
 /** Seconds for a lamp to go on or out. */
@@ -182,9 +184,11 @@ export class Windows implements Trick {
     }
     if (!this.lamps.size && !this.glances.size) return frame;
     const light = block.light.slice();
-    // The picture holds the root of the brightness, see story/apartments.ts.
-    for (const [i, { isOn, since }] of this.lamps)
-      light[i] = 255 * Math.sqrt(isOn ? 0.97 * start(since) : clamp(1 - since * 14));
+    for (const [i, { isOn, since }] of this.lamps) {
+      const full = light[i] > LIT ? light[i] : BRIGHT;
+      // The picture holds the root of the brightness, see story/apartments.ts.
+      light[i] = full * Math.sqrt(isOn ? start(since) : clamp(1 - since * 14));
+    }
     for (const [i, since] of this.glances)
       light[i] = mix(light[i], light[i] > LIT ? 150 : 190, twitch(since, GLANCE) + twitch(since + GLANCE, GLANCE));
     return { ...frame, block: { ...block, light } };

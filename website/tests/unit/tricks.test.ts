@@ -184,6 +184,7 @@ test('a finger on a light switches a whole apartment, so that something of it is
     };
     assert.deepEqual(press(), [i - 1, i, i + 1], nameOf(place));
     assert.deepEqual(press(), [], 'and back');
+    assert.deepEqual(see().block, before.block, 'just as bright as before');
     assert.equal(visitor.find(see(), windowAt(visitor, columns / 2, rows - 2)), null, 'in the dark it stops the day');
   }
 });
