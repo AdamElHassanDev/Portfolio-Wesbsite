@@ -139,4 +139,11 @@ const short = place === 'header' || place === 'bar';
       background: var(--button-down);
     }
   }
+
+  /* The contrast themes of a device take the fill away. The frame still says that this is a button. */
+  @media (forced-colors: active) {
+    .whatsapp {
+      border: 0.1875rem solid;
+    }
+  }
 </style>
