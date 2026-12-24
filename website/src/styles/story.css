@@ -218,6 +218,13 @@
     --sheet: 42svh;
   }
 
+  /* Low phones show less text, see components/Chapter.astro. */
+  @media (max-width: 39.99rem) and (max-height: 36rem) {
+    [data-mode='live'] [data-chapter] {
+      --sheet: 34svh;
+    }
+  }
+
   /* Tablets have two halves of text side by side and need less height for them. */
   @media (min-width: 40rem) {
     [data-mode='live'] [data-chapter] {

@@ -248,6 +248,13 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     }
   }
 
+  /* Low phones: the sign keeps its place above the words. */
+  @media (orientation: portrait) and (max-width: 39.99rem) and (max-height: 36rem) {
+    h1 {
+      font-size: 5.6svh;
+    }
+  }
+
   /* The words stand below the picture: see styles/story.css. */
   @media (max-width: 18.99rem), (max-width: 26rem) and (max-height: 31.99rem) {
     [data-panel]::before {
