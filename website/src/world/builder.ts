@@ -3,6 +3,7 @@
 // Every surface owns a small rectangle (a "chart") in one shared light texture. Large surfaces get many
 // texels, small parts share a single one. The light itself is calculated beforehand by tools/bake.
 import { add, clamp, cross, dot, len, mix, mul, norm, sub, type Vec } from './math.ts';
+import type { Shape } from './render/shapes.ts';
 
 /** How finely a surface stores its light: a full map, a few texels, or one. */
 export const LIGHT = { map: 0, few: 1, one: 2 } as const;
@@ -181,6 +182,19 @@ export class Builder {
     const { position, colour } = this;
     for (let i = first; i < this.corners; i++)
       colour[i * 4 + 3] = extra(position[i * 3], position[i * 3 + 1], position[i * 3 + 2]);
+  }
+
+  /** Draws a shape, and returns a copy of it that stands around `origin`. */
+  copied(draw: () => void, origin: Vec): Shape {
+    const [first, start] = [this.corners, this.indices];
+    draw();
+    const [from, to] = [first * 4, this.corners * 4];
+    return {
+      position: this.position.slice(first * 3, this.corners * 3).map((x, i) => x - origin[i % 3]),
+      normal: this.normal.slice(from, to),
+      colour: this.colour.slice(from, to),
+      index: this.index.slice(start, this.indices).map((i) => i - first),
+    };
   }
 
   private widen() {

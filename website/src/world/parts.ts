@@ -6,6 +6,7 @@ import { createCable, type Cable } from './lettering/cable.ts';
 import { createSign, type Sign } from './lettering/sign.ts';
 import { pebble, thinWord, type Solid } from './lettering/solid.ts';
 import { RAD, add, cross, mul, norm, random } from './math.ts';
+import type { Shape } from './render/shapes.ts';
 import { haloPicture, leafPicture, noisePicture, wordPicture, type Box, type Picture } from './render/pictures.ts';
 import { createScene } from './scene/index.ts';
 import { GROUP, SPRITE, type Card, type Glow, type Quad, type Scene } from './scene/scene.ts';
@@ -49,6 +50,8 @@ export interface Parts {
   glows: { at: Float32Array<ArrayBuffer>; style: Float32Array<ArrayBuffer>; count: number };
   /** Place and power of the lamps in the garden and on the terrace, for what moves there. */
   lamps: Float32Array<ArrayBuffer>;
+  /** The family car around its own origin, for the cars on the road. */
+  car: Shape;
   sign: Sign;
   shadowWord: Solid & { width: number };
   dot: Solid;
@@ -94,6 +97,7 @@ export function createBase(language: Language): Base {
     lamps: new Float32Array(
       scene.lamps.filter(({ group }) => group === GROUP.garden).flatMap(({ at, power }) => [...at, power]),
     ),
+    car: scene.car,
     sign,
     shadowWord: thinWord(spell(words.shadow, 120)),
     dot: pebble(),

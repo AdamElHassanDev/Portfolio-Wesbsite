@@ -1,5 +1,6 @@
 import { Builder } from '../builder.ts';
 import { random, type Vec } from '../math.ts';
+import type { Shape } from '../render/shapes.ts';
 
 /** Lamps that are switched on together. */
 export const GROUP = { living: 0, upstairs: 1, ground: 2, garden: 3, village: 5 } as const;
@@ -61,6 +62,8 @@ export class Scene {
   readonly lamps: Lamp[] = [];
   readonly glows: Glow[] = [];
   readonly cards: Card[] = [];
+  /** The family car around its own origin, for the cars on the road. */
+  car!: Shape;
   readonly random = random(7);
 
   /** A lamp and the soft glow around it. */
