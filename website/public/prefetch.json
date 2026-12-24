@@ -1,1 +1,8 @@
-{ "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
+{
+  "prefetch": [
+    {
+      "where": { "and": [{ "href_matches": "/*" }, { "not": { "href_matches": "/_astro/*" } }] },
+      "eagerness": "moderate"
+    }
+  ]
+}
