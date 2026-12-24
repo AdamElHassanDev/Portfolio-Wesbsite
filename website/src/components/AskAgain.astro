@@ -94,6 +94,12 @@ const others = SERVICES.filter((other) => other !== service);
     block-size: 1em;
   }
 
+  @media (hover: hover) {
+    li a:hover {
+      text-decoration: underline;
+    }
+  }
+
   @media (min-width: 40rem) {
     .ways {
       flex-flow: wrap;
