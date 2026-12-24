@@ -26,8 +26,11 @@ function standing(panel: HTMLElement, stage: DOMRect, height: number): Box {
   return { left: left - stage.left, top, right: right - stage.left, bottom: top + panel.offsetHeight };
 }
 
-/** A panel without a colour lets the picture through. There only the words take space. */
-const isClear = (panel: HTMLElement) => getComputedStyle(panel).backgroundColor === 'rgba(0, 0, 0, 0)';
+export const panelOf = (section: HTMLElement) => section.querySelector<HTMLElement>(':scope > [data-panel]')!;
+
+/** The colour behind a text. Without one the picture shines through, and only the words take space. */
+export const groundOf = (panel: HTMLElement) => getComputedStyle(panel).backgroundColor;
+export const isClear = (ground: string) => ground === 'rgba(0, 0, 0, 0)';
 
 function wordsOf(panel: HTMLElement, { left, top }: Box): Box {
   const outer = panel.getBoundingClientRect();
@@ -65,7 +68,7 @@ export class Room {
     this.free = panels.map((panel) => {
       if (!panel) return toArea(shown, whole);
       const text = standing(panel, box, small);
-      return toArea(atLeast(freeOf(shown, isClear(panel) ? wordsOf(panel, text) : text), shown), whole);
+      return toArea(atLeast(freeOf(shown, isClear(groundOf(panel)) ? wordsOf(panel, text) : text), shown), whole);
     });
     this.free.push(this.free[this.free.length - 1]);
     // The end of a chapter enters the stage from below at this progress.
@@ -75,7 +78,9 @@ export class Room {
     );
 
     // The lowest place a panel can have hides the least, so nothing is missing when the bars of the browser slide away.
-    const seen = panels.map((panel) => panel && !isClear(panel) && beside(whole, standing(panel, box, large)));
+    const seen = panels.map(
+      (panel) => panel && !isClear(groundOf(panel)) && beside(whole, standing(panel, box, large)),
+    );
     const isColumn = (part: Box | null | undefined) => !!part && part.bottom - part.top > box.height - 2;
     // Columns of the same width follow each other without a gap.
     const goesOn = (i: number) => {

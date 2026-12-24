@@ -29,7 +29,7 @@ test('the picture follows the mouse equally fast at every frame rate, and arrive
 });
 
 /** A page with a mouse and without a field for the name. */
-const page = new EventTarget();
+const page = Object.assign(new EventTarget(), { dataset: {} });
 Object.assign(globalThis, {
   window: page,
   document: { documentElement: page, querySelector: () => null },

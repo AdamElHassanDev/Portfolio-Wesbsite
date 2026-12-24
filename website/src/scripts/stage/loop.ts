@@ -1,10 +1,11 @@
 // Decides when a picture is drawn: quickly while something moves, calmly for the wind, and never without a reason.
 import type { Chapters } from './chapters.ts';
 import type { Movement } from './clock.ts';
-import { follow, isJump } from './day.ts';
+import { DISSOLVE, dissolve, rise } from './cut.ts';
+import { follow, heightOf, isJump, split } from './day.ts';
 import type { Picture } from './picture.ts';
 import type { Player } from './player.ts';
-import type { Room } from './room.ts';
+import { groundOf, isClear, panelOf, type Room } from './room.ts';
 
 /** Shortest time between two pictures in milliseconds. A little less than at 60 a second, for screens that are not exact. */
 const QUICK = 10;
@@ -12,8 +13,6 @@ const QUICK = 10;
 const REST = 25;
 /** The longest time between two pictures that counts. After a pause nothing leaps. */
 const LONGEST = 50;
-/** Milliseconds for fading out before a long jump, and in after it. */
-const [OUT, IN] = [110, 170];
 
 export interface Scene {
   canvas: HTMLCanvasElement;
@@ -22,8 +21,6 @@ export interface Scene {
   movement: Movement;
   picture: Picture;
   player: Player;
-  /** Aborted when the scene is closed. */
-  signal: AbortSignal;
 }
 
 export class Loop {
@@ -35,7 +32,8 @@ export class Loop {
   private last = 0;
   /** The picture before was drawn, and this one follows it directly. */
   private wasQuick = false;
-  private isLeaping = false;
+  /** Until this time the ground of a text comes up, and the picture still shines through it. */
+  private bare = 0;
 
   constructor(scene: Scene) {
     this.scene = scene;
@@ -59,7 +57,7 @@ export class Loop {
 
   draw() {
     const { chapters, room, movement, picture } = this.scene;
-    picture.draw(this.shown, movement, room.seenAt(chapters.y));
+    picture.draw(this.shown, movement, performance.now() < this.bare ? undefined : room.seenAt(chapters.y));
   }
 
   private next(now: number) {
@@ -72,33 +70,31 @@ export class Loop {
 
     player.advance(seconds);
     movement.advance(seconds);
+    if (player.hasCut || isJump(this.shown, chapters.moment)) this.cut();
     // While everything is stopped, the picture belongs to the place of the page and to nothing else.
-    if (movement.isStopped) this.shown = chapters.moment;
-    else if (!this.isLeaping) {
-      if (isJump(this.shown, chapters.moment)) void this.leap();
-      else this.shown = follow(this.shown, chapters.moment, seconds);
-    }
+    else if (movement.isStopped && !player.isMoving) this.shown = chapters.moment;
+    else this.shown = follow(this.shown, chapters.moment, seconds);
 
     if (this.wasQuick) picture.note(passed);
-    const isFollowing = !this.isLeaping && this.shown !== chapters.moment;
-    this.wasQuick = player.isMoving || movement.isQuick || isFollowing;
+    this.wasQuick = player.isMoving || movement.isQuick || this.shown !== chapters.moment;
     this.draw();
     if (this.wasQuick) this.wake();
     else if (movement.runs) this.timer = window.setTimeout(() => this.wake(), REST);
   }
 
-  /** Too far to follow: the picture fades out, the day goes on behind it, and it fades in again. */
-  private async leap() {
-    const { canvas, chapters, signal } = this.scene;
-    this.isLeaping = true;
-    const out = canvas.animate({ opacity: 0 }, { duration: OUT, fill: 'forwards' });
-    await out.finished;
-    if (signal.aborted) return;
-    this.isLeaping = false;
+  /** Too far to follow. The last picture is drawn once more, because a canvas forgets it when it has been shown. */
+  private cut() {
+    const { canvas, chapters, movement, picture, player, room } = this.scene;
+    const { sections, present, tops } = chapters;
+    const from = split(this.shown, sections.length).chapter;
+    const ground = groundOf(panelOf(sections[from]));
+    const isBare = isClear(ground);
+    const seen = room.seenAt(heightOf(this.shown, tops));
+    picture.draw(this.shown, movement, seen);
+    dissolve(canvas, seen, ground);
     this.shown = chapters.moment;
-    this.draw();
-    out.cancel();
-    canvas.animate({ opacity: [0, 1] }, IN);
-    this.wake();
+    if (present !== from) rise(panelOf(sections[present]), isBare);
+    if (isBare) this.bare = performance.now() + DISSOLVE;
+    player.hasCut = false;
   }
 }

@@ -1,5 +1,6 @@
 // The life of the scene: opened as soon as somebody can see it, closed when nobody has looked for a while, and opened
 // once more after an accident with the graphics card.
+import { Answer } from './answer.ts';
 import type { Chapters } from './chapters.ts';
 import { Movement } from './clock.ts';
 import type { Control } from './control.ts';
@@ -36,7 +37,8 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
     if (isSeen) scene?.loop.wake();
   };
   const movement = new Movement(wake, signal);
-  const player = new Player(chapters, control, movement, signal);
+  const answer = new Answer(document.querySelector<HTMLElement>('[data-answer]')!, chapters, room);
+  const player = new Player({ chapters, control, movement, room, answer, wake }, signal);
 
   async function open() {
     const mine = (life = new AbortController());
@@ -58,7 +60,7 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
       room.measure();
       const now = { moment: chapters.moment, clock: movement };
       const picture = await Picture.open(canvas, room, chapters.names, now, mine.signal);
-      const loop = new Loop({ canvas, chapters, room, movement, picture, player, signal: mine.signal });
+      const loop = new Loop({ canvas, chapters, room, movement, picture, player });
       scene = { loop, picture };
       if (isFirst) player.begin();
       isFirst = false;
@@ -112,7 +114,7 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
   };
   control.onpress = () => {
     movement.hold(control.isPaused);
-    player.press();
+    player.change();
     wake();
   };
   chapters.onmove.add(move);
