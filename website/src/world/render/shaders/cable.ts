@@ -54,7 +54,7 @@ export const CABLE_DEPTH: Shader = {
  */
 export const CABLE_SHADE: Shader = {
   attributes: ['aRing'],
-  vertex: `${TUBE} out vec4 vS; out vec2 vShow;
+  vertex: `${TUBE} out vec4 vS; centroid out vec2 vShow;
 void main() {
   vec4 p = row(0), a = row(1), b = row(2); vec3 d = cross(a.xyz, b.xyz); vec2 way = normalize(d.yz + 1e-4); bool live = abs(aRing.z - 1.) < .5;
   float corner = floor(aRing.y / 8.), side = (aRing.y - corner * 8.) / 3.14159265 - 1., ahead = corner > 2.5 ? -8. : corner > 1.5 ? 8. : 0.;
@@ -64,7 +64,7 @@ void main() {
   gl_Position = uView * vec4(${WEST.toFixed(1)} - .004, p.yz + (vec2(-way.y, way.x) * vS.x + way * ahead) * uRadius, 1.);
 }`,
   fragment: `${COMMON}${CURRENT}
-in vec4 vS; in vec2 vShow; out vec4 o; uniform vec3 uAmbient;
+in vec4 vS; centroid in vec2 vShow; out vec4 o; uniform vec3 uAmbient;
 void main() {
   if (vShow.y > 0.) discard;
   vec3 sun = uSunColour * max(-uSunDir.x, 0.), wall = uAmbient + sun;
