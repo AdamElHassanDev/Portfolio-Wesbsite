@@ -37,11 +37,7 @@ export const fr: Messages = {
     solar: {
       name: 'Solaire',
       sentence: 'Panneaux, onduleurs hybrides et batteries lithium, pour maisons et petites entreprises.',
-      needs: [
-        'le courant est coupé tous les jours',
-        'le générateur vous coûte trop cher',
-        'votre batterie ne tient plus la nuit',
-      ],
+      needs: ['le courant est coupé chaque jour', 'le générateur coûte trop cher', 'la batterie ne tient plus la nuit'],
       ask: 'Parler solaire sur WhatsApp',
       message: 'Bonjour, j’ai une question sur le solaire.',
       more: 'Le solaire en détail',
@@ -50,7 +46,7 @@ export const fr: Messages = {
     electrical: {
       name: 'Électricité',
       sentence: 'Câblage de maisons, pompes triphasées et tout autre travail électrique, de la maison à l’industrie.',
-      needs: ['vous construisez ou rénovez', 'le disjoncteur saute tout le temps', 'votre pompe a besoin du triphasé'],
+      needs: ['vous construisez ou rénovez', 'le disjoncteur saute souvent', 'vous avez une pompe triphasée'],
       ask: 'Parler électricité sur WhatsApp',
       message: 'Bonjour, j’ai une question sur des travaux d’électricité.',
       more: 'L’électricité en détail',
@@ -60,11 +56,7 @@ export const fr: Messages = {
     networks: {
       name: 'Réseaux',
       sentence: 'Fibre et DSL jusqu’au routeur, puis Wi-Fi et câblage dans tout le bâtiment.',
-      needs: [
-        'le Wi-Fi n’arrive pas partout',
-        'votre immeuble passe à la fibre',
-        'vous équipez un bureau ou un commerce',
-      ],
+      needs: ['le Wi-Fi n’arrive pas partout', 'votre immeuble passe à la fibre', 'vous équipez un bureau'],
       ask: 'Parler internet sur WhatsApp',
       message: 'Bonjour, j’ai une question sur internet et le Wi-Fi.',
       more: 'Les réseaux en détail',
@@ -74,11 +66,7 @@ export const fr: Messages = {
     software: {
       name: 'Logiciels',
       sentence: 'Des logiciels faits sur mesure pour votre entreprise.',
-      needs: [
-        'vos commandes sont dans un cahier',
-        'vous comptez votre stock à la main',
-        'on ne vous trouve pas sur internet',
-      ],
+      needs: ['vous notez tout dans un cahier', 'vous comptez le stock à la main', 'on ne vous trouve pas en ligne'],
       ask: 'Parler logiciel sur WhatsApp',
       message: 'Bonjour, j’ai une question sur un logiciel pour mon entreprise.',
       more: 'Les logiciels en détail',
@@ -99,7 +87,7 @@ export const fr: Messages = {
     },
   },
   naming: {
-    label: 'Écrivez le nom de votre entreprise',
+    label: 'Tapez le nom de votre entreprise',
     hint: 'Regardez l’immeuble.',
     clear: 'Effacer',
   },
@@ -122,7 +110,7 @@ export const fr: Messages = {
       },
       battery: {
         caption: 'Onduleur et batterie côte à côte',
-        alt: 'Au mur, un onduleur Deye blanc et ses câbles sous gaine. À côté, une batterie Dyness blanche posée au sol.',
+        alt: 'Au mur, un onduleur Deye blanc et ses câbles sous gaine. À droite, une batterie Dyness blanche.',
       },
       corner: {
         caption: 'Onduleur, disjoncteurs et batterie murale',
@@ -130,11 +118,11 @@ export const fr: Messages = {
       },
       basement: {
         caption: 'La batterie sous l’onduleur',
-        alt: 'Une batterie Dyness blanche sur roulettes, sous un onduleur Growatt. À côté, un petit tableau électrique.',
+        alt: 'Une batterie Dyness blanche sous un onduleur Growatt. À droite, un petit tableau électrique.',
       },
       hallway: {
         caption: 'Tout le système sur un petit mur',
-        alt: 'Sur un mur carrelé, l’onduleur en haut, les disjoncteurs dessous et une batterie étroite posée au sol.',
+        alt: 'Sur un mur carrelé, l’onduleur en haut, les disjoncteurs au milieu et la batterie en bas.',
       },
       terminals: {
         caption: 'Raccordement d’un onduleur',

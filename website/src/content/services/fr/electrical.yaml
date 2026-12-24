@@ -13,7 +13,7 @@ work:
     - title: Pompes triphasées
       text: Le raccordement, et la protection qui empêche la pompe de griller.
     - title: Ateliers et industrie
-      text: Le courant amené jusqu’aux machines, en triphasé s’il le faut.
+      text: Le courant amené jusqu’aux machines, triphasé compris.
     - title: Recherche de panne
       text: La cause d’abord, la réparation ensuite.
 parts:
