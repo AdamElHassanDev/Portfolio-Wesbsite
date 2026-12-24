@@ -158,6 +158,9 @@ function painted([r, g, b]: Vec): Vec {
   return out.map((c) => Math.max(c, least));
 }
 
+/** While the sun stands low its gold is in the shade as well: it comes back from walls, from the ground and from the far side of the sky. */
+const GOLD: Vec = [1.75, 1.45, 1];
+
 /** One height of the sun: the whole dome, and from it the light that reaches the ground. */
 function one(
   sky: Sky,
@@ -231,7 +234,7 @@ function one(
   const level = whole[0] * 0.2126 + whole[1] * 0.7152 + whole[2] * 0.0722;
   for (let k = first; k < first + width * height * 4; k += 4) for (let m = 0; m < 3; m++) sky.data[k + m] /= level;
   const low = smooth(-2, 1, sunHeight) * smooth(9, 4, sunHeight);
-  sky.ambient.push(whole.map((c, m) => (c / level) * (1 + low * [0.2, -0.02, -0.12][m])));
+  sky.ambient.push(whole.map((c, m) => mix(c / level, GOLD[m], low * 0.75)));
   sky.glow.push(near.map((c) => c / weight / level));
   through(start, Math.sin(Math.max(sunHeight, -0.6) * RAD), t1);
   const top = Math.max(...t1, 1e-6);
