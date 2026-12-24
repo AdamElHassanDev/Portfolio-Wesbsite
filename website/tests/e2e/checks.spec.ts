@@ -1,5 +1,5 @@
 // A check that never fails proves nothing. Every check of visit.ts meets a small page with the fault it is made for.
-import { WHATSAPP_ADDRESS } from './contract.ts';
+import { PHONE, WHATSAPP_ADDRESS } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { readPictures } from './photos.ts';
 import { visit } from './visit.ts';
@@ -7,7 +7,10 @@ import { visit } from './visit.ts';
 const FILLER = '<div class="screen"></div>';
 const BUTTON = `<a class="button" href="${WHATSAPP_ADDRESS}"><svg width="20" height="20"><path d="M0 0H20V20H0Z"/></svg> WhatsApp</a>`;
 
-const page = (body: string, style = '') => `<!doctype html><style>
+const page = (
+  body: string,
+  style = '',
+) => `<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>
   body { margin: 0; font: 16px/1.5 sans-serif; color: #111; background: #fff }
   p { margin: 0; padding: 8px }
   .screen { height: 100vh }
@@ -19,6 +22,10 @@ const page = (body: string, style = '') => `<!doctype html><style>
 const RIGHT: Record<string, string> = {
   'a plain page': page(`<p>Text with <a href="#">a link</a> in the middle of it.</p>${FILLER}<p>The end</p>`),
   'text that passes below a bar on its way': page(`<div class="bar">Bar</div>${FILLER}<p>Text</p>${FILLER}`),
+  'text that is held in place and fits': page(
+    `<div class="long"><div class="held"><p>One</p><p>Two</p></div></div>${FILLER}`,
+    '.long { height: 300vh } .held { position: sticky; top: 0 }',
+  ),
   'text only for screen readers': page(
     '<p class="unseen">Not drawn</p>',
     '.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }',
@@ -47,6 +54,15 @@ const RIGHT: Record<string, string> = {
 };
 
 const WRONG: Record<string, [html: string, fault: RegExp]> = {
+  'text that is held in place and too high for the screen': [
+    page(
+      `<div class="long"><div class="held"><p>One</p><p>Two</p></div></div>${FILLER}`,
+      `
+      .long { display: grid; height: 400vh }
+      .held { position: sticky; bottom: 0; align-self: end; height: 120vh; display: grid; align-content: space-between }`,
+    ),
+    /^<div\.held> .* is held in place, but never shows all of its text at once$/,
+  ],
   'something in front of the text': [
     page('<div class="box"><p>Text</p><div class="cover"></div></div>', '.box { position: relative }'),
     /"Text" cannot be read: behind <div\.cover>/,
@@ -175,16 +191,18 @@ test('words on a picture are compared with what is behind them', async ({ page: 
   expect((await readPictures(tab)).faults.join()).toMatch(/"White on a photo" is pale on its picture: [12]\.\d to 1/);
 });
 
-test('the same checks work with scripts switched off', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 400, height: 700 } });
-  const tab = await context.newPage();
-  for (const html of Object.values(RIGHT)) {
-    await tab.setContent(html);
-    expect(await visit(tab, { scripts: false, whatsapp: false })).toEqual([]);
-  }
-  for (const [html, fault] of Object.values(WRONG)) {
-    await tab.setContent(html);
-    expect((await visit(tab, { scripts: false, whatsapp: false })).join('\n')).toMatch(fault);
-  }
-  await context.close();
-});
+for (const [where, options] of Object.entries({
+  'with scripts switched off': { javaScriptEnabled: false, viewport: { width: 400, height: 700 } },
+  'on a phone': { javaScriptEnabled: true, viewport: PHONE, isMobile: true, hasTouch: true },
+}))
+  test(`the same checks work ${where}`, async ({ browser }) => {
+    const context = await browser.newContext(options);
+    const tab = await context.newPage();
+    const faults = async (html: string) => {
+      await tab.setContent(html);
+      return visit(tab, { scripts: options.javaScriptEnabled, whatsapp: false });
+    };
+    for (const html of Object.values(RIGHT)) expect(await faults(html)).toEqual([]);
+    for (const [html, fault] of Object.values(WRONG)) expect((await faults(html)).join('\n')).toMatch(fault);
+    await context.close();
+  });

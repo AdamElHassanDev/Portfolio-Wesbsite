@@ -1,10 +1,13 @@
-// Everything that is written must be readable at some point on the way down the page.
+// Everything that is written must be readable at some point on the way down the page. What is held in place while the
+// page moves behind it must be readable as a whole.
 import type { Eyes, Line } from './eyes.ts';
 
 /** Runs inside the page, so it uses nothing from outside. */
 export function startReading(eyes: Eyes) {
   /** Every line met so far, by the element it stands in. False until it could be read. */
   const met = new Map<Element, Map<number, { line: Line; read: boolean; why: string }>>();
+  /** Everything that is held in place, and whether all of its lines could be read at the same moment. */
+  const held = new Map<Element, boolean>();
 
   const crossing = (a: Line, b: Line) =>
     Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 &&
@@ -26,12 +29,23 @@ export function startReading(eyes: Eyes) {
     return undefined;
   }
 
+  /** What holds a line in place. A list that moves sideways never shows everything at once. */
+  function holder({ element }: Line) {
+    for (let part: Element | null = element; part; part = part.parentElement) {
+      const { position, overflowX } = getComputedStyle(part);
+      if (/auto|scroll/.test(overflowX)) return undefined;
+      if (/sticky|fixed/.test(position)) return part;
+    }
+    return undefined;
+  }
+
   /** Looks at the screen once. Returns what is wrong with the lines that can be read now. */
   const look = () =>
     eyes.openly(() => {
       const faults: string[] = [];
       const numbers = new Map<Element, number>();
       const readable: Line[] = [];
+      const whole = new Map<Element, boolean>();
       for (const line of eyes.lines()) {
         const number = numbers.get(line.element) ?? 0;
         numbers.set(line.element, number + 1);
@@ -41,11 +55,14 @@ export function startReading(eyes: Eyes) {
         if (box) faults.push(`"${line.text}" sticks out of ${eyes.describe(box)}`);
         const why = box ? '' : (eyes.obstacle(line) ?? '');
         if (!why || !known.get(number)?.read) known.set(number, { line, read: !why, why });
+        const part = holder(line);
+        if (part) whole.set(part, (whole.get(part) ?? true) && !why);
         if (box || why) continue;
         const other = readable.find((before) => crossing(before, line));
         if (other) faults.push(`"${line.text}" lies on "${other.text}"`);
         readable.push(line);
       }
+      for (const [part, isWhole] of whole) held.set(part, held.get(part) || isWhole);
       return faults;
     });
 
@@ -61,7 +78,12 @@ export function startReading(eyes: Eyes) {
     return !!one;
   }
 
-  const missed = () => unread().map(({ line, why }) => `"${line.text}" cannot be read: ${why}`);
+  const missed = () => [
+    ...unread().map(({ line, why }) => `"${line.text}" cannot be read: ${why}`),
+    ...[...held]
+      .filter(([part, wasWhole]) => !wasWhole && part.isConnected)
+      .map(([part]) => `${eyes.describe(part)} is held in place, but never shows all of its text at once`),
+  ];
 
   return { look, bring, missed };
 }

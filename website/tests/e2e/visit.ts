@@ -46,15 +46,17 @@ export async function down(page: Page, look: (place: string) => Promise<void>, s
 /** Nothing may be wider than the screen. */
 function sideways() {
   const [x, y] = [scrollX, scrollY];
-  const moved = [-300, 300].some((left) => {
+  const scrolls = [-300, 300].some((left) => {
     scrollTo({ left: x + left, top: y, behavior: 'instant' });
     return Math.abs(scrollX - x) >= 1;
   });
   scrollTo({ left: x, top: y, behavior: 'instant' });
-  if (!moved && (visualViewport?.scale ?? 1) >= 1) return [];
+  // A phone does not scroll such a page. It shows it smaller, or shifts it under the finger.
+  const { scrollWidth, clientWidth } = document.documentElement;
+  if (!scrolls && scrollWidth <= clientWidth + 1 && (visualViewport?.scale ?? 1) >= 1) return [];
   const wide = [...document.querySelectorAll('body *')].filter((element) => {
     const { left, right, width } = element.getBoundingClientRect();
-    return width > 0 && (left < -1 || right > document.documentElement.clientWidth + 1);
+    return width > 0 && (left < -1 || right > clientWidth + 1);
   });
   return [`the page moves sideways, perhaps because of <${wide.at(-1)?.localName}> .${wide.at(-1)?.className}`];
 }
