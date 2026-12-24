@@ -87,6 +87,24 @@ for (const [who, { line = GOOD, time = QUICK }] of Object.entries({
     expect(asked.filter(isSecond)).toEqual([]);
   });
 
+test('a link that leaves the page stops the loading, one that stays does not', async ({ page }) => {
+  await pretend(page, QUICK);
+  // Neither the first surface nor the next page ever arrives.
+  await page.route(
+    ({ pathname }) => pathname === '/solar/' || pathname.includes('/surface-'),
+    () => undefined,
+  );
+  const given = { up: false };
+  page.on('requestfailed', (request) => (given.up ||= request.url().includes('/surface-')));
+  const press = (href: string) => page.locator(`a[href="${href}"]`).first().dispatchEvent('click');
+  await Promise.all([page.waitForRequest(/\/surface-/), page.goto('/')]);
+  await press('#solar');
+  await page.waitForTimeout(300);
+  expect(given.up).toBe(false);
+  await press('/solar/');
+  await expect.poll(() => given.up).toBe(true);
+});
+
 test.describe('something is missing', () => {
   test.use({ allowed: /ERR_FAILED|Failed to fetch|status of 404/ });
 
