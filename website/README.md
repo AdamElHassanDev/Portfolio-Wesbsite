@@ -28,12 +28,12 @@ A text that is missing in one language stops the build. There is no silent fallb
 ## Where things are
 
 ```
-public/           files that are copied as they are: headers, icons, robots.txt
+public/           files that are copied as they are: headers, icons, robots.txt, and boot.js, which runs first
 media/            films as HLS and DASH, made by tools/films.ts, not in git
 src/
   content/        facts about the business and the longer pages
   i18n/           every short text, one file per language, all of the same type
-  styles/         tokens.css (all colours and sizes) and base.css
+  styles/         tokens.css (all colours and sizes), base.css, fonts.css, and story.css for the home page
   layouts/        the frame around every page
   components/     one job each; styles stand in the component they belong to
   pages/[...lang] one file per page, built once for each language
@@ -42,7 +42,7 @@ src/
   world/          the 3D scene: shapes, letters, light and shaders; no page, no text
   assets/         fonts, photos, drawings, stills, baked light
 tools/            programs run by hand: light, stills, drawings, films, preview, size limits
-tests/            unit/ for functions, e2e/ for the built site
+tests/            unit/ for functions, built/ for the files of a build, e2e/ for the site in a browser
 ```
 
 `world/` and `story/` can be deleted without breaking a page: only `scripts/stage.ts` loads them, and the site then shows its still pictures.
@@ -52,7 +52,7 @@ tests/            unit/ for functions, e2e/ for the built site
 The page is ordinary HTML: a header, one `<section data-chapter>` for the opening and for each service, then contact and photos. It is complete without scripts and without 3D.
 
 - **Layers.** Each chapter holds a still picture and a text panel, both `position: sticky` in the same grid cell. The canvas lies fixed between them: above the stills, below the text. It fades in when the first 3D picture is ready, so nothing jumps.
-- **Two modes.** `<html data-mode="live">` has tall chapters that move the story. `data-mode="still"` has short chapters with one still each. `scripts/boot.ts` chooses before the first paint: still for reduced motion, data saver, slow lines, old graphics, and whenever anything fails.
+- **Two modes.** `<html data-mode="live">` has tall chapters that move the story. `data-mode="still"` has short chapters with one still each. `public/boot.js` chooses before the first paint: still for reduced motion, data saver, slow lines, old graphics, and whenever anything fails.
 - **The day.** `scripts/stage.ts` turns the scroll position into a chapter and its progress from 0 to 1. `story/` turns that into a `Frame`, and `world/` draws it.
 - **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen.
 - **Loading.** Text first, then a line drawing as a sketch of the picture, then the still, then the 3D scene, then the film of the next chapter. Each step is optional.
