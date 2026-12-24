@@ -58,7 +58,8 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     --focus-gap: var(--night);
   }
 
-  /* A little less light where the words stand. It ends far outside of them, so it has no edge. */
+  /* A little less light where the words stand. It ends far outside of them, so it has no edge. On phones, where
+     they fill the whole width, it goes on past the window: while they leave, the lit house passes behind them. */
   [data-panel]::before {
     content: '';
     position: absolute;
@@ -67,7 +68,7 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     inset-inline-start: calc(-1 * var(--edge));
     inline-size: min(65rem, 100vw);
     background: radial-gradient(
-      ellipse 100% 100% at var(--start, 0%) 100%,
+      ellipse max(100%, 45rem) 100% at var(--start, 0%) 100%,
       rgb(var(--picture-shade) / 0.8),
       rgb(var(--picture-shade) / 0.62) 35%,
       rgb(var(--picture-shade) / 0.22) 70%,
