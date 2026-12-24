@@ -21,6 +21,7 @@ import { TABLE, pose } from '../lettering/cable.ts';
 import type { Parts } from '../parts.ts';
 import { SKY, skyAt } from '../sky.ts';
 import { createBlock, spread, type BlockShape } from './block.ts';
+import type { Bodies } from './bodies.ts';
 import type { Camera, Frame } from './frame.ts';
 import {
   breathe,
@@ -194,6 +195,8 @@ export class Renderer {
   softest = 0;
   /** How much of every fine surface is in the picture, from 0 to 1. They come later, see finer.ts. */
   readonly fine = LAYERS.map(() => 0);
+  /** What moves, as soon as it is prepared. It comes later, see bodies.ts. */
+  bodies: Bodies | null = null;
   private readonly programs: Record<Name, Program>;
   private readonly meshes: Record<string, Mesh>;
   private shadowSize = 0;
@@ -336,12 +339,14 @@ export class Renderer {
     const { gl, meshes, shadowSize: size } = this;
     const { middle, reach } = f.shadow;
     const leaves = Math.min(this.parts.leaves.casting, Math.ceil(this.parts.leaves.count * this.leaves));
-    const state = [...direction, ...middle, reach, leaves, ...(f.word ?? []), f.cable?.pull ?? -1];
+    const up = Math.abs(direction[1]) > 0.95 ? [0, 0, -1] : [0.45, 1, 0];
+    const uView = multiply(orthographic(reach, 1, 130), lookAt(add(middle, mul(direction, 70)), middle, up));
+    const bodies = this.bodies?.casting(f.bodies ?? [], uView) ?? [];
+    const moving = bodies.flatMap(({ joints }) => joints.flat());
+    const state = [...direction, ...middle, reach, leaves, ...(f.word ?? []), f.cable?.pull ?? -1, ...moving];
     if (state.length === this.shadowState.length && state.every((x, i) => Math.abs(x - this.shadowState[i]) < 1e-5))
       return;
     this.shadowState = state;
-    const up = Math.abs(direction[1]) > 0.95 ? [0, 0, -1] : [0.45, 1, 0];
-    const uView = multiply(orthographic(reach, 1, 130), lookAt(add(middle, mul(direction, 70)), middle, up));
     this.shadowView = uView;
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFrame);
@@ -366,6 +371,7 @@ export class Renderer {
         this.triangles(meshes.dot);
       }
     }
+    this.bodies?.cast(bodies, uView);
     this.use('leavesDepth', { ...UNIT, uView });
     this.cards(meshes.leaves, leaves);
     gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -562,6 +568,7 @@ export class Renderer {
       use('dot', { uPlace: dot.matrix, uDotColour: dot.colour, uPaint: dot.paint, uHorizon: dot.horizon });
       this.triangles(meshes.dot);
     }
+    if (f.bodies) this.bodies?.show(f.bodies, common, f.lamps[3] > 0 ? parts.lamps : []);
     gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     use('leaves', { uCalm: 3 });
     this.cards(meshes.leaves, Math.ceil(parts.leaves.count * this.leaves));

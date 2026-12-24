@@ -1,0 +1,180 @@
+// Shapes that move. The rest of the scene is one large mesh that stands still; a body has a matrix of its own, or one for
+// every joint. It is lit like everything else: sun or moon with the shadow map, sky, the lamps of the garden, haze.
+//
+//   const GATE: Model = { make: () => gate().finish(), reach: 3 };           what it looks like
+//   await prepare(renderer, [GATE]);                                         once, when the first picture is there
+//   frame.bodies = [{ model: GATE, joints: [placed(hinge, angle, 1)] }];     in every picture that shows it
+//
+// The shape is made with Shapes, and paint() says for each piece what it is made of and which joint moves it: joint 0 is
+// the first matrix in the list. Until a model is prepared, the pictures leave its bodies out. What is outside of the
+// picture costs nothing, and all bodies of a model are drawn in one go.
+//
+// This file is a script of its own together with its shaders. Load it with import() when the scene stands, so that the
+// first picture does not wait for it.
+import { add, mul, sub, type Matrix, type Vec } from '../math.ts';
+import { breathe, compile, mesh, ready, set, texture, type Mesh, type Program, type Value } from './gl.ts';
+import type { Renderer } from './renderer.ts';
+import { BODY, BODY_DEPTH, JOINTS } from './shaders/bodies.ts';
+import type { Paint, Shape } from './shapes.ts';
+
+export interface Model {
+  /** Makes the shape, once. */
+  make: () => Shape;
+  /** No part of it is ever further away from the origin of its first joint than this, in metres. */
+  reach: number;
+}
+
+export interface Body {
+  model: Model;
+  /** One matrix for every joint, each from the shape to the scene. */
+  joints: Matrix[];
+  /**
+   * Whether it throws a shadow. All shadows are drawn again whenever such a body moves, so this is only for what stands
+   * in the sun and close to the camera.
+   */
+  casts?: boolean;
+  /** Share of the sky that it sees, 1 if nothing is said. Under a roof it is less. */
+  sky?: number;
+  /** How brightly its own lamps shine, 0 if nothing is said. */
+  shine?: number;
+}
+
+/** What a piece is made of, as the shader knows it. */
+const SURFACE = { matt: 0, gloss: 1, glass: 2, lamp: 3 } as const;
+
+/**
+ * The paint of a piece: its colour as in CSS, its surface and the number of its joint. `extra` goes from 0 to 1: how much
+ * light a matt piece lets through, how clearly gloss mirrors the sky, how bright a lamp is beside the others.
+ */
+export const paint = (
+  colour: string,
+  surface: keyof typeof SURFACE = 'matt',
+  joint = 0,
+  extra = surface === 'matt' ? 0 : 1,
+): Paint => ({ kind: SURFACE[surface] + 8 * joint, colour, extra });
+
+/** Makes models ready, one after the other, so that no picture comes late because of them. */
+export async function prepare(renderer: Renderer, models: Model[]) {
+  renderer.bodies ??= new Bodies(renderer.gl);
+  await renderer.bodies.prepare(models);
+}
+
+/** Whether a view shows any part of a ball. */
+export function shows(view: Matrix, [x, y, z]: Vec, radius: number) {
+  const row = (i: number) => [view[i], view[4 + i], view[8 + i], view[12 + i]];
+  const w = row(3);
+  /** Two sides of the view lie opposite each other. Each is a plane, and the inner side of it counts. */
+  const inside = (i: number, side: number) => {
+    const [a, b, c, d] = row(i).map((value, k) => w[k] + side * value);
+    return a * x + b * y + c * z + d > -radius * Math.hypot(a, b, c);
+  };
+  return inside(0, 1) && inside(0, -1) && inside(1, 1) && inside(1, -1) && inside(2, 1);
+}
+
+/** The light of lamps at a point: the direction where most of it comes from, as long as it is strong, and all of it. */
+export function lampsAt(point: Vec, lamps: ArrayLike<number>) {
+  let from: Vec = [0, 0, 0];
+  let all = 0;
+  for (let i = 0; i < lamps.length; i += 4) {
+    const way = sub([lamps[i], lamps[i + 1], lamps[i + 2]], point);
+    const far = Math.max(0.1, Math.hypot(...way));
+    const light = lamps[i + 3] / (Math.PI * far * far);
+    from = add(from, mul(way, light / far));
+    all += light;
+  }
+  return [...from, all];
+}
+
+const placeOf = ({ joints: [m] }: Body): Vec => [m[12], m[13], m[14]];
+const sizeOf = ({ joints: [m] }: Body) => Math.hypot(m[0], m[1], m[2]);
+
+/** The texture unit of the table. The renderer uses those before it, and layers.ts one of them. */
+const UNIT = 13;
+/** Three texels for every joint and two more; a row for every body, and so the most that one picture can show. */
+const TABLE = { width: JOINTS * 3 + 2, height: 64 };
+
+export class Bodies {
+  private readonly gl: WebGL2RenderingContext;
+  private readonly body: Program;
+  private readonly depth: Program;
+  private readonly isReady: Promise<void>;
+  private readonly meshes = new Map<Model, Mesh>();
+  private readonly table = new Float32Array(TABLE.width * TABLE.height * 4);
+
+  constructor(gl: WebGL2RenderingContext) {
+    this.gl = gl;
+    this.body = compile(gl, BODY);
+    this.depth = compile(gl, BODY_DEPTH);
+    this.isReady = ready(gl, [this.body, this.depth]);
+    texture(gl, UNIT, { ...TABLE, inside: gl.RGBA32F, format: gl.RGBA, type: gl.FLOAT, data: null, smooth: false });
+  }
+
+  async prepare(models: Model[]) {
+    const { gl, meshes } = this;
+    await this.isReady;
+    for (const model of models) {
+      await breathe();
+      if (meshes.has(model)) continue;
+      const { position, normal, colour, index } = model.make();
+      const attributes = [
+        { data: position, size: 3 },
+        { data: normal, size: 4, type: gl.BYTE },
+        { data: colour, size: 4, type: gl.UNSIGNED_BYTE, normalized: true },
+      ];
+      meshes.set(model, mesh(gl, attributes, index));
+    }
+  }
+
+  private seen(bodies: Body[], view: Matrix) {
+    const isSeen = (body: Body) =>
+      this.meshes.has(body.model) && shows(view, placeOf(body), sizeOf(body) * body.model.reach);
+    return bodies.filter(isSeen).slice(0, TABLE.height);
+  }
+
+  /** Those whose shadow falls into the view of the sun. */
+  casting(bodies: Body[], view: Matrix) {
+    const casting = bodies.filter(({ casts }) => casts);
+    return this.seen(casting, view);
+  }
+
+  /** Draws them into the shadow map. */
+  cast(bodies: Body[], uView: Matrix) {
+    this.draw(this.depth, bodies, { uView });
+  }
+
+  /** Draws those that are in the picture. `values` are its uniforms, `lamps` the places and powers of the lamps that are on. */
+  show(bodies: Body[], values: Record<string, Value>, lamps: ArrayLike<number>) {
+    this.draw(this.body, this.seen(bodies, values.uView as Matrix), values, lamps);
+  }
+
+  private draw(program: Program, bodies: Body[], values: Record<string, Value>, lamps?: ArrayLike<number>) {
+    if (!bodies.length) return;
+    const { gl, table } = this;
+    const models = new Map<Model, Body[]>();
+    for (const body of bodies) models.set(body.model, [...(models.get(body.model) ?? []), body]);
+    const list = [...models.values()].flat();
+    list.forEach((body, row) => this.write(row * TABLE.width * 4, body, lamps));
+    gl.activeTexture(gl.TEXTURE0 + UNIT);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TABLE.width, list.length, gl.RGBA, gl.FLOAT, table);
+    gl.useProgram(program.program);
+    set(gl, program, { ...values, uJoints: UNIT });
+    let uFirst = 0;
+    for (const [model, { length }] of models) {
+      const { vao, count } = this.meshes.get(model)!;
+      set(gl, program, { uFirst });
+      gl.bindVertexArray(vao);
+      gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0, length);
+      uFirst += length;
+    }
+  }
+
+  /** One row of the table. */
+  private write(start: number, body: Body, lamps?: ArrayLike<number>) {
+    const { table } = this;
+    body.joints.forEach((m, joint) => {
+      for (let row = 0; row < 3; row++)
+        for (let column = 0; column < 4; column++) table[start + joint * 12 + row * 4 + column] = m[column * 4 + row];
+    });
+    if (lamps) table.set([...lampsAt(placeOf(body), lamps), body.sky ?? 1, body.shine ?? 0], start + JOINTS * 12);
+  }
+}

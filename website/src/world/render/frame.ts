@@ -1,4 +1,5 @@
 import type { Matrix, Vec } from '../math.ts';
+import type { Body } from './bodies.ts';
 
 export interface Camera {
   eye: Vec;
@@ -55,6 +56,8 @@ export interface Frame extends Camera {
   sign?: { matrix: Matrix; front: Vec; lit: number[] };
   dots: Dot[];
   flares: Flare[];
+  /** Shapes that move. */
+  bodies?: Body[];
   /** The thin word that throws a shadow. It is not visible itself. */
   word?: Matrix;
   /** What the shadow map looks at: a middle and a reach in metres. */
