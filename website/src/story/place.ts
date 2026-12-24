@@ -1,0 +1,25 @@
+import type { Language } from '../i18n/languages.ts';
+
+/** Edges of a part of the screen, from -1 to 1: -1 is left or bottom, 1 is right or top. */
+export type Area = [left: number, bottom: number, right: number, top: number];
+
+/** The screen the story plays on. The page measures it again after every change of size. */
+export interface Place {
+  width: number;
+  height: number;
+  /** The part of the screen without text. The word of a chapter always fits inside it. */
+  free: Area;
+  language: Language;
+}
+
+/** What moves without scrolling. */
+export interface Clock {
+  /** Seconds, for wind, clouds and water. */
+  time: number;
+  /** Seconds since the first picture. The opening plays once. */
+  intro: number;
+  /** Where the mouse is, from -1 to 1. Always [0, 0] on touch screens. */
+  pointer: [number, number];
+  /** What the windows of the building write instead of the name of the service, and for how many seconds. */
+  writing: { text: string; since: number };
+}
