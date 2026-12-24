@@ -27,7 +27,7 @@ parts:
     - title: Les câbles
       text: Dans les murs, ils vont aux prises et aux lampes. Trop fins, ils chauffent.
     - title: La pompe
-      text: Elle monte l’eau au réservoir. Elle a sa propre ligne et sa propre protection.
+      text: Elle monte l’eau au réservoir et a sa propre ligne.
 questions:
   title: Vos questions
   items:
