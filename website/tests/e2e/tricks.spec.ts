@@ -12,7 +12,7 @@ import { Visitor, lightIn, on, windowAt } from '../unit/touching.ts';
 import { HOOKS, LAPTOP, PHONE, PLAY } from './contract.ts';
 import { expectPlaying, scrollToMoment } from './day.ts';
 import { expect, test } from './fixtures.ts';
-import { HOMES, SCENE } from './site.ts';
+import { HOMES, SCENE, type Address } from './site.ts';
 import { openLiving } from './visit.ts';
 
 /** A place in the window. */
@@ -55,15 +55,19 @@ const DEVICES = [
   { name: 'with a mouse', size: LAPTOP, hand: mouse },
 ];
 
-/** The scene as this page shows it, to look up where something is. The story uses the part of the picture that text and control leave free. */
+/** The scene as this page shows it, to look up where something is. */
 async function sceneOf(page: Page, language: Language, chapter: keyof typeof CHAPTERS, t: number) {
+  // Here the text stands still. For the whole chapter the story uses the part of the picture that text and control leave free.
+  await scrollToMoment(page, chapter, 0.5);
   const boxOf = async (selector: string): Promise<Box> => {
-    const { x, y, width, height } = (await page.locator(selector).boundingBox())!;
+    // After a jump of the page there are two canvases for a moment: the old picture fades away over the new one.
+    const { x, y, width, height } = (await page.locator(selector).first().boundingBox())!;
     return { left: x, top: y, right: x + width, bottom: y + height };
   };
   const stage = await boxOf(HOOKS.canvas);
   const shown = { ...stage, bottom: (await boxOf(HOOKS.player)).top };
   const free = toArea(freeOf(shown, await boxOf(`[data-chapter="${chapter}"] > ${HOOKS.panel}`)), stage);
+  await scrollToMoment(page, chapter, t);
   const visitor = new Visitor({ width: stage.right - stage.left, height: stage.bottom - stage.top, free, language });
   const frame = visitor.see(chapter, t);
   const spotOf = (at: Vec): Spot => {
@@ -73,7 +77,19 @@ async function sceneOf(page: Page, language: Language, chapter: keyof typeof CHA
   return { frame, spotOf, window: (column: number, row: number) => spotOf(windowAt(visitor, column, row)) };
 }
 
-const photo = (page: Page) => page.locator(HOOKS.canvas).screenshot();
+const photo = (page: Page) => page.locator(HOOKS.canvas).first().screenshot();
+
+/** A photo that is taken when nothing in the picture changes any more. */
+async function photoAtRest(page: Page) {
+  let last = await photo(page);
+  await expect(async () => {
+    const before = last;
+    await page.waitForTimeout(400);
+    last = await photo(page);
+    expect(before.equals(last)).toBe(true);
+  }).toPass();
+  return last;
+}
 
 /** How many points of a photo look like something, for example like a lamp. */
 async function count(picture: Buffer, is: (red: number, green: number, blue: number) => boolean) {
@@ -87,19 +103,19 @@ async function count(picture: Buffer, is: (red: number, green: number, blue: num
 const isCurrent = (red: number, _green: number, blue: number) => red > 150 && red - blue > 100;
 const isLamp = (red: number, green: number, blue: number) => red > 200 && green > 150 && red > blue;
 
-/** The wall beside the box. */
+/** The upper left and the lower right corner of the box together with the cables that come out of it, and the wall beside it. */
+const BOX: Vec[] = [
+  [WEST - BOARD.depth, BOARD.y + BOARD.height + 0.2, BOARD.z - BOARD.width / 2],
+  [WEST - BOARD.depth, BOARD.y, BOARD.z + BOARD.width / 2],
+];
 const WALL: Vec = [WEST, BOARD.y + 0.4, BOARD.z - 0.8];
 
-/** Opens a chapter for somebody who has pressed Pause before, and waits until nothing in the picture changes any more. */
-async function openAt(page: Page, path: string, chapter: string, t: number) {
+/** Opens a chapter for somebody who has pressed Pause before, and waits until the scene is as clear as it will be. */
+async function openAt(page: Page, { path, language }: Address, chapter: keyof typeof CHAPTERS, t: number) {
   await openLiving(page, path);
-  await scrollToMoment(page, chapter, t);
+  const scene = await sceneOf(page, language, chapter, t);
   await expect(page.locator('html')).toHaveAttribute('data-sharp', /\d/, { timeout: 30_000 });
-  await expect(async () => {
-    const before = await photo(page);
-    await page.waitForTimeout(300);
-    expect(before.equals(await photo(page))).toBe(true);
-  }).toPass();
+  return scene;
 }
 
 const expectState = (page: Page, state: string) => expect(page.locator('html')).toHaveAttribute(PLAY, state);
@@ -112,16 +128,26 @@ for (const { name, size, hand } of DEVICES)
   test.describe(name, () => {
     test.use({ viewport: size, isMobile: !!size.touch, hasTouch: !!size.touch });
 
-    for (const { path, language } of HOMES.filter((home) => home.language !== 'fr')) {
-      test(`the main breaker takes the current away and brings it back on ${path}`, async ({ page }) => {
-        const close = 0.76;
-        await openAt(page, path, 'electrical', close);
-        const { spotOf } = await sceneOf(page, language, 'electrical', close);
+    for (const home of HOMES.filter(({ language }) => language !== 'fr')) {
+      test(`the main breaker takes the current away and brings it back on ${home.path}`, async ({ page }) => {
+        const { spotOf } = await openAt(page, home, 'electrical', 0.76);
         const [spot, beside] = [spotOf(lerp(...BREAKERS[0].room, 0.5)), spotOf(WALL)];
-        const current = async () => count(await photo(page), isCurrent);
+        // Buttons and lines of the page are red too.
+        const [[left, top], [right, bottom]] = BOX.map(spotOf);
+        const clip = { x: left, y: top, width: right - left, height: bottom - top };
+        const current = async () => count(await page.screenshot({ clip }), isCurrent);
         const { press } = hand(page);
 
-        const [before, much] = [await photo(page), await current()];
+        // Only a mouse can ask before it presses.
+        const expectHand = (cursor: string) => expect(page.locator('html')).toHaveCSS('cursor', cursor);
+        if (!size.touch) {
+          await page.mouse.move(...spot);
+          await expectHand('pointer');
+          await page.mouse.move(...beside);
+        }
+        await expectHand('auto');
+
+        const [before, much] = [await photoAtRest(page), await current()];
         expect(much).toBeGreaterThan(200);
         await press(spot);
         await expect.poll(current).toBeLessThan(much / 20);
@@ -144,15 +170,14 @@ for (const { name, size, hand } of DEVICES)
         await expect(sign(page)).toHaveAttribute('data-answer', 'pause');
       });
 
-      test(`the windows of the block can be switched on ${path}`, async ({ page }) => {
-        await openAt(page, path, 'software', 0.5);
-        const { frame, window } = await sceneOf(page, language, 'software', 0.5);
+      test(`the windows of the block can be switched on ${home.path}`, async ({ page }) => {
+        const { frame, window } = await openAt(page, home, 'software', 0.5);
         const lamps = async () => count(await photo(page), isLamp);
         const { press, pull } = hand(page);
         const y = await page.evaluate(() => scrollY);
 
         const light = window(...lightIn(frame));
-        const [before, many] = [await photo(page), await lamps()];
+        const [before, many] = [await photoAtRest(page), await lamps()];
         await press(light);
         await expect.poll(lamps, { message: 'a letter has a hole' }).toBeLessThan(many - 40);
         await press(light);
