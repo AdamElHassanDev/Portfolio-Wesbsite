@@ -1,0 +1,11 @@
+import { defineConfig } from 'astro/config';
+import { BUSINESS } from './src/content/business.ts';
+
+export default defineConfig({
+  site: BUSINESS.site,
+  trailingSlash: 'always',
+  devToolbar: { enabled: false },
+  // The security policy allows no code inside the page, so every script and style stays a file of its own.
+  build: { inlineStylesheets: 'never' },
+  vite: { build: { assetsInlineLimit: 0 } },
+});

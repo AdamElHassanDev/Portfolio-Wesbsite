@@ -1,0 +1,39 @@
+{
+  "name": "elhassan-website",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "The public website of ElHassan Services",
+  "engines": {
+    "node": ">=22.23.4",
+    "pnpm": ">=12"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "format": "prettier --write .",
+    "lint": "eslint .",
+    "types": "astro check && tsc --noEmit",
+    "test": "node --test \"tests/unit/*.test.ts\"",
+    "e2e": "playwright test",
+    "check": "prettier --check . && eslint . && astro check && tsc --noEmit && node --test \"tests/unit/*.test.ts\" && astro build && node tools/budget.ts"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "8.76.0"
+  },
+  "dependencies": {
+    "astro": "7.5.2",
+    "hls.js": "1.7.5"
+  }
+}

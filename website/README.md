@@ -1,0 +1,69 @@
+# The ElHassan Services website
+
+A static site in English, Arabic and French, in a light and a dark theme. Built with Astro 7, strict TypeScript and plain CSS, hosted on the free plan of Cloudflare Pages.
+
+## Run it
+
+| Command        | What it does                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| `pnpm install` | Installs the tools. Needs Node 22.23 or newer and pnpm 12.                                              |
+| `pnpm dev`     | Shows the site while you edit it.                                                                     |
+| `pnpm check`   | Format, lint, types, unit tests, build and size limits in one go. Must pass before every commit.       |
+| `pnpm e2e`     | Opens the built site in a real browser: every width, language and theme, slow lines, no 3D, no scripts. |
+| `pnpm preview` | Serves the built site with the same headers as Cloudflare. `--rate 80` slows it down to 80 kB a second. |
+
+## Change something
+
+| What                       | Where                                                            |
+| -------------------------- | ---------------------------------------------------------------- |
+| Phone, email, services     | `src/content/business.ts`                                        |
+| Short texts and buttons    | `src/i18n/en.ts`, `ar.ts`, `fr.ts`                               |
+| Pages about a service      | `src/content/services/<language>/<service>.yaml`                 |
+| Privacy page               | `src/content/pages/<language>/privacy.md`                        |
+| Colours, type, spacing     | `src/styles/tokens.css`                                          |
+| Photos of jobs             | `src/assets/jobs/`, with their names in `src/content/business.ts` |
+
+A text that is missing in one language stops the build. There is no silent fallback to English.
+
+## Where things are
+
+```
+public/           files that are copied as they are: headers, icons, robots.txt
+media/            films as HLS and DASH, made by tools/films.ts, not in git
+src/
+  content/        facts about the business and the longer pages
+  i18n/           every short text, one file per language, all of the same type
+  styles/         tokens.css (all colours and sizes) and base.css
+  layouts/        the frame around every page
+  components/     one job each; styles stand in the component they belong to
+  pages/[...lang] one file per page, built once for each language
+  scripts/        what runs in the browser, except the 3D scene
+  story/          which picture belongs to which scroll position; pure functions, no page
+  world/          the 3D scene: shapes, letters, light and shaders; no page, no text
+  assets/         fonts, photos, drawings, stills, baked light
+tools/            programs run by hand: light, stills, drawings, films, preview, size limits
+tests/            unit/ for functions, e2e/ for the built site
+```
+
+`world/` and `story/` can be deleted without breaking a page: only `scripts/stage.ts` loads them, and the site then shows its still pictures.
+
+## How the home page works
+
+The page is ordinary HTML: a header, one `<section data-chapter>` for the opening and for each service, then contact and photos. It is complete without scripts and without 3D.
+
+- **Layers.** Each chapter holds a still picture and a text panel, both `position: sticky` in the same grid cell. The canvas lies fixed between them: above the stills, below the text. It fades in when the first 3D picture is ready, so nothing jumps.
+- **Two modes.** `<html data-mode="live">` has tall chapters that move the story. `data-mode="still"` has short chapters with one still each. `scripts/boot.ts` chooses before the first paint: still for reduced motion, data saver, slow lines, old graphics, and whenever anything fails.
+- **The day.** `scripts/stage.ts` turns the scroll position into a chapter and its progress from 0 to 1. `story/` turns that into a `Frame`, and `world/` draws it.
+- **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen.
+- **Loading.** Text first, then a line drawing as a sketch of the picture, then the still, then the 3D scene, then the film of the next chapter. Each step is optional.
+
+## Rules of the code
+
+- No visible text in components, no colours outside `tokens.css`, no code or style inside the page. The security policy in `public/_headers` allows none.
+- Logical CSS properties only, so Arabic uses the same rules.
+- Strict types, no `any`, no unused code or packages. Comments say why, not what.
+- The scene has a fixed random seed. After a change of its shapes, run `node tools/bake.ts` and commit the new light.
+
+## Put it online
+
+See the section at the end of this file once the first upload is prepared.

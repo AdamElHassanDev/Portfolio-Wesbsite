@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+tools/output/
+test-results/
+playwright-report/
+
+# Films are made by tools/films.ts and uploaded with the site, never committed
+media/

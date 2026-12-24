@@ -1,0 +1,5 @@
+# New releases wait seven days before they may be installed, so a hijacked package is usually caught first.
+minimumReleaseAge: 10080
+# Packages may not run their own scripts during installation.
+allowBuilds: {}
+savePrefix: ''
