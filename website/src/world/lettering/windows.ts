@@ -1,17 +1,6 @@
-// Text made of lit windows. Latin letters use the classic five by seven dot letters of small displays;
-// everything else, Arabic for example, is drawn very small and read back dot by dot.
-
-/** Five columns of seven dots for each character from the space to the small z. */
-const DOTS =
-  '0000000000 00005f0000 0007000700 147f147f14 242a7f2a12 2313086462 3649562050 0005030000 001c224100 0041221c00 2a1c7f1c2a 08083e0808 0050300000 0808080808 0000606000 2010080402 3e5149453e 00427f4000 4261514946 2141454b31 1814127f10 2745454539 3c4a494930 0171090503 3649494936 064949291e 0036360000 0056360000 0814224100 1414141414 0041221408 0201510906 3e415d594e 7e1111117e 7f49494936 3e41414122 7f4141413e 7f49494941 7f09090901 3e4149497a 7f0808087f 00417f4100 2040413f01 7f08142241 7f40404040 7f020c027f 7f0408107f 3e4141413e 7f09090906 3e4151215e 7f09192946 4649494931 01017f0101 3f4040403f 1f2040201f 3f4038403f 6314081463 0708700807 6151494543 007f414100 0204081020 0041417f00 0402010204 4040404040 0001020400 2054545478 7f48444438 3844444420 384444487f 3854545418 087e090102 0c5252523e 7f08040478 00447d4000 2040443d00 7f10284400 00417f4000 7c04180478 7c08040478 3844444438 7c14141408 081414187c 7c08040408 4854545420 043f444020 3c4040207c 1c2040201c 3c4030403c 4428102844 0c5050503c 4464544c44'.split(
-    ' ',
-  );
-
-/** One line of text: columns of dots as bits, each with the letter it belongs to. */
-interface Line {
-  columns: [bits: number, letter: number][];
-  height: number;
-}
+// Text made of lit windows: sets it as large as the building allows, and switches the windows on and off.
+import { ARABIC_LARGE, ARABIC_SMALL, BOLD, LARGE, PICTURES, SMALL, SMALLEST, condensed } from './dots.ts';
+import { SPACE, doubled, isBack, pictured, runsBack, writeLine, type Face, type Line } from './line.ts';
 
 export interface WindowText {
   /** For every window 0, or the number of its letter counted from 1. Row by row, from the ground up. */
@@ -19,127 +8,276 @@ export interface WindowText {
   columns: number;
   rows: number;
   letters: number;
-  /** Where the typing dot stands after each letter, in windows. */
+  /** Middle of the cursor before the first letter and after each one, in windows from the lower left corner. */
   ends: { x: number; y: number }[];
+  /** Width of the cursor, in windows. */
+  cursor: number;
+  /** Edges of the text with its cursor, in windows: left, bottom, right, top. */
+  box: [number, number, number, number];
+  /** 1 where somebody else is still awake. They live far enough from the letters. */
+  awake: Uint8Array;
 }
 
-function latin(c: string): number[] | null {
-  if (c === ' ') return [0, 0, 0];
-  const dots = DOTS[c.charCodeAt(0) - 32];
-  if (!dots) return null;
-  const columns = [0, 2, 4, 6, 8].map((i) => parseInt(dots.slice(i, i + 2), 16));
-  while (columns.length > 1 && columns[0] === 0) columns.shift();
-  while (columns.length > 1 && columns[columns.length - 1] === 0) columns.pop();
-  return columns;
+interface Size {
+  face: Face;
+  /** Every place of a letter is two windows wide and two high. */
+  double: boolean;
+  cursor: number;
 }
 
-function drawLatin(text: string): Line {
-  const columns: Line['columns'] = [];
-  [...text].forEach((c, i) => {
-    if (i) columns.push([0, i]);
-    for (const bits of latin(c) ?? []) columns.push([bits, i]);
+const bold: Face = { latin: BOLD, capital: 10, capitalsOnly: false };
+const large: Face = { latin: LARGE, arabic: ARABIC_LARGE, capital: 7, capitalsOnly: false };
+const narrow: Face = { ...large, latin: condensed(LARGE), arabic: condensed(ARABIC_LARGE) };
+const small: Face = { latin: SMALL, arabic: ARABIC_SMALL, capital: 5, capitalsOnly: true };
+const smallest: Face = { ...small, latin: SMALLEST, arabic: condensed(ARABIC_SMALL) };
+
+const HEADLINE: Size = { face: bold, double: false, cursor: 2.2 };
+/** From large to small. The first one in which the text fits is taken. */
+const SIZES: Size[] = [
+  { face: bold, double: true, cursor: 3.6 },
+  { face: large, double: true, cursor: 3 },
+  { face: { ...large, arabic: ARABIC_SMALL }, double: true, cursor: 3 },
+  { face: { ...narrow, arabic: undefined }, double: true, cursor: 3 },
+  HEADLINE,
+  { face: large, double: false, cursor: 1.7 },
+  { face: narrow, double: false, cursor: 1.6 },
+  // Capitals do without their accents, as on many signs, where the lines have to stand close.
+  ...[small, { ...small, plain: true }, smallest, { ...smallest, plain: true }].map((face): Size => ({
+    face,
+    double: false,
+    cursor: 1.4,
+  })),
+];
+const LAST = SIZES[SIZES.length - 1];
+/** Columns that stay dark at both ends of the building. */
+const MARGIN = 1;
+/** The cursor may stand past the last window, in front of the stair tower, which is this many windows wide. */
+const TOWER = 1.6;
+/** Dark columns between a text and its cursor. */
+const gapOf = ({ double }: Size) => (double ? 2 : 1);
+
+/** How wide a line may be, so that the cursor still finds its place on the building. */
+const roomFor = (size: Size, columns: number) =>
+  Math.min(columns - 2 * MARGIN, Math.floor(columns + TOWER - gapOf(size) - size.cursor));
+
+const write = (text: string, { face, double }: Size, back: boolean) => {
+  const line = writeLine(text, face, back);
+  return double ? doubled(line) : line;
+};
+
+/** Fills lines one after the other and says which words stand in each. Null if a word is wider than a line. */
+function fill(widths: number[], space: number, room: number): number[][] | null {
+  const lines: number[][] = [];
+  let used = Infinity;
+  for (const [i, width] of widths.entries()) {
+    if (width > room) return null;
+    if (used + space + width <= room) {
+      lines[lines.length - 1].push(i);
+      used += space + width;
+    } else {
+      lines.push([i]);
+      used = width;
+    }
+  }
+  return lines;
+}
+
+/** As few lines as possible, and these as even as they can be, so that no short word is left alone. */
+function even(widths: number[], space: number, room: number) {
+  let best = fill(widths, space, room);
+  for (let r = room - 1; best; r--) {
+    const next = fill(widths, space, r);
+    if (!next || next.length > best.length) break;
+    best = next;
+  }
+  return best;
+}
+
+const isVowel = (c = '') => /^[aeiouy]/i.test(c.normalize('NFD'));
+
+/** Cuts a word that is too wide in every size into even parts, close by where a syllable begins. */
+function divide(word: string, back: boolean, room: number): string[] {
+  const letters = [...word];
+  const count = Math.ceil(write(word, LAST, back).width / room);
+  const cuts = Array.from({ length: count - 1 }, (_, i) => {
+    const middle = Math.round(((i + 1) * letters.length) / count);
+    const near = [0, 1, -1, 2, -2].map((step) => middle + step);
+    return near.find((at) => !isVowel(letters[at]) && isVowel(letters[at + 1])) ?? middle;
   });
-  return { columns, height: 7 };
+  return [0, ...cuts].map((from, i) => letters.slice(from, cuts[i]).join(''));
 }
 
-function drawAny(text: string, size: number, font: string): Line {
-  const canvas = new OffscreenCanvas(400, size * 2);
-  const g = canvas.getContext('2d', { willReadFrequently: true });
-  if (!g) return { columns: [], height: 1 };
-  const rightToLeft = /[\u0590-\u08ff]/.test(text);
-  g.font = `600 ${size}px ${font}`;
-  g.textAlign = 'left';
-  g.direction = rightToLeft ? 'rtl' : 'ltr';
-  g.fillText(text, 4, size * 1.25);
-  const { data, width, height } = g.getImageData(0, 0, canvas.width, canvas.height);
-  const lit = (x: number, y: number) => data[(y * width + x) * 4 + 3] > 118;
-  let [x0, x1, y0, y1] = [width, -1, height, -1];
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++)
-      if (lit(x, y)) [x0, x1, y0, y1] = [Math.min(x0, x), Math.max(x1, x), Math.min(y0, y), Math.max(y1, y)];
-  if (x1 < 0) return { columns: [], height: 1 };
-  const columns: Line['columns'] = [];
-  const letters = [...text].length;
-  const tall = Math.min(30, y1 - y0 + 1);
-  for (let x = x0; x <= x1; x++) {
-    let bits = 0;
-    for (let y = 0; y < tall; y++) if (lit(x, y0 + y)) bits |= 1 << y;
-    const t = (x - x0) / (x1 - x0 + 1);
-    columns.push([bits, Math.floor((rightToLeft ? 1 - t : t) * letters * 0.999)]);
+/** Cuts a text that is wider than the building, wherever it has to be cut. */
+function cut(text: string, size: Size, back: boolean, room: number): string[] {
+  const letters = [...text.trim()];
+  for (let n = letters.length; n > 0; n--) {
+    const part = letters.slice(0, n).join('');
+    if (n > 1 && write(part, size, back).width > room) continue;
+    return [part, ...cut(letters.slice(n).join(''), size, back, room)];
   }
-  return { columns, height: tall };
+  return [];
 }
 
-/** Sets text on a grid of windows, in as many lines as it needs. */
-export function setText(text: string, columns: number, rows: number, font = 'sans-serif'): WindowText {
-  const draw = (t: string) => ([...t].every((c) => latin(c)) ? drawLatin(t) : drawAny(t, 13, font));
-  const fits = (t: string) => draw(t).columns.length <= columns - 2;
-  const lines: string[] = [];
-  for (const word of text.trim().split(/\s+/).filter(Boolean)) {
-    const longer = `${lines[lines.length - 1] ?? ''} ${word}`.trim();
-    if (lines.length && fits(longer)) lines[lines.length - 1] = longer;
-    else lines.push(...broken(word, fits));
+/** Where a line stands: its height above the last one, and how far it has moved away from the middle. */
+interface Spot {
+  y: number;
+  shift: number;
+}
+
+/** To both sides, the shortest way first. */
+const SHIFTS = [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6];
+
+/** Lines as close as their letters allow, and even if there is room. Where a tail hangs down, the next line goes out of its way. */
+function stack(lines: Line[], { face, double }: Size, rows: number, room: number): Spot[] {
+  const least = face.capital * (double ? 2 : 1) + 1;
+  const shifts = [0];
+  const steps = lines.slice(1).map((lower, i) => {
+    const start = shifts[i] - Math.round(lines[i].width / 2);
+    const tails = [...lines[i]].filter(([, y]) => y < 2).map(([x, y]) => [x + start, y]);
+    const needed = (shift: number) => {
+      if (shift && Math.abs(shift) > (room - lower.width) / 2) return Infinity;
+      const first = shift - Math.round(lower.width / 2);
+      const top = new Map<number, number>();
+      for (const [x, y] of lower) top.set(x + first, Math.max(top.get(x + first) ?? -99, y));
+      return tails.reduce((step, [x, y]) => {
+        for (const near of [-3, -2, -1, 0, 1, 2, 3]) step = Math.max(step, (top.get(x + near) ?? -99) - y + 2);
+        return step;
+      }, least);
+    };
+    let [step, best] = [needed(0), 0];
+    for (const shift of step > least ? SHIFTS : []) {
+      const next = needed(shift);
+      if (next < step - 1) [step, best] = [next, shift];
+    }
+    shifts.push(best);
+    return step;
+  });
+  const spots = (list: number[]) =>
+    list.reduceRight((sum, step) => [sum[0] + step, ...sum], [0]).map((y, i): Spot => ({ y, shift: shifts[i] }));
+  const same = spots(steps.map(() => Math.max(...steps)));
+  return tall(lines, same) <= rows ? same : spots(steps);
+}
+
+const tall = (lines: Line[], spots: Spot[]) => spots[0].y + lines[0].high - lines[lines.length - 1].low + 1;
+const MIDDLE: Spot = { y: 0, shift: 0 };
+
+function arrange(text: string, columns: number, rows: number): WindowText {
+  const words = text.normalize('NFC').split(/\s+/u).filter(Boolean);
+  if (!words.length) return lay([], [], columns, rows, HEADLINE);
+
+  const back = runsBack(text);
+  const known = PICTURES[words.join(' ')];
+  const picture = known && pictured(known.picture, known.below, back);
+  if (picture && picture.width <= roomFor(HEADLINE, columns) && tall([picture], [MIDDLE]) <= rows)
+    return lay([picture], [MIDDLE], columns, rows, { ...HEADLINE, face: { ...bold, capital: picture.high + 1 } });
+
+  const widest = roomFor(LAST, columns);
+  const parts = words.flatMap((word) => divide(word, back, widest));
+  for (const size of SIZES) {
+    if (!size.face.arabic && isBack(text)) continue;
+    const room = roomFor(size, columns);
+    const widths = parts.map((word) => write(word, size, back).width);
+    const lines = even(widths, SPACE * (size.double ? 2 : 1), room)?.map((line) =>
+      write(line.map((i) => parts[i]).join(' '), size, back),
+    );
+    if (!lines) continue;
+    const spots = stack(lines, size, rows, room);
+    if (tall(lines, spots) <= rows) return lay(lines, spots, columns, rows, size);
   }
+  // Longer than any name: the lines are filled to the end, and only the last ones stay.
+  const lines = cut(words.join(' '), LAST, back, widest).map((part) => write(part, LAST, back));
+  while (lines.length > 1 && tall(lines, stack(lines, LAST, rows, widest)) > rows) lines.shift();
+  return lay(lines, stack(lines, LAST, rows, widest), columns, rows, LAST);
+}
 
-  const space = 2;
-  const drawn = lines.map(draw);
-  const height = () => drawn.reduce((sum, d) => sum + d.height + space, -space);
-  while (drawn.length > 1 && height() > rows - 1) drawn.pop();
-
+/** Puts the lines in the middle of the building. */
+function lay(lines: Line[], spots: Spot[], columns: number, rows: number, size: Size): WindowText {
+  const { face, double, cursor } = size;
   const cells = new Uint8Array(columns * rows);
   const ends: WindowText['ends'] = [];
-  let top = Math.max(0, Math.round((rows - height()) / 2));
   let letters = 0;
-  for (const line of drawn) {
-    const left = Math.max(0, Math.round((columns - line.columns.length) / 2));
-    let most = -1;
-    line.columns.forEach(([bits, letter], i) => {
-      const x = left + i;
-      most = Math.max(most, letter);
-      for (let k = 0; k < line.height; k++)
-        if (bits & (1 << k) && x < columns && top + k < rows)
-          cells[(rows - 1 - top - k) * columns + x] = letters + letter + 1;
-      ends[letters + letter] = { x: x + 1.4, y: rows - top - line.height + 0.5 };
+  lines.forEach((line, i) => {
+    // The capitals stand in the middle; what hangs below them only counts where the room is short.
+    const middle = Math.round((rows - spots[0].y - face.capital * (double ? 2 : 1)) / 2);
+    const ground = Math.min(Math.max(middle, -lines[lines.length - 1].low), rows - 1 - spots[0].y - lines[0].high);
+    const { back } = line.ends[0];
+    // In the middle, but the cursor needs its place too: some air, then itself.
+    const spare = columns - line.width;
+    const lean = Math.max(0, Math.min(Math.floor(spare / 2), Math.ceil(gapOf(size) + cursor - 0.8 - spare / 2)));
+    const left = Math.round(spare / 2) + (spots[i].shift || (back ? lean : -lean));
+    const y = ground + spots[i].y;
+    for (const [dx, dy, letter] of line) {
+      const [column, row] = [left + dx, y + dy];
+      if (column >= 0 && column < columns && row >= 0 && row < rows)
+        cells[row * columns + column] = letters + letter + 1;
+    }
+    const place = (x: number, back: boolean) => ({
+      x: left + x + (back ? -1 : 1) * (gapOf(size) + cursor / 2),
+      y: y + cursor * CURSOR_HEIGHT,
     });
-    letters += most + 1;
-    top += line.height + space;
-  }
-  return { cells, columns, rows, letters, ends };
+    if (!i) ends.push(place(back ? line.width - cursor : cursor - 2, back));
+    for (const end of line.ends) ends.push(place(end.x, end.back));
+    letters += line.ends.length;
+  });
+  if (!ends.length) ends.push({ x: columns / 2, y: rows / 2 });
+  const last = ends[ends.length - 1];
+  const lit = [...cells.keys()].filter((i) => cells[i]);
+  const across = [last.x - cursor / 2, last.x + cursor / 2, ...lit.flatMap((i) => [i % columns, (i % columns) + 1])];
+  const up = [last.y, ...lit.flatMap((i) => [Math.floor(i / columns), Math.floor(i / columns) + 1])];
+  const awake = cells.map((_, i) => (chance(i * 3 + 7) < 0.05 && alone(cells, i, columns, rows) ? 1 : 0));
+  const box: WindowText['box'] = [Math.min(...across), Math.min(...up), Math.max(...across), Math.max(...up)];
+  return { cells, columns, rows, letters, ends, cursor, box, awake };
 }
 
-/** Cuts a word that is wider than the building into pieces that fit. */
-function broken(word: string, fits: (t: string) => boolean) {
-  const out: string[] = [];
-  let rest = [...word];
-  while (rest.length && !fits(rest.join(''))) {
-    let n = rest.length;
-    while (n > 1 && !fits(rest.slice(0, n).join(''))) n--;
-    n = Math.min(n, Math.ceil(rest.length / 2));
-    out.push(rest.slice(0, n).join(''));
-    rest = rest.slice(n);
-  }
-  if (rest.length) out.push(rest.join(''));
-  return out;
+/** No letter within two windows. */
+function alone(cells: Uint8Array, i: number, columns: number, rows: number) {
+  const [x, y] = [i % columns, Math.floor(i / columns)];
+  for (let v = Math.max(0, y - 2); v <= Math.min(rows - 1, y + 2); v++)
+    for (let u = Math.max(0, x - 2); u <= Math.min(columns - 1, x + 2); u++) if (cells[v * columns + u]) return false;
+  return true;
+}
+
+/** The dot of the logo is flatter than wide: half its height, in rows, for each column of its width. */
+const CURSOR_HEIGHT = (0.5 * 1.4 * 2.4) / (2.24 * 3);
+
+const known = new Map<string, WindowText>();
+
+/** Sets text on a grid of windows, in as many lines as it needs. */
+export function setText(text: string, columns: number, rows: number): WindowText {
+  const key = `${columns} ${rows} ${text}`;
+  const set = known.get(key) ?? arrange(text, columns, rows);
+  known.delete(key);
+  known.set(key, set);
+  if (known.size > 6) known.delete(known.keys().next().value!);
+  return set;
 }
 
 const chance = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
+/** Not all lamps are equally strong, but almost. */
+const strength = (i: number) => 0.95 + 0.05 * chance(i + 500);
 
-/** Brightness of every window, 0 to 255, when `typed` letters have been written. A few neighbours are always awake. */
-export function lightWindows(text: WindowText, typed: number, time: number, out: Uint8Array<ArrayBuffer>) {
-  for (let i = 0; i < out.length; i++) {
-    const letter = text.cells[i];
-    const r = chance(i);
-    let v = r > 0.965 ? 0.1 + (r > 0.985 ? 0.05 * Math.sin(time * 3 + i) : 0) : 0;
-    if (letter) {
-      const since = (typed - letter + 1) * 1.6 - r * 0.5;
-      const flicker =
-        since < 0.12 ? 0.6 : since < 0.2 ? 0.15 : Math.min(1, 0.55 + since) * (0.8 + 0.2 * chance(i + 500));
-      if (since > 0) v = Math.max(v, flicker);
-    }
-    out[i] = v * 255;
+/** A lamp comes on: a first flash, a moment of darkness, then light. */
+const starting = (seconds: number) =>
+  seconds <= 0 ? 0 : seconds < 0.03 ? 0.7 : seconds < 0.065 ? 0.25 : Math.min(1, 0.7 + (seconds - 0.065) * 4);
+
+/** Brightness of every window, 0 to 1, when `typed` letters have been written. The last one is just coming on. */
+export function typeWindows({ cells }: WindowText, typed: number, out: Float32Array) {
+  for (let i = 0; i < cells.length; i++) {
+    const written = typed - cells[i] + 1;
+    out[i] = cells[i] ? starting(written * 0.3 - chance(i) * 0.15) * strength(i) : 0;
   }
-  return out;
+}
+
+/** Brightness of every window while one text takes the place of another. After half a second everything stands still. */
+export function switchWindows(before: WindowText | null, now: WindowText, since: number, out: Float32Array) {
+  for (let i = 0; i < now.cells.length; i++) {
+    const [was, is] = [before?.cells[i], now.cells[i]];
+    const wait = chance(i) * 0.17;
+    if (was && is) out[i] = strength(i);
+    else if (is) out[i] = starting(since - wait) * strength(i);
+    else out[i] = was ? Math.min(1, Math.max(0, 1 - (since - wait) * 14)) * strength(i) : 0;
+  }
 }

@@ -17,17 +17,20 @@ import {
   type Matrix,
   type Vec,
 } from '../math.ts';
+import { TABLE, pose } from '../lettering/cable.ts';
 import type { Parts } from '../parts.ts';
 import { SKY, skyAt } from '../sky.ts';
-import { createBlock } from './block.ts';
+import { createBlock, spread } from './block.ts';
 import type { Camera, Frame } from './frame.ts';
 import { compile, mesh, ready, set, texture, type Mesh, type Program, type Value } from './gl.ts';
 import { FLARE, GLOW, SKYDOME } from './shaders/air.ts';
-import { BLOCK, BLOCK_GLOW } from './shaders/block.ts';
-import { CABLE, CABLE_DEPTH } from './shaders/cable.ts';
+import { BLOCK, BLOCK_CARDS, BLOCK_GLOW } from './shaders/block.ts';
+import { CABLE, CABLE_DEPTH, CABLE_SHADE } from './shaders/cable.ts';
 import { DEPTH, LEAVES, LEAVES_DEPTH } from './shaders/leaves.ts';
 import { DOT, HALO, LETTERS } from './shaders/sign.ts';
 import { GLASS, PANEL, SOLID } from './shaders/surfaces.ts';
+import type { Shape } from './shapes.ts';
+import { CELL } from './storey.ts';
 
 const SHADERS = {
   solid: SOLID,
@@ -42,10 +45,12 @@ const SHADERS = {
   flare: FLARE,
   cable: CABLE,
   block: BLOCK,
+  blockCards: BLOCK_CARDS,
   blockGlow: BLOCK_GLOW,
   depth: DEPTH,
   leavesDepth: LEAVES_DEPTH,
   cableDepth: CABLE_DEPTH,
+  cableShade: CABLE_SHADE,
 };
 type Name = keyof typeof SHADERS;
 
@@ -143,6 +148,17 @@ function muted(q: Vec, sunHeight: number): Vec {
   return [mix(grey, c[0], k) * 1.02, mix(grey, c[1], k), mix(grey, c[2], k) * 0.93];
 }
 
+/** The apartment block on the graphics card, for one number of windows. */
+interface Block {
+  columns: number;
+  rows: number;
+  storey: Mesh;
+  rest: Mesh;
+  cards: Mesh & { count: number };
+  grid: WebGLTexture;
+  picture: Uint8Array<ArrayBuffer>;
+}
+
 export interface RendererOptions {
   /** Width and height of the shadow map in pixels. */
   shadowSize?: number;
@@ -158,8 +174,9 @@ export class Renderer {
   private readonly shadowSize: number;
   private readonly shadowFrame: WebGLFramebuffer;
   private shadowState: number[] = [];
+  private readonly cable = { pull: -1, table: new Float32Array(TABLE.width * TABLE.height * 4) };
   private shadowView: Matrix = UNCHANGED;
-  private block?: { mesh: Mesh; size: [number, number]; columns: number; rows: number; grid: WebGLTexture };
+  private block?: Block;
 
   private constructor(gl: WebGL2RenderingContext, parts: Parts, options: RendererOptions) {
     this.gl = gl;
@@ -271,8 +288,12 @@ export class Renderer {
       this.triangles(meshes.word);
     }
     if (f.cable) {
-      this.use('cableDepth', { ...UNIT, uView, uPull: [f.cable.pull, ...this.parts.cable.size, 0] });
-      this.triangles(meshes.cable);
+      this.use('cableDepth', { ...UNIT, uView, uRadius: this.parts.cable.radius });
+      this.cables(this.parts.cable.round);
+      for (const { matrix } of f.dots) {
+        this.use('depth', { uPlace: matrix });
+        this.triangles(meshes.dot);
+      }
     }
     this.use('leavesDepth', { ...UNIT, uView });
     this.cards(meshes.leaves, this.parts.leaves.casting);
@@ -280,30 +301,35 @@ export class Renderer {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
+  /** The round cables, or from the end of those on the flat bands behind them. */
+  private cables(count: number, from = 0) {
+    this.gl.bindVertexArray(this.meshes.cable.vao);
+    this.gl.drawElements(this.gl.TRIANGLES, count, this.gl.UNSIGNED_INT, from * 4);
+  }
+
+  /** Moves the cables, when the work on them has gone on since the last picture. */
+  private setCable(pull: number) {
+    const { gl, cable } = this;
+    if (pull === cable.pull) return;
+    cable.pull = pull;
+    pose(this.parts.cable, pull, cable.table);
+    gl.activeTexture(gl.TEXTURE0 + UNIT.uPath);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TABLE.width, TABLE.height, gl.RGBA, gl.FLOAT, cable.table);
+  }
+
   /** The block is built when it is first needed, and again if the screen turns. */
-  private setBlock({ columns, rows, light }: NonNullable<Frame['block']>) {
+  private setBlock({ columns, rows, light, at }: NonNullable<Frame['block']>): Block {
     const { gl } = this;
     if (this.block?.columns !== columns || this.block.rows !== rows) {
-      const shape = createBlock(columns, rows);
-      const attributes = [
-        { data: shape.position, size: 3 },
-        { data: shape.normal, size: 3 },
-        { data: shape.cell, size: 3 },
-      ];
       if (this.block) gl.deleteTexture(this.block.grid);
-      const grid = texture(gl, UNIT.uGrid, {
-        width: columns,
-        height: rows,
-        inside: gl.R8,
-        format: gl.RED,
-        data: new Uint8Array(columns * rows),
-      });
-      this.block = { mesh: mesh(gl, attributes, shape.index), size: shape.size, columns, rows, grid };
+      this.block = putBlock(gl, columns, rows, at);
     }
+    const { grid, picture } = this.block;
+    spread(light, columns, rows, picture);
     gl.activeTexture(gl.TEXTURE0 + UNIT.uGrid);
-    gl.bindTexture(gl.TEXTURE_2D, this.block.grid);
+    gl.bindTexture(gl.TEXTURE_2D, grid);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, columns, rows, gl.RED, gl.UNSIGNED_BYTE, light);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, columns, rows, gl.RG, gl.UNSIGNED_BYTE, picture);
     return this.block;
   }
 
@@ -392,6 +418,7 @@ export class Renderer {
     const { gl, meshes, parts } = this;
     const [width, height] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
     const aspect = width / height;
+    if (f.cable) this.setCable(f.cable.pull);
     const common = this.common(f, aspect);
     const use = (name: Name, more: Record<string, Value> = {}) => this.use(name, { ...common, ...more });
 
@@ -414,13 +441,22 @@ export class Renderer {
       gl.disable(gl.CULL_FACE);
     }
     const block = f.block && this.setBlock(f.block);
-    if (f.block && block) {
-      use('block', { uBlock: f.block.at });
-      this.triangles(block.mesh);
+    // The red dot shines on the wall behind it: its place, and its size as strength.
+    const dot = f.dots[0]?.matrix;
+    const lamp = dot ? [dot[12], dot[13], dot[14], dot[0]] : [0, 0, 0, 0];
+    const wall = f.block && { uBlock: f.block.at, uCells: [f.block.columns, f.block.rows], uLamp: lamp };
+    if (block) {
+      use('block', { ...wall, uStorey: CELL[1] });
+      gl.bindVertexArray(block.storey.vao);
+      gl.drawElementsInstanced(gl.TRIANGLES, block.storey.count, gl.UNSIGNED_INT, 0, block.rows);
+      use('block', { ...wall, uStorey: 0 });
+      this.triangles(block.rest);
     }
-    if (f.cable) {
-      use('cable', { uPull: [f.cable.pull, ...parts.cable.size, 0], uCurrent: f.cable.current });
-      this.triangles(meshes.cable);
+    const [place, ...light] = f.cable?.current ?? [];
+    const cable = f.cable && { uRadius: parts.cable.radius, uCurrent: [place * parts.cable.length, ...light] };
+    if (cable) {
+      use('cable', cable);
+      this.cables(parts.cable.round);
     }
     for (const dot of f.dots) {
       use('dot', { uPlace: dot.matrix, uDotColour: dot.colour, uPaint: dot.paint, uHorizon: dot.horizon });
@@ -448,10 +484,20 @@ export class Renderer {
     gl.depthMask(false);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (cable) {
+      gl.blendFunc(gl.DST_COLOR, gl.ONE_MINUS_SRC_ALPHA); // factors for the wall that is already in the picture
+      use('cableShade', cable);
+      this.cables(parts.cable.flat, parts.cable.round);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    }
     use('glass');
     this.triangles(meshes.glass);
     use('glow');
     this.cards(meshes.glow, parts.glows.count);
+    if (block) {
+      use('blockCards', wall);
+      this.cards(block.cards, block.cards.count);
+    }
 
     gl.blendFunc(gl.ONE, gl.ONE);
     if (f.sign && f.sign.lit.some((v) => v > 0)) {
@@ -460,8 +506,8 @@ export class Renderer {
       use('halo', { uPlace: f.sign.matrix, uHaloBox: parts.haloBox, uHaloPower: power });
       this.quad();
     }
-    if (f.block && block) {
-      use('blockGlow', { uBlock: f.block.at, uBlockSize: block.size });
+    if (block) {
+      use('blockGlow', wall);
       this.quad();
     }
     for (const flare of f.flares) {
@@ -547,18 +593,48 @@ function createMeshes(gl: WebGL2RenderingContext, parts: Parts): Record<string, 
   };
 }
 
+function putBlock(gl: WebGL2RenderingContext, columns: number, rows: number, at: Vec): Block {
+  const { storey, rest, cards } = createBlock(columns, rows, at);
+  const shape = (s: Shape) =>
+    mesh(
+      gl,
+      [
+        { data: s.position, size: 3 },
+        { data: s.normal, size: 4, type: gl.BYTE },
+        { data: s.colour, size: 4, type: gl.UNSIGNED_BYTE, normalized: true },
+      ],
+      s.index,
+    );
+  const picture = new Uint8Array(columns * rows * 2);
+  return {
+    columns,
+    rows,
+    storey: shape(storey),
+    rest: shape(rest),
+    cards: {
+      ...mesh(gl, [
+        { data: new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), size: 2 },
+        { data: cards.at, size: 4, instanced: true },
+        { data: cards.style, size: 4, instanced: true },
+      ]),
+      count: cards.count,
+    },
+    grid: texture(gl, UNIT.uGrid, { width: columns, height: rows, inside: gl.RG8, format: gl.RG, data: picture }),
+    picture,
+  };
+}
+
 function createTextures(gl: WebGL2RenderingContext, parts: Parts) {
   texture(gl, UNIT.uSky, { ...SKY, inside: gl.RGBA16F, format: gl.RGBA, type: gl.FLOAT, data: parts.sky.data });
   texture(gl, UNIT.uNoise, { ...parts.noise, inside: gl.RGBA8, format: gl.RGBA, mip: true, repeat: true });
   texture(gl, UNIT.uLeaves, { ...parts.leafPicture, inside: gl.RGBA8, format: gl.RGBA, mip: true });
   texture(gl, UNIT.uHalo, { ...parts.halo, inside: gl.R8, format: gl.RED });
   texture(gl, UNIT.uPath, {
-    width: parts.cable.width,
-    height: parts.cable.height,
+    ...TABLE,
     inside: gl.RGBA32F,
     format: gl.RGBA,
     type: gl.FLOAT,
-    data: parts.cable.data,
+    data: null,
     smooth: false,
   });
   texture(gl, UNIT.uWord, { ...parts.rings, inside: gl.R8, format: gl.RED, mip: true });
