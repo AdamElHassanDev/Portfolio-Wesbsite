@@ -77,6 +77,18 @@ test('nothing of the scene is asked for before the page is complete', async ({ p
   expect(later.filter(isScene)).toHaveLength(4);
 });
 
+test('the scene comes again after a reload further down than the address says', async ({ page }) => {
+  await open(page, '/#networks');
+  await scrollToMoment(page, 'software', 0.8);
+  await page.reload();
+  await isReady(page);
+});
+
+test('the scene does not wait for a picture that never comes', async ({ page }) => {
+  await page.route(/\/sunset-.*\.avif$/, () => undefined);
+  await openPlaying(page);
+});
+
 test('the still pictures behind the scene are not loaded, and come when it goes', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (request) => asked.push(new URL(request.url()).pathname));

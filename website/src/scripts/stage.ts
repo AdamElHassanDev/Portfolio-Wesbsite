@@ -11,15 +11,23 @@ const end = new AbortController();
 /** Takes away everything this script has added to the page. */
 export const stop = () => end.abort();
 
-/** Resolves when the page is complete and the browser has nothing better to do. */
-async function usable() {
-  if (document.readyState !== 'complete') await new Promise((done) => addEventListener('load', done, { once: true }));
-  // Lazy pictures do not count for that. The one in the window comes first all the same.
-  const shown = [...document.querySelectorAll<HTMLImageElement>('[data-still] img')].filter((image) => {
+/** Milliseconds at most that the scene lets a picture go first. */
+const PATIENCE = 5000;
+
+/** Whether the picture in the window is still on its way. */
+const isComing = () =>
+  [...document.querySelectorAll<HTMLImageElement>('[data-still] img')].some((image) => {
     const { top, bottom } = image.getBoundingClientRect();
     return !image.complete && bottom > 0 && top < innerHeight;
   });
-  await Promise.allSettled(shown.map((image) => image.decode()));
+
+/** Resolves when the page is complete and the browser has nothing better to do. */
+async function usable() {
+  if (document.readyState !== 'complete') await new Promise((done) => addEventListener('load', done, { once: true }));
+  // Lazy pictures do not count for that. The one in the window comes first all the same. Which one that is can change:
+  // after a reload the browser goes back to its place only now, and what it leaves behind is never loaded.
+  for (const start = performance.now(); isComing() && performance.now() - start < PATIENCE;)
+    await new Promise((done) => setTimeout(done, 100));
   await new Promise<unknown>((done) => {
     if ('requestIdleCallback' in globalThis) requestIdleCallback(done, { timeout: 2000 });
     else setTimeout(done, 200);
