@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Arabic from '../assets/logo/arabic.svg';
+import English from '../assets/logo/english.svg';
+import Long from '../assets/logo/long.svg';
+import type { Language } from '../i18n/index.ts';
+
+interface Props extends HTMLAttributes<'svg'> {
+  language: Language;
+  /** Both names on one line, for wide places. Never narrower than 480 px. */
+  long?: boolean;
+}
+const { language, long, ...rest } = Astro.props;
+const Shape = long ? Long : language === 'ar' ? Arabic : English;
+---
+
+<Shape {...rest} aria-hidden="true" />
