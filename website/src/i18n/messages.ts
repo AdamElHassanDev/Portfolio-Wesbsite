@@ -5,7 +5,7 @@ export type Theme = 'system' | 'light' | 'dark';
 export interface ServiceMessages {
   /** Short name, as in the navigation. */
   name: string;
-  /** What we do, in one sentence the owner approved. */
+  /** What we do, in one sentence. */
   sentence: string;
   /** Everyday situations that end the line "Talk to us if …". No technical words. */
   needs: [string, string, string];
@@ -44,6 +44,8 @@ export interface Messages {
   films: {
     play: string;
     pause: string;
+    /** Starts a film that has reached its end. */
+    again: string;
     failed: string;
     roof: { label: string; caption: string };
     cupboard: { label: string; caption: string };

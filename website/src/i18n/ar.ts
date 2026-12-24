@@ -72,6 +72,7 @@ export const ar: Messages = {
   films: {
     play: 'تشغيل الفيديو',
     pause: 'إيقاف الفيديو',
+    again: 'إعادة الفيديو',
     failed: 'لم يعمل الفيديو.',
     roof: {
       label: 'فيديو: ألواح شمسية على سطح حقيقي، من الجوّ',

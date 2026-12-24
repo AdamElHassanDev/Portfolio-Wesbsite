@@ -62,14 +62,32 @@ test('the home page offers the four services in their order and in its own langu
   }
 });
 
-test('only the home page describes the business, with our photos once there are any', () => {
-  const photos = ['https://elhassanservices.com/roof.webp'];
+const photos = ['https://elhassanservices.com/roof.webp', 'https://elhassanservices.com/house.webp'];
+
+test('only the home page describes the business', () => {
   const home = find(make('en', '', { photos }), 'Electrician')!;
   assert.equal(home.description, messages('en').open.text);
-  assert.deepEqual(home.image, photos);
-  assert.ok(!('image' in find(make('en', ''), 'Electrician')!));
   const other = find(make('en', 'solar', { photos }), 'Electrician')!;
   for (const part of ['description', 'areaServed', 'image', 'makesOffer']) assert.ok(!(part in other), part);
+});
+
+test('our photos show what a page is about, and the first one stands for the page', () => {
+  for (const [page, type] of [
+    ['', 'Electrician'],
+    ['solar', 'Service'],
+  ] as const) {
+    const shown = make('en', page, { photos });
+    assert.deepEqual(find(shown, type)!.image, photos);
+    assert.deepEqual(find(shown, 'WebPage')!.primaryImageOfPage, { '@type': 'ImageObject', url: photos[0] });
+
+    const bare = make('en', page);
+    assert.ok(!('image' in find(bare, type)!));
+    assert.equal((find(bare, 'WebPage')!.primaryImageOfPage as Thing).url, 'https://elhassanservices.com/a.jpg');
+  }
+});
+
+test('the site has its other names too, the best one first', () => {
+  assert.deepEqual(find(make('ar', ''), 'WebSite')!.alternateName, ['خدمات الحسن', 'elhassanservices.com']);
 });
 
 test('a service is described in the words of its own page', () => {

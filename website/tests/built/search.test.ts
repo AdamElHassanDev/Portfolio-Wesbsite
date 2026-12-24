@@ -7,7 +7,7 @@ import { BUSINESS, SERVICES } from '../../src/content/business.ts';
 import type { Graph, Thing } from '../../src/content/schema.ts';
 import { address, INDEXNOW_KEY, siteName } from '../../src/content/site.ts';
 import { DEFAULT, direction, LANGUAGES, messages, path } from '../../src/i18n/index.ts';
-import { find, readPages, words } from '../../tools/lib/document.ts';
+import { find, readPages, words, type Element } from '../../tools/lib/document.ts';
 import { readSitemap } from '../../tools/lib/indexnow.ts';
 
 const DIST = process.env.DIST ?? join(import.meta.dirname, '../../dist');
@@ -168,6 +168,23 @@ test('every page leads to the four services and says so in words', () => {
       assert.ok(ways.some(({ text }) => text.includes(name)) || place === path(language), `${place} to ${service}`);
       assert.ok(ways.length, `${place} to ${service}`);
     }
+  }
+});
+
+/** A copy of a page with a sign at both ends of every link. */
+const marked = ({ name, attributes, children }: Element): Element => {
+  const inner = children.map((child) => (typeof child === 'string' ? child : marked(child)));
+  return { name, attributes, children: name === 'a' ? ['|', ...inner, '|'] : inner };
+};
+
+test('every link has words of its own, also for readers without styles', () => {
+  for (const { place, document, text } of everything) {
+    for (const link of find(document, 'a')) {
+      const described = find(link, 'img').some(({ attributes }) => attributes.alt);
+      assert.ok(words(link) || described, `${place}: nothing says where ${link.attributes.href} leads`);
+    }
+    assert.doesNotMatch(words(marked(find(document, 'body')[0])), /[\p{L}\p{N}]\|+[\p{L}\p{N}+]/u, place);
+    assert.doesNotMatch(text, /\p{L}\+\d/u, `${place}: a word touches the phone number`);
   }
 });
 

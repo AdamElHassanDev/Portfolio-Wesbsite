@@ -15,14 +15,13 @@ const { footer } = messages(language);
   <p class="reach">
     <a href={`tel:${BUSINESS.phone}`}>
       <bdi dir="ltr">{BUSINESS.phoneShown}</bdi>
-    </a>
+    </a>{' '}
     <a href={`mailto:${BUSINESS.email}`}>
       <bdi>{BUSINESS.email}</bdi>
     </a>
   </p>
   <p class="small">
-    <a href={path(language, 'privacy')}>{footer.privacy}</a>
-    <span>{footer.rights(new Date().getFullYear())}</span>
+    <a href={path(language, 'privacy')}>{footer.privacy}</a> <span>{footer.rights(new Date().getFullYear())}</span>
   </p>
 </footer>
 

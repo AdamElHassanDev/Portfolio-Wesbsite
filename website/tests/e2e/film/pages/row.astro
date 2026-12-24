@@ -1,0 +1,40 @@
+---
+// All films side by side in a row that moves sideways, as in the section with our work. The row only gives the height.
+import Film from '../../../../src/components/Film.astro';
+import { FILMS, type FilmName } from '../../../../src/content/films.ts';
+import '../../../../src/styles/tokens.css';
+import '../../../../src/styles/base.css';
+
+const films = (Object.keys(FILMS) as FilmName[]).filter((name) => FILMS[name].wide ?? FILMS[name].tall);
+---
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Films in a row</title>
+  </head>
+  <body>
+    <ul>
+      {films.map((name) => (
+        <li>
+          <Film {name} label={name} language="ar" height="20rem" />
+        </li>
+      ))}
+    </ul>
+  </body>
+</html>
+
+<style>
+  ul {
+    display: flex;
+    gap: var(--space-3);
+    overflow-x: auto;
+  }
+
+  li {
+    flex: none;
+    block-size: 20rem;
+  }
+</style>
