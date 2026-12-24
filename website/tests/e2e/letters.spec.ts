@@ -47,3 +47,36 @@ test.describe('twice as large on the smallest phone', () => {
       await expect(page.locator('.bar').locator(HOOKS.whatsapp)).toBeInViewport({ ratio: 1 });
     });
 });
+
+test.describe('the control of the day', () => {
+  test.use({ viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true });
+  for (const { path } of HOMES)
+    for (const share of [1, 1.15, 1.3])
+      test(`keeps its three buttons on ${path} with letters of ${Math.round(share * 100)} %`, async ({ page }) => {
+        await openEnlarged(page, path, share);
+        // In the opening there is no way back yet.
+        await page.locator(HOOKS.back).evaluate((back) => back.removeAttribute('hidden'));
+        for (const width of [320, 353, 360, 390]) {
+          await page.setViewportSize({ width, height: 740 });
+          const [strip, ...buttons] = await page
+            .locator(`${HOOKS.player}, ${HOOKS.player} :is(a, button)`)
+            .evaluateAll((all) =>
+              all.map((one) => {
+                const { left, right, top, bottom } = one.getBoundingClientRect();
+                return { left, right, top, bottom };
+              }),
+            );
+          expect(buttons).toHaveLength(3);
+          let from = strip.left;
+          for (const { left, right, top, bottom } of buttons.sort((a, b) => a.left - b.left)) {
+            expect(Math.min(right - left, bottom - top), `${width} px wide`).toBeGreaterThanOrEqual(44);
+            expect(top, `${width} px wide`).toBeGreaterThanOrEqual(strip.top);
+            expect(bottom, `${width} px wide`).toBeLessThanOrEqual(strip.bottom + 0.5);
+            // Side by side, and none of them on another.
+            expect(left, `${width} px wide`).toBeGreaterThanOrEqual(from - 0.5);
+            from = right;
+          }
+          expect(from, `${width} px wide`).toBeLessThanOrEqual(strip.right + 0.5);
+        }
+      });
+});
