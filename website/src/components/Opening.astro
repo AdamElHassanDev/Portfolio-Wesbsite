@@ -9,7 +9,7 @@ interface Props {
   language: Language;
 }
 const { language } = Astro.props;
-const { open } = messages(language);
+const { open, actions } = messages(language);
 // Both halves of the title have a line of their own.
 const lines = open.title.split(/(?<=[.!؟،])\s+/);
 ---
@@ -36,6 +36,9 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     <div class="ways">
       <WhatsApp {language} place="picture" />
       <Call {language} number />
+      <a class="photos" href="#work">
+        {actions.photos}
+      </a>
     </div>
     <Next href="#solar" moving>
       <span class="scroll">{open.scroll}</span>
@@ -166,6 +169,19 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-block-start: calc(0.35 * var(--beat));
+  }
+
+  /* Quieter than the two buttons, and only where there is room beside them: on phones it would shorten the picture. */
+  .photos {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .photos {
+      display: inline-flex;
+      align-items: center;
+      padding-inline: 1rem;
+    }
   }
 
   .swipe {
