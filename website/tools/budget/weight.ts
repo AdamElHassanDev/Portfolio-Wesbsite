@@ -39,8 +39,7 @@ export function openWeights(site: Site) {
         .filter(({ name, attributes: { rel = '', as = '' } }) => name === 'link' && wanted.test(`${rel} ${as}`))
         .map(({ attributes }) => attributes.href);
     const styles = links(/^stylesheet/);
-    // Without a preload nothing says which fonts a page uses, so all of them count.
-    const preloaded = links(/^preload font/);
+    // The files do not say which of the fonts a page uses, so all of them count. The browser tests know better.
     const fonts = styles.flatMap((style) =>
       [...site.get(style).text.matchAll(/url\(["']?([^)"']+\.woff2)["']?\)/g)].map(
         ([, name]) => new URL(name, `https://site${style}`).pathname,
@@ -53,11 +52,11 @@ export function openWeights(site: Site) {
       return [phoneFile(tag, tags.slice(start, i))];
     });
     return {
-      page: site.get(page.path).weight,
-      styles: weigh(styles),
-      fonts: weigh(preloaded.length ? preloaded : fonts),
-      scripts: weigh(firstScripts(page)),
-      pictures: weigh(pictures),
+      page: [page.path],
+      styles,
+      fonts: [...links(/^preload font/), ...fonts],
+      scripts: [...firstScripts(page)],
+      pictures,
     };
   }
 
@@ -67,10 +66,10 @@ export function openWeights(site: Site) {
     const every = [...follow([...first], [NEEDED, LATER])];
     const drawing = every.filter((script) => site.get(script).text.includes('#version 300 es'));
     const leading = every.filter((script) => drawing.some((goal) => follow([script], [NEEDED, LATER]).has(goal)));
-    const light = [...site.files.keys()].filter((name) => /\/light(-exact)?\.[\w-]+\.webp$/.test(name));
+    const light = [...site.files.keys()].filter((name) => /\/light(-exact)?[.-][\w-]+\.webp$/.test(name));
     const scripts = [...leading, ...follow(drawing, [NEEDED, LATER])].filter((script) => !first.has(script));
-    return weigh([...scripts, ...(drawing.length ? light : [])]);
+    return [...scripts, ...(drawing.length ? light : [])];
   }
 
-  return { firstView, scene };
+  return { weigh, firstView, scene };
 }

@@ -154,15 +154,15 @@ test('the first view and the scene are weighed apart', () => {
       ),
       '_astro/worker-1.js': code(6000, ''),
       '_astro/light.a1.webp': noise(7000),
-      '_astro/light-exact.b-2.webp': noise(8000),
+      '_astro/light-exact-b_2.webp': noise(8000),
     }),
   );
-  const { firstView, scene } = openWeights(site);
+  const { weigh, firstView, scene } = openWeights(site);
   const view = firstView(site.pages[0]);
-  const about = (weight: number, expected: number) =>
-    assert.ok(Math.abs(weight - expected) < 0.2 * expected, `${weight} instead of about ${expected}`);
-  assert.equal(view.fonts, 5000, 'only the font that is preloaded');
-  assert.equal(view.pictures, 20_000, 'only the picture that is not lazy');
+  const about = (files: string[], expected: number) =>
+    assert.ok(Math.abs(weigh(files) - expected) < 0.2 * expected, `${weigh(files)} instead of about ${expected}`);
+  assert.equal(weigh(view.fonts), 14_000, 'every font once');
+  assert.equal(weigh(view.pictures), 20_000, 'only the picture that is not lazy');
   about(view.scripts, 3000);
   about(scene(site.pages[0]), 3000 + 4000 + 6000 + 7000 + 8000);
 });

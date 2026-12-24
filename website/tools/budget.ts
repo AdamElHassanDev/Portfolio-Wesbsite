@@ -15,12 +15,14 @@ const FILES = 20_000;
 const FILE = 25 * 1024 * 1024;
 
 const site = openSite(process.argv[2] ?? join(import.meta.dirname, '../dist'));
-const { firstView, scene } = openWeights(site);
+const { weigh, firstView, scene } = openWeights(site);
 const kB = (bytes: number) => bytes / 1000;
 const homes = site.pages.filter(({ path }) => /^\/(\w\w\/)?$/.test(path));
 const heaviest = homes
-  .map((page) => ({ page, parts: firstView(page) }))
-  .map((view) => ({ ...view, total: Object.values(view.parts).reduce((a, b) => a + b, 0) }))
+  .map((page) => {
+    const parts = Object.entries(firstView(page)).map(([part, files]) => ({ part, weight: weigh(files) }));
+    return { page, parts, total: parts.reduce((sum, { weight }) => sum + weight, 0) };
+  })
   .sort((a, b) => b.total - a.total)[0];
 const [films, others] = [true, false].map((film) =>
   [...site.files].filter(([name]) => name.startsWith('/media/') === film),
@@ -33,12 +35,10 @@ const rows: [what: string, value: number, limit: number, unit: string, details: 
     kB(heaviest.total),
     FIRST_VIEW,
     'kB',
-    `${heaviest.page.path}  ${Object.entries(heaviest.parts)
-      .map(([part, weight]) => `${part} ${Math.ceil(kB(weight))}`)
-      .join(', ')}`,
+    `${heaviest.page.path}  ${heaviest.parts.map(({ part, weight }) => `${part} ${Math.ceil(kB(weight))}`).join(', ')}`,
   ],
-  ['Scripts before the first touch', kB(heaviest.parts.scripts), FIRST_SCRIPTS, 'kB', ''],
-  ['3D scene with its light', kB(scene(heaviest.page)), SCENE, 'kB', ''],
+  ['Scripts before the first touch', kB(weigh(firstView(heaviest.page).scripts)), FIRST_SCRIPTS, 'kB', ''],
+  ['3D scene with its light', kB(weigh(scene(heaviest.page))), SCENE, 'kB', ''],
   ['Files without films', others.length, FILES_BY_HAND, '', `${site.pages.length} pages`],
   ['Files with films', site.files.size, FILES, '', films.length ? '' : 'there are no films on this computer'],
   ['Largest file', size / 1024 / 1024, FILE / 1024 / 1024, 'MiB', largest],
