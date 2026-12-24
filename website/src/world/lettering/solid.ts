@@ -266,7 +266,7 @@ export class Letters {
         const p = add(lerp(from, to, k / pieces), mul(n, t));
         return [-t, t].map((s) => this.vertex(add(p, mul(next, s)), n, part));
       });
-      for (let k = 0; k < pieces; k++) this.quad(row[k][0], row[k][1], row[k + 1][1], row[k + 1][0]);
+      for (let k = 0; k < pieces; k++) this.quad(row[k][1], row[k][0], row[k + 1][0], row[k + 1][1]);
     });
   }
 
