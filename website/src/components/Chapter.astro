@@ -5,6 +5,7 @@ import Icon from './Icon.astro';
 import Next from './Next.astro';
 import Still from './Still.astro';
 import WhatsApp from './WhatsApp.astro';
+import { unbroken } from './unbroken.ts';
 
 interface Props {
   service: Service;
@@ -26,7 +27,7 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
       <div class="what">
         <Icon name={service} />
         <h2 id={`${service}-name`}>{text.name}</h2>
-        <p>{text.sentence}</p>
+        <p>{unbroken(text.sentence)}</p>
         <slot name="panel" />
       </div>
       <div class="how">
@@ -34,7 +35,7 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
           <p class="write">{needs}</p>
           <ul>
             {text.needs.map((need) => (
-              <li>{need}</li>
+              <li>{unbroken(need)}</li>
             ))}
           </ul>
         </div>
