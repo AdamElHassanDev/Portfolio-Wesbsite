@@ -30,7 +30,7 @@ function film(second: number, place: Place, clock: Clock, leaves: boolean): Fram
   const setting = hillside(place, leaves);
   const { sign, sunset } = setting;
   const lights = evening(second, PLATES[place.language === 'ar' ? 'arabic' : 'latin']);
-  const sun = flight(second, setting, 0.036);
+  const sun = flight(second, setting);
   return {
     ...calm(clock),
     ...moved(setting.camera, second, clock),

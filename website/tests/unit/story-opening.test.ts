@@ -7,7 +7,7 @@ import { hillside } from '../../src/story/hillside.ts';
 import { opening } from '../../src/story/opening.ts';
 import type { Clock, Place } from '../../src/story/place.ts';
 import { PLATES } from '../../src/world/lettering/sign.ts';
-import { len, sub, transform, type Vec } from '../../src/world/math.ts';
+import { dot, len, sub, transform, type Vec } from '../../src/world/math.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
 import { EAST, SOUTH, TERRACE, WEST } from '../../src/world/scene/plan.ts';
@@ -71,7 +71,8 @@ test('the title stands beside the house on wide screens, and on upright ones it 
   for (const place of STAGES) {
     const front = box(film(EVENING.end, place), place, house);
     if (place.width < place.height) {
-      if (place.width > 320) assert.ok(place.title > front.top, `${place.name}: ${front.top}`);
+      // Where even less is left above the title, the name comes first, and the house stands behind the words.
+      if (place.title / place.width > 0.65) assert.ok(place.title > front.top, `${place.name}: ${front.top}`);
     } else if (place.language === 'ar') assert.ok(front.right < place.title, `${place.name}: ${front.right}`);
     else assert.ok(front.left > place.title, `${place.name}: ${front.left}`);
   }
@@ -154,6 +155,22 @@ test('nothing jumps: camera, sun and dot move a little with every step of the fi
         assert.ok(way < 0.06, `${place.name}: the dot at ${i}`);
       }
   }
+});
+
+test('nobody sees where the land ends in front of the house, not even on the tallest screens', () => {
+  // Its southern edge, in metres. There the meadow is about 4 m lower than the garden.
+  const edge = steps(-230, 119, 60).map((x): Vec => [x, -4, 65]);
+  for (const place of STAGES)
+    // Later the text of the next chapter covers the lower part.
+    for (const frame of [film(0, place), ...steps(0, 0.5, 10).map((t) => opening(t, place, CLOCK))]) {
+      const view = viewOf(frame, place.width / place.height);
+      const ahead = sub(frame.target, frame.eye);
+      for (const point of edge) {
+        if (dot(sub(point, frame.eye), ahead) <= 0) continue;
+        const [x, y] = transform(view, point);
+        assert.ok(Math.abs(x) > 1 || Math.abs(y) > 1, `${place.name}: ${x}, ${y}`);
+      }
+    }
 });
 
 test('the landscape does not follow the text of the next chapter', () => {

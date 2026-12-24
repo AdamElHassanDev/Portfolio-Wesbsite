@@ -23,8 +23,8 @@ export interface Composition {
   house: { x: number; width: number };
   /** `behind` is how far behind the house it stands, in metres, and `turn` how far it turns away from the camera, in degrees. */
   sign: { x: number; width: number; behind: number; turn: number };
-  /** Where the sun goes down, and how high it stands over the eye in the first picture, in degrees. */
-  sun: { x: number; high: number };
+  /** Where the sun goes down, how high it stands over the eye in the first picture, in degrees, and how wide it is, in radians. */
+  sun: { x: number; high: number; wide: number };
   /** Free space, from top to bottom: above the sign, between sign and horizon, between horizon and house. */
   gaps: [number, number, number];
 }
@@ -44,14 +44,15 @@ export interface Setting {
   /** Height of the horizon on the screen. */
   horizon: number;
   sign: Stand;
-  /** Direction of the sunset and first height of the sun in degrees. West is 270; a little past north is more than 360. */
-  sunset: { azimuth: number; high: number };
+  /** Direction of the sunset and first height of the sun in degrees, and its width in radians. West is 270; a little past north is more than 360. */
+  sunset: { azimuth: number; high: number; wide: number };
 }
 
-/** Middle of the house, half its width across the corners, and the upper edge of its panels. */
+/** Middle of the house, and the upper edge of its panels. */
 const MIDDLE: Vec = [-0.4, 5, 1.5];
-const HALF = 11.6;
 const TOP: Vec = [-1, 11.2, -5];
+/** Half the width of the house across its corners, in metres. */
+export const HALF = 11.6;
 
 /** `top` is the lower edge of the bar on the screen, from -1 to 1. */
 export function compose(c: Composition, plate: Plate, aspect: number, top: number): Setting {
@@ -92,22 +93,27 @@ export function compose(c: Composition, plate: Plate, aspect: number, top: numbe
     camera,
     horizon,
     sign: stand(c.sign, plate, view(camera), foot, Math.atan2(-up[0], -up[2]) + c.sign.turn * RAD),
-    sunset: { azimuth: azimuth + 360, high: c.sun.high },
+    sunset: { azimuth: azimuth + 360, high: c.sun.high, wide: c.sun.wide },
   };
 }
 
 /** How far the dots stand in front of the writing, in metres of the drawing. */
 const AHEAD = 1;
 
-/** Turns and sizes the sign so that it has the wanted width on the screen and its lowest letter stands at `foot`. */
+/**
+ * Turns and sizes the sign so that it has the wanted width on the screen and its lowest letter stands at `foot`. The
+ * camera looks down a little, so the upper line is the wider one: both of them count.
+ */
 function stand(sign: Composition['sign'], plate: Plate, view: Matrix, foot: Vec, angle: number): Stand {
-  const { width, low } = plate;
+  const { width, height, low } = plate;
   const along: Vec = [Math.cos(angle), 0, -Math.sin(angle)];
   const front: Vec = [Math.sin(angle), 0, Math.cos(angle)];
   let [size, shift] = [1, 0];
-  const point = (x: number): Vec => add(foot, mul(along, (x - width / 2) * size + shift));
+  const point = (x: number, y = low): Vec =>
+    add(add(foot, mul(along, (x - width / 2) * size + shift)), [0, (y - low) * size, 0]);
+  const edge = (x: number) => [low, height].map((y) => transform(view, point(x, y))[0]);
   for (let i = 0; i < 8; i++) {
-    const [left, right] = [transform(view, point(0))[0], transform(view, point(width))[0]];
+    const [left, right] = [Math.min(...edge(0)), Math.max(...edge(width))];
     const share = (right - left) / 2;
     shift += ((sign.x - (left + right) / 2) / share) * (width / 2) * size;
     size *= sign.width / share;

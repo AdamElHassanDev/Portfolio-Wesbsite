@@ -1,7 +1,7 @@
 // What the opening looks like on every screen: the sign above the house, the sunset beside it, and the words of the page at the lower start.
 import { PLATES, type Script } from '../world/lettering/sign.ts';
 import { RAD, clamp, mix, smooth } from '../world/math.ts';
-import { compose, type Composition, type Setting } from './composition.ts';
+import { HALF, compose, type Composition, type Setting } from './composition.ts';
 import type { Place } from './place.ts';
 
 /** The page has a button in the upper end corner of the picture. In pixels, with some air around it. */
@@ -10,11 +10,13 @@ const BUTTON = 56;
 const TITLE: Record<Script, number> = { latin: 680, arabic: 460 };
 /** Share of the screen for the name. Arabic is half as wide and taller. */
 const NAME = {
-  latin: { low: 0.83, high: 0.89, wide: 0.57 },
-  arabic: { low: 0.45, high: 0.53, wide: 0.285 },
+  latin: { low: 0.83, high: 0.89, wide: 0.58 },
+  arabic: { low: 0.45, high: 0.53, wide: 0.29 },
 };
 /** Height of the house, measured in its own width. */
 const HOUSE = 0.6;
+/** The camera never stands further away, in metres: the land ends behind it, and a tall screen would show its edge. */
+const FAR = 78;
 
 /**
  * Upright screens: the words stand below the picture. Everything is measured in widths of the screen. The name comes
@@ -38,19 +40,19 @@ function upright({ width, height, free }: Place, script: Script): Composition {
     }
   }
   const plate = PLATES[script];
-  const sea = mix(0.085, 0.105, airy);
+  const sea = mix(0.1, 0.115, airy);
   const shore = mix(0.015, 0.05, airy);
   const rest = room - above - (name * (plate.height - plate.low)) / plate.width - sea - shore + 0.03;
   const house = clamp(rest / HOUSE, 0.5, 0.86);
   const spare = Math.max(0, rest - house * HOUSE);
   /** Half the width of the picture, one metre from the camera. */
-  const lens = mix(0.235, 0.196, airy);
+  const lens = Math.max(mix(0.235, 0.196, airy), HALF / (house * FAR));
   return {
     fov: (2 * Math.atan(lens / aspect)) / RAD,
     from: 150,
     house: { x: mix(0.1, 0.04, airy), width: house },
     sign: { x, width: name, behind: 76, turn: 6 },
-    sun: { x: -0.6, high: Math.atan(sea * 0.43 * 2 * lens) / RAD },
+    sun: { x: -0.6, high: Math.atan(sea * 0.38 * 2 * lens) / RAD, wide: Math.max(0.036, 0.15 * lens) },
     gaps: [(above + spare * 0.35) * 2 * aspect, sea * 2 * aspect, (shore + spare * 0.4) * 2 * aspect],
   };
 }
@@ -68,7 +70,7 @@ function wide({ width, height }: Place, script: Script): Composition {
     from: script === 'arabic' ? 145 : 160,
     house: { x: Math.max(0.4, left + house), width: house },
     sign: { x: Math.min(0.35, 0.96 - (2 * BUTTON) / width - name), width: name, behind: 82, turn: 9 },
-    sun: { x: -0.58 * (0.6 + 0.4 * k), high: 1.15 },
+    sun: { x: -0.58 * (0.6 + 0.4 * k), high: 1.15, wide: 0.036 },
     gaps: [0.075, 0.03, 0.1],
   };
 }

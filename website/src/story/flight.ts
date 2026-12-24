@@ -32,13 +32,12 @@ export interface Sun {
   shine: number;
 }
 
-/** `wide` is the width of the sun as an angle, in radians. */
-export function flight(second: number, { camera, sign, sunset }: Setting, wide: number): Sun {
+export function flight(second: number, { camera, sign, sunset }: Setting): Sun {
   const { eye } = camera;
   const height = mix(sunset.high, LOW, during(FLIGHT.sinks, FLIGHT.sunk, second) ** 1.3);
   const out = compass(sunset.azimuth, height);
   /** Size of the sun one metre from the eye. */
-  const start = wide / 2.24;
+  const start = sunset.wide / 2.24;
 
   if (second < FLIGHT.lifts) {
     const shine = smooth(LOW, sunset.high * 0.7, height);

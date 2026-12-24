@@ -8,10 +8,15 @@ const UPRIGHT = [
   { width: 430, height: 812, title: [485, 494] },
   { width: 360, height: 660, title: [360, 371] },
   { width: 360, height: 520, title: [238, 247] },
-  { width: 390, height: 625, title: [252, 260] }, // with the bars of the browser over the lower end
   { width: 320, height: 448, title: [185, 193] },
   { width: 768, height: 944, title: [564, 531] },
   { width: 820, height: 1100, title: [708, 675] },
+  // Phones with the bars of their browser: the stage reaches below them, and the words stand above them.
+  { width: 390, height: 658, title: [233, 243] },
+  { width: 375, height: 508, title: [144, 153] },
+  { width: 360, height: 620, title: [264, 275] },
+  { width: 430, height: 746, title: [305, 314] },
+  { width: 412, height: 719, title: [342, 351] },
 ];
 /** Size of the stage, and the right end of the title in English and the left one in Arabic. */
 const WIDE = [
