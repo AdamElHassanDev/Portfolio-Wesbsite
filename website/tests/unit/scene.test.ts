@@ -132,7 +132,7 @@ test('the set is small enough for a phone', () => {
 
 test('the stored light was calculated for these shapes', () => {
   const { shapes } = JSON.parse(readFileSync(stored('light.json'), 'utf8')) as { shapes: string };
-  assert.equal(shapes, mark(solid), 'The shapes have changed since. Run: node tools/bake.ts');
+  assert.equal(shapes, mark(scene), 'The shapes have changed since. Run: node tools/bake.ts');
 });
 
 function stored(name: string) {

@@ -8,7 +8,7 @@ import { ROOT, serve } from './lib/server.ts';
 import { storeLight } from './light.ts';
 
 const samples = Number(process.argv[2] ?? 2048);
-const facts = { shapes: mark(createScene().solid), samples };
+const facts = { shapes: mark(createScene()), samples };
 const server = await serve();
 const { page, close } = await openPage(`${server.origin}/tools/bake/index.html?samples=${samples}`, {
   width: 400,
