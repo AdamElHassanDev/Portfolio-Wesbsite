@@ -4,14 +4,14 @@ export const en: Messages = {
   meta: {
     title: 'ElHassan Services, Lebanon: solar, electrical, networks, software',
     description:
-      'Solar systems, house wiring, internet and Wi-Fi, and custom software. Based in North Lebanon, working across the country.',
+      'Solar panels and batteries, house wiring, internet and Wi-Fi, custom software and websites. Based in North Lebanon, working across the country.',
   },
   skip: 'Skip to content',
   header: {
     home: 'ElHassan Services, home page',
     services: 'Services',
     theme: 'Theme',
-    themes: { system: 'System', light: 'Light', dark: 'Dark' },
+    themes: { system: 'Automatic', light: 'Light', dark: 'Dark' },
     language: 'Language',
   },
   actions: {
@@ -35,17 +35,17 @@ export const en: Messages = {
   services: {
     solar: {
       name: 'Solar',
-      sentence: 'Panels, hybrid inverters and lithium batteries, for homes and small businesses.',
-      needs: ['the power goes out every day', 'your generator bill is too high', 'you have panels and want a battery'],
+      sentence: 'Solar panels, inverters and lithium batteries, for homes and small businesses.',
+      needs: ['the power goes out every day', 'your generator bill is too high', 'your battery dies before morning'],
       ask: 'Ask about solar on WhatsApp',
       message: 'Hello, I have a question about solar.',
-      more: 'How solar works',
+      more: 'More about solar',
       picture: 'The terrace of the house from above, at noon. The shadow on its floor spells the word Solar.',
     },
     electrical: {
       name: 'Electrical',
       sentence: 'House wiring, three-phase pumps and any other electrical work, from homes to industry.',
-      needs: ['your new house needs wiring', 'the breaker keeps tripping', 'your pump needs three-phase power'],
+      needs: ['your new house needs wiring', 'the breaker keeps tripping', 'you have a water pump to connect'],
       ask: 'Ask about electrical work on WhatsApp',
       message: 'Hello, I have a question about electrical work.',
       more: 'More about electrical work',
@@ -54,8 +54,12 @@ export const en: Messages = {
     },
     networks: {
       name: 'Networks',
-      sentence: 'Fiber and DSL up to your router, then Wi-Fi and cabling for the whole place.',
-      needs: ['the Wi-Fi does not reach every room', 'your building needs internet lines', 'every desk needs a cable'],
+      sentence: 'A fiber or DSL line to your router, then internet for the whole place, by Wi-Fi or cable.',
+      needs: [
+        'the Wi-Fi does not reach every room',
+        'your building needs internet lines',
+        'you are opening a shop or an office',
+      ],
       ask: 'Ask about networks on WhatsApp',
       message: 'Hello, I have a question about internet and Wi-Fi.',
       more: 'More about networks',
@@ -98,9 +102,9 @@ export const en: Messages = {
     title: 'Tell us what you need.',
     text: [
       'You deal directly with the owner.',
-      'We come to you from North Lebanon, with a team when the job needs one.',
+      'We are based in North Lebanon and come to you, with a team if the job needs one.',
     ],
-    photo: 'A photo helps: the roof, the breaker box, the router.',
+    photo: 'A photo helps: the roof, the breaker box or the router.',
     phone: 'Phone and WhatsApp',
     email: 'Email',
   },
@@ -144,7 +148,7 @@ export const en: Messages = {
   },
   missing: {
     title: 'Page not found',
-    text: 'The address may be wrong, or the page has moved.',
+    text: 'The address may be wrong, or the page may have moved.',
     home: 'Go to the home page',
   },
 };
