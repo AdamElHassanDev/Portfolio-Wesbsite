@@ -2,7 +2,7 @@
 import { host } from '../../tools/lib/host.ts';
 import { HOOKS, PHONE } from './contract.ts';
 import { expect, test } from './fixtures.ts';
-import { FOLDER, PAGES } from './site.ts';
+import { FOLDER, HOMES, PAGES } from './site.ts';
 
 const LINE = { rate: 80, delay: 300 };
 const LIMIT = 2500;
@@ -54,3 +54,28 @@ for (const { path, page: name } of PAGES)
       slow.close();
     }
   });
+
+test.describe('in larger windows', () => {
+  test.use({ isMobile: false, hasTouch: false });
+
+  for (const { path } of HOMES)
+    test(`${path} keeps its heading in place when our font arrives`, async ({ page }) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const height = () => page.locator('h1').evaluate((title) => title.getBoundingClientRect().height);
+      const setFont = (name: string) =>
+        page.evaluate((font) => document.documentElement.style.setProperty('--font', font), name);
+      for (const [width, high] of [
+        [820, 1180],
+        [1440, 900],
+        [2560, 1300],
+      ]) {
+        await page.setViewportSize({ width, height: high });
+        await setFont('');
+        const ours = await height();
+        // Those that stand in for ours until then.
+        await setFont("'EH Sans Arial', 'EH Sans Roboto', 'EH Sans Naskh', sans-serif");
+        expect(await height(), `${width} x ${high}`).toBeCloseTo(ours, 0);
+      }
+    });
+});
