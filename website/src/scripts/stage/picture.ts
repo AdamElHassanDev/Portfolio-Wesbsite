@@ -1,6 +1,7 @@
 // Draws any moment of the day, as finely as the graphics card of this device can do it in time.
 import type { Language } from '../../i18n/languages.ts';
 import { CHAPTERS, type Clock, type Place } from '../../story/index.ts';
+import type { Inhabit } from '../../story/life/index.ts';
 import { clamp } from '../../world/math.ts';
 import { breathe, openWorld, settled, type Renderer } from '../../world/index.ts';
 import type { Frame } from '../../world/render/frame.ts';
@@ -38,6 +39,8 @@ export class Picture {
   /** Milliseconds for a picture at the beginning. */
   private taken = Infinity;
   private measured = '';
+  /** Adds what lives in the scene, once it is there. */
+  private inhabit: Inhabit = (frame) => frame;
   /** Draws what was drawn last. */
   private repeat = () => {};
 
@@ -82,7 +85,17 @@ export class Picture {
     const name = this.names[chapter];
     const place = placeAt(this.room, moment);
     // The building of the software goes on, from 1 to 2, and writes the phone number beside the contact details.
-    return name === 'contact' ? CHAPTERS.software(1 + t, place, clock) : CHAPTERS[name](t, place, clock);
+    const [drawn, at] = name === 'contact' ? (['software', 1 + t] as const) : ([name, t] as const);
+    return this.inhabit(CHAPTERS[drawn](at, place, clock), drawn, at, place, clock);
+  }
+
+  /** Brings the animals, the cars and the people. The first picture does not wait for them. */
+  async enliven(clock: Clock, signal: AbortSignal) {
+    const { settle } = await import('../../story/life/index.ts');
+    signal.throwIfAborted();
+    const inhabit = await settle(this.renderer, () => clock.time);
+    signal.throwIfAborted();
+    this.inhabit = inhabit;
   }
 
   private paint(frame: Frame, seen?: Box) {

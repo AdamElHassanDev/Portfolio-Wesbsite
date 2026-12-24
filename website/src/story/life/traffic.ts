@@ -1,0 +1,71 @@
+// Now and then a car comes along the road past the house. In the dark its lamps light the way.
+import { placed, dot, mul, norm, smooth, sub, transform, type Vec } from '../../world/math.ts';
+import { cars, rolling, type Car, type Lent } from '../../world/life/cars.ts';
+import { drive } from '../../world/life/road.ts';
+import { joint } from '../../world/life/figure.ts';
+import type { Beam, Flare } from '../../world/render/frame.ts';
+import type { Body } from '../../world/render/bodies.ts';
+import { since, type Life, type Now } from './now.ts';
+
+/** Which car sets off when, in seconds of the clock, and which way it goes. */
+interface Trip {
+  car: number;
+  way: 1 | -1;
+  at: number;
+}
+
+const TRIPS: Trip[] = [
+  { car: 0, way: 1, at: -8 },
+  { car: 1, way: -1, at: 8 },
+  { car: 2, way: 1, at: 22 },
+  { car: 0, way: -1, at: 44 },
+  { car: 1, way: 1, at: 66 },
+];
+/** After so many seconds the same cars come again. */
+const ROUND = 96;
+
+export function createTraffic(lent: Lent) {
+  const all: Car[] = cars(lent);
+  const ways = { 1: drive(1), [-1]: drive(-1) } as Record<1 | -1, ReturnType<typeof drive>>;
+  const models = all.flatMap(({ body, lamps }) => [body, lamps]);
+
+  function traffic({ frame, time }: Now): Life {
+    const bodies: Body[] = [];
+    const glints: Flare[] = [];
+    const beams: Beam[] = [];
+    const dark = smooth(3, -2.5, frame.sun.height);
+    for (const { car, way, at } of TRIPS) {
+      const now = since(time, at, ROUND);
+      if (now > ways[way].long) continue;
+      const { place, angle, pitch, steers, metres } = ways[way].at(now);
+      const body = joint(placed(place, angle, 1), [0, 0, 0], pitch);
+      const { body: model, lamps, nose, tail } = all[car];
+      bodies.push({ model, joints: rolling(body, metres, steers) }, { model: lamps, joints: [body], shine: dark });
+      if (dark <= 0) continue;
+      const on = (p: Vec) => transform(body, p).slice(0, 3);
+      const ahead = norm(sub(on([1, 0, 0]), on([0, 0, 0])));
+      const seen = dot(norm(sub(frame.eye, place)), ahead);
+      for (const side of [-0.62, 0.62]) {
+        const white = dark * smooth(-0.1, 0.55, seen);
+        const red = dark * smooth(0.1, -0.5, seen);
+        if (white > 0)
+          glints.push({
+            at: on([nose + 0.1, 0.7, side]),
+            reach: 1.5,
+            colour: mul([1, 0.86, 0.62], 0.85 * white),
+            horizon: -2,
+          });
+        if (red > 0)
+          glints.push({
+            at: on([tail - 0.1, 0.8, side]),
+            reach: 0.7,
+            colour: mul([1, 0.09, 0.03], 0.5 * red),
+            horizon: -2,
+          });
+      }
+      beams.push({ at: on([nose, 0.7, 0]), aim: norm(sub(on([1, -0.05, 0]), on([0, 0, 0]))), power: dark });
+    }
+    return { bodies, glints, beams };
+  }
+  return { models, traffic, all };
+}
