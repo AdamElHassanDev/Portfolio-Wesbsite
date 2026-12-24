@@ -7,12 +7,14 @@ interface Props {
   page: string;
 }
 const { language, page } = Astro.props;
+// A wrong address is wrong in every language, so from there the links lead to the home pages.
+const same = page === '404' ? '' : page;
 const others = LANGUAGES.filter((other) => other !== language);
 ---
 
 <nav aria-label={messages(language).header.language}>
   {others.map((other) => (
-    <a href={path(other, page)} lang={other} hreflang={other} dir={direction(other)} data-language={other}>
+    <a href={path(other, same)} lang={other} hreflang={other} dir={direction(other)} data-language={other}>
       {NAMES[other]}
     </a>
   ))}

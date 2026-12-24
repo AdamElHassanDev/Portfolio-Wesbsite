@@ -29,6 +29,16 @@
   --picture-dot: #e8623a;
   --picture-shade: 23 25 26;
 
+  /* The house without power on the page for wrong addresses. One window has light. */
+  --night-wall: #2a2e30;
+  --night-edge: #3a3f42;
+  --night-roof: #40261d;
+  --night-glass: #111314;
+  --night-tree: #1f2325;
+  --lamp: #f7e4bd;
+  --lamp-ink: #15120f;
+  --lamp-spill: #4a4334;
+
   /* The strongest button: red on paper, white on red and on pictures. */
   --button: #8e3b22;
   --button-ink: #fff;

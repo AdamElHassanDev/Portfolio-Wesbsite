@@ -1,0 +1,121 @@
+---
+import DarkHouse from '../../assets/dark-house.svg';
+import { languagePaths, messages, path, type Language } from '../../i18n/index.ts';
+import Page from '../../layouts/Page.astro';
+
+export const getStaticPaths = languagePaths;
+
+interface Props {
+  language: Language;
+}
+const { language } = Astro.props;
+const { missing } = messages(language);
+---
+
+<Page {language} page="404" title={missing.title} description={missing.text}>
+  <main>
+    <div class="words">
+      <h1>{missing.title}</h1>
+      <p>{missing.text}</p>
+    </div>
+    <div class="house">
+      <DarkHouse aria-hidden="true" />
+      {/* The only window with light in it leads home. */}
+      <a href={path(language)}>{missing.home}</a>
+    </div>
+  </main>
+</Page>
+
+<style>
+  main {
+    display: grid;
+    align-content: space-between;
+    gap: var(--space-5);
+    min-block-size: calc(100vh - var(--header) - var(--bar));
+    min-block-size: calc(100svh - var(--header) - var(--bar));
+    overflow: hidden;
+    background: var(--night);
+    color: var(--on-picture);
+    --focus: var(--on-picture);
+    --focus-gap: var(--night);
+  }
+
+  .words {
+    padding: var(--space-6) var(--edge) 0;
+  }
+
+  h1 {
+    font-size: var(--title-large);
+  }
+
+  p {
+    max-inline-size: 26rem;
+    margin-block-start: var(--space-3);
+    font-size: var(--text-large);
+    line-height: 1.4;
+  }
+
+  .house {
+    container-type: inline-size;
+    position: relative;
+    justify-self: center;
+    inline-size: min(100%, 34rem);
+    aspect-ratio: 1000 / 640;
+  }
+
+  /* The ground goes on to both edges of the page. */
+  .house > :global(svg) {
+    overflow: visible;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  :global([dir='rtl']) .house > :global(svg) {
+    scale: -1 1;
+  }
+
+  /* Exactly over the window in assets/dark-house.svg. */
+  a {
+    position: absolute;
+    inset-block-start: calc(100% * 402 / 640);
+    inset-inline-start: 28%;
+    display: grid;
+    place-items: center;
+    inline-size: 38%;
+    block-size: calc(100% * 144 / 640);
+    padding: 1cqi 2cqi;
+    background: var(--lamp);
+    color: var(--lamp-ink);
+    font-size: clamp(1rem, 4.4cqi, 1.75rem);
+    font-weight: var(--bold);
+    line-height: 1.15;
+    text-align: center;
+    text-decoration: none;
+    text-wrap: balance;
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      background: var(--on-picture);
+    }
+  }
+
+  @media (orientation: landscape) and (min-width: 40rem) {
+    main {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+      align-content: stretch;
+      gap: 0;
+    }
+
+    .words {
+      align-self: center;
+      padding-block-end: var(--space-6);
+    }
+
+    .house {
+      align-self: end;
+      justify-self: end;
+      inline-size: min(100%, 150svh);
+    }
+  }
+</style>

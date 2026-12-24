@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" fill="none">
+  <path fill="var(--night-tree)" d="M56 606V356H4c-3-6-4-11-4-16 0-30 34-34 44-38 14-20 38-24 58-18 22-2 40 8 44 26 6 8 8 26-2 46H70v250zM930 606V476c0-62 14-108 27-108s27 46 27 108v130z" />
+  <path fill="var(--night-roof)" d="M96 266l70-72h362v72z" />
+  <path fill="var(--night-wall)" d="M128 266h400v98H128zM520 156h364v208H520zM90 364h820v242H90z" />
+  <path fill="var(--night-edge)" d="M508 144h388v12H508zM80 354h840v12H80zM556 104c0-5 4-9 9-9h26c5 0 9 4 9 9v40h-44zM610 104c0-5 4-9 9-9h26c5 0 9 4 9 9v40h-44zM712 112h6v32h-6zM852 112h6v32h-6z" />
+  <path fill="var(--night-glass)" stroke="var(--night-edge)" stroke-width="3" d="M690 116l26-46h44l-26 46zM738 116l26-46h44l-26 46zM786 116l26-46h44l-26 46zM834 116l26-46h44l-26 46z" />
+  <path fill="var(--night-glass)" d="M168 290h84v64h-84zM296 290h84v64h-84zM566 208h92v66h-92zM740 208h92v66h-92zM138 418h92v92h-92zM722 412h74v194h-74zM824 418h52v92h-52z" />
+  <path fill="var(--night-edge)" d="M558 274h108v8H558zM732 274h108v8H732zM130 510h108v8H130zM816 510h68v8h-68zM268 546h404v10H268z" />
+  <path fill="var(--night-tree)" d="M-4000 606h9000v34h-9000z" />
+  <path fill="var(--lamp-spill)" d="M292 606h356l52 34H240z" />
+</svg>
