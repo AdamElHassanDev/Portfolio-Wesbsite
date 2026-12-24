@@ -93,7 +93,8 @@ export class Picture {
   async enliven(clock: Clock, signal: AbortSignal) {
     const { settle } = await import('../../story/life/index.ts');
     signal.throwIfAborted();
-    const inhabit = await settle(this.renderer, () => clock.time);
+    // They appear softly. For whoever has stopped the day before, no second passes, so they are there at once.
+    const inhabit = await settle(this.renderer, () => (clock.lively ? clock.time : -Infinity));
     signal.throwIfAborted();
     this.inhabit = inhabit;
   }

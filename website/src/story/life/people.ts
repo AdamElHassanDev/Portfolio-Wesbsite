@@ -52,8 +52,9 @@ const TALKING: Posture = {
 
 export function people({ frame, time, lively }: Now): Life {
   const { height, azimuth } = frame.sun;
-  // They come when the sun is low, and before it rises again they have gone to bed.
-  if (azimuth < 180 || height > 14 || height < -13) return { bodies: [] };
+  // They come when the sun is low. The night passes in a few seconds, and in it they go to bed.
+  const seen = azimuth < 180 ? 0 : smooth(14, 11, height) * smooth(-13.4, -11.6, height);
+  if (seen <= 0) return { bodies: [] };
   const [a, b] = [since(time, 0, 13), since(time, 4, 17)];
   const breath = 0.012 * Math.sin(time * 1.6) * lively;
   const first = change(READING, TALKING, smooth(6, 7, a) * smooth(11, 10, a));
@@ -61,7 +62,7 @@ export function people({ frame, time, lively }: Now): Life {
   const bodies = [first, second].map((posture, i) => {
     const { place, angle } = SEATS[i];
     const alive = { ...posture, leans: posture.leans + breath, looks: posture.looks * (i ? -1 : 1) };
-    return { model: PEOPLE[i], joints: pose(placed(place, angle, 1), alive), sky: 0.8 };
+    return { model: PEOPLE[i], joints: pose(placed(place, angle, 1), alive), sky: 0.8, seen };
   });
   return { bodies };
 }

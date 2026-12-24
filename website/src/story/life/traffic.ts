@@ -15,11 +15,12 @@ interface Trip {
 }
 
 const TRIPS: Trip[] = [
-  { car: 0, way: 1, at: -8 },
-  { car: 1, way: -1, at: 8 },
+  { car: 0, way: 1, at: -6 },
+  { car: 1, way: -1, at: 4 },
   { car: 2, way: 1, at: 22 },
-  { car: 0, way: -1, at: 44 },
-  { car: 1, way: 1, at: 66 },
+  { car: 0, way: -1, at: 28 },
+  { car: 1, way: -1, at: 44 },
+  { car: 2, way: -1, at: 70 },
 ];
 /** After so many seconds the same cars come again. */
 const ROUND = 96;

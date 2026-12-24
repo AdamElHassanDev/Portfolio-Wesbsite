@@ -66,7 +66,7 @@ function on({ middle, across, ahead, spread }: Air, time: number, { out, up, own
   ];
 }
 
-export function flock({ chapter, frame, place, time }: Now): Life {
+export function flock({ chapter, frame, place, time, lively }: Now): Life {
   const home = smooth(-6.4, -7.6, frame.sun.height);
   if (chapter !== 'open' || home >= 1) return { bodies: [] };
   const air = airOf(place);
@@ -74,8 +74,8 @@ export function flock({ chapter, frame, place, time }: Now): Life {
     const now = time - bird.late;
     const at = on(air, now, bird);
     const [dx, dy, dz] = norm(sub(on(air, now + 0.05, bird), on(air, now - 0.05, bird)));
-    // In every round there is a stretch where they glide with raised wings.
-    const glides = smooth(0.35, 0.8, Math.sin((now / ROUND) * TAU * 2 + bird.own * 0.15));
+    // In every round there is a stretch where they glide with raised wings, and so they do when everything comes to rest.
+    const glides = mix(1, smooth(0.35, 0.8, Math.sin((now / ROUND) * TAU * 2 + bird.own * 0.15)), lively);
     const beat = now * bird.pace * TAU + bird.own;
     const heading = placed(at, Math.atan2(-dz, dx), 1.15 * (1 - home));
     // They lean into the bend.

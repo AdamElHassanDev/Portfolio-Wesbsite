@@ -69,7 +69,7 @@ if (!isFirst)
     rest: () => Promise.resolve(),
     arrived: (show) => show(1),
   });
-const inhabit = await settle(renderer, () => -9);
+const inhabit = await settle(renderer, () => -Infinity);
 console.log(`parts ${Math.round(made - start)} ms, graphics ${Math.round(performance.now() - made)} ms`);
 
 function draw({ chapter, t, clock, frame, text: shown }: Shot) {

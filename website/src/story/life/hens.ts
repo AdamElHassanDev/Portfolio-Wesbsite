@@ -68,7 +68,7 @@ export function hens({ frame, time, lively }: Now): Life {
       step: walks * lively,
       pecks: pecks * lively,
       looks: looks * (1 - pecks) * smooth(0, 0.12, part),
-      wings: shakes * (0.6 + 0.4 * Math.sin(part * 60)),
+      wings: shakes * lively * (0.6 + 0.4 * Math.sin(part * 60)),
     });
     return { model: HENS[i], joints, casts: frame.sun.height > 0 };
   });
