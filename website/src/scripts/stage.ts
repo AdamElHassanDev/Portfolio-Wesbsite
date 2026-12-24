@@ -19,6 +19,16 @@ async function usable() {
   });
 }
 
+/**
+ * Beside the pictures a text has only the height of the window. With wider letters, as some readers set them, its last
+ * lines and its button would be out of reach. What is missing up to one line is empty space below the text.
+ */
+function isCrowded({ stage, sections, windows }: Chapters) {
+  const line = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const room = stage.clientHeight - windows.large + windows.small;
+  return sections.some((section) => section.querySelector('[data-panel]')!.scrollHeight > room + line);
+}
+
 function begin(stage: HTMLElement, player: HTMLElement, sections: HTMLElement[]) {
   const chapters = new Chapters(stage, sections, end.signal);
   // The name somebody writes on the windows stays in this browser. The keyboard of a phone goes and shows it.
@@ -61,8 +71,15 @@ function begin(stage: HTMLElement, player: HTMLElement, sections: HTMLElement[])
       chapters.onlayout.add(look);
       look();
     });
+  /** The still page grows with its text. Asked for the first time when the fonts are there. */
+  const watch = () => {
+    const look = () => chapters.live && isCrowded(chapters) && fail('a text needs more room');
+    chapters.onlayout.add(look);
+    look();
+  };
   usable()
     .then(roomy)
+    .then(watch)
     .then(() => (signal.aborted ? undefined : import('./stage/show.ts')))
     .then((module) => module?.show(chapters, control, fail, signal))
     .catch(fail);

@@ -1,7 +1,7 @@
 // Every page on every screen, in both themes: all text can be read, everything can be pressed, and the WhatsApp button
 // is there at every moment on the way down.
 import type { Page } from '@playwright/test';
-import { LAPTOP, PHONE, SIZES } from './contract.ts';
+import { LAPTOP, MODE, PHONE, SIZES } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { HOMES, PAGES, SCENE, type Address } from './site.ts';
 import { isQuickScene, openLiving, visit } from './visit.ts';
@@ -64,3 +64,25 @@ for (const size of SIZES) {
     });
   });
 }
+
+/** As wide as WCAG 1.4.12 lets every reader set the letters. */
+const WIDE = `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+  p { margin-block-end: 2em !important; }`;
+
+for (const [path, size] of [
+  ['/', { width: 1280, height: 720 }],
+  ['/fr/', { width: 1024, height: 768 }],
+  ['/solar/', PHONE],
+] as const)
+  test(`with wide letters nothing is lost on ${path} at ${size.width} x ${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto(path);
+    await page.evaluate((css) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(css);
+      document.adoptedStyleSheets.push(sheet);
+    }, WIDE);
+    // Beside the moving pictures the texts have no room any more.
+    if (path !== '/solar/') await expect(page.locator('html')).toHaveAttribute(MODE, 'still');
+    expect(await visit(page)).toEqual([]);
+  });

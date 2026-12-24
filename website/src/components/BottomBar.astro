@@ -61,6 +61,12 @@ const { language, page } = Astro.props;
 
     .write {
       inline-size: clamp(5.5rem, 50vw - 4.5rem, 31%);
+      min-inline-size: 0;
+    }
+
+    /* Room that the names can have when a reader sets wider letters. */
+    .write :global(.whatsapp) {
+      padding-inline: 0.25rem;
     }
   }
 
