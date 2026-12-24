@@ -7,7 +7,7 @@ export type State = 'playing' | 'paused' | 'ended';
 
 const root = document.documentElement;
 
-/** A pause lasts for the whole visit, also in the other languages. public/boot.js reads it before the first paint. */
+/** A pause lasts for the whole visit, also in the other languages. boot.js reads it before the first paint. */
 function remember(isPaused: boolean) {
   try {
     if (isPaused) sessionStorage.setItem('play', 'paused');

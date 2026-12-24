@@ -1,10 +1,12 @@
-// Runs before the first paint. Whatever fails here leaves a still page.
+// Runs before the first paint: a plain script, for which every page waits. Whatever fails here leaves a still page.
 (function () {
   var data = document.documentElement.dataset;
   var saved = function (name) {
     try {
       return localStorage.getItem(name) || sessionStorage.getItem(name);
-    } catch (e) {}
+    } catch {
+      // Some browsers do not let a page keep anything.
+    }
   };
   try {
     var theme = saved('theme');
@@ -28,5 +30,7 @@
       // On low phones the bars of the browser would switch the layout.
       (matchMedia('(pointer: coarse)').matches && innerHeight < 512);
     data.mode = still ? 'still' : 'live';
-  } catch (e) {}
+  } catch {
+    // An old browser: the page stays as it is.
+  }
 })();

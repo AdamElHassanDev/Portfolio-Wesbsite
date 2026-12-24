@@ -40,7 +40,7 @@ A film stands in the same list, with `film` instead of `photo`, and needs the sa
 ## Where things are
 
 ```
-public/           files that are copied as they are: headers, icons, robots.txt, and boot.js, which runs first
+public/           files that are copied as they are: headers, icons and robots.txt
 media/            films as HLS and DASH, made by tools/films.ts, not in git
 src/
   content/        facts about the business and the longer pages
@@ -49,7 +49,7 @@ src/
   layouts/        the frame around every page
   components/     one job each; styles stand in the component they belong to
   pages/[...lang] one file per page, built once for each language
-  scripts/        what runs in the browser, except the 3D scene
+  scripts/        what runs in the browser, except the 3D scene; boot.js runs first
   story/          which picture belongs to which scroll position; pure functions, no page
   world/          the 3D scene: shapes, letters, light and shaders; no page, no text
   assets/         fonts, photos, drawings, stills, baked light
@@ -64,7 +64,7 @@ tests/            unit/ for functions, built/ for the files of a build, e2e/ for
 The page is ordinary HTML: a header, one `<section data-chapter>` for the opening and for each service, then contact and photos. It is complete without scripts and without 3D.
 
 - **Layers.** Each chapter holds a still picture and a text panel, both `position: sticky` in the same grid cell. The canvas lies fixed between them: above the stills, below the text. It fades in when the first 3D picture is ready, so nothing jumps.
-- **Two modes.** `<html data-mode="live">` has tall chapters that move the story. `data-mode="still"` has short chapters with one still each. `public/boot.js` chooses before the first paint: still for reduced motion, data saver, slow lines, old graphics, and whenever anything fails.
+- **Two modes.** `<html data-mode="live">` has tall chapters that move the story. `data-mode="still"` has short chapters with one still each. `scripts/boot.js` chooses before the first paint: still for reduced motion, data saver, very slow lines, old graphics, and whenever anything fails.
 - **Two pictures of the opening.** At sunset its film begins, so that picture stands there until the scene goes on from it. Without the scene there is the night, when the sign shines. Only the one that is seen is loaded.
 - **The day.** `scripts/stage.ts` turns the scroll position into a chapter and its progress from 0 to 1. `story/` turns that into a `Frame`, and `world/` draws it.
 - **Playing.** The day plays by itself, because the script moves the page: `story/pace.ts` says at which second it reaches which picture. Links, the address and a reload work as on every page. Scrolling is a jog dial: down is quicker, up goes back, and then the day plays on. It waits while somebody aims at a link, writes, or reads with the keyboard. `components/Player.astro` has Back, Pause or Play, and Next.

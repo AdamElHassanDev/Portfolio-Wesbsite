@@ -1,4 +1,4 @@
-// The choice between the theme of the device, light and dark. public/boot.js repeats it before the first paint.
+// The choice between the theme of the device, light and dark. boot.js repeats it before the first paint.
 const root = document.documentElement;
 const menu = document.querySelector<HTMLDetailsElement>('[data-themes]');
 /** The bar of the browser continues the bar of the page. The page itself knows its colour for both themes. */

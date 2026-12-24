@@ -17,11 +17,6 @@
 /media/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Every page waits for this file before it shows anything. Whoever has a copy uses it at once, while the browser asks
-# for a newer one.
-/boot.js
-  Cache-Control: public, max-age=600, stale-while-revalidate=604800
-
 # Which pages the browser may fetch ahead, when the mouse rests on a link.
 /prefetch.json
   Content-Type: application/speculationrules+json
