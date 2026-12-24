@@ -161,6 +161,14 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
     }
   }
 
+  /* Software asks for a name, which is a line more than the others have. Its building would become the lowest picture
+     of all on phones that are a little higher too. */
+  @media (orientation: portrait) and (max-width: 39.99rem) and (max-height: 40rem) {
+    :global([data-mode='live'] [data-chapter='software']) .how > div {
+      display: none;
+    }
+  }
+
   /* Tablets: the same in two halves, and larger. */
   @container panel (min-width: 40rem) {
     .text {

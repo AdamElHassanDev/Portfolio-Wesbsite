@@ -174,6 +174,8 @@ test.describe('a phone', () => {
         [375, 553],
         [360, 512],
         [360, 640],
+        [375, 600],
+        [390, 664],
       ]) {
         await page.setViewportSize({ width, height });
         const shares = await page.evaluate(() => {
