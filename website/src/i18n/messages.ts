@@ -29,6 +29,8 @@ export interface Messages {
   actions: {
     whatsapp: string;
     call: string;
+    /** Goes from a service to its photos. */
+    photos: string;
     /** Goes to the next chapter. */
     next: (name: string) => string;
     /** Stops and starts everything that moves by itself. */

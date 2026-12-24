@@ -18,6 +18,7 @@ export const fr: Messages = {
   actions: {
     whatsapp: 'Écrire sur WhatsApp',
     call: 'Appeler',
+    photos: 'Photos',
     next: (name) => `Suite\u00A0: ${name}`,
     stop: 'Arrêter l’animation',
     move: 'Relancer l’animation',

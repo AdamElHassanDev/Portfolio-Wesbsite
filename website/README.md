@@ -55,7 +55,7 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 - **Two modes.** `<html data-mode="live">` has tall chapters that move the story. `data-mode="still"` has short chapters with one still each. `public/boot.js` chooses before the first paint: still for reduced motion, data saver, slow lines, old graphics, and whenever anything fails.
 - **The day.** `scripts/stage.ts` turns the scroll position into a chapter and its progress from 0 to 1. `story/` turns that into a `Frame`, and `world/` draws it.
 - **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen.
-- **Loading.** Text first, then a line drawing as a sketch of the picture, then the still, then the 3D scene, then the film of the next chapter. Each step is optional.
+- **Loading.** Text first, then a line drawing as a sketch of the picture, then the still, then the 3D scene. Each step is optional.
 
 ## Rules of the code
 
