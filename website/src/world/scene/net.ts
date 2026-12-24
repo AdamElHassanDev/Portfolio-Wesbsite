@@ -22,8 +22,11 @@ export interface Corner {
   road?: number;
 }
 
-/** Lines of the net between two ends: a metre apart beside the garden, wider with distance, and exactly on every `fixed` line. */
-function lines(from: number, to: number, near: [number, number], fixed: number[]) {
+/**
+ * Lines of the net between two ends: a metre apart beside the garden, wider with distance, exactly on every `fixed`
+ * line, and twice as many between the two lines `fine`.
+ */
+function lines(from: number, to: number, near: [number, number], fixed: number[], fine?: [number, number]) {
   const [cell, growth] = [1.15, 0.062];
   const [low, high] = near;
   const far = (d: number) => Math.log(1 + (growth * d) / cell) / growth;
@@ -39,7 +42,8 @@ function lines(from: number, to: number, near: [number, number], fixed: number[]
   const out = [from];
   for (let i = 1; i < stops.length; i++) {
     const [a, b] = [count(stops[i - 1]), count(stops[i])];
-    const cells = Math.max(1, Math.round(b - a));
+    const often = fine && stops[i - 1] >= fine[0] && stops[i] <= fine[1] ? 2 : 1;
+    const cells = Math.max(1, Math.round((b - a) * often));
     for (let k = 1; k < cells; k++) out.push(place(mix(a, b, k / cells)));
     out.push(stops[i]);
   }
@@ -47,7 +51,9 @@ function lines(from: number, to: number, near: [number, number], fixed: number[]
 }
 
 export const ACROSS = lines(-231, 119, [PLOT.x0 - 6, 21], [PLOT.x0, PLOT.x1, 14.8, 20.6]);
-export const DOWN = lines(-247, 65, [PLOT.z0 - 3, 26], [PLOT.z0, PLOT.z1, 19.4, 25.2]);
+/** Here the road to the north winds around the neighbours. With wide cells its bends would have corners. */
+const WINDING: [number, number] = [-100, -48];
+export const DOWN = lines(-247, 65, [PLOT.z0 - 3, 26], [...WINDING, PLOT.z0, PLOT.z1, 19.4, 25.2], WINDING);
 
 /** The net follows the bends of the roads, so their edges are always clean lines. */
 export function bent(x: number, z: number): [number, number] {

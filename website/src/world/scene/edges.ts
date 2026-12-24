@@ -47,7 +47,8 @@ export function roadWall(scene: Scene) {
   stoneWall(scene, {
     from: [near[0], 0, line(near[0])],
     to: [x0, 0, line(x0)],
-    way: (s) => [x(s), line(x(s))],
+    // A little behind the wall of the garden, which it meets in the same line.
+    way: (s) => [x(s), line(x(s)) - 0.01],
     low: road,
     high: (s) => top(s) + 0.05,
     seed: 24,
