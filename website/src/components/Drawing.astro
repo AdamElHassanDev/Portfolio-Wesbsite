@@ -53,7 +53,7 @@ const { label = [title, ...items.map((part, i) => `${i + 1} ${part.title}`)].joi
     color: var(--paper);
     transform-box: fill-box;
     transform-origin: center;
-    scale: 1.42;
+    transform: scale(1.42);
   }
 
   /* Fine lines would run into each other on a small drawing. */
@@ -63,7 +63,7 @@ const { label = [title, ...items.map((part, i) => `${i + 1} ${part.title}`)].joi
 
   @container (min-width: 30rem) {
     .dot {
-      scale: 1;
+      transform: scale(1);
     }
 
     .fine {
@@ -73,7 +73,7 @@ const { label = [title, ...items.map((part, i) => `${i + 1} ${part.title}`)].joi
 
   @container (min-width: 45rem) {
     .dot {
-      scale: 0.78;
+      transform: scale(0.78);
     }
   }
 
