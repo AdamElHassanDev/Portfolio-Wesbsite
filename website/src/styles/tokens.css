@@ -191,8 +191,10 @@
   --focus-gap: #15120f;
 }
 
+/* Whoever has chosen the light does not want the browser to darken it. Older browsers do not know "only". */
 :root[data-theme='light'] {
   color-scheme: light;
+  color-scheme: only light;
 }
 
 /* One rem grows on large screens, so a 4K monitor shows the same design and not a small page in the middle.
