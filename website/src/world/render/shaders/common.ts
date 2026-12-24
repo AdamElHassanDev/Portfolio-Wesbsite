@@ -1,3 +1,5 @@
+import { SIGNAL } from './signal.ts';
+
 /** What every shader shares: the calculated sky, the film-like tone curve and the haze of distance. */
 export const COMMON = `
 uniform highp sampler3D uSky; uniform vec2 uSunSide; uniform float uSlice, uSkyPower, uSqueeze, uMute, uExposure, uTime;
@@ -33,23 +35,13 @@ float fresnel(float facing) { return pow(1. - max(facing, 0.), 5.); }
 
 /** Light on a surface: the baked layers, one real sun or moon with its shadow, and the rings of the signal. */
 export const LIGHTING = `
-uniform sampler2D uLight0, uLight1, uLight2, uNoise, uWord; uniform sampler2DShadow uShadow;
-uniform mat4 uShadowView, uWordView; uniform vec2 uLightSize; uniform float uShadowSoft;
-uniform vec3 uAmbient, uGlow, uLampColour, uRouter; uniform vec4 uLamps, uSides, uWave, uWordBox;
+uniform sampler2D uLight0, uLight1, uLight2, uNoise; uniform sampler2DShadow uShadow;
+uniform mat4 uShadowView; uniform vec2 uLightSize; uniform float uShadowSoft;
+uniform vec3 uAmbient, uGlow, uLampColour; uniform vec4 uLamps, uSides;
 vec3 open3(vec3 s) { return (exp(s * 6.21660610) - 1.) * (20. / 500.); }
 vec3 gathered(vec2 at) {
   vec2 uv = at / uLightSize; vec3 a = open3(texture(uLight0, uv).rgb), b = open3(texture(uLight1, uv).rgb), c = open3(texture(uLight2, uv).rgb);
   return a.x * uAmbient + (a.y * uSides.x + a.z * uSides.y) * uGlow + (dot(b, uLamps.xyz) + c.x * uLamps.w) * uLampColour + (c.y * uSides.z + c.z * uSides.w) * uSunColour * vec3(1., .93, .82);
-}
-vec3 signal(vec3 p, float face) {
-  if (uWave.x <= 0.) return vec3(0.);
-  float d = length((p - uRouter) * vec3(1., .9, 1.)), f = d / uWave.z - uWave.y, w = fwidth(f) * 1.1 + 1e-4;
-  vec4 q = uWordView * vec4(p, 1.); vec2 at = (q.xy / q.w - uWordBox.xy) / uWordBox.zw * .5 + .5;
-  float word = q.w > 0. && all(greaterThan(at, vec2(0.))) && all(lessThan(at, vec2(1.))) ? texture(uWord, at).r : 0.;
-  float wide = mix(.085, .62, word), x = abs(fract(f) - .5) * 2.;
-  float line = mix(smoothstep(wide + w, wide - w, x), wide, smoothstep(.55, 1.2, w));
-  float front = smoothstep(uWave.w, uWave.w - 2.5, d), crest = exp(-abs(d - uWave.w) * .8);
-  return (vec3(1., .80, .58) * front * mix(.16 * exp(-d * .012), 1.25, word) * face + vec3(1., .62, .36) * crest * .55) * uWave.x * line;
 }
 float lit(vec3 p, vec3 n) {
   vec3 s = (uShadowView * vec4(p + n * .035, 1.)).xyz * .5 + .5; if (any(lessThan(s, vec3(.002))) || any(greaterThan(s, vec3(.998)))) return 1.;
@@ -59,4 +51,4 @@ float lit(vec3 p, vec3 n) {
   sum += texture(uShadow, vec3(s.xy + m * vec2(.62, .78), s.z)); return sum * .2;
 }
 bool sunny() { return dot(uSunColour, uSunColour) > 1e-6; }
-`;
+${SIGNAL}`;
