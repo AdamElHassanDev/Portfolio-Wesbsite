@@ -1,40 +1,42 @@
 service: networks
-title: Fibre, Wi-Fi et réseaux au Liban | ElHassan Services
-description: Fibre et DSL jusqu’au routeur, puis Wi-Fi et câbles dans toutes les pièces, pour maisons, immeubles et entreprises. Partout au Liban.
+title: Installation internet, fibre et Wi-Fi au Liban | ElHassan Services
+description: Fibre optique et DSL jusqu’au routeur, puis Wi-Fi et câblage réseau dans toutes les pièces. Maisons, immeubles et entreprises, partout au Liban.
 heading: Internet dans toutes les pièces
-intro: ElHassan Services installe la ligne, les câbles et le Wi-Fi pour les maisons, les immeubles et les entreprises, partout au Liban.
+intro: ElHassan Services installe la ligne internet, les câbles et le Wi-Fi dans les maisons, les immeubles et les entreprises, partout au Liban.
 work:
   title: Ce que nous faisons
   items:
-    - title: Fibre et DSL
-      text: La ligne tirée de la rue jusqu’à votre routeur, puis testée.
+    - title: Fibre optique et DSL
+      text: La ligne posée proprement jusqu’à votre routeur.
     - title: Câblage d’immeuble
       text: Une ligne pour chaque appartement.
     - title: Wi-Fi dans toute la maison
-      text: Des bornes placées là où le signal faiblit.
+      text: Des bornes Wi-Fi placées là où le signal faiblit.
     - title: Bureaux et commerces
-      text: Un câble pour chaque poste, caisse ou imprimante.
+      text: Un câble pour chaque poste et chaque caisse, et un Wi-Fi à part pour vos clients.
     - title: Choix du matériel
-      text: Souvent Cudy, ou une autre marque si elle vous convient mieux. Chaque appareil a la garantie du fabricant.
+      text: Souvent Cudy, ou une autre marque si elle vous convient mieux, toujours avec la garantie du fabricant.
 parts:
   title: Le chemin d’internet
   text: De la rue jusqu’à vos appareils.
   items:
     - title: La ligne de la rue
-      text: La fibre ou le DSL arrive jusqu’à la maison.
+      text: En fibre ou en DSL, elle arrive jusqu’au routeur.
     - title: Le routeur
       text: Il partage internet entre tous vos appareils.
     - title: Les bornes Wi-Fi (points d’accès)
-      text: Une par étage, pour un bon signal partout.
+      text: Elles diffusent le Wi-Fi à chaque étage. Un câble les relie au routeur.
     - title: Les câbles
       text: Pour la télévision, le bureau et les caméras. Un câble est plus stable que le Wi-Fi.
 questions:
   title: Vos questions
   items:
     - question: Pourquoi le Wi-Fi est-il faible dans certaines pièces ?
-      answer: Le béton et la distance affaiblissent le signal. Une borne bien placée aide plus qu’un routeur plus cher.
-    - question: Un répéteur suffit-il ?
-      answer: Pour une seule pièce, parfois. Pour toute une maison, mieux vaut des bornes reliées par câble.
+      answer: Les murs en pierre ou en béton et la distance affaiblissent le signal. Une borne reliée par câble aide plus qu’un répéteur ou un routeur plus cher.
+    - question: Pouvez-vous rendre mon internet plus rapide ?
+      answer: Dans la maison, souvent. La vitesse de la ligne, elle, dépend de votre fournisseur.
+    - question: Faut-il casser les murs ?
+      answer: Pas forcément. Les câbles peuvent passer dans les gaines existantes ou dans une fine goulotte sur le mur.
     - question: Fibre ou DSL, quelle différence ?
       answer: Le DSL passe par le fil du téléphone. La fibre est bien plus rapide, là où elle est disponible.
     - question: Comment garder internet pendant une coupure ?
