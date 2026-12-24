@@ -5,6 +5,8 @@
 }
 
 html {
+  /* The measure for "--grown" in tokens.css. The text has a line height of its own. */
+  line-height: 1;
   scroll-padding-block: var(--covered) var(--bar);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;

@@ -19,6 +19,7 @@
       location.replace('/' + language + '/' + location.search + location.hash);
 
     var line = navigator.connection || {};
+    var letters = parseFloat(getComputedStyle(document.documentElement).fontSize);
     var still =
       !window.WebGL2RenderingContext ||
       !CSS.supports('height', '1svh') ||
@@ -27,8 +28,9 @@
       line.effectiveType === 'slow-2g' ||
       // The scene finds out itself whether a phone is quick enough. This is for those that would run out of memory.
       navigator.deviceMemory < 2 ||
-      // On low phones the bars of the browser would switch the layout.
-      (matchMedia('(pointer: coarse)').matches && innerHeight < 512);
+      // On low phones the bars of the browser would switch the layout. Letters that the device enlarges need more room:
+      // above 130 % the words would leave none for the picture.
+      (matchMedia('(pointer: coarse)').matches && (innerHeight < 32 * letters || letters > 21));
     data.mode = still ? 'still' : 'live';
   } catch {
     // An old browser: the page stays as it is.

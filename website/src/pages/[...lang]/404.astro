@@ -46,7 +46,7 @@ const { missing } = messages(language);
   }
 
   h1 {
-    font-size: min(13vw, var(--title-large));
+    font-size: calc(min(13vw, var(--title-large)) - 1.5 * var(--grown));
   }
 
   p {
@@ -88,7 +88,8 @@ const { missing } = messages(language);
     padding: 1cqi 2cqi;
     background: var(--lamp);
     color: var(--lamp-ink);
-    font-size: clamp(1rem, 4.4cqi, 1.75rem);
+    /* The window does not grow with the text size of the device. */
+    font-size: calc(clamp(1rem, 4.4cqi, 1.75rem) - 0.5 * var(--grown));
     font-weight: var(--bold);
     line-height: 1.15;
     text-align: center;
