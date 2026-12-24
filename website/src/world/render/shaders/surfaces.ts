@@ -28,7 +28,7 @@ uniform mediump sampler2DArray uGrain; uniform float uFine[${LAYERS.length}];
 // The layer, how many metres wide it is, how much it changes the brightness, and how rough it is.
 // Grass, earth, plaster, concrete, limestone, cement tiles, clay, asphalt, wood.
 const vec4 SMALL[9] = vec4[9](vec4(0., 2.3, .55, .55), vec4(3., 1.7, .45, .6), vec4(1., .8, .08, .2), vec4(1., 1.6, .15, .22), vec4(2., 1.3, .2, .3), vec4(1., .9, .08, .08), vec4(1., 1.1, .07, .1), vec4(1., 2.2, .14, .2), vec4(4., .55, .22, .25));
-const vec4 LARGE[9] = vec4[9](vec4(0., 8.3, .34, .3), vec4(3., 6.1, .2, .3), vec4(1., 3.1, .055, .16), vec4(2., 2.9, .1, .1), vec4(2., 4.7, .08, .1), vec4(2., 1.9, .1, .09), vec4(0.), vec4(2., 5.3, .06, 0.), vec4(0.));
+const vec4 LARGE[9] = vec4[9](vec4(0., 8.3, .34, .3), vec4(3., 6.1, .2, .3), vec4(1., 3.1, .055, .16), vec4(2., 2.9, .1, .1), vec4(2., 4.7, .08, .1), vec4(2., 1.9, .1, .09), vec4(0.), vec4(2., 3.1, .14, .07), vec4(0.));
 
 /** x: how much lighter than the paint, yz: how steep it is along q. The pieces of a wall begin anywhere, so the card is told the size of a pixel. */
 vec3 grain(vec4 k, vec2 q, vec4 pixel, mat2 turn, vec2 piece) {
@@ -150,7 +150,7 @@ void main() {
   else if (vM == 6) { shine = .45; rough = .25; }
   else if (vM == 7) meadow(fine, wide, base, n);
   else if (vM == 8) base *= .72 + .5 * texture(uNoise, vec2(q.x * 3., q.y * .25)).r; // wood
-  else if (vM == 13) base *= .8 + .3 * fine.r + .1 * wide.g; // asphalt
+  else if (vM == 13) base *= .8 + .3 * mix(.5, fine.r, 1. - .6 * uFine[2]) + .1 * wide.g; // asphalt, whose stones take over from the noise
   if (isFine()) refine(q, a, upright, base, relief);
   if (vM == 10 || vM == 14) { // lamps
     int g = int(vE + .5); float on = g == 0 ? uLamps.x : g == 1 ? uLamps.y : g == 2 ? uLamps.z : uLamps.w;
