@@ -27,8 +27,58 @@ export interface Film {
 export type FilmName = 'roof' | 'house' | 'battery' | 'cupboard' | 'building' | 'sunset';
 
 export const FILMS: Record<FilmName, Partial<Record<Shape, Film>>> = {
-  roof: {},
-  house: {},
+  roof: {
+    wide: {
+      folder: 'roof-wide-ef69b88b',
+      seconds: 3.34,
+      bytes: 2922473,
+      qualities: [
+        { name: '240', width: 426, height: 240, peak: 28837 },
+        { name: '360', width: 640, height: 360, peak: 68962 },
+        { name: '540', width: 960, height: 540, peak: 143007 },
+        { name: '720', width: 1280, height: 720, peak: 281864 },
+        { name: '1080', width: 1920, height: 1080, peak: 563004 },
+      ],
+    },
+    tall: {
+      folder: 'roof-tall-b1917617',
+      seconds: 3.34,
+      bytes: 2482079,
+      qualities: [
+        { name: '358', width: 286, height: 358, peak: 29175 },
+        { name: '538', width: 430, height: 538, peak: 67822 },
+        { name: '806', width: 644, height: 806, peak: 145381 },
+        { name: '1072', width: 858, height: 1072, peak: 286821 },
+        { name: '1350', width: 1080, height: 1350, peak: 399957 },
+      ],
+    },
+  },
+  house: {
+    wide: {
+      folder: 'house-wide-19899675',
+      seconds: 5.31,
+      bytes: 4507551,
+      qualities: [
+        { name: '240', width: 426, height: 240, peak: 23624 },
+        { name: '360', width: 640, height: 360, peak: 60190 },
+        { name: '540', width: 960, height: 540, peak: 126749 },
+        { name: '720', width: 1280, height: 720, peak: 271543 },
+        { name: '1080', width: 1920, height: 1080, peak: 561182 },
+      ],
+    },
+    tall: {
+      folder: 'house-tall-6a6a88ea',
+      seconds: 3.87,
+      bytes: 2860907,
+      qualities: [
+        { name: '358', width: 286, height: 358, peak: 23477 },
+        { name: '538', width: 430, height: 538, peak: 61912 },
+        { name: '806', width: 644, height: 806, peak: 128363 },
+        { name: '1072', width: 858, height: 1072, peak: 261652 },
+        { name: '1350', width: 1080, height: 1350, peak: 368245 },
+      ],
+    },
+  },
   battery: {},
   cupboard: {},
   building: {},
