@@ -110,6 +110,10 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
     line-height: 1.4;
   }
 
+  li {
+    text-wrap: balance;
+  }
+
   li + li {
     margin-block-start: 0.25rem;
   }
@@ -168,7 +172,7 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
 
     ul {
       display: grid;
-      grid-template-columns: repeat(3, auto);
+      grid-template-columns: repeat(3, fit-content(26rem));
       justify-content: space-between;
       gap: var(--space-5);
       margin-block-start: var(--space-3);
