@@ -18,7 +18,7 @@ import {
   type Matrix,
 } from '../world/math.ts';
 import type { Camera, Frame } from '../world/render/frame.ts';
-import { blend, ease } from './blend.ts';
+import { blend, during, ease } from './blend.ts';
 import { calm } from './calm.ts';
 import { EVENING, evening } from './evening.ts';
 import { flight, pebble } from './flight.ts';
@@ -63,12 +63,15 @@ function moved({ eye, target, fov }: Camera, second: number, { pointer }: Clock)
   return { eye: add(add(at, mul(right, pointer[0] * 0.8)), [0, -pointer[1] * 0.4, 0]), target, fov };
 }
 
-/** Scrolling lifts the camera first and brings it closer later: so the sign leaves over the upper edge before it grows. */
-function lifted(from: Frame, to: Frame, t: number): Pick<Frame, 'eye' | 'target'> {
-  const [up, on] = [ease(t), ease(t) ** 1.7];
+/** Scrolling lifts the camera, and on tall screens the picture slides up with it. The camera comes closer and makes room for the text when the sign has nearly left over the upper edge: so the name is never cut off at the side. */
+function lifted(from: Frame, to: Frame, t: number): Pick<Frame, 'eye' | 'target' | 'fov' | 'shift'> {
+  const [up, on, slide] = [ease(t), ease(during(0.35, 1, t)), ease(t / 0.7)];
+  const [x, y] = to.shift ?? [0, 0];
   return {
     eye: [mix(from.eye[0], to.eye[0], on), mix(from.eye[1], to.eye[1], up), mix(from.eye[2], to.eye[2], on)],
     target: lerp(from.target, to.target, up),
+    fov: mix(from.fov, to.fov, on),
+    shift: [x * on, y * slide],
   };
 }
 
