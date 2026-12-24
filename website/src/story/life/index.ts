@@ -3,6 +3,7 @@
 import { CAT } from '../../world/life/beast.ts';
 import { HENS } from '../../world/life/hen.ts';
 import { PIGEONS } from '../../world/life/pigeon.ts';
+import { WASHING } from '../../world/life/washing.ts';
 import { mul, smooth } from '../../world/math.ts';
 import { prepare } from '../../world/render/bodies.ts';
 import type { Frame } from '../../world/render/frame.ts';
@@ -12,6 +13,7 @@ import { RESIDENTS, balconies } from './balconies.ts';
 import { createCat } from './cat.ts';
 import { flock } from './flock.ts';
 import { hens } from './hens.ts';
+import { laundry } from './laundry.ts';
 import type { Life, Now } from './now.ts';
 import { PEOPLE, people } from './people.ts';
 import { street } from './street.ts';
@@ -26,9 +28,9 @@ const ARRIVING = 1.2;
 /** Makes everything ready. Until then the pictures stay as they are. `born` says at which second it begins to appear. */
 export async function settle(renderer: Renderer, born: () => number): Promise<Inhabit> {
   const { models, traffic, all: cars } = createTraffic(renderer.parts.car);
-  await prepare(renderer, [...PIGEONS, CAT.model, ...HENS, ...PEOPLE, ...models, ...RESIDENTS]);
+  await prepare(renderer, [...PIGEONS, WASHING, CAT.model, ...HENS, ...PEOPLE, ...models, ...RESIDENTS]);
   const cat = createCat(renderer.parts.solid);
-  const near: ((now: Now) => Life)[] = [cat, hens, people, traffic, flock];
+  const near: ((now: Now) => Life)[] = [cat, hens, laundry, people, traffic, flock];
   /** What is small and far away. The weakest devices, which draw fewer leaves, do without it. */
   const far: ((now: Now) => Life)[] = [balconies, (now) => street(cars, now)];
   const start = born();
