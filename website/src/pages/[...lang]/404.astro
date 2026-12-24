@@ -29,6 +29,7 @@ const { missing } = messages(language);
 <style>
   main {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: space-between;
     gap: var(--space-5);
     min-block-size: calc(100vh - var(--header) - var(--bar));
@@ -45,7 +46,7 @@ const { missing } = messages(language);
   }
 
   h1 {
-    font-size: var(--title-large);
+    font-size: min(13vw, var(--title-large));
   }
 
   p {
@@ -55,11 +56,12 @@ const { missing } = messages(language);
     line-height: 1.4;
   }
 
+  /* In a very narrow page the walls go past its edges, so that the window stays easy to hit. */
   .house {
     container-type: inline-size;
     position: relative;
     justify-self: center;
-    inline-size: min(100%, 34rem);
+    inline-size: clamp(20rem, 100%, 34rem);
     aspect-ratio: 1000 / 640;
   }
 
