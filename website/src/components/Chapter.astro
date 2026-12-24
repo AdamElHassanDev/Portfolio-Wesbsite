@@ -31,6 +31,10 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
         <p>
           <Text text={text.sentence} />
         </p>
+        <div class="more">
+          <a href={path(language, service)}>{text.more}</a>
+          {SHOWN.includes(service) && <a href={`#work-${service}`}>{actions.photos}</a>}
+        </div>
         <slot name="panel" />
       </div>
       <div class="how">
@@ -47,13 +51,7 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
           </ul>
         </div>
         <WhatsApp {language} {service} />
-        <div class="ways">
-          <a href={path(language, service)}>{text.more}</a>
-          {SHOWN.includes(service) && <a href={`#work-${service}`}>{actions.photos}</a>}
-          <Next href={after ? `#${after}` : '#contact'}>
-            {actions.next(after ? services[after].name : contact.name)}
-          </Next>
-        </div>
+        <Next href={after ? `#${after}` : '#contact'}>{actions.next(after ? services[after].name : contact.name)}</Next>
       </div>
     </div>
   </div>
@@ -75,7 +73,7 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
     flex-direction: column;
     justify-content: space-between;
     gap: calc(0.8 * var(--beat));
-    padding: calc(0.95 * var(--beat)) var(--edge) 0.125rem;
+    padding: calc(0.95 * var(--beat)) var(--edge) 1rem;
     font-size: clamp(0.9375rem, 1.6svh + 0.3125rem, 1.0625rem);
     line-height: 1.375;
   }
@@ -92,8 +90,25 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
     block-size: clamp(1.625rem, 3.8svh, 2.125rem);
   }
 
-  .what > p {
+  .what > p,
+  .more {
     grid-column: 1 / -1;
+  }
+
+  /* The two links need more height for a finger than for the eye. They borrow it from the gaps around them. */
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    margin-block: -0.75rem;
+    font-size: clamp(0.875rem, 4.1cqi, 0.9375rem);
+  }
+
+  .more > a {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: var(--touch);
+    min-block-size: var(--touch);
   }
 
   h2 {
@@ -127,22 +142,10 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
     background: var(--dot);
   }
 
-  .ways {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    column-gap: 0.75rem;
-    margin-block-start: calc(-0.6 * var(--beat));
+  .how > :global([data-next]) {
+    justify-self: start;
+    margin-block: -0.25rem -0.75rem;
     font-size: clamp(0.875rem, 4.1cqi, 0.9375rem);
-  }
-
-  .ways > a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: end;
-    min-inline-size: var(--touch);
-    min-block-size: var(--touch);
   }
 
   /* Tablets: the same in two halves, and larger. */
@@ -152,7 +155,7 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
       grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: start;
       gap: var(--space-6);
-      padding-block: var(--space-5) 1rem;
+      padding-block: var(--space-5) 1.5rem;
       font-size: 1.1875rem;
     }
 
@@ -177,7 +180,8 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
       gap: 1.25rem;
     }
 
-    .ways {
+    .more,
+    .how > :global([data-next]) {
       font-size: 1rem;
     }
   }
@@ -186,7 +190,7 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
   @media (orientation: landscape) and (min-width: 40rem) {
     .text {
       gap: calc(1.5 * var(--beat));
-      padding-block: calc(1.75 * var(--beat) + 0.75rem) calc(0.5 * var(--beat) + 0.25rem);
+      padding-block: calc(1.75 * var(--beat) + 0.75rem) calc(1.25 * var(--beat) + 0.5rem);
       font-size: var(--text);
     }
 
@@ -217,8 +221,8 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
       margin-block-start: calc(0.25 * var(--beat));
     }
 
-    .ways {
-      margin-block-start: calc(-0.5 * var(--beat));
+    .more,
+    .how > :global([data-next]) {
       font-size: var(--text-small);
     }
   }
