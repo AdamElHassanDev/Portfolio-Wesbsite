@@ -20,6 +20,9 @@ export interface Clock {
   intro: number;
   /** Where the mouse is, from -1 to 1. Always [0, 0] on touch screens. */
   pointer: [number, number];
-  /** What the windows of the building write instead of the name of the service, and for how many seconds. */
-  writing: { text: string; since: number };
+  /**
+   * What the windows of the building write instead of the name of the service, for how many seconds, and what stood there
+   * until then. Empty is the name of the service.
+   */
+  writing: { text: string; since: number; before?: string };
 }
