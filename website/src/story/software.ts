@@ -6,16 +6,13 @@ import { setText, switchWindows, typeWindows, type WindowText } from '../world/l
 import { RAD, add, lerp, mix, placed, sub, type Vec } from '../world/math.ts';
 import type { Camera, Frame } from '../world/render/frame.ts';
 import { CELL } from '../world/render/storey.ts';
+import { AT, lit, windows, written, type Grid } from './apartments.ts';
 import { blend, during, ease } from './blend.ts';
 import { calm } from './calm.ts';
 import { carry, type Light } from './carry.ts';
 import { fit } from './framing.ts';
 import { late } from './handover.ts';
 import type { Clock, Place } from './place.ts';
-
-const NAME: Record<Language, string> = { en: 'Software', ar: 'برمجيات', fr: 'Logiciels' };
-/** The lowest floor of the block, in the middle of its front. */
-const AT: Vec = [34, 4, -200];
 
 /** The red dot of the router flies ahead of the camera and becomes the cursor. */
 const FLYING = [0.01, 0.2];
@@ -24,9 +21,6 @@ const TYPING = [0.22, 0.42];
 const CALLING = [0.84, 0.94];
 /** The camera goes on from the whole front to the number. */
 const COMING = [0.9, 1.8];
-
-/** Very wide screens get a longer block. This only depends on the screen, so nothing changes while texts come and go. */
-const windows = ({ width, height }: Place): [number, number] => (width / height > 2.2 ? [72, 20] : [48, 24]);
 
 /**
  * Looks at a part of the front, given in metres from the middle of its lowest floor, from a distance and from one side.
@@ -65,9 +59,8 @@ interface Writing {
 }
 
 /** What the windows show, and which text the cursor belongs to. */
-function write(t: number, { text, since, before }: Writing, language: Language, grid: [number, number]) {
-  const set = (words: string) => setText(words.trim() || NAME[language], ...grid);
-  const wanted = set(text);
+function write(t: number, { text, since, before }: Writing, language: Language, grid: Grid) {
+  const wanted = written(text, language, grid);
   const lamps = new Float32Array(grid[0] * grid[1]);
   if (t < TYPING[1]) {
     const letters = wanted.letters * during(TYPING[0], TYPING[1], t);
@@ -77,7 +70,7 @@ function write(t: number, { text, since, before }: Writing, language: Language, 
   const number = setText(BUSINESS.phoneShown, ...grid);
   const calling = t >= 1 ? 1 : during(CALLING[0], CALLING[1], t);
   if (calling > 0) switchWindows(wanted, number, calling * 0.5, lamps);
-  else switchWindows(set(before ?? [...text].slice(0, -1).join('')), wanted, since, lamps);
+  else switchWindows(written(before ?? [...text].slice(0, -1).join(''), language, grid), wanted, since, lamps);
   const shown: WindowText = calling > 0.5 ? number : wanted;
   return { shown, lamps, letters: shown.letters };
 }
@@ -90,9 +83,6 @@ export function software(t: number, place: Place, clock: Clock): Frame {
   const start = late(place, clock);
 
   const { shown, lamps, letters } = write(t, clock.writing, place.language, grid);
-  const light = new Uint8Array(lamps.length);
-  // Weak lamps need fine steps, so the picture holds the root of the brightness.
-  lamps.forEach((v, i) => (light[i] = Math.round(Math.sqrt(Math.max(v, shown.awake[i] * 0.055)) * 255)));
 
   // The camera always drifts a little to the side, so the balconies move in front of their windows.
   const seen = (side: number): Vec => [side + clock.pointer[0] * 0.03, clock.pointer[1] * 0.012 - 0.06, 1];
@@ -123,7 +113,7 @@ export function software(t: number, place: Place, clock: Clock): Frame {
       ease(during(0, 0.2, t)),
     ),
     ...camera,
-    block: { columns, rows, at: AT, light },
+    block: lit(grid, lamps, shown),
     dots: shines ? [red.dot] : [],
     flares: shines ? [red.flare] : [],
   };
