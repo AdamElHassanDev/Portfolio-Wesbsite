@@ -122,11 +122,14 @@ export class Picture {
 
   /** Looks how much time is left when everything is loaded. The next `fit` makes use of it. */
   async enrich(signal: AbortSignal) {
-    if (!this.isFinest || this.taken > PLENTY) return;
+    const { ratio, shadow } = this.present;
     const { width, height } = this.room;
+    const [best] = levels(width, height, devicePixelRatio, Infinity);
+    const hasMore = best.ratio > ratio || best.shadow > shadow;
+    if (!this.isFinest || !hasMore || this.taken > PLENTY) return;
     let taken = Infinity;
     for (let i = 0; i < 3; i++) taken = Math.min(taken, await this.time(this.repeat, signal));
-    this.plenty = (this.present.ratio ** 2 * width * height * PLENTY) / taken;
+    this.plenty = (ratio ** 2 * width * height * PLENTY) / taken;
   }
 
   close() {

@@ -23,11 +23,15 @@ export function surfacesFor(area: number, isFinest: boolean, line: Line = {}) {
   return area < PHONE ? 'small' : 'large';
 }
 
-const rest = () =>
-  new Promise<unknown>((done) => {
+/** Resolves when somebody looks at the page and the browser has nothing better to do. */
+async function rest() {
+  while (document.hidden)
+    await new Promise((done) => document.addEventListener('visibilitychange', done, { once: true }));
+  await new Promise<unknown>((done) => {
     if ('requestIdleCallback' in globalThis) requestIdleCallback(done, { timeout: 2000 });
     else setTimeout(done, 200);
   });
+}
 
 interface Scene {
   picture: Picture;

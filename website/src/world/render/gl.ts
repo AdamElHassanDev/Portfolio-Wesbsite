@@ -130,7 +130,7 @@ export interface Mesh {
 }
 
 /** More bytes than this in one go are felt on a phone. */
-export const SLICE = 1 << 18;
+const SLICE = 1 << 18;
 
 /** Sends everything at once. With a list for `later`, big data goes there instead: one task for every slice of it. */
 export function mesh(gl: GL, attributes: Attribute[], index?: Uint32Array<ArrayBuffer>, later?: (() => void)[]): Mesh {
