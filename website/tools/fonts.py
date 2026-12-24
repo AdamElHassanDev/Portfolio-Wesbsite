@@ -46,15 +46,18 @@ def save(font: TTFont, file: str, family: str, style: str) -> None:
     full = f"{family} {style}"
     for number, text in {1: family, 2: style, 3: full, 4: full, 6: full.replace(" ", ""), 16: family, 17: style}.items():
         names.setName(text, number, 3, 1, 0x409)
-    if "fvar" in font:
-        # The names of the ready-made weights would bring the reserved name back.
+    if "STAT" in font:
+        # It lists the weights of the original, by names that are gone.
         del font["STAT"]
-        font["fvar"].instances = []
-        for axis in font["fvar"].axes:
-            axis.axisNameID = 2
     font.flavor = "woff2"
     font.save(TARGET / file)
     print(f"{file}: {(TARGET / file).stat().st_size / 1000:.1f} kB, {len(font.getBestCmap())} characters")
+
+
+def latin(weight: int) -> TTFont:
+    """One weight of the original, which holds all of them. One file for both is smaller, but iPhones show its bold letters thin."""
+    font = TTFont(SOURCE / "ibmplexsans" / "IBMPlexSans[wdth,wght].ttf")
+    return instancer.instantiateVariableFont(font, {"wdth": 100, "wght": weight}, updateFontNames=False)
 
 
 def arabic(weight: str) -> TTFont:
@@ -63,17 +66,15 @@ def arabic(weight: str) -> TTFont:
 
 def make() -> None:
     TARGET.mkdir(parents=True, exist_ok=True)
-    latin = cut(TTFont(SOURCE / "ibmplexsans" / "IBMPlexSans[wdth,wght].ttf"), LATIN + PUNCTUATION)
-    latin = instancer.instantiateVariableFont(latin, {"wdth": 100, "wght": (400, 600)})
-    save(latin, "eh-sans.woff2", "EH Sans", "Regular")
     for style, weight in (("Regular", 400), ("SemiBold", 600)):
+        save(cut(latin(weight), LATIN + PUNCTUATION), f"eh-sans-{weight}.woff2", "EH Sans", style)
         save(cut(arabic(style), LATIN + PUNCTUATION + ARABIC), f"eh-sans-arabic-{weight}.woff2", "EH Sans Arabic", style)
     save(cut(arabic("Regular"), NAME), "eh-sans-arabic-name.woff2", "EH Sans Arabic Name", "Regular")
     (TARGET / "OFL.txt").write_text((SOURCE / "ibmplexsans" / "OFL.txt").read_text())
 
 
 SAMPLES = {
-    "eh-sans.woff2": "The power goes out every day. House wiring, pumps and Wi-Fi in every room. Votre facture est trop élevée.",
+    "eh-sans-{weight}.woff2": "The power goes out every day. House wiring, pumps and Wi-Fi in every room. Votre facture est trop élevée.",
     "eh-sans-arabic-{weight}.woff2": "ألواح وإنفرترات هجينة وبطاريات ليثيوم، للبيوت والشركات الصغيرة. الكهرباء تنقطع كل يوم",
 }
 
