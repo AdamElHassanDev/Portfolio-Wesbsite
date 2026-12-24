@@ -1,6 +1,19 @@
 // Things around the house that move a little when somebody touches them, and then stand where they stood: the chairs at
 // the table, the pots with plants, and the dishes on the roof.
-import { TAU, UNCHANGED, add, mix, mul, multiply, placed, smooth, type Matrix, type Vec } from '../world/math.ts';
+import {
+  TAU,
+  UNCHANGED,
+  add,
+  clamp,
+  lerp,
+  mix,
+  mul,
+  multiply,
+  placed,
+  smooth,
+  type Matrix,
+  type Vec,
+} from '../world/math.ts';
 import type { Frame } from '../world/render/frame.ts';
 import { MOST } from '../world/render/shaders/moved.ts';
 import { TERRACE, UPPER_SOUTH } from '../world/scene/plan.ts';
@@ -9,6 +22,9 @@ import { CHAIRS, POTS, TABLE } from '../world/scene/terrace.ts';
 import type { Aim, Box } from './aim.ts';
 import type { Found, Trick } from './trick.ts';
 import { turned } from './turned.ts';
+
+/** So much of its whole way a thing goes when only the mouse has come over it. */
+const NUDGE = 0.2;
 
 /** A movement in the measures of the thing itself, so many seconds after it was touched. Nothing when it is over. */
 type Way = (seconds: number) => Matrix | null;
@@ -133,15 +149,29 @@ const boxOf = ({ middle, turn, half }: Thing): Box => {
   return [add(middle, mul(reach, -1)), add(middle, reach)];
 };
 
+interface Move {
+  /** Seconds. */
+  since: number;
+  /** How much of its whole way it goes. */
+  share: number;
+  /** Where it was when somebody touched it. */
+  from: Matrix;
+}
+
+const poseOf = (thing: Thing, { since, share, from }: Move) => {
+  const way = lerp(UNCHANGED, thing.way(since) ?? UNCHANGED, share);
+  return lerp(way, from, clamp(1 - since / 0.15));
+};
+
 export class Things implements Trick {
-  /** Those that move, with the seconds since they were touched. */
-  private readonly moving = new Map<Thing, number>();
+  private readonly moving = new Map<Thing, Move>();
 
   find(aim: Aim): Found | null {
     const found = THINGS.flatMap((thing) => {
       const away = aim.to(boxOf(thing), thing.least);
       if (away === Infinity || aim.isHidden(thing.middle)) return [];
-      return [{ away, depth: aim.place(thing.middle)!.away, tap: () => this.touch(thing) }];
+      const depth = aim.place(thing.middle)!.away;
+      return [{ away, depth, thing, tap: () => this.touch(thing), lean: () => this.touch(thing, NUDGE) }];
     });
     return found.sort((a, b) => a.away - b.away || a.depth - b.depth)[0] ?? null;
   }
@@ -158,15 +188,19 @@ export class Things implements Trick {
     return null;
   }
 
-  private touch(thing: Thing) {
+  private touch(thing: Thing, share = 1) {
+    const now = this.moving.get(thing);
     // Whoever is impatient does not make it jump, and the scene cannot move more things than these.
-    if (!this.moving.has(thing) && this.moving.size < MOST) this.moving.set(thing, 0);
+    if (now ? now.share < share : this.moving.size < MOST)
+      this.moving.set(thing, { since: 0, share, from: now ? poseOf(thing, now) : UNCHANGED });
   }
 
   advance(seconds: number) {
-    for (const [thing, since] of this.moving)
-      if (thing.way(since + seconds)) this.moving.set(thing, since + seconds);
-      else this.moving.delete(thing);
+    for (const [thing, state] of this.moving) {
+      // A small way takes less time.
+      state.since += seconds / Math.sqrt(state.share);
+      if (!thing.way(state.since)) this.moving.delete(thing);
+    }
   }
 
   get isMoving() {
@@ -175,9 +209,9 @@ export class Things implements Trick {
 
   dress(frame: Frame): Frame {
     if (!this.isMoving) return frame;
-    const moved = [...this.moving].map(([thing, since]) => ({
+    const moved = [...this.moving].map(([thing, move]) => ({
       room: roomOf(thing),
-      place: placeOf(thing, thing.way(since) ?? UNCHANGED),
+      place: placeOf(thing, poseOf(thing, move)),
     }));
     return { ...frame, touched: { ...frame.touched, moved } };
   }

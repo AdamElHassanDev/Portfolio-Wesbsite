@@ -3,7 +3,8 @@ import type { Language } from '../../i18n/languages.ts';
 import { Tricks } from '../../tricks/index.ts';
 import type { Frame } from '../../world/render/frame.ts';
 import type { Renderer } from '../../world/render/renderer.ts';
-import type { Chapters } from './chapters.ts';
+import type { Chapters, Name } from './chapters.ts';
+import { split } from './day.ts';
 import { isGap } from './player.ts';
 import type { Place } from './press.ts';
 import type { Room } from './room.ts';
@@ -12,6 +13,16 @@ import type { Room } from './room.ts';
 const [FINGER, MOUSE] = [22, 8];
 /** Seconds after which something else may have come under a mouse that rests. */
 const OFTEN = 0.15;
+/** Where each chapter gives its one hint, as progress of the chapter: the word can be read, and the thing can be seen. */
+const HINTS: Partial<Record<Name, number>> = {
+  open: 0.03,
+  solar: 0.42,
+  electrical: 0.73,
+  networks: 0.5,
+  software: 0.5,
+};
+/** So much of the chapter later it is too late for it. */
+const LATE = 0.12;
 
 export class Touch {
   private readonly tricks = new Tricks(document.documentElement.lang as Language);
@@ -21,8 +32,15 @@ export class Touch {
   private mouse: Place | null = null;
   private frame = 0;
   private rested = 0;
+  /** What the mouse is on. */
+  private over: unknown;
+  /** Chapters in which nobody needs a hint any more. */
+  private readonly known = new Set<Name>();
+  private readonly chapters: Chapters;
 
-  constructor({ stage }: Chapters, room: Room, wake: () => void, signal: AbortSignal) {
+  constructor(chapters: Chapters, room: Room, wake: () => void, signal: AbortSignal) {
+    const { stage } = chapters;
+    this.chapters = chapters;
     this.room = room;
     this.wake = wake;
     const move = ({ pointerType, clientX, clientY, target }: PointerEvent) => {
@@ -37,9 +55,11 @@ export class Touch {
   /** Tells whether something in this place has answered. */
   tap(event: PointerEvent) {
     const found = this.tricks.find(this.pointAt(event, event.pointerType === 'mouse' ? MOUSE : FINGER));
-    found?.tap();
-    if (found) this.wake();
-    return !!found;
+    if (!found) return false;
+    found.tap();
+    this.known.add(this.chapter.name);
+    this.wake();
+    return true;
   }
 
   /** Somebody pulls a finger or the mouse across the picture, first from one place to another. Tells whether something follows. */
@@ -69,7 +89,25 @@ export class Touch {
   advance(seconds: number) {
     this.tricks.advance(seconds);
     this.rested += seconds;
-    if (this.mouse && this.rested > OFTEN) this.look();
+    if (this.rested < OFTEN) return;
+    this.rested = 0;
+    if (this.mouse) this.look();
+    else if (matchMedia('(hover: none)').matches) this.hint();
+  }
+
+  private get chapter() {
+    const { moment, names } = this.chapters;
+    const { chapter, t } = split(moment, names.length);
+    return { name: names[chapter], t };
+  }
+
+  /** Once in every chapter, for fingers: they cannot feel what answers, as a mouse does. */
+  private hint() {
+    const { name, t } = this.chapter;
+    const at = HINTS[name];
+    if (name === 'contact' || at === undefined || t < at || t > at + LATE || this.known.has(name)) return;
+    this.known.add(name);
+    this.tricks.hint(name);
   }
 
   get isMoving() {
@@ -81,11 +119,14 @@ export class Touch {
     return { x: clientX - left, y: clientY - top, reach };
   }
 
-  /** Over something that answers, the mouse is a hand. */
+  /** Over something that answers, the mouse is a hand, and the thing gives way a little. */
   private look() {
-    this.frame = this.rested = 0;
-    const { style } = document.documentElement;
-    const cursor = this.mouse && this.tricks.find(this.pointAt(this.mouse, MOUSE)) ? 'pointer' : '';
-    if (style.cursor !== cursor) style.cursor = cursor;
+    this.frame = 0;
+    const found = this.mouse && this.tricks.find(this.pointAt(this.mouse, MOUSE));
+    if (found?.thing === this.over) return;
+    this.over = found?.thing;
+    document.documentElement.style.cursor = found ? 'pointer' : '';
+    found?.lean?.();
+    this.wake();
   }
 }

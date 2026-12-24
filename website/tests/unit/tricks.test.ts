@@ -1,6 +1,7 @@
 // What answers a touch in the opening and in Software, and what holds for all of these things.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { isDeepStrictEqual } from 'node:util';
 import { AT, windows } from '../../src/story/apartments.ts';
 import { CHAPTERS } from '../../src/story/index.ts';
 import { ROUTER } from '../../src/story/router.ts';
@@ -9,8 +10,12 @@ import { add, len, sub, transform, type Vec } from '../../src/world/math.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { RINGS } from '../../src/world/render/shaders/signal.ts';
 import { CELL } from '../../src/world/render/storey.ts';
+import { BOARD, WEST } from '../../src/world/scene/plan.ts';
 import { CLOCK, PLACES, nameOf } from './solar-screens.ts';
 import { LAPTOP, MOUSE, PHONE, Visitor, on } from './touching.ts';
+
+/** On the side of the car that one sees from the garden. */
+const CAR: Vec = [-12.1, 0.7, -10.1];
 
 test('while nobody touches anything, a picture stays exactly what it was', () => {
   for (const place of PLACES)
@@ -26,6 +31,47 @@ test('while nobody touches anything, a picture stays exactly what it was', () =>
 
 test('nothing answers before the first picture', () => {
   assert.equal(new Visitor().tricks.find({ x: 100, y: 100, reach: 22 }), null);
+});
+
+test('under a mouse everything answers a little, and then stands as before', () => {
+  for (const [chapter, t, find] of [
+    ['open', 0, (frame: Frame) => transform(frame.sign!.matrix, [...PLATES.latin.letters[4], 0]).slice(0, 3)],
+    ['electrical', 0.76, () => [WEST, BOARD.y + BOARD.height / 2 + 0.2, BOARD.z - 0.2]],
+    ['networks', 0.5, () => CAR],
+    ['software', 0.5, () => windowAt(new Visitor(LAPTOP), 20, 2)],
+  ] as [keyof typeof CHAPTERS, number, (frame: Frame) => Vec][]) {
+    const visitor = new Visitor(LAPTOP);
+    const before = visitor.see(chapter, t);
+    const found = visitor.find(before, find(before), MOUSE);
+    assert.ok(found?.lean, chapter);
+    found.lean();
+    visitor.wait(0.14);
+    assert.notDeepEqual(visitor.see(chapter, t), before, `${chapter} moves`);
+    visitor.wait(2);
+    assert.deepEqual(visitor.see(chapter, t), before, `${chapter} is as it was`);
+    assert.equal(visitor.tricks.isMoving, false);
+  }
+});
+
+test('every chapter can give a hint, and changes nothing by it', () => {
+  for (const [chapter, t] of [
+    ['open', 0.03],
+    ['electrical', 0.75],
+    ['networks', 0.5],
+    ['software', 0.5],
+  ] as const) {
+    const visitor = new Visitor();
+    const before = visitor.see(chapter, t);
+    visitor.tricks.hint(chapter);
+    let changes = 0;
+    for (let i = 0; i < 60; i++) {
+      visitor.wait(0.1);
+      if (!isDeepStrictEqual(visitor.see(chapter, t), before)) changes++;
+    }
+    assert.ok(changes > 2, `${chapter} shows something`);
+    assert.deepEqual(visitor.see(chapter, t), before);
+    assert.equal(visitor.tricks.isMoving, false, chapter);
+  }
 });
 
 // --- The sign ---
@@ -217,8 +263,6 @@ test('many quick taps never ask for more rings than can be drawn', () => {
 });
 
 // --- The car ---
-
-const CAR: Vec = [-12.1, 0.7, -10.1];
 
 test('the car blinks twice when it is unlocked, and once when it is locked', () => {
   const visitor = new Visitor(LAPTOP);

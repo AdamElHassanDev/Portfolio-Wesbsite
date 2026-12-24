@@ -78,6 +78,20 @@ test('in the picture of Solar a finger moves a chair on every screen', () => {
   }
 });
 
+test('whoever clicks while a chair still answers the mouse does not make it jump', () => {
+  const visitor = new Visitor(LAPTOP);
+  const see = () => visitor.see('solar', 0.5);
+  const placeOf = (frame: Frame) => frame.touched!.moved![0].place.slice(12, 15);
+  const chair = () => visitor.find(see(), add(CHAIRS[0].at, [0, 0.5, 0]))!;
+  chair().lean!();
+  visitor.wait(0.3);
+  const before = placeOf(see());
+  chair().tap();
+  assert.ok(len(sub(placeOf(see()), before)) < 1e-9);
+  visitor.wait(0.6);
+  assert.ok(len(sub(placeOf(see()), before)) > 0.2, 'and then it goes all the way');
+});
+
 test('from far away nobody sees what a chair does, so it does not answer', () => {
   const visitor = new Visitor(PHONE);
   assert.equal(visitor.find(visitor.see('networks', 0.1), CHAIRS[0].at), null);

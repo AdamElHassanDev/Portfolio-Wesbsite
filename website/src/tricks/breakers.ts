@@ -7,7 +7,7 @@ import { GROUP } from '../world/scene/scene.ts';
 import { BOARD, WEST } from '../world/scene/plan.ts';
 import { BREAKERS } from '../world/scene/switchboard.ts';
 import type { Aim, Box } from './aim.ts';
-import type { Found, Trick } from './trick.ts';
+import { twitch, type Found, type Trick } from './trick.ts';
 
 /** The first breaker feeds all others. The others from the left, and the small one: the word, the rooms, and everything outside. */
 const [MAIN, WORD, ROOMS, OUTSIDE] = [0, 1, 2, 3];
@@ -35,6 +35,8 @@ const SETTLED = 3;
 const RUN = 0.9;
 /** A lever is down after so many seconds, and trembles for a moment. */
 const SNAP = 0.07;
+/** Seconds in which a lever that is only touched gives way a little, and how far. */
+const [NUDGE, GIVE] = [0.3, 0.3];
 
 const FRONT: Box = [
   [WEST - BOARD.depth, BOARD.y, BOARD.z - BOARD.width / 2],
@@ -52,7 +54,7 @@ const fading = (seconds: number) => clamp(1 - seconds / 0.1);
 
 export class Breakers implements Trick {
   /** For each lever whether it is up, and how many seconds ago it was flipped. */
-  private readonly levers = BREAKERS.map(() => ({ isOn: true, since: SETTLED }));
+  private readonly levers = BREAKERS.map(() => ({ isOn: true, since: SETTLED, nudged: SETTLED }));
   private readonly live = Object.fromEntries(
     Object.keys(CONSUMERS).map((name) => [name, { isOn: true, since: SETTLED }]),
   ) as Record<Consumer, { isOn: boolean; since: number }>;
@@ -69,7 +71,17 @@ export class Breakers implements Trick {
     const away = isFar ? [aim.to(FRONT)] : BREAKERS.map(({ room }) => aim.to(room));
     const nearest = Math.min(...away);
     if (nearest === Infinity) return null;
-    return { away: nearest, depth, tap: () => this.flip(isFar ? MAIN : away.indexOf(nearest)) };
+    const i = isFar ? MAIN : away.indexOf(nearest);
+    return { away: nearest, depth, thing: this.levers[i], tap: () => this.flip(i), lean: () => this.nudge(i) };
+  }
+
+  private nudge(i: number, before = 0) {
+    this.levers[i].nudged = -before;
+  }
+
+  /** The main lever gives way twice, as if somebody tried it. */
+  hint() {
+    this.nudge(MAIN, 0.45);
   }
 
   private flip(i: number) {
@@ -90,12 +102,12 @@ export class Breakers implements Trick {
   private set(i: number, isOn: boolean) {
     const lever = this.levers[i];
     if (lever.isOn === isOn) return;
-    lever.isOn = isOn;
-    lever.since = 0;
+    Object.assign(lever, { isOn, since: 0, nudged: SETTLED });
   }
 
   advance(seconds: number) {
     for (const state of [...this.levers, ...Object.values(this.live)]) state.since += seconds;
+    for (const lever of this.levers) lever.nudged += seconds;
     if (this.levers.every(({ isOn }) => isOn)) return;
     this.dark += seconds;
     if (this.dark < PATIENCE) return;
@@ -105,7 +117,8 @@ export class Breakers implements Trick {
   }
 
   get isMoving() {
-    return [...this.levers, ...Object.values(this.live)].some(({ since }) => since < SETTLED);
+    const isChanging = [...this.levers, ...Object.values(this.live)].some(({ since }) => since < SETTLED);
+    return isChanging || this.levers.some(({ nudged }) => nudged < NUDGE);
   }
 
   /** How much current something has, from 0 to 1. */
@@ -139,7 +152,10 @@ export class Breakers implements Trick {
       },
       touched: {
         ...frame.touched,
-        levers: this.levers.map(({ isOn, since }) => (isOn ? 1 - snap(since) : snap(since))),
+        levers: this.levers.map(({ isOn, since, nudged }) => {
+          const down = isOn ? 1 - snap(since) : snap(since);
+          return mix(down, isOn ? 1 : 0, GIVE * (twitch(nudged, NUDGE) + twitch(nudged + 0.45, NUDGE)));
+        }),
       },
     };
   }

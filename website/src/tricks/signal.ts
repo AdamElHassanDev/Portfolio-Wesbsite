@@ -12,6 +12,8 @@ const SPEED = 10;
 /** A ring is seen only where the net is: the first wave has to be so many metres ahead, and the last one not yet on its way. */
 const [AHEAD, LAST] = [12, 81];
 
+const GARDEN: Vec = [-10.5, 0, 12];
+
 interface Ring {
   from: Vec;
   /** Metres. Below 0 it has not set off yet. */
@@ -28,7 +30,12 @@ export class Signal implements Trick {
     const far = len(sub(at, ROUTER));
     if (reach < far + AHEAD || reach > LAST) return null;
     // It lies behind every thing that a finger could mean.
-    return { away: aim.point.reach, depth: len(sub(at, aim.eye)), tap: () => this.send(at, far) };
+    return { away: aim.point.reach, depth: len(sub(at, aim.eye)), thing: this, tap: () => this.send(at, far) };
+  }
+
+  /** Somebody in the garden looks at a phone. */
+  hint() {
+    this.send(GARDEN, len(sub(GARDEN, ROUTER)));
   }
 
   private send(from: Vec, far: number) {
