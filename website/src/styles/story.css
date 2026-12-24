@@ -141,6 +141,11 @@
     display: block;
   }
 
+  /* Here the buttons of the scene lead to the next chapter. */
+  [data-mode='live'] [data-chapter]:not([data-chapter='open']) [data-next] {
+    display: none;
+  }
+
   [data-mode='live'][data-ready] [data-move] {
     display: grid;
   }
