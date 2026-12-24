@@ -31,13 +31,14 @@ export function pixels(length: string): number {
   return Function('max', 'min', `return ${sum}`)(Math.max, Math.min) as number;
 }
 
-/** Whether a media query is true on the phone, in the light theme. */
+/** Whether a media query is true on the phone, in the light theme and with scripts. */
 export function applies(query: string): boolean {
   return cut(query, /,/).some((choice) =>
     choice.split(/\s+and\s+/).every((condition) => {
       const [, limit, name, value] = /^\((?:(min|max)-)?([\w-]+):\s*(.+)\)$/.exec(condition.trim()) ?? [];
       if (name === 'orientation') return value === 'portrait';
       if (name === 'prefers-color-scheme') return value === 'light';
+      if (name === 'scripting') return value === 'enabled';
       if (name !== 'width' && name !== 'height') throw new Error(`Cannot work out the media query ${query}`);
       return limit === 'min' ? PHONE[name] >= pixels(value) : PHONE[name] <= pixels(value);
     }),

@@ -108,6 +108,7 @@ test('lengths and media queries on a phone of 390 by 844', () => {
   assert.equal(applies('(orientation: portrait)'), true);
   assert.equal(applies('(min-width: 48rem) and (orientation: portrait)'), false);
   assert.equal(applies('(min-width: 48rem), (max-width: 400px)'), true);
+  assert.equal(applies('(scripting: none)'), false);
   assert.throws(() => applies('(hover: hover)'));
 });
 
@@ -135,12 +136,14 @@ test('the first view and the scene are weighed apart', () => {
     folderWith({
       'index.html': `<link rel="stylesheet" href="/_astro/a.css"><link rel="preload" as="font" href="/_astro/f.woff2">
         <script type="module" src="/_astro/first.js"></script>
-        <img src="/_astro/open.webp" alt=""><img src="/_astro/later.webp" alt="" loading="lazy">`,
+        <img src="/_astro/open.webp" alt=""><img src="/_astro/later.webp" alt="" loading="lazy">
+        <img src="/_astro/urgent.webp" alt="" loading="lazy" fetchpriority="high">`,
       '_astro/a.css': '@font-face{src:url(/_astro/f.woff2)}@font-face{src:url(/_astro/other.woff2)}',
       '_astro/f.woff2': noise(5000),
       '_astro/other.woff2': noise(9000),
       '_astro/open.webp': noise(20_000),
       '_astro/later.webp': noise(20_000),
+      '_astro/urgent.webp': noise(30_000),
       '_astro/first.js': code(
         1000,
         'import{a}from"./shared.js";a();const b=()=>import("./stage.js"),c=()=>import(`./hls.js`);',
@@ -163,7 +166,7 @@ test('the first view and the scene are weighed apart', () => {
   const about = (files: string[], expected: number) =>
     assert.ok(Math.abs(weigh(files) - expected) < 0.2 * expected, `${weigh(files)} instead of about ${expected}`);
   assert.equal(weigh(view.fonts), 14_000, 'every font once');
-  assert.equal(weigh(view.pictures), 20_000, 'only the picture that is not lazy');
+  assert.equal(weigh(view.pictures), 50_000, 'the picture that is not lazy, and the urgent one');
   about(view.scripts, 3000);
   about(scene(site.pages[0]), 3000 + 4000 + 6000 + 7000 + 8000);
 });

@@ -47,9 +47,11 @@ export function openWeights(site: Site) {
         ([, name]) => new URL(name, `https://site${style}`).pathname,
       ),
     );
-    // A picture that is not lazy belongs to the first view.
+    // A picture belongs to the first view unless it is lazy and nobody is in a hurry for it. The opening has two urgent
+    // ones and loads one of them, so this is a little more than the truth.
     const pictures = tags.flatMap((tag, i) => {
-      if (tag.name !== 'img' || tag.attributes.loading === 'lazy') return [];
+      const { loading, fetchpriority } = tag.attributes;
+      if (tag.name !== 'img' || (loading === 'lazy' && fetchpriority !== 'high')) return [];
       const start = tags.findLastIndex(({ name }, j) => j < i && name !== 'source') + 1;
       return [phoneFile(tag, tags.slice(start, i))];
     });
