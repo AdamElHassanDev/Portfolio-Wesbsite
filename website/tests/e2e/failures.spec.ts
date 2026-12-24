@@ -73,7 +73,7 @@ test.describe('two workers build the scene, and it stands all the same', () => {
       await page.goto('/');
       await isReady(page);
       expect(await page.evaluate(() => (window as unknown as { accidents: number }).accidents)).toBeGreaterThan(0);
-      expect(page.workers()).toEqual([]);
+      await expect.poll(() => page.workers().length).toBe(0);
     });
 
   for (const [cores, workers] of [
@@ -87,7 +87,7 @@ test.describe('two workers build the scene, and it stands all the same', () => {
       await page.goto('/');
       await isReady(page);
       expect(started).toBe(workers);
-      expect(page.workers()).toEqual([]);
+      await expect.poll(() => page.workers().length).toBe(0);
     });
 });
 

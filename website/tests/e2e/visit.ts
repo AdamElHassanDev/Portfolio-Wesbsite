@@ -42,7 +42,7 @@ export const settle = (page: Page) =>
   page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
 
 /** Waits until the words of a chapter have come up. After a jump over several chapters they do that softly. */
-const arrive = (page: Page) =>
+export const arrive = (page: Page) =>
   page.evaluate(async () => {
     const isOwn = ({ constructor }: Animation) => constructor === Animation;
     await Promise.allSettled(document.getAnimations().flatMap((one) => (isOwn(one) ? one.finished : [])));
