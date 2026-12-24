@@ -23,7 +23,7 @@ parts:
   text: From the street to every socket.
   items:
     - title: The line from the street
-      text: State electricity and generator power come in here, each on its own cable.
+      text: State electricity and generator power come in here.
     - title: Breaker box
       text: Each breaker switches its line off before the cable gets too hot. A safety switch (RCD) protects people from electric shocks.
     - title: Cables in the walls
