@@ -15,7 +15,8 @@ const { name, language, alt, head = false } = Astro.props;
 const all = await sources(name, language, head);
 const blurred = await previews(name, language, head);
 const wide = file(name, 'wide', language);
-const isOpening = name === 'open' || name === 'sunset';
+/** The first picture of a page. Its blurred one goes the same way, or it would come after it. */
+const fetchpriority = head || name === 'open' || name === 'sunset' ? 'high' : undefined;
 // A lazy picture is loaded shortly before it is seen, and never where it is hidden. So the opening loads one of its two.
 const loading = head ? 'eager' : 'lazy';
 ---
@@ -23,7 +24,7 @@ const loading = head ? 'eager' : 'lazy';
 <div class="still">
   <picture class="preview" aria-hidden="true">
     {blurred.tall && <source media={blurred.tall.media} srcset={blurred.tall.src} />}
-    <img src={blurred.wide.src} width="32" height="21" alt="" {loading} decoding="async" />
+    <img src={blurred.wide.src} width="32" height="21" alt="" {loading} decoding="async" {fetchpriority} />
   </picture>
   <Sketch {name} {language} tall={blurred.tall?.media} />
   <picture>
@@ -39,7 +40,7 @@ const loading = head ? 'eager' : 'lazy';
       {alt}
       {loading}
       decoding="async"
-      fetchpriority={head || isOpening ? 'high' : undefined}
+      {fetchpriority}
     />
   </picture>
 </div>
