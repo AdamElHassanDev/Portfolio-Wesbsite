@@ -2,75 +2,88 @@
 import { PLATES, type Script } from '../world/lettering/sign.ts';
 import { RAD, clamp, mix, smooth } from '../world/math.ts';
 import { HALF, compose, type Composition, type Setting } from './composition.ts';
+import type { Way } from './glide.ts';
 import type { Place } from './place.ts';
 
-/** The page has a button in the upper end corner of the picture. In pixels, with some air around it. */
-const BUTTON = 56;
 /** Width of the title of the page with its margin, in pixels. On large screens it grows, but there it has room enough. */
 const TITLE: Record<Script, number> = { latin: 680, arabic: 460 };
 /** Share of the screen for the name. Arabic is half as wide and taller. */
 const NAME = {
-  latin: { low: 0.83, high: 0.89, wide: 0.58 },
-  arabic: { low: 0.45, high: 0.53, wide: 0.29 },
+  latin: { upright: 0.885, wide: 0.58 },
+  arabic: { upright: 0.465, wide: 0.29 },
+};
+/**
+ * Where the camera comes from. The land ends in front of the house, and an upright picture reaches far down: so there it
+ * comes from the east, where the land goes on. In a wide one the house must not come near the title. The tests know both.
+ * Wide: in metres. Upright: `back` and `right` as shares of the distance to the sign, `up` also of half the width that the
+ * picture has there. So the sign, the sea and the sun move in the same way on every upright screen.
+ */
+const WAY: Record<'upright' | 'wide', Record<Script, Way>> = {
+  upright: { latin: [0.123, 0.052, 0.27], arabic: [0.11, 0.032, 0.27] },
+  wide: { latin: [18, -5, 8], arabic: [18, 5, 8] },
 };
 /** Height of the house, measured in its own width. */
 const HOUSE = 0.6;
 /** The camera never stands further away, in metres: the land ends behind it, and a tall screen would show its edge. */
 const FAR = 78;
+/** How far behind the house the sign stands on upright screens, in metres. */
+const BEHIND = 76;
+/** Free space over the sign, and between the sign and the sea, in widths of an upright screen. */
+const [ABOVE, SEA] = [0.055, 0.1];
+/** So far the panels reach over the sea where there is little room, so that the words do not cover the lit floor. */
+const OVER: Record<Script, number> = { latin: 0.075, arabic: 0.11 };
 
 /**
  * Upright screens: the words stand below the picture. Everything is measured in widths of the screen. The name comes
- * first, the sun has its place between the name and the sea, and the house fills what is left above the words.
+ * first, the sun has its place between the name and the sea, and the house fills what is left above the words. Sky and
+ * sea are the same on all of them: there is one still picture for all, and the scene goes on from it.
  */
 function upright({ width, height, free }: Place, script: Script): Composition {
   const aspect = width / height;
   const [top, words] = free[1] > -0.9 ? [free[3], free[1]] : [1, -0.1];
   const room = (top - words) / 2 / aspect;
   const airy = smooth(0.66, 1.06, room);
-  const corner = BUTTON / width;
-
-  let name = mix(NAME[script].low, NAME[script].high, airy);
-  let [x, above] = [0, 0.06];
-  if ((1 + name) / 2 > 0.985 - corner) {
-    // The button is in the way: the name begins below it, or on low screens beside it.
-    if (room > 0.95) above = corner + 0.015;
-    else {
-      name = Math.min(name, 1 - corner - 0.06);
-      x = 1 - 2 * corner - 0.045 - name;
-    }
-  }
+  const name = NAME[script].upright;
   const plate = PLATES[script];
-  const sea = mix(0.1, 0.115, airy);
-  const shore = mix(0.015, 0.05, airy);
-  const rest = room - above - (name * (plate.height - plate.low)) / plate.width - sea - shore + 0.03;
+  const shore = mix(-OVER[script], 0.05, airy);
+  const rest = room - ABOVE - (name * (plate.height - plate.low)) / plate.width - SEA - shore + 0.03;
   const house = clamp(rest / HOUSE, 0.5, 0.86);
   const spare = Math.max(0, rest - house * HOUSE);
   /** Half the width of the picture, one metre from the camera. */
   const lens = Math.max(mix(0.235, 0.196, airy), HALF / (house * FAR));
+  /** From the camera to the sign, in metres. */
+  const distance = HALF / (house * lens) + BEHIND;
+  const [back, right, up] = WAY.upright[script];
   return {
     fov: (2 * Math.atan(lens / aspect)) / RAD,
     from: 150,
     house: { x: mix(0.1, 0.04, airy), width: house },
-    sign: { x, width: name, behind: 76, turn: 6 },
-    sun: { x: -0.6, high: Math.atan(sea * 0.38 * 2 * lens) / RAD, wide: Math.max(0.036, 0.15 * lens) },
-    gaps: [(above + spare * 0.35) * 2 * aspect, sea * 2 * aspect, (shore + spare * 0.4) * 2 * aspect],
+    sign: { x: 0, width: name, behind: BEHIND, turn: 6 },
+    // Beside the name, and so far from the edge that it is still in the picture when it has sunk.
+    sun: { x: -0.805, high: Math.atan(SEA * 0.38 * 2 * lens) / RAD, wide: Math.max(0.036, 0.15 * lens) },
+    way: [back * distance, right * distance, up * lens * distance],
+    gaps: [ABOVE * 2 * aspect, SEA * 2 * aspect, (shore + spare * 0.6) * 2 * aspect],
   };
 }
 
 /** Wide screens: the words stand beside the house. */
 function wide({ width, height }: Place, script: Script): Composition {
-  // On very wide screens everything keeps its size, and the landscape gets the rest.
+  // On very wide screens everything keeps its size and its distances, and the landscape gets the rest. The still picture
+  // is such a wide one, and the page cuts it off at the sides: so everything stands in it where the scene has it.
   const k = Math.min(1, (1.6 * height) / width);
   const name = NAME[script].wide * k;
   // On small ones the house makes room for the title. In the smallest ones there is none, so the title stands on the house.
   const left = (2 * TITLE[script]) / width - 0.95;
   const house = Math.min(0.46 * k, Math.max(0.28, (0.97 - left) / 2));
+  const away = (HALF * height) / (house * Math.tan((33 * RAD) / 2) * width);
+  const [back, ...rest] = WAY.wide[script];
   return {
     fov: 33,
     from: script === 'arabic' ? 145 : 160,
     house: { x: Math.min(0.95 - house, Math.max(0.4, left + house)), width: house },
-    sign: { x: Math.min(0.35, 0.96 - (2 * BUTTON) / width - name), width: name, behind: 82, turn: 9 },
-    sun: { x: -0.58 * (0.6 + 0.4 * k), high: 1.15, wide: 0.036 },
+    sign: { x: 0.35, width: name, behind: 82, turn: 9 },
+    sun: { x: 0.35 - (1.49 * height) / width, high: 1.15, wide: 0.036 },
+    way: [Math.min(back, 97 - away), ...rest],
     gaps: [0.075, 0.03, 0.1],
   };
 }

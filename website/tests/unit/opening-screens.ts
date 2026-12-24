@@ -17,6 +17,8 @@ const UPRIGHT = [
   { width: 360, height: 620, title: [264, 275] },
   { width: 430, height: 746, title: [305, 314] },
   { width: 412, height: 719, title: [342, 351] },
+  // A phone whose browser keeps its bars.
+  { width: 393, height: 481, title: [228, 238] },
 ];
 /** Size of the stage, and the right end of the title in English and the left one in Arabic. */
 const WIDE = [
@@ -54,6 +56,3 @@ export const STAGES: Stage[] = LANGUAGES.flatMap((language, i) => [
     return stage(width, height, language, language === 'ar' ? [-1, -1, edge, 1] : [edge, -1, 1, 1], title[i]);
   }),
 ]);
-
-/** Width and height of the button that stops all movement. It stands in the upper end corner. */
-export const BUTTON = 44;

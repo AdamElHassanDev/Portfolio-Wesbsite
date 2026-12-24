@@ -18,6 +18,8 @@ export interface Clock {
   time: number;
   /** Seconds since the first picture. The opening plays once. */
   intro: number;
+  /** How large the still picture was when the film went on from it. 1 is its own size. */
+  nearer?: number;
   /** Where the mouse is, from -1 to 1. Always [0, 0] on touch screens. */
   pointer: [number, number];
   /**

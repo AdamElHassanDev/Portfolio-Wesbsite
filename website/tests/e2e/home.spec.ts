@@ -26,6 +26,19 @@ for (const { path } of HOMES)
       await expect(chapter.locator(HOOKS.panel)).toHaveCount(1);
   });
 
+// A word fills most of the width of its picture. A picture that is higher than wide would lose both ends of it.
+test.describe('on a small phone held sideways', () => {
+  test.use({ viewport: { width: 640, height: 330 }, isMobile: true, hasTouch: true });
+  for (const { path } of HOMES)
+    test(`every still picture on ${path} shows its whole word`, async ({ page }) => {
+      await page.goto(path);
+      for (const service of SERVICES) {
+        const box = await page.locator(`[data-chapter="${service}"] ${HOOKS.still}`).boundingBox();
+        expect(box!.height, service).toBeLessThanOrEqual(box!.width);
+      }
+    });
+});
+
 for (const size of [PHONE, LAPTOP])
   for (const isLiving of [false, true])
     test.describe(`${size.width} x ${size.height}, ${isLiving ? 'living scene' : 'still pictures'}`, () => {
