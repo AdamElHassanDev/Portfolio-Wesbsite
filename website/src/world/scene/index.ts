@@ -10,6 +10,7 @@ import { roofGear } from './roofGear.ts';
 import { Scene } from './scene.ts';
 import { solar } from './solar.ts';
 import { street } from './street.ts';
+import { strings } from './strings.ts';
 import { switchboard } from './switchboard.ts';
 import { terrace } from './terrace.ts';
 
@@ -22,6 +23,7 @@ export function createScene() {
   outerWalls(scene);
   switchboard(scene);
   terrace(scene);
+  strings(scene);
   garden(scene);
   kitchenGarden(scene);
   carport(scene);

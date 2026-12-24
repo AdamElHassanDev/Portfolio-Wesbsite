@@ -1,82 +1,164 @@
 import { LIGHT, type Style } from '../builder.ts';
-import { add, mix, mul, type Vec } from '../math.ts';
-import { CLAY, IRON, MATERIAL } from './materials.ts';
+import { add, type Vec } from '../math.ts';
+import { CLAY, IRON, PLASTIC, STEEL } from './materials.ts';
 import { EAST, SOUTH, TERRACE, WEST } from './plan.ts';
 import { GREENS, shrub } from './plants/shrubs.ts';
-import { GROUP, type Scene } from './scene.ts';
+import type { Scene } from './scene.ts';
 
-/** Table, chairs, pots, and bulbs on strings: where the family sits in the evening. */
+/** Table, chairs and pots: where the family sits in the evening. */
 export function terrace(scene: Scene) {
-  const b = scene.solid;
-  const table: Vec = [4.6, TERRACE, 4.7];
-  b.turned(
-    add(table, [0, 0.71, 0]),
-    [
-      [0.62, 0],
-      [0.62, 0.04],
-      [0, 0.045],
-    ],
-    24,
-    { colour: '#d9d7d0', light: LIGHT.few },
-    [4, 2],
-  );
-  b.tube([table, add(table, [0, 0.72, 0])], 0.04, IRON, 8);
+  const middle: Vec = [4.6, TERRACE, 4.7];
+  scene.solid.within(middle, 0, () => table(scene));
   for (const [angle, distance] of [
     [0.3, 1],
     [1.9, 1.02],
     [3.5, 1.05],
     [5, 1],
-  ])
-    b.within(
-      [table[0] + Math.sin(angle) * distance, TERRACE, table[2] + Math.cos(angle) * distance],
-      angle + Math.PI,
-      () => chair(scene),
-    );
+  ]) {
+    const at = add(middle, [Math.sin(angle) * distance, 0, Math.cos(angle) * distance]);
+    scene.solid.within(at, angle + Math.PI, () => chair(scene));
+  }
   pots(scene);
-  strings(scene);
 }
 
+/** A round table with the coffee on it. */
+function table(scene: Scene) {
+  const b = scene.solid;
+  b.turned(
+    [0, 0.7, 0],
+    [
+      [0.56, 0],
+      [0.62, 0.012],
+      [0.62, 0.035],
+      [0.6, 0.042],
+      [0, 0.042],
+    ],
+    28,
+    { colour: '#d5d2c9' },
+    [4, 4],
+  );
+  b.tube(
+    [
+      [0, 0.05, 0],
+      [0, 0.71, 0],
+    ],
+    0.032,
+    { ...IRON, probe: [0.2, 0, 0.2] },
+    8,
+  );
+  for (const [x, z] of [
+    [1, 1],
+    [-1, 1],
+    [1, -1],
+    [-1, -1],
+  ])
+    b.bar([0, 0.12, 0], [x * 0.3, 0.015, z * 0.3], 0.03, IRON);
+
+  const top = 0.742;
+  const small = (x: number, z: number, profile: [number, number][], sides: number, style: Style) =>
+    b.turned([x, top, z], profile, sides, {
+      light: LIGHT.one,
+      probeAt: [
+        [x, top + 0.2, z],
+        [0, 1, 0],
+      ],
+      ...style,
+    });
+  small(
+    0.05,
+    0.02,
+    [
+      [0.19, 0],
+      [0.2, 0.018],
+      [0.185, 0.012],
+      [0, 0.012],
+    ],
+    18,
+    { ...STEEL, colour: '#8d8069' },
+  );
+  small(
+    0.02,
+    0.05,
+    [
+      [0.045, 0.012],
+      [0.05, 0.05],
+      [0.034, 0.1],
+      [0.04, 0.13],
+      [0, 0.13],
+    ],
+    9,
+    { colour: '#6d5b48' },
+  );
+  b.bar([0.055, top + 0.11, 0.05], [0.17, top + 0.14, 0.03], 0.012, { colour: '#4b3a2c' });
+  const cup: [number, number][] = [
+    [0.018, 0],
+    [0.03, 0.045],
+    [0.024, 0.045],
+    [0.015, 0.01],
+    [0, 0.01],
+  ];
+  for (const [x, z] of [
+    [0.12, -0.05],
+    [0.36, 0.2],
+    [-0.4, -0.08],
+    [-0.12, 0.42],
+  ])
+    small(x, z, cup, 8, { ...PLASTIC, colour: '#e2dfd6' });
+}
+
+/** Painted metal, with a cushion. The back is at −z. */
 function chair(scene: Scene) {
   const b = scene.solid;
-  const white: Style = { colour: '#dcdcd6', light: LIGHT.one };
-  b.box(-0.22, 0.4, -0.22, 0.22, 0.44, 0.22, white);
-  b.box(-0.23, 0.44, -0.25, 0.23, 0.9, -0.21, white);
-  for (const side of [-0.25, 0.25]) {
-    b.box(side - 0.025, 0.6, -0.24, side + 0.025, 0.64, 0.2, white);
-    b.box(side - 0.02, 0, 0.16, side + 0.02, 0.62, 0.2, white);
-    b.box(side - 0.02, 0, -0.24, side + 0.02, 0.62, -0.2, white);
+  const chart = b.single([0, 0.7, 0.1]);
+  const paint: Style = { colour: '#dcdad2', chart };
+  const bar = (from: Vec, to: Vec, thickness = 0.026) => b.bar(from, to, thickness, paint);
+  b.box(-0.22, 0.41, -0.21, 0.22, 0.435, 0.22, paint);
+  b.box(-0.2, 0.435, -0.19, 0.2, 0.485, 0.205, { colour: '#8b8d78', light: LIGHT.few }, 'y-');
+  for (const side of [-1, 1]) {
+    bar([side * 0.21, 0.42, 0.2], [side * 0.235, 0, 0.245]);
+    bar([side * 0.21, 0.42, -0.2], [side * 0.235, 0, -0.27]);
+    bar([side * 0.21, 0.42, -0.2], [side * 0.2, 0.89, -0.3]);
+    bar([side * 0.23, 0.66, -0.25], [side * 0.245, 0.65, 0.17], 0.03);
+    bar([side * 0.245, 0.65, 0.16], [side * 0.215, 0.42, 0.18]);
   }
+  bar([-0.21, 0.89, -0.3], [0.21, 0.89, -0.3], 0.032);
+  bar([-0.2, 0.56, -0.23], [0.2, 0.56, -0.23], 0.02);
+  for (let i = -2; i <= 2; i++) bar([i * 0.068, 0.56, -0.23], [i * 0.068, 0.88, -0.298], 0.014);
 }
 
+/** x, y, z and size: some on the floor, some on the parapet. */
+const RAIL = 4.13;
+const POTS = [
+  [WEST + 0.55, TERRACE, 4.6, 1.2],
+  [WEST + 0.55, TERRACE, 5.5, 0.8],
+  [6.6, TERRACE, 6.7, 1.1],
+  [6.6, TERRACE, 5.8, 0.8],
+  [0.85, TERRACE, 2.5, 1],
+  [2.75, TERRACE, 2.45, 0.8],
+  [6.6, RAIL, SOUTH - 0.09, 0.62],
+  [EAST - 0.09, RAIL, 6.6, 0.6],
+  [EAST - 0.09, RAIL, 5.7, 0.55],
+  [EAST - 0.09, RAIL, 4, 0.6],
+  [EAST - 0.09, RAIL, 3.2, 0.5],
+];
+
 function pots(scene: Scene) {
-  const rail = 4.13;
-  // x, y, z and size: some on the floor, some on the parapet.
-  const places = [
-    [WEST + 0.55, TERRACE, 4.6, 1.2],
-    [WEST + 0.55, TERRACE, 5.5, 0.8],
-    [6.6, TERRACE, 6.7, 1.1],
-    [6.6, TERRACE, 5.8, 0.8],
-    [0.85, TERRACE, 2.5, 1],
-    [2.75, TERRACE, 2.45, 0.8],
-    [6.6, rail, SOUTH - 0.09, 0.62],
-    [EAST - 0.09, rail, 6.6, 0.6],
-    [EAST - 0.09, rail, 5.7, 0.55],
-    [EAST - 0.09, rail, 4, 0.6],
-    [EAST - 0.09, rail, 3.2, 0.5],
+  const profile: [number, number][] = [
+    [0.13, 0],
+    [0.185, 0.32],
+    [0.215, 0.33],
+    [0.22, 0.4],
+    [0.19, 0.4],
+    [0.17, 0.35],
+    [0, 0.35],
   ];
-  for (const [x, y, z, s] of places) {
-    const profile: [number, number][] = [
-      [0.13, 0],
-      [0.19, 0.34],
-      [0.21, 0.34],
-      [0.21, 0.4],
-      [0.15, 0.38],
-    ];
+  for (const [x, y, z, s] of POTS) {
     scene.solid.turned(
       [x, y, z],
       profile.map(([r, h]) => [r * s, h * s]),
-      12,
+      14,
       CLAY,
+      [4, 4],
     );
     shrub(scene, scene.random, {
       at: [x, y + 0.36 * s, z],
@@ -86,49 +168,5 @@ function pots(scene: Scene) {
       tones: scene.random.pick([GREENS.laurel, GREENS.geranium, GREENS.rosemary]),
       size: 0.1 * s + 0.02,
     });
-  }
-}
-
-/** Bulbs on strings, from the wall to two posts. They hang the way a loose cable does. */
-function strings(scene: Scene) {
-  const b = scene.solid;
-  const [west, east]: Vec[] = [
-    [WEST + 0.3, 6.6, SOUTH - 0.3],
-    [EAST - 0.3, 6.6, SOUTH - 0.3],
-  ];
-  for (const post of [west, east]) b.bar([post[0], TERRACE, post[2]], post, 0.05, IRON);
-  const runs: [Vec, Vec, number, number][] = [
-    [[3, 6.1, 2.2], east, 0.45, 8],
-    [[0.42, 5.3, 4], east, 0.35, 7],
-    [[-3.6, 5.3, 4], west, 0.4, 7],
-    [[0.42, 5.3, 4], west, 0.7, 10],
-    [[EAST - 0.12, 6.1, 2.2], east, 0.4, 8],
-  ];
-  for (const [from, to, sag, bulbs] of runs) {
-    const at = (t: number): Vec => {
-      const p = add(mul(from, 1 - t), mul(to, t));
-      return [p[0], p[1] - 4 * sag * t * (1 - t), p[2]];
-    };
-    b.tube(
-      Array.from({ length: 17 }, (_, i) => at(i / 16)),
-      0.009,
-      { ...IRON, probe: [0, -0.1, 0] },
-      3,
-    );
-    for (let i = 1; i <= bulbs; i++) {
-      const p = add(at(mix(0.1, 1, i / (bulbs + 1))), [0, -0.09, 0]);
-      b.turned(
-        add(p, [0, -0.045, 0]),
-        [
-          [0.001, 0],
-          [0.036, 0.025],
-          [0.036, 0.055],
-          [0.014, 0.09],
-        ],
-        6,
-        { colour: '#ffe9c4', material: MATERIAL.bulb, extra: GROUP.garden, light: LIGHT.one },
-      );
-      scene.light(GROUP.garden, p, 0.72, 0.05, 0.34);
-    }
   }
 }
