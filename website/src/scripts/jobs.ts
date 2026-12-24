@@ -48,7 +48,7 @@ function fill() {
   track.replaceChildren(
     ...photos.map((photo, at) => {
       const place = document.createElement('div');
-      place.dataset.place = String(at);
+      place.dataset.at = String(at);
       place.append(photo);
       arrivals.observe(place);
       return place;
@@ -70,7 +70,7 @@ function announce(at: number) {
 const arrivals = new IntersectionObserver(
   (entries) => {
     for (const { isIntersecting, target } of entries)
-      if (isIntersecting) announce(Number((target as HTMLElement).dataset.place));
+      if (isIntersecting) announce(Number((target as HTMLElement).dataset.at));
   },
   { root: track, threshold: 0.6 },
 );

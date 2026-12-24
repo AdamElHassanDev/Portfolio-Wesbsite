@@ -92,7 +92,7 @@ const { language } = Astro.props;
     display: none;
   }
 
-  [data-track] :global([data-place]) {
+  [data-track] :global([data-at]) {
     container-type: size;
     display: grid;
     flex: 0 0 100%;
@@ -213,7 +213,7 @@ const { language } = Astro.props;
       justify-self: end;
     }
 
-    [data-track] :global([data-place]) {
+    [data-track] :global([data-at]) {
       padding-block-start: 0;
       padding-inline: 4rem;
     }
@@ -225,7 +225,7 @@ const { language } = Astro.props;
 
   /* A tall photo leaves the corners free, so it can be as high as the window. */
   @media (min-width: 48rem) and (min-aspect-ratio: 8/5) {
-    [data-track] :global([data-place]:has([data-tall])) {
+    [data-track] :global([data-at]:has([data-tall])) {
       padding-block-end: 0;
     }
 
