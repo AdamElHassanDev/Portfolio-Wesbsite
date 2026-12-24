@@ -5,9 +5,9 @@ import { EAST, SOUTH, TERRACE, WEST } from './plan.ts';
 import { GREENS, shrub } from './plants/shrubs.ts';
 import type { Scene } from './scene.ts';
 
-/** Table, chairs and pots: where the family sits in the evening. */
+/** Table, chairs and pots: where the family sits in the evening. They leave the middle free, where the sun writes a word. */
 export function terrace(scene: Scene) {
-  const middle: Vec = [4.6, TERRACE, 4.7];
+  const middle: Vec = [4.85, TERRACE, 4.3];
   scene.solid.within(middle, 0, () => table(scene));
   for (const [angle, distance] of [
     [0.3, 1],
@@ -35,7 +35,7 @@ function table(scene: Scene) {
     ],
     28,
     { colour: '#d5d2c9' },
-    [4, 4],
+    [20, 6],
   );
   b.tube(
     [

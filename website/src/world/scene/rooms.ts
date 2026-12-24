@@ -127,7 +127,7 @@ function lamps(scene: Scene) {
   const pendant = (at: Vec, group: number, power: number, glow: number) => {
     const shade: Style = { colour: '#fff0d6', material: MATERIAL.lamp, extra: group, light: LIGHT.one };
     b.turned(at, profile, 14, shade);
-    b.bar([at[0], at[1] + 0.12, at[2]], [at[0], at[1] + 0.9, at[2]], 0.012, IRON);
+    b.bar([at[0], at[1] + 0.12, at[2]], [at[0], at[1] + 0.8, at[2]], 0.012, IRON);
     scene.light(group, at, power, 0.17, glow);
   };
   pendant([-2.95, 4.65, 0.75], GROUP.living, 26, 1.1);
