@@ -36,13 +36,13 @@ const OPENING = {
   wide: {
     media: '(orientation: landscape)',
     widths: [960, 1440, 1920, 2400],
-    sizes: 'max(100vw, calc(200vh - 10rem))',
+    sizes: 'max(100vw, calc(220vh - 11rem))',
   },
 };
 /** Until the scene goes on from there. On phones it draws two pixels where the screen has three, so less is enough. */
 const SUNSET = {
+  ...OPENING,
   tall: { ...OPENING.tall, widths: [720, 1080, 1440], sizes: 'max(60vw, calc(33vh - 3.5rem))' },
-  wide: { ...OPENING.wide, sizes: 'max(100vw, calc(220vh - 11rem))' },
 };
 
 /** At the top of a service page the window is never taller than wide, so the wide shape is enough. */

@@ -121,7 +121,8 @@ test.describe('the opening loads the picture that it shows, and not the other on
       test(shown === 'open' ? 'the lit sign at night' : 'the first moment, at sunset', async ({ page }) => {
         const asked = listen(page);
         // The tiny previews are WebP pictures. The large ones come as AVIF.
-        const large = () => asked.flatMap((address) => /\/(open|sunset)-[^/]+\.avif$/.exec(address)?.[1] ?? []);
+        const still = /\/(open|sunset)-(?:wide|tall)-en\.[^/]+\.avif$/;
+        const large = () => asked.flatMap((address) => still.exec(address)?.[1] ?? []);
         if (paused) await pause(page);
         await page.goto('/');
         await expect.poll(large).toContain(shown);

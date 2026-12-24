@@ -92,8 +92,17 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
     gap: 0.625rem;
   }
 
-  .ways > :global(*) {
+  /* ".reach" makes these rules stronger than those of the buttons themselves. */
+  .reach > .ways > :global(*) {
     flex: 1 1 auto;
+  }
+
+  /* On the narrowest phones a second row would push the last words out of the window. */
+  @container contact (max-width: 19rem) {
+    .reach > .ways > :global(*) {
+      gap: 0.5rem;
+      padding-inline: 0.5rem;
+    }
   }
 
   /* The address stays in one line, whatever the width. */
@@ -171,7 +180,7 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
       justify-self: start;
     }
 
-    .ways > :global(*) {
+    .reach > .ways > :global(*) {
       padding-inline: 2rem;
     }
   }
