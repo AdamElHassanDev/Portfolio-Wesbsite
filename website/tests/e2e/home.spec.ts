@@ -153,7 +153,8 @@ test.describe('the name on the building', () => {
     await input.fill('My shop');
     await input.press('Enter');
     await page.waitForTimeout(500);
-    expect(asked).toEqual([]);
+    // The surfaces of the scene may become clearer just now. Their pictures have nothing to do with the name.
+    expect(asked.filter((address) => !/\/(surface|finer)[^/]*$/.test(address))).toEqual([]);
     await expect(input).toHaveValue('My shop');
     await expect(page).toHaveURL('/#software');
   });
