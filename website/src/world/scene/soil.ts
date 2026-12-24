@@ -13,10 +13,11 @@ export function field(x: number, z: number, level: number, strength: number): Ve
   const own = level * strength;
   const kind = noise2(own * 3.7 + x * 0.012, z * 0.045 + own * 1.9);
   const patch = noise2(x * 0.11, z * 0.11) - 0.5;
-  const plain = lerp(FRESH, FALLOW, smooth(0.25, 0.7, kind + patch * 0.5));
-  const ploughed = smooth(0.62, 0.7, noise2(own * 5.1 + 40, z * 0.03 + 7)) * strength;
-  const far = mix(1, 0.88, smooth(40, 170, Math.hypot(x, z)));
-  return lerp(plain, EARTH, ploughed * 0.85).map((c) => c * far * (1 + patch * 0.12));
+  const dry = smooth(0.25, 0.7, kind + patch * 0.5);
+  const ploughed = strength && smooth(0.62, 0.7, noise2(own * 5.1 + 40, z * 0.03 + 7)) * strength * 0.85;
+  const light = mix(1, 0.88, smooth(40, 170, Math.sqrt(x * x + z * z))) * (1 + patch * 0.12);
+  const tone = (k: number) => mix(mix(FRESH[k], FALLOW[k], dry), EARTH[k], ploughed) * light;
+  return [tone(0), tone(1), tone(2)];
 }
 
 /** The garden: cut grass, worn where people walk. */

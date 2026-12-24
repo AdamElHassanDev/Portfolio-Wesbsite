@@ -35,11 +35,12 @@ export const southBend = bend([
   [-60, 3],
   [-26, 0],
 ]);
-const toEastRoad = (x: number, z: number) => Math.abs(x - 17.7 - eastBend(z));
-const toSouthRoad = (x: number, z: number) => Math.abs(z - 22.3 - southBend(x));
+/** How far a place is from the middle of either road. */
+const toEastRoad = (x: number, turn: number) => Math.abs(x - 17.7 - turn);
+const toSouthRoad = (z: number, turn: number) => Math.abs(z - 22.3 - turn);
 
 export const isRoad = (x: number, z: number) =>
-  (toEastRoad(x, z) < ROAD && z < 22.3 + ROAD) || (toSouthRoad(x, z) < ROAD && x < 17.7 + ROAD);
+  (toEastRoad(x, eastBend(z)) < ROAD && z < 22.3 + ROAD) || (toSouthRoad(z, southBend(x)) < ROAD && x < 17.7 + ROAD);
 
 /** The land on the other side of the garden walls: both roads and what lies beyond them. */
 export const isBelow = (x: number, z: number) => (x > PLOT.x1 && z > PLOT.z0) || z > PLOT.z1 + southBend(x);
@@ -85,14 +86,15 @@ function pad(x: number, z: number, y: number): [number, number] {
 /** Height of the land without its terraces, and how strongly it is terraced: 0 not at all, 1 fully. */
 export function slope(x: number, z: number, below = isBelow(x, z)): [number, number] {
   const away = outside(x, z);
-  const [east, south] = [toEastRoad(x, z), toSouthRoad(x, z)];
-  const beyond = Math.max(smooth(-8, 0, x - 17.7 - eastBend(z)), x > PLOT.x1 ? smooth(-17, -13, z) : 0);
-  let y = hill(x, z) - Math.max(beyond * eastCut(z), below && z > PLOT.z1 + southBend(x) ? southCut(x) : 0);
+  const [eastTurn, southTurn] = [eastBend(z), southBend(x)];
+  const [east, south] = [toEastRoad(x, eastTurn), toSouthRoad(z, southTurn)];
+  const beyond = Math.max(smooth(-8, 0, x - 17.7 - eastTurn), x > PLOT.x1 ? smooth(-17, -13, z) : 0);
+  let y = hill(x, z) - Math.max(beyond * eastCut(z), below && z > PLOT.z1 + southTurn ? southCut(x) : 0);
   if (!below) y -= RIM * smooth(14, 2.5, away);
   const [level, free] = pad(x, z, y);
   y = level;
-  if (z < 26) y = mix(y, hill(17.7 + eastBend(z), z) - eastCut(z), smooth(7, 3.1, east));
-  if (below && x < 21) y = mix(y, hill(x, 22.3 + southBend(x)) - southCut(x), smooth(7, 3.1, south));
+  if (z < 26 && east < 7) y = mix(y, hill(17.7 + eastTurn, z) - eastCut(z), smooth(7, 3.1, east));
+  if (below && x < 21 && south < 7) y = mix(y, hill(x, 22.3 + southTurn) - southCut(x), smooth(7, 3.1, south));
   const near = smooth(9, 18, away) * smooth(135, 95, away);
   return [y, near * free * smooth(3.4, 7, Math.min(east, south))];
 }

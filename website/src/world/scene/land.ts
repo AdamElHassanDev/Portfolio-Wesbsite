@@ -11,8 +11,9 @@ import { STEP, eastBend, ground, inPlot, isRoad, slope, southBend, terrace } fro
 interface Corner {
   x: number;
   z: number;
-  /** Height without terraces, and how strongly it is terraced. */
+  /** Height without terraces, the number of the terrace, and how strongly the land is terraced. */
   y: number;
+  level: number;
   strength: number;
   /** How the height changes to the east and to the south. */
   east: number;
@@ -20,13 +21,9 @@ interface Corner {
   /** Place in the light texture. */
   u: number;
   v: number;
-}
-
-function cornerAt(x: number, z: number, below: boolean, u: number, v: number): Corner {
-  const [y, strength] = slope(x, z, below);
-  const e = 0.4 + Math.hypot(x, z) * 0.006;
-  const change = (dx: number, dz: number) => clamp((slope(x + dx, z + dz, below)[0] - y) / e, -1, 1);
-  return { x, z, y, strength, east: change(e, 0), south: change(0, e), u, v };
+  /** The corner of the finished shape, once as field and once as road. */
+  field?: number;
+  road?: number;
 }
 
 /** Lines of the net between two ends: a metre apart beside the garden, wider with distance, and exactly on every `fixed` line. */
@@ -62,10 +59,40 @@ function bent(x: number, z: number): [number, number] {
   return [x + eastBend(down), down];
 }
 
+/**
+ * The corners of the net, each calculated when it is first asked for. Beside the garden walls the land is asked for
+ * twice: as the ground above the wall, and as the ground below it.
+ */
+function net() {
+  const wide = ACROSS.length;
+  const heights: [number, number][] = [];
+  const corners: Corner[] = [];
+  const places: [number, number][] = [];
+  const place = (i: number, j: number) => (places[j * wide + i] ??= bent(ACROSS[i], DOWN[j]));
+  const height = (i: number, j: number, below: boolean) =>
+    (heights[(j * wide + i) * 2 + Number(below)] ??= slope(...place(i, j), below));
+  /** From one corner to another: to the east, to the south and up. */
+  const way = (i0: number, j0: number, i1: number, j1: number, below: boolean): Vec => {
+    const [[x0, z0], [x1, z1]] = [place(i0, j0), place(i1, j1)];
+    return [x1 - x0, z1 - z0, height(i1, j1, below)[0] - height(i0, j0, below)[0]];
+  };
+  return (i: number, j: number, below: boolean) =>
+    (corners[(j * wide + i) * 2 + Number(below)] ??= (() => {
+      const [x, z] = place(i, j);
+      const [y, strength] = height(i, j, below);
+      const [ax, az, ay] = way(Math.max(0, i - 1), j, Math.min(wide - 1, i + 1), j, below);
+      const [bx, bz, by] = way(i, Math.max(0, j - 1), i, Math.min(DOWN.length - 1, j + 1), below);
+      const size = ax * bz - az * bx;
+      const east = clamp((ay * bz - az * by) / size, -1, 1);
+      const south = clamp((ax * by - ay * bx) / size, -1, 1);
+      const [u, v] = [i / (wide - 1), j / (DOWN.length - 1)];
+      return { x, z, y, level: Math.floor(y / STEP), strength, east, south, u, v };
+    })());
+}
+
 /** Fields, terraces and roads around the garden, down to the neighbours and up to the next hill. */
 export function land(scene: Scene) {
   const b = scene.solid;
-  const [columns, rows] = [ACROSS.length - 1, DOWN.length - 1];
   const chart = b.addChart(200, 180, (u, v) => {
     const on = (list: number[], t: number) => {
       const i = Math.min(list.length - 2, Math.floor(t * (list.length - 1)));
@@ -85,47 +112,39 @@ export function land(scene: Scene) {
     return b.vertex([c.x, terrace(c.y, c.strength, level), c.z], n, style, chart, c.u, c.v);
   };
 
-  const corners = new Map<number, { corner: Corner; at: Map<string, number> }>();
+  const corner = net();
   const cuts: [Corner, Corner][] = [];
-  for (let j = 0; j < rows; j++)
-    for (let i = 0; i < columns; i++) {
+  for (let j = 0; j < DOWN.length - 1; j++)
+    for (let i = 0; i < ACROSS.length - 1; i++) {
       const [mx, mz] = [(ACROSS[i] + ACROSS[i + 1]) / 2, (DOWN[j] + DOWN[j + 1]) / 2];
       if (inPlot(mx, mz)) continue;
       const below = (mx > PLOT.x1 && mz > PLOT.z0) || mz > PLOT.z1;
       const road = isRoad(...bent(mx, mz));
-      const corner = (ci: number, cj: number) => {
-        const key = (cj * (columns + 1) + ci) * 2 + (below ? 1 : 0);
-        let found = corners.get(key);
-        if (!found) {
-          const place = bent(ACROSS[ci], DOWN[cj]);
-          found = { corner: cornerAt(...place, below, ci / columns, cj / rows), at: new Map() };
-          corners.set(key, found);
-        }
-        return found;
-      };
-      const four = [corner(i, j), corner(i, j + 1), corner(i + 1, j + 1), corner(i + 1, j)];
-      const shared = ({ corner: c, at }: (typeof four)[number]) => {
-        const key = road ? 'road' : 'field';
-        const made = at.get(key) ?? draw(c, Math.floor(c.y / STEP), road);
-        at.set(key, made);
-        return made;
-      };
-      for (const [p, q, r] of [
-        [0, 1, 2],
-        [0, 2, 3],
+      const shared = (c: Corner) => (road ? (c.road ??= draw(c, c.level, true)) : (c.field ??= draw(c, c.level)));
+      const on = (c: Corner, level: number) => (c.level === level ? shared(c) : draw(c, level));
+      const [p, q, r, s] = [
+        corner(i, j, below),
+        corner(i, j + 1, below),
+        corner(i + 1, j + 1, below),
+        corner(i + 1, j, below),
+      ];
+      for (const three of [
+        [p, q, r],
+        [p, r, s],
       ]) {
-        const three = [four[p], four[q], four[r]];
-        const levels = three.map((t) => Math.floor(t.corner.y / STEP));
-        const [low, high] = [Math.min(...levels), Math.max(...levels)];
-        if (low === high || road || three.every((t) => t.corner.strength < 0.02)) {
+        const [low, high] = [
+          Math.min(three[0].level, three[1].level, three[2].level),
+          Math.max(three[0].level, three[1].level, three[2].level),
+        ];
+        if (low === high || road || three.every((c) => c.strength < 0.02)) {
           b.triangle(shared(three[0]), shared(three[1]), shared(three[2]));
           continue;
         }
-        let rest = three.map((t) => t.corner);
+        let rest = three;
         for (let level = low; level <= high; level++) {
-          const [piece, above, cut] = divide(rest, (level + 1) * STEP);
+          const [piece, above, cut] = divide(rest, level + 1);
           if (piece.length > 2) {
-            const at = piece.map((c) => draw(c, level));
+            const at = piece.map((c) => on(c, level));
             for (let k = 1; k < at.length - 1; k++) b.triangle(at[0], at[k], at[k + 1]);
           }
           if (cut && level < high) cuts.push(cut);
@@ -197,19 +216,21 @@ function edges(scene: Scene) {
   }
 }
 
-/** Cuts a flat piece at one height: what lies below, what lies above, and the line between them. */
-function divide(piece: Corner[], y: number): [Corner[], Corner[], [Corner, Corner] | null] {
+/** Cuts a flat piece at the lower edge of a terrace: what lies below, what lies above, and the line between them. */
+function divide(piece: Corner[], level: number): [Corner[], Corner[], [Corner, Corner] | null] {
+  const y = level * STEP;
   const [below, above, cut]: Corner[][] = [[], [], []];
   piece.forEach((c, i) => {
     const next = piece[(i + 1) % piece.length];
     (c.y < y ? below : above).push(c);
     if (c.y < y === next.y < y) return;
     const t = (y - c.y) / (next.y - c.y);
-    const between = (k: keyof Corner) => mix(c[k], next[k], t);
+    const between = (k: 'x' | 'z' | 'strength' | 'east' | 'south' | 'u' | 'v') => mix(c[k], next[k], t);
     const on: Corner = {
       x: between('x'),
       z: between('z'),
       y,
+      level,
       strength: between('strength'),
       east: between('east'),
       south: between('south'),
@@ -235,8 +256,9 @@ function walls(scene: Scene, cuts: [Corner, Corner][], chart: number) {
     const length = Math.hypot(to.x - from.x, to.z - from.z);
     if (length < 0.05) continue;
     const out: Vec = [(from.z - to.z) / length, 0, (to.x - from.x) / length];
-    const near = Math.hypot(from.x, from.z) < 52;
-    const stones = near ? Math.max(1, Math.round(length / 0.62)) : 1;
+    const far = Math.hypot(from.x, from.z);
+    const near = far < 52;
+    const stones = near ? Math.max(1, Math.round(length / 0.62)) : far < 90 ? 1 : 0;
     const level = Math.round(from.y / STEP) - 1;
     const tone = r.between(0.86, 1.02);
     const wall: Style = { colour: [168 * tone, 156 * tone, 132 * tone], material: MATERIAL.stone };
