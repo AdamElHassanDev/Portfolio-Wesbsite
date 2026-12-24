@@ -39,7 +39,7 @@ export interface Route {
 }
 
 /** The cables enter the board from above through three glands, further apart than in the letters, so nobody reads them as one. */
-export const GLANDS = { z: BOARD.z, y: BOARD.y + BOARD.height, gap: 0.26, depth: 0.1 };
+const GLANDS = { z: BOARD.z, y: BOARD.y + BOARD.height, gap: 0.26, depth: 0.1 };
 /** They come out of the wall under the edge of the terrace floor. */
 const BESIDE: Flat = [GLANDS.z, 2.86];
 
