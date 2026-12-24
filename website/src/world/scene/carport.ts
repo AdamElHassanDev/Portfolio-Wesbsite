@@ -1,7 +1,9 @@
-import type { Style } from '../builder.ts';
+import { LIGHT, type Style } from '../builder.ts';
 import { TAU, add, mix, norm, random, type Vec } from '../math.ts';
-import { car } from './car.ts';
-import { BARK, MATERIAL, STEEL } from './materials.ts';
+import { car } from './car/index.ts';
+import { DRIVE } from './garden.ts';
+import { BARK, CONCRETE, MATERIAL, STEEL } from './materials.ts';
+import { PLOT } from './plan.ts';
 import { across, between, leaf, tones } from './plants/foliage.ts';
 import { SPRITE, type Scene } from './scene.ts';
 
@@ -16,6 +18,8 @@ export function carport(scene: Scene) {
   for (const z of [Z0, Z1]) b.bar([X0 - 0.25, HIGH, z], [X1 + 0.25, HIGH, z], 0.09, steel);
   for (let x = X0; x < X1 + 0.1; x += (X1 - X0) / 6)
     b.bar([x, HIGH + 0.07, Z0 - 0.3], [x, HIGH + 0.07, Z1 + 0.3], 0.05, steel);
+  // The end of the drive is a slab of its own. It keeps its light so finely that the car stands in a soft shadow.
+  b.box(PLOT.x0 + 0.4, 0, DRIVE.from, DRIVE.end - 0.015, 0.04, DRIVE.to, { ...CONCRETE, light: LIGHT.map }, 'y-');
   car(scene, [-12.1, 0.04, -10.9], 0, '#66727a');
   climber(scene);
 }

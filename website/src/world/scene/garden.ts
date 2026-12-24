@@ -1,5 +1,5 @@
-import { LIGHT, type Style, type Surface } from '../builder.ts';
-import { add, cross, len, mix, mul, norm, random, sub, type Vec } from '../math.ts';
+import { LIGHT, curved, type Style } from '../builder.ts';
+import { add, len, mix, mul, random, sub, type Vec } from '../math.ts';
 import { ASPHALT, CONCRETE, IRON, MATERIAL, PAVING, STONE } from './materials.ts';
 import { EAST, NORTH, PLOT, SOUTH, WEST } from './plan.ts';
 import { GREENS, shrub } from './plants/shrubs.ts';
@@ -8,8 +8,8 @@ import { lawn } from './soil.ts';
 import { stoneWall } from './stones.ts';
 import { slope, terrace } from './terrain.ts';
 
-/** The drive comes in from the road where the road is almost as high as the garden. */
-export const DRIVE = { from: -12.6, to: -9.2 };
+/** The drive comes in from the road where the road is almost as high as the garden, and ends under the roof for the car. */
+export const DRIVE = { from: -12.6, to: -9.2, end: -9.6 };
 const CAP = { ...CONCRETE, colour: '#b3ab98', light: LIGHT.few };
 
 /** Grass and paving around the house, the walls along the roads, the fence and the lamps on its posts. */
@@ -24,7 +24,7 @@ export function garden(scene: Scene) {
   b.box(EAST, 0, NORTH - 1.2, 9, 0.05, SOUTH, PAVING, 'y-');
   b.box(-9.2, 0, NORTH - 1.2, WEST, 0.05, SOUTH, PAVING, 'y-');
   const drive = { ...CONCRETE, light: LIGHT.map, density: 0.4 };
-  b.box(x0 + 0.4, 0, DRIVE.from, x1, 0.04, DRIVE.to, drive, 'y-x+');
+  b.box(DRIVE.end, 0, DRIVE.from, x1, 0.04, DRIVE.to, drive, 'y-x+');
   ramp(scene);
 
   roadWalls(scene);
@@ -53,15 +53,8 @@ function ramp(scene: Scene) {
     const out = z + Math.sign(side) * beside * 0.9;
     return [x, mix(top, Math.min(top, land(x, out)) - 0.04, beside), mix(z, out, beside)];
   };
-  const patch = (at: (u: number, v: number) => Vec, style: Style, size: [number, number]) => {
-    const e = 0.02;
-    const skin: Surface = (u, v) => {
-      const along = sub(at(u + e, v), at(u - e, v));
-      const across = sub(at(u, v - e), at(u, v + e));
-      return [at(u, v), norm(cross(across, along))];
-    };
-    scene.solid.surface(5, 4, skin, style, size);
-  };
+  const patch = (at: (u: number, v: number) => Vec, style: Style, size: [number, number]) =>
+    scene.solid.surface(5, 4, curved(at), style, size);
   patch((u, v) => place(u, 1 - 2 * v, 0), ASPHALT, [8, 14]);
   const earth: Style = { colour: lawn(x1, middle), material: MATERIAL.ground };
   patch((u, v) => place(u, 1, 1 - v), earth, [8, 4]);
