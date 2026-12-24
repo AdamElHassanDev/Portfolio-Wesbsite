@@ -1,5 +1,6 @@
 ---
 import { SERVICES, type Service } from '../content/business.ts';
+import { jobsOf } from '../content/jobs.ts';
 import { messages, path, type Language } from '../i18n/index.ts';
 import Icon from './Icon.astro';
 import Next from './Next.astro';
@@ -11,12 +12,11 @@ interface Props {
   service: Service;
   language: Language;
 }
-/** The services with photos of their own in "Our work". */
-const SHOWN: readonly Service[] = ['solar', 'electrical'];
 const { service, language } = Astro.props;
 const { services, needs, actions, contact } = messages(language);
 const text = services[service];
 const after = SERVICES[SERVICES.indexOf(service) + 1];
+const hasJobs = jobsOf(service).length > 0;
 ---
 
 <section id={service} data-chapter={service} aria-labelledby={`${service}-name`}>
@@ -33,7 +33,7 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
         </p>
         <div class="more">
           <a href={path(language, service)}>{text.more}</a>{' '}
-          {SHOWN.includes(service) && <a href={`#work-${service}`}>{actions.photos}</a>}
+          {hasJobs && <a href={`#work-${service}`}>{actions.photos}</a>}
         </div>
         <slot name="panel" />
       </div>

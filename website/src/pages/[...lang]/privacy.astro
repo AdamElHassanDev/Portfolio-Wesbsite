@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import AskAgain from '../../components/AskAgain.astro';
 import Prose from '../../components/Prose.astro';
-import { BUSINESS } from '../../content/business.ts';
+import { siteName } from '../../content/site.ts';
 import { pageText } from '../../content/texts.ts';
 import { languagePaths, type Language } from '../../i18n/index.ts';
 import Page from '../../layouts/Page.astro';
@@ -16,10 +16,9 @@ const { language } = Astro.props;
 const text = await pageText(language, 'privacy');
 const { title, description } = text.data;
 const { Content } = await render(text);
-const business = language === 'ar' ? BUSINESS.arabicName : BUSINESS.name;
 ---
 
-<Page {language} page="privacy" title={`${title} | ${business}`} {description}>
+<Page {language} page="privacy" title={`${title} | ${siteName(language)}`} {description}>
   <main>
     <Prose {title}>
       <Content />
