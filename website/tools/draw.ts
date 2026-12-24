@@ -13,7 +13,7 @@ import { frameOf, MOMENTS, type Chapter, type Shape } from './draw/moments.ts';
 import { PLATES } from './draw/services/index.ts';
 import { plate } from './draw/services/plate.ts';
 import { sketch } from './draw/sketch.ts';
-import { record } from './draw/survey.ts';
+import { createWorld } from './draw/world.ts';
 import { ROOT } from './lib/server.ts';
 
 const { values, positionals } = parseArgs({
@@ -38,7 +38,7 @@ if (kind !== 'sketches')
     save('services', service, plate(PLATES[service]()));
 
 if (kind !== 'services') {
-  const world = record();
+  const world = createWorld();
   for (const chapter of (names?.split(',') ?? Object.keys(MOMENTS)) as Chapter[])
     for (const shape of values.shape.split(',') as Shape[])
       for (const language of values.lang.split(',') as Language[]) {

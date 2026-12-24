@@ -2,14 +2,15 @@
 import type { Language } from '../../src/i18n/languages.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
-import { lengthOf, type Stroke } from './join.ts';
-import type { Weight } from './model.ts';
-import { draw, sizeOf, type Picture } from './paper.ts';
+import type { Look, Model, Weight } from './model.ts';
+import { draw, sizeOf, type Flat, type Picture } from './paper.ts';
 import type { Hand } from './pen.ts';
-import { survey, type World } from './survey.ts';
-import { strokePath } from './svg.ts';
+import { addStory } from './story/index.ts';
+import { survey } from './survey.ts';
+import { growingPath } from './svg.ts';
 import { View, type Sheet } from './view.ts';
-import { writeWords } from './words.ts';
+import type { World } from './world.ts';
+import { isWorth, without } from './worth.ts';
 
 /** Bytes of a file before it is compressed. */
 const LIMIT = 6000;
@@ -20,18 +21,21 @@ const LARGE = 300;
 export function sketch(world: World, frame: Frame, sheet: Sheet, language: Language) {
   const view = new View(viewOf(frame, sheet.width / sheet.height), frame.eye, sheet);
   const { model, flats } = survey(world, view);
-  writeWords(model, frame, language);
-  const first = fitting(draw(model, view, HANDS, flats), sheet);
+  const everything = [...flats, ...addStory(model, view, frame, language)];
+  const all = draw(model, view, HANDS, everything);
   // What is left out must not hide anything either, so the final picture is drawn without it.
-  const drawn = new Set(first.picture.levels.flat().flatMap((stroke) => stroke.solids));
-  const { lines, solids } = model;
-  const rest = solids.filter((s) => s.silent || drawn.has(s) || view.extent(s.faces.flat()) > LARGE * sheet.pixel);
-  const seen = flats.filter((f) => !f.arcs || isWorth(sizeOf(f.shape), first.least));
-  return fitting(draw({ lines, solids: rest }, view, HANDS, seen), sheet).text;
+  const rest = remaining(model, everything, view, all, fitting(all, sheet));
+  return fitting(draw(rest.model, view, HANDS, rest.flats), sheet).text;
 }
 
-/** The shortest lines say the least, so they go first until the file is small enough. */
-function fitting(all: Picture, sheet: Sheet) {
+interface Fitting {
+  picture: Picture;
+  text: string;
+  least: number;
+}
+
+/** The lines that say the least go first, until the file is small enough. */
+function fitting(all: Picture, sheet: Sheet): Fitting {
   for (let least = 6 * sheet.pixel; ; least *= 1.1) {
     const picture = without(all, least, sheet);
     const text = write(picture, sheet);
@@ -39,33 +43,30 @@ function fitting(all: Picture, sheet: Sheet) {
   }
 }
 
-/** Whether a tree or bush of this size is drawn. */
-const isWorth = (size: number, least: number) => size * 0.5 > least;
-
-/** Shapes up to this size, in pixels, are drawn completely or not at all. */
-const SMALL = 70;
-
-/** Long lines say a lot, a short rest of a long line that is hidden elsewhere says nothing. */
-function worth(stroke: Stroke, pixel: number) {
-  const long = Math.max(lengthOf(stroke), stroke.whole);
-  const alone = long * Math.min(1, long / stroke.size) ** 0.3;
-  const says = stroke.size < SMALL * pixel ? Math.max(alone, stroke.size * 0.6) : alone;
-  return says * (stroke.weight === 'outline' ? 1.4 : 1) * 2 ** stroke.rank;
-}
-
-/** Leaves out whatever says less than `least`. */
-function without({ levels, crowns }: Picture, least: number, { pixel }: Sheet): Picture {
+/** The model without what was drawn at first and then left out. */
+function remaining({ lines, solids }: Model, flats: Flat[], view: View, all: Picture, { picture, least }: Fitting) {
+  const stands = (flat: Flat) => !flat.arcs || isWorth(sizeOf(flat.shape, view.sheet), least);
+  const fallen = new Set(flats.filter((flat) => !stands(flat)).map((flat) => flat.set));
+  const belongs = ({ set }: Look) => set !== undefined && fallen.has(set);
+  const [known, drawn] = [all, picture].map((p) => new Set(p.levels.flat().flatMap((stroke) => stroke.solids)));
   return {
-    levels: levels.map((strokes) => strokes.filter((s) => worth(s, pixel) > least)),
-    crowns: crowns.filter((c) => isWorth(c.size, least)),
+    flats: flats.filter(stands),
+    model: {
+      lines: lines.filter((line) => !belongs(line)),
+      solids: solids.filter((solid) => {
+        if (belongs(solid)) return false;
+        return !known.has(solid) || drawn.has(solid) || view.extent(solid.faces.flat()) > LARGE * view.sheet.pixel;
+      }),
+    },
   };
 }
 
 function write({ levels: [strokes], crowns }: Picture, sheet: Sheet) {
   const { width, height, pixel } = sheet;
   const path = (weight: Weight, thick: number) => {
-    const d = strokePath(strokes, weight, sheet, weight === 'detail' ? crowns : []);
-    return d && `<path stroke-width="${+(thick * pixel).toFixed(1)}" d="${d}"/>`;
+    const lines = growingPath(strokes, weight, sheet, weight === 'detail' ? crowns : []);
+    return lines && `<path stroke-width="${+(thick * pixel).toFixed(1)}" ${lines}/>`;
   };
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${path('detail', 0.9)}${path('outline', 1.7)}</svg>\n`;
+  // The sketch covers its place in the page just as `object-fit: cover` does it with the picture.
+  return `<svg xmlns="http://www.w3.org/2000/svg" id="sketch" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${path('detail', 0.9)}${path('outline', 1.7)}</svg>\n`;
 }

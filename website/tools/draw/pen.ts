@@ -13,6 +13,8 @@ export interface Piece {
   whole: number;
   round: boolean;
   rank: number;
+  loose?: number;
+  set?: string;
   /** How large the shape is that it belongs to, in units of the drawing. */
   size: number;
   /** The shape itself, if it is an edge of one. */
@@ -71,11 +73,11 @@ interface Sample {
 /** Everything of a line that can be seen, cut where its weight changes. */
 export function visible(line: Candidate, view: View, depth: DepthPicture): Piece[] {
   const pieces: Piece[] = [];
-  const { rank = 0, size, solid } = line;
+  const { rank = 0, loose, set, size, solid } = line;
   let run: Sample[] = [];
   const close = () => {
     for (const part of runs(run))
-      pieces.push({ ...part, round: !!line.round && !straight(part.points), rank, size, solid });
+      pieces.push({ ...part, round: !!line.round && !straight(part.points), rank, loose, set, size, solid });
     run = [];
   };
   for (let i = 1; i < line.points.length; i++) {
@@ -145,8 +147,8 @@ export function visibleFlat(points: Point[], near: number, look: Look, depth: De
       samples.push({ at, state: covered(at, near, depth) ? null : (look.weight ?? 'detail'), corner: k === steps });
     }
   }
-  const size = length(points);
-  return runs(samples).map((part) => ({ ...part, round: look.round ?? false, rank: look.rank ?? 0, size }));
+  const { round = false, rank = 0, loose } = look;
+  return runs(samples).map((part) => ({ ...part, round, rank, loose, size: length(points) }));
 }
 
 /** Rows of arcs of which nothing is hidden. */
@@ -264,6 +266,8 @@ export function choose(pieces: Piece[], { pixel }: Sheet, hands: Hand[]): Piece[
         // The end of a line that otherwise runs beside another one looks like a slip of the pen.
         const rest = length(points);
         if (rest < least || (rest < long * 0.3 && rest < 3 * shortest * pixel)) continue;
+        // Half a bow, or a wire in pieces, is worse than none.
+        if (piece.round && !complete && rest < long * 0.5) continue;
         placed.add(points);
         out.push({ ...piece, points });
       }

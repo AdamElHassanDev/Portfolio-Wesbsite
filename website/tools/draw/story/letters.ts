@@ -1,5 +1,9 @@
 // The outlines of letters as lines from corner to corner. They come from the same drawings as the letters of the scene.
-import type { Point } from './model.ts';
+import type { Vec } from '../../../src/world/math.ts';
+import type { Model, Point } from '../model.ts';
+
+/** An outline and how far it is moved to the right and down. */
+export type Letter = [path: string, right: number, down: number];
 
 interface Side {
   points: Point[];
@@ -7,7 +11,7 @@ interface Side {
 }
 
 /** A closed line around a letter or around a hole in it. */
-export type Ring = Side[];
+type Ring = Side[];
 
 /** One hundred units of an outline are one metre. */
 const SCALE = 0.01;
@@ -29,7 +33,7 @@ function curve(p: Point[]): Point[] {
 }
 
 /** Reads the commands that the outlines of the letters use: M, L, C and Z. */
-export function rings(path: string, right = 0, down = 0): Ring[] {
+function rings(path: string, right = 0, down = 0): Ring[] {
   const pairs = (text: string) => {
     const n = numbers(text);
     return Array.from({ length: n.length / 2 }, (_, i): Point => [
@@ -83,7 +87,7 @@ function joined(sides: Side[]): Ring {
 }
 
 /** All rings as one line, for an even-odd filling: it runs to each ring and back the same way, so holes stay open. */
-export function filled(all: Ring[]): Point[] {
+function filled(all: Ring[]): Point[] {
   const lines = all.map((ring) => ring.flatMap(({ points }) => points));
   return lines.flatMap((line) => [...line, lines[0][0]]);
 }
@@ -101,7 +105,7 @@ function covers(shape: Point[], [x, y]: Point) {
 const [FINE, BESIDE] = [0.03, 0.02];
 
 /** The outline of a whole word. Letters that are joined, as in Arabic, overlap: what lies inside the word is left out. */
-export function around(letters: Ring[][]): Side[] {
+function around(letters: Ring[][]): Side[] {
   const shapes = letters.map(filled);
   const covered = (p: Point) => shapes.some((shape) => covers(shape, p));
   return letters.flat(2).flatMap(({ points, round }) => {
@@ -140,4 +144,11 @@ export function around(letters: Ring[][]): Side[] {
     close();
     return out;
   });
+}
+
+/** Writes a word: `place` says where a point of it stands. Letters are exact and strong, and hide what is behind them. */
+export function letters(model: Model, list: Letter[], place: (p: Point) => Vec) {
+  const all = list.map(([path, right, down]) => rings(path, right, down));
+  for (const letter of all) model.solid([filled(letter).map(place)], { silent: true });
+  for (const { points, round } of around(all)) model.line(points.map(place), { round, weight: 'outline', rank: 3 });
 }

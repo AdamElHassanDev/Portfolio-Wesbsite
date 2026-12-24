@@ -2,7 +2,7 @@
 import { TAU, random, type Vec } from '../../src/world/math.ts';
 import type { Card } from '../../src/world/scene/scene.ts';
 import type { Point } from './model.ts';
-import type { Flat } from './paper.ts';
+import { sizeOf, type Flat } from './paper.ts';
 import { along, type Arc } from './pen.ts';
 import type { View } from './view.ts';
 
@@ -60,17 +60,54 @@ export function plants(all: Puff[]): Puff[][] {
   return [...out.values()];
 }
 
-/** Draws one plant. `bump` is the usual length of an arc in units of the drawing. */
-export function crown(plant: Puff[], view: View, bump: number, seed: number): Flat | null {
+export interface Forest {
+  crowns: Flat[];
+  /** The set of the tree that a trunk belongs to. It is null if the tree is not drawn, and undefined if there is none. */
+  treeOn: (trunk: Vec[]) => string | null | undefined;
+}
+
+/** The trees as they look from here. One that is too small to be drawn must not hide anything either. */
+export function forest(trees: Puff[][], view: View, name: string): Forest {
+  const crowns = trees.flatMap((tree, i) => {
+    const flat = crown(tree, view, i + 1);
+    const large = flat && sizeOf(flat.shape, view.sheet) > 26 * view.sheet.pixel;
+    return large ? [{ ...flat, set: `${name} ${i}` }] : [];
+  });
+  const standing = new Set(crowns.map((c) => c.set));
+  return {
+    crowns,
+    treeOn: (trunk) => {
+      const tree = nearest(trees, trunk[trunk.length - 1]);
+      return tree < 0 ? undefined : standing.has(`${name} ${tree}`) ? `${name} ${tree}` : null;
+    },
+  };
+}
+
+/** The tree whose leaves are not far from the end of a trunk. */
+function nearest(trees: Puff[][], [x, y, z]: Vec) {
+  const far = trees.map((tree) =>
+    Math.min(...tree.map(({ middle: [a, b, c], radius }) => Math.hypot(a - x, b - y, c - z) - radius)),
+  );
+  const least = Math.min(...far);
+  return least < 1.5 ? far.indexOf(least) : -1;
+}
+
+/** Shortest and longest bow of leaves, in pixels. */
+const BOW = [9, 32];
+
+function crown(plant: Puff[], view: View, seed: number): Flat | null {
   const discs = plant.flatMap(({ middle, radius }): Disc[] => {
     const spot = view.spot(middle);
     return spot ? [{ x: spot[0], y: spot[1], r: radius * view.scale(middle), near: spot[2] }] : [];
   });
   if (discs.length < plant.length) return null;
-  const { width, height } = view.sheet;
+  const { width, height, pixel } = view.sheet;
   if (discs.every((d) => d.x + d.r < 0 || d.x - d.r > width || d.y + d.r < 0 || d.y - d.r > height)) return null;
 
-  const leaves = leafy(around(discs), bump, seed);
+  const edge = around(discs);
+  // About fifteen bows go around a small bush.
+  const bow = Math.min(BOW[1] * pixel, Math.max(...discs.map((d) => d.r)), sizeOf(edge, view.sheet) / 4.5);
+  const leaves = leafy(edge, Math.max(BOW[0] * pixel, bow), seed);
   return leaves && { ...leaves, near: Math.max(...discs.map((d) => d.near)) };
 }
 

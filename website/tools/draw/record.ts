@@ -13,6 +13,8 @@ export interface Shape {
   /** The middle line of long thin shapes, and their thickness. */
   path?: Vec[];
   thick?: number;
+  /** The corners of a wall that has openings. */
+  wall?: Vec[];
   /** Bends under this angle, in degrees, only make the shape look round. */
   crease: number;
 }
@@ -90,7 +92,9 @@ export class Recorder extends Builder {
   }
 
   override face(origin: Vec, u: Vec, v: Vec, style: Style, holes: Hole[] = []) {
-    this.remember({ kind: 'face', style, crease: 25 }, () => super.face(origin, u, v, style, holes));
+    const corners = [origin, add(origin, u), add(add(origin, u), v), add(origin, v)];
+    const wall = holes.length ? corners.map((p) => this.moved(p)) : undefined;
+    this.remember({ kind: 'face', style, wall, crease: 25 }, () => super.face(origin, u, v, style, holes));
   }
 
   override surface(columns: number, rows: number, at: Surface, style: Style, size?: [number, number]) {

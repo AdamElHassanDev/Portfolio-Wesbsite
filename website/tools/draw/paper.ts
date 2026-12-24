@@ -4,7 +4,7 @@ import { edges } from './edges.ts';
 import { join, type Stroke } from './join.ts';
 import type { Look, Model, Point } from './model.ts';
 import { COMPLETE, choose, visible, visibleArcs, visibleFlat, type Arc, type Hand, type Piece } from './pen.ts';
-import type { View } from './view.ts';
+import type { Sheet, View } from './view.ts';
 
 /** Something drawn directly on the sheet: its outline hides what is behind it. */
 export interface Flat extends Look {
@@ -18,13 +18,16 @@ export interface Picture {
   /** One list of strokes for each hand that drew. */
   levels: Stroke[][];
   /** Trees and bushes: rows of arcs. */
-  crowns: { size: number; rows: Arc[][] }[];
+  crowns: { size: number; rows: Arc[][]; set?: string }[];
 }
 
-/** The side of a square as large as the shape. */
-export function sizeOf(shape: Point[]) {
-  const [x, y] = [shape.map((p) => p[0]), shape.map((p) => p[1])];
-  return Math.sqrt((Math.max(...x) - Math.min(...x)) * (Math.max(...y) - Math.min(...y)));
+/** The side of a square as large as the part of the shape that lies on the sheet. */
+export function sizeOf(shape: Point[], { width, height }: Sheet) {
+  const long = (k: 0 | 1, end: number) => {
+    const all = shape.map((p) => Math.min(end, Math.max(0, p[k])));
+    return Math.max(...all) - Math.min(...all);
+  };
+  return Math.sqrt(long(0, width) * long(1, height));
 }
 
 /** The first of the `hands` draws the picture; every other one adds what the one before had no room for. */
@@ -47,13 +50,13 @@ export function draw(model: Pick<Model, 'solids' | 'lines'>, view: View, hands: 
   }
   for (const line of model.lines)
     pieces.push(...visible({ edge: false, size: view.extent(line.points), ...line }, view, depth));
-  for (const { strokes = [], near, weight, round, rank } of flats)
-    for (const points of strokes) pieces.push(...visibleFlat(points, near, { weight, round, rank }, depth));
+  for (const { strokes = [], near, ...look } of flats)
+    for (const points of strokes) pieces.push(...visibleFlat(points, near, look, depth));
 
   return {
     levels: choose(pieces, view.sheet, hands).map((level) => join(level, 2 * view.sheet.pixel)),
-    crowns: flats.flatMap(({ arcs, near, shape }) => {
-      return arcs ? [{ size: sizeOf(shape), rows: visibleArcs(arcs, near, depth) }] : [];
+    crowns: flats.flatMap(({ arcs, near, shape, set }) => {
+      return arcs ? [{ size: sizeOf(shape, view.sheet), rows: visibleArcs(arcs, near, depth), set }] : [];
     }),
   };
 }

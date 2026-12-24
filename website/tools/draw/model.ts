@@ -14,8 +14,12 @@ export interface Look {
   rank?: number;
   /** Follows a round shape, so it is drawn as a curve. */
   round?: boolean;
+  /** How far the curve may stray from the line, in pixels: hills and roads need no exact lines. */
+  loose?: number;
   /** Lines inside the shape are only hinted at: the share that is drawn, in patches, while the rest stays open. */
   hint?: number;
+  /** Lines of the same set belong together: when there is little room, all of them are drawn or none. */
+  set?: string;
 }
 
 export interface Solid extends Look {
@@ -29,6 +33,8 @@ export interface Solid extends Look {
 
 export interface Line extends Look {
   points: Vec[];
+  /** The edge of a silent shape: it shows only where the picture changes beside it. */
+  edge?: boolean;
 }
 
 export class Model {

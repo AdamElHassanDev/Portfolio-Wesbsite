@@ -1,4 +1,5 @@
 // Writes a picture as an SVG file, as short as possible: whole numbers, steps instead of places, no word twice.
+import { lerp } from '../../src/world/math.ts';
 import { curves } from './curve.ts';
 import type { Stroke } from './join.ts';
 import type { Point, Weight } from './model.ts';
@@ -32,10 +33,16 @@ function trace(from: Point, moves: Move[]): Trace {
   return { start, moves: real };
 }
 
-function ofStroke({ parts }: Stroke, slack: number): Trace {
+/** How far a curve may stray from its line, in pixels. */
+const SLACK = 0.6;
+
+function ofStroke({ parts, loose = SLACK }: Stroke, pixel: number): Trace {
   const moves = parts.flatMap(({ points, round }): Move[] =>
     round && points.length > 2
-      ? curves(points, slack).map(([, ...next]): Move => ({ letter: next.length > 1 ? 'c' : 'l', points: next }))
+      ? curves(points, loose * pixel).map(([, ...next]): Move => ({
+          letter: next.length > 1 ? 'c' : 'l',
+          points: next,
+        }))
       : points.slice(1).map((p) => ({ letter: 'l', points: [p] })),
   );
   return trace(parts[0].points[0], moves);
@@ -107,10 +114,39 @@ function pathData(traces: Trace[]) {
   return text;
 }
 
+function traces(strokes: Stroke[], weight: Weight, { pixel }: Sheet, crowns: Picture['crowns'] = []) {
+  const lines = strokes.filter((s) => s.weight === weight).map((s) => ofStroke(s, pixel));
+  return [...lines, ...crowns.flatMap((c) => c.rows).map(ofLeaves)].filter((t) => t.moves.length);
+}
+
 /** All strokes of one weight, and leaves, which are always fine. */
-export function strokePath(strokes: Stroke[], weight: Weight, { pixel }: Sheet, crowns: Picture['crowns'] = []) {
-  const lines = strokes.filter((s) => s.weight === weight).map((s) => ofStroke(s, 0.6 * pixel));
-  return pathData([...lines, ...crowns.flatMap((c) => c.rows).map(ofLeaves)].filter((t) => t.moves.length));
+export const strokePath = (...drawn: Parameters<typeof traces>) => pathData(traces(...drawn));
+
+/** Straight steps by which a bend is measured. */
+const STEPS = 6;
+
+function lengthOf({ start, moves }: Trace) {
+  let [long, here] = [0, start];
+  for (const { points } of moves) {
+    let bend = [here, ...points];
+    const from = bend;
+    for (let i = 1; i <= STEPS; i++) {
+      // De Casteljau: the same for lines, arcs and curves.
+      bend = from;
+      while (bend.length > 1) bend = bend.slice(1).map((p, k): Point => lerp(bend[k], p, i / STEPS) as Point);
+      long += Math.hypot(bend[0][0] - here[0], bend[0][1] - here[1]);
+      [here] = bend;
+    }
+  }
+  return long;
+}
+
+/** The same, ready to be drawn in by the page: a dash of 1 is as long as the longest line of the path. */
+export function growingPath(...drawn: Parameters<typeof traces>) {
+  const all = traces(...drawn);
+  const long = all.map(lengthOf);
+  const share = long.reduce((sum, l) => sum + l, 0) / Math.max(...long);
+  return all.length ? `pathLength="${share.toFixed(2)}" d="${pathData(all)}"` : '';
 }
 
 /** Lines that were made by hand. */

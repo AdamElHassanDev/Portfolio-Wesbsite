@@ -20,7 +20,7 @@ const SERVICE: Omit<Moment, 'at'> = {
   free: { wide: [-0.74, -0.84, 0.74, 0.84], tall: [-0.98, -0.72, 0.98, 0.72] },
 };
 
-/** The same moments as in tools/stills.ts, because a sketch and its picture must lie on top of each other. */
+/** The cameras rest around these moments, so a sketch lies exactly on its picture from tools/stills.ts. */
 export const MOMENTS: Record<Chapter, Moment> = {
   open: {
     at: 0,
