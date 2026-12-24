@@ -5,4 +5,8 @@ import type { Value } from './gl.ts';
 
 const LEVERS = BREAKERS.map(() => 0);
 
-export const touched = ({ touched: { levers = LEVERS } = {} }: Frame): Record<string, Value> => ({ uLevers: levers });
+export const touched = ({ touched: { levers = LEVERS, rings = [] } = {} }: Frame): Record<string, Value> => ({
+  uLevers: levers,
+  uSent: rings.length,
+  ...(rings.length && { uRings: rings.flat() }),
+});

@@ -1,8 +1,8 @@
 // From a finger or the mouse on the stage to the things of the scene that lie under it.
-import { RAD, add, lookAt, mul, transform, type Matrix, type Vec } from '../world/math.ts';
+import { RAD, add, lookAt, mul, sub, transform, type Matrix, type Vec } from '../world/math.ts';
 import type { Camera } from '../world/render/frame.ts';
 import { viewOf } from '../world/render/renderer.ts';
-import { EAST, LIVING_SOUTH, NORTH, ROOF, SOUTH, TERRACE, WEST } from '../world/scene/plan.ts';
+import { EAST, LIVING_SOUTH, NORTH, PLOT, ROOF, SOUTH, TERRACE, WEST } from '../world/scene/plan.ts';
 
 export interface Point {
   /** Pixels from the upper left corner of the stage. */
@@ -30,16 +30,16 @@ const HOUSE: Box[] = [
   ],
 ];
 
-/** Whether a box stands between two points. */
-function hides([low, high]: Box, from: Vec, to: Vec) {
-  let [enter, leave] = [0, 1];
+/** After which part of a way it meets a box, or Infinity when it passes by. */
+function entry([low, high]: Box, from: Vec, way: Vec) {
+  let [enter, leave] = [0, Infinity];
   for (let k = 0; k < 3; k++) {
-    const way = to[k] - from[k] || 1e-9;
-    const [a, b] = [(low[k] - from[k]) / way, (high[k] - from[k]) / way];
+    const step = way[k] || 1e-9;
+    const [a, b] = [(low[k] - from[k]) / step, (high[k] - from[k]) / step];
     enter = Math.max(enter, Math.min(a, b));
     leave = Math.min(leave, Math.max(a, b));
   }
-  return enter < leave;
+  return enter < leave ? enter : Infinity;
 }
 
 /** A look from the camera through one point of the stage. */
@@ -95,8 +95,17 @@ export class Aim {
     return steps > 0 && Number.isFinite(steps) ? add(this.eye, mul(this.along, steps)) : null;
   }
 
+  /** Where the look meets the house, or the ground inside the garden wall. */
+  atHome(): Vec | null {
+    const steps = Math.min(...HOUSE.map((box) => entry(box, this.eye, this.along)));
+    if (Number.isFinite(steps)) return add(this.eye, mul(this.along, steps));
+    const at = this.on(1, 0);
+    const isInside = at && at[0] > PLOT.x0 && at[0] < PLOT.x1 && at[2] > PLOT.z0 && at[2] < PLOT.z1;
+    return isInside ? at : null;
+  }
+
   /** Whether the house stands in front of a place. */
   isHidden(place: Vec) {
-    return HOUSE.some((box) => hides(box, this.eye, place));
+    return HOUSE.some((box) => entry(box, this.eye, sub(place, this.eye)) < 1);
   }
 }

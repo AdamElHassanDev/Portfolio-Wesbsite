@@ -35,6 +35,8 @@ export interface Flare {
 export interface Touched {
   /** How far the levers of the breakers have been turned down, from 0 to 1. */
   levers: number[];
+  /** Single rings of signal: where each comes from, and how many metres it has run. */
+  rings: number[][];
 }
 
 /** Everything the renderer needs to know to draw one picture. */

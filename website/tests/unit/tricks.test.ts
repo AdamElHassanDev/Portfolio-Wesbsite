@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { AT, windows } from '../../src/story/apartments.ts';
 import { CHAPTERS } from '../../src/story/index.ts';
+import { ROUTER } from '../../src/story/router.ts';
 import { PLATES } from '../../src/world/lettering/sign.ts';
-import { add, transform, type Vec } from '../../src/world/math.ts';
+import { add, len, sub, transform, type Vec } from '../../src/world/math.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
+import { RINGS } from '../../src/world/render/shaders/signal.ts';
 import { CELL } from '../../src/world/render/storey.ts';
 import { CLOCK, PLACES, nameOf } from './solar-screens.ts';
 import { LAPTOP, MOUSE, PHONE, Visitor, on } from './touching.ts';
@@ -87,11 +89,12 @@ test('a tap switches the light of one window, and the next one switches it back'
         const { light } = visitor.see('software', READ).block!;
         return [...light.keys()].filter((i) => light[i] > 200 !== before.block!.light[i] > 200);
       };
-      assert.equal(isLit(before, ...cell), false);
-      const toggle = () => visitor.tap(visitor.see('software', READ), windowAt(visitor, ...cell), 'a window');
+      const [column, row] = cell;
+      assert.equal(isLit(before, column, row), false);
+      const toggle = () => visitor.tap(visitor.see('software', READ), windowAt(visitor, column, row), 'a window');
       toggle();
       visitor.wait(1);
-      assert.deepEqual(changed(), [cell[1] * before.block!.columns + cell[0]], nameOf(place));
+      assert.deepEqual(changed(), [row * before.block!.columns + column], nameOf(place));
       toggle();
       visitor.wait(1);
       assert.deepEqual(changed(), []);
@@ -162,4 +165,42 @@ test('far away the windows are too small to be meant', () => {
   const visitor = new Visitor(PLACES.find(({ width }) => width === 320));
   const frame = visitor.see('networks', 1);
   assert.equal(visitor.find(frame, windowAt(visitor, 20, 10), MOUSE), null);
+});
+
+// --- The signal ---
+
+const ROOFTOP: Vec = [-3, 6.4, 2];
+const GARDEN: Vec = [-12, 0, 14];
+
+test('a tap on house or garden sends a ring from there, and the router answers when it has arrived', () => {
+  for (const place of PLACES)
+    for (const from of [ROOFTOP, GARDEN]) {
+      const visitor = new Visitor(place);
+      const rings = () => visitor.see('networks', 0.5).touched?.rings ?? [];
+      visitor.tap(visitor.see('networks', 0.5), from, 'the net');
+      visitor.wait(0.1);
+      const [[x, y, z, run], ...more] = rings();
+      assert.ok(len(sub([x, y, z], from)) < 0.2, `it comes from ${[x, y, z]} on ${nameOf(place)}`);
+      assert.ok(run > 0.5 && !more.length, 'the router has not heard it yet');
+      visitor.wait(len(sub(from, ROUTER)) / 10);
+      assert.deepEqual(rings().at(-1)!.slice(0, 3), ROUTER);
+      visitor.wait(6);
+      assert.equal(visitor.tricks.isMoving, false);
+      assert.deepEqual(rings(), []);
+    }
+});
+
+test('where the net has not come yet, or outside the garden wall, nothing answers', () => {
+  const visitor = new Visitor();
+  assert.equal(visitor.find(visitor.see('networks', 0.1), GARDEN), null, 'before the net is there');
+  assert.equal(visitor.find(visitor.see('networks', 0.5), [-24, 0, 14]), null, 'on the land around');
+  assert.equal(visitor.find(visitor.see('networks', 0.8), GARDEN), null, 'when it goes to sleep');
+  assert.equal(visitor.find(visitor.see('solar', 0.5), [0, 3.1, 8]), null, 'by day');
+});
+
+test('many quick taps never ask for more rings than can be drawn', () => {
+  const visitor = new Visitor();
+  for (let i = 0; i < 12; i++) visitor.tap(visitor.see('networks', 0.5), ROOFTOP, 'the net');
+  visitor.wait(1);
+  assert.ok(visitor.see('networks', 0.5).touched!.rings!.length <= RINGS);
 });
