@@ -1,5 +1,7 @@
+import { carport } from './carport.ts';
 import { garden } from './garden.ts';
 import { house } from './house.ts';
+import { kitchenGarden } from './kitchenGarden.ts';
 import { land } from './land.ts';
 import { neighbours } from './neighbours.ts';
 import { plants } from './plants/index.ts';
@@ -19,6 +21,8 @@ export function createScene() {
   switchboard(scene);
   terrace(scene);
   garden(scene);
+  kitchenGarden(scene);
+  carport(scene);
   land(scene);
   neighbours(scene);
   plants(scene);
