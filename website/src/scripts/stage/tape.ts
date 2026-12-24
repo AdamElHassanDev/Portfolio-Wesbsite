@@ -14,6 +14,8 @@ const [GENTLE, QUICK, AT_ONCE] = [4, 8, 12];
 const SWING = 0.25;
 /** Closer than this, two speeds are the same. */
 const SAME = 0.004;
+/** The second of a moment is only so exact. */
+const HAIR = 1e-3;
 /** Shorter steps than any screen has, so that a slow device takes the same way as a quick one. */
 const STEP = 1 / 240;
 
@@ -60,7 +62,7 @@ export class Tape {
   }
 
   get isOver() {
-    return this.second >= LENGTH && !this.goal;
+    return this.second > LENGTH - HAIR && !this.goal;
   }
 
   /** Somebody lets go of the day at a moment, with a speed. Backwards is below 0. */
