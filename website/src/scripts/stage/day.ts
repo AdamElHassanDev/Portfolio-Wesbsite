@@ -1,10 +1,13 @@
 // The whole page follows one number: 0 at the top, 1 where the second chapter begins, 2.5 in the middle of the third.
 import { clamp, mix } from '../../world/math.ts';
 
+/** Browsers round the position of a page. A chapter that is a fraction of a pixel away has begun. */
+const ROUNDING = 1;
+
 /** From a height on the page to the number. `tops` holds the upper edge of every chapter and the end of the last one. */
 export function momentAt(y: number, tops: number[]) {
   let i = 0;
-  while (i < tops.length - 2 && y >= tops[i + 1]) i++;
+  while (i < tops.length - 2 && y >= tops[i + 1] - ROUNDING) i++;
   return i + clamp((y - tops[i]) / Math.max(1, tops[i + 1] - tops[i]));
 }
 

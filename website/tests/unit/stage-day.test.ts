@@ -9,8 +9,13 @@ test('a chapter begins when its upper edge reaches the stage', () => {
   assert.equal(momentAt(64, TOPS), 0);
   assert.equal(momentAt(564, TOPS), 0.5);
   assert.equal(momentAt(1064, TOPS), 1);
-  assert.equal(momentAt(1063.9, TOPS) < 1, true);
+  assert.equal(momentAt(1062.9, TOPS) < 1, true);
   assert.equal(momentAt(2564, TOPS), 1.5);
+});
+
+test('a page that stands a fraction of a pixel before a chapter shows that chapter', () => {
+  assert.equal(momentAt(1063.4, TOPS), 1);
+  assert.equal(momentAt(4063.6, TOPS), 2);
 });
 
 test('pulling the page past its ends changes nothing', () => {

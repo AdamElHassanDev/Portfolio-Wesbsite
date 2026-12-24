@@ -32,18 +32,30 @@ export function levels(width: number, height: number, density: number): Quality[
 const GOOD = 13;
 /** Slower than this, scrolling feels broken. */
 const BEARABLE = 33;
+/** A processor without a graphics card. Asking it again would only stop the page once more. */
+const HOPELESS = 100;
 
 /**
- * Finds the finest level this graphics card draws in time, by trying them from the quickest upwards.
- * -1 means that even the quickest one takes too long.
+ * Finds the finest level this graphics card draws in time, or -1 when even the quickest takes too long. A picture costs
+ * something in any size (`always`, in milliseconds) and more for every pixel, so one small level tells which one can
+ * work. Then that one has to prove it. `time` draws a level and answers with the milliseconds for one picture.
  */
-export async function climb(list: Quality[], time: (level: Quality) => Promise<number>) {
-  const quickest = list.length - 1;
-  for (let level = quickest; level >= 0; level--) {
-    const taken = await time(list[level]);
-    if (taken > GOOD) return level < quickest ? level + 1 : taken > BEARABLE ? -1 : quickest;
-  }
-  return 0;
+export async function choose(list: Quality[], area: number, always: number, time: (level: Quality) => Promise<number>) {
+  // A resting graphics card needs a few pictures to wake up.
+  const best = async (level: Quality) => {
+    let taken = await time(level);
+    for (let i = 0; i < 2 && taken > GOOD && taken < HOPELESS; i++) taken = Math.min(taken, await time(level));
+    return taken;
+  };
+  const last = list.length - 1;
+  const pixels = ({ ratio }: Quality) => ratio ** 2 * area;
+  const quickest = await best(list[last]);
+  if (quickest > BEARABLE) return -1;
+  const each = Math.max(0, quickest - always) / pixels(list[last]);
+  let level = list.findIndex((quality) => always + each * pixels(quality) <= GOOD);
+  if (level < 0) return last;
+  while (level < last && (await best(list[level])) > GOOD) level++;
+  return level;
 }
 
 /** Time between two pictures at 60 a second. */

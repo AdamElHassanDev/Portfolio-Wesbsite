@@ -1,35 +1,47 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { covers, freeOf, toArea, type Box } from '../../src/scripts/stage/place.ts';
+import { atLeast, beside, covers, freeOf, toArea, type Box } from '../../src/scripts/stage/place.ts';
 
 const box = (left: number, top: number, right: number, bottom: number): Box => ({ left, top, right, bottom });
 
+const DESKTOP = box(0, 0, 1440, 820);
+const PHONE = box(0, 0, 390, 716);
+
 test('a column at the side leaves the rest beside it', () => {
-  const stage = box(0, 88, 1440, 900);
-  assert.deepEqual(freeOf(stage, [box(0, 88, 490, 900)]), box(490, 88, 1440, 900));
+  assert.deepEqual(freeOf(DESKTOP, box(0, 0, 490, 820)), box(490, 0, 1440, 820));
   // In Arabic the column stands on the right.
-  assert.deepEqual(freeOf(stage, [box(950, 88, 1440, 900)]), box(0, 88, 950, 900));
+  assert.deepEqual(freeOf(DESKTOP, box(950, 0, 1440, 820)), box(0, 0, 950, 820));
 });
 
-test('a sheet and the bar below it leave the part above', () => {
-  const stage = box(0, 64, 390, 844);
-  const [sheet, bar] = [box(0, 426, 390, 780), box(0, 780, 390, 844)];
-  assert.deepEqual(freeOf(stage, [bar, sheet]), box(0, 64, 390, 426));
+test('a sheet leaves the part above it', () => {
+  assert.deepEqual(freeOf(PHONE, box(0, 362, 390, 716)), box(0, 0, 390, 362));
 });
 
-test('a header over the stage takes only its own height', () => {
-  assert.deepEqual(freeOf(box(0, 0, 1000, 800), [box(0, 0, 1000, 80)]), box(0, 80, 1000, 800));
+test('words that stand on the picture leave the larger side', () => {
+  assert.deepEqual(freeOf(DESKTOP, box(60, 420, 520, 780)), box(520, 0, 1440, 820));
+  assert.deepEqual(freeOf(DESKTOP, box(60, 620, 1300, 780)), box(0, 0, 1440, 620));
 });
 
-test('text that stands on the picture leaves the larger side', () => {
-  const stage = box(0, 80, 1600, 900);
-  assert.deepEqual(freeOf(stage, [box(60, 500, 620, 860)]), box(620, 80, 1600, 900));
-  assert.deepEqual(freeOf(stage, [box(60, 700, 1500, 860)]), box(0, 80, 1600, 700));
+test('a box outside of the stage changes nothing', () => {
+  assert.deepEqual(freeOf(PHONE, box(0, -64, 390, 0)), PHONE);
+  assert.deepEqual(freeOf(PHONE, box(0, 900, 390, 1200)), PHONE);
 });
 
-test('boxes outside of the stage change nothing', () => {
-  const stage = box(0, 64, 390, 844);
-  assert.deepEqual(freeOf(stage, [box(0, 0, 390, 64), box(0, 900, 390, 1200)]), stage);
+test('text that needs nearly everything leaves a quarter to the picture', () => {
+  assert.deepEqual(atLeast(box(0, 0, 390, 40), PHONE), box(0, 0, 390, 179));
+  assert.deepEqual(atLeast(box(1300, 0, 1440, 820), DESKTOP), box(1080, 0, 1440, 820));
+  assert.deepEqual(atLeast(box(0, 0, 100, 820), DESKTOP), box(0, 0, 360, 820));
+  const enough = box(490, 0, 1440, 820);
+  assert.deepEqual(atLeast(enough, DESKTOP), enough);
+});
+
+test('only a box over a whole side of the stage hides that side', () => {
+  assert.deepEqual(beside(DESKTOP, box(0, 0, 490, 820)), box(490, 0, 1440, 820));
+  assert.deepEqual(beside(PHONE, box(0, 362, 390, 716)), box(0, 0, 390, 362));
+  assert.deepEqual(beside(DESKTOP, box(0, 0, 490, 819.4)), box(490, 0, 1440, 820), 'half a pixel is rounding');
+  assert.equal(beside(DESKTOP, box(0, 0, 490, 760)), null, 'the picture goes on below the column');
+  assert.equal(beside(DESKTOP, box(60, 420, 520, 780)), null);
+  assert.equal(beside(PHONE, box(0, 900, 390, 1200)), null, 'it is not even there');
 });
 
 test('the measure of the story runs from -1 to 1 and upwards', () => {
@@ -38,8 +50,8 @@ test('the measure of the story runs from -1 to 1 and upwards', () => {
   assert.deepEqual(toArea(box(250, 100, 1000, 500), stage), [-0.5, 0, 1, 1]);
 });
 
-test('a film covers the free part when it is as large, give or take the rounding', () => {
-  const free = box(490, 88, 1440, 900);
-  assert.equal(covers(box(490.4, 88, 1440, 899.6), free), true);
-  assert.equal(covers(box(520, 88, 1440, 900), free), false);
+test('a film covers what can be seen when it is as large, give or take the rounding', () => {
+  const seen = box(490, 0, 1440, 820);
+  assert.equal(covers(box(490.4, 0, 1440, 819.6), seen), true);
+  assert.equal(covers(box(520, 0, 1440, 820), seen), false);
 });

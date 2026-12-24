@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Pace, climb, levels, type Quality } from '../../src/scripts/stage/quality.ts';
+import { Pace, choose, levels, type Quality } from '../../src/scripts/stage/quality.ts';
 
 const SCREENS = [
   { name: 'cheap phone', width: 360, height: 736, density: 2 },
@@ -27,22 +27,38 @@ for (const { name, width, height, density } of SCREENS)
     }
   });
 
-/** The level a graphics card ends with that needs some time for every picture and more for every million pixels. */
-function climbed(always: number, million: number) {
-  const [width, height] = [1920, 992];
-  const list = levels(width, height, 2);
-  const time = ({ ratio }: Quality) => Promise.resolve(always + (million * width * height * ratio ** 2) / 1e6);
-  return climb(list, time).then((level) => ({ level, last: list.length - 1 }));
+/** The level for a graphics card that needs some time for every picture and more for every million pixels. */
+async function chosen(always: number, million: number, coldPictures = 0) {
+  const area = 1920 * 992;
+  const list = levels(1920, 992, 2);
+  let asked = 0;
+  const time = ({ ratio }: Quality) => {
+    const cold = asked++ < coldPictures ? 2.5 : 1;
+    return Promise.resolve((always + (million * area * ratio ** 2) / 1e6) * cold);
+  };
+  const level = await choose(list, area, always, time);
+  const taken = level < 0 ? Infinity : always + (million * area * list[level].ratio ** 2) / 1e6;
+  return { level, last: list.length - 1, asked, taken };
 }
 
 test('the first level follows from what the graphics card can do', async () => {
-  const strong = await climbed(0.3, 0.3);
+  const strong = await chosen(0.3, 0.3);
   assert.equal(strong.level, 0, 'a strong card draws every pixel');
-  const weak = await climbed(1.5, 7);
+  assert.equal(strong.asked, 2, 'and proves it at once');
+  const weak = await chosen(1.5, 7);
   assert.ok(weak.level > 0 && weak.level < weak.last, 'a weak one draws fewer');
-  const poor = await climbed(5, 13);
+  assert.ok(weak.taken <= 13 && weak.taken > 8, `as many as it can: ${weak.taken}`);
+  const poor = await chosen(5, 13);
   assert.equal(poor.level, poor.last, 'a very weak one the fewest');
-  assert.equal((await climbed(90, 300)).level, -1, 'a processor alone cannot do it');
+});
+
+test('a graphics card that was asleep gets a second chance', async () => {
+  const [awake, asleep] = [await chosen(1.5, 7), await chosen(1.5, 7, 1)];
+  assert.equal(asleep.level, awake.level);
+});
+
+test('a processor alone cannot do it, and is asked only once', async () => {
+  assert.deepEqual(await chosen(90, 300), { level: -1, last: 8, asked: 1, taken: Infinity });
 });
 
 /** Lets a pretended graphics card draw: `cost` gives the milliseconds for a level, the screen shows 60 pictures a second. */
