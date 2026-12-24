@@ -5,6 +5,8 @@ import { CONCRETE, IRON, MATERIAL, PLASTIC, ROOF } from './materials.ts';
 import type { Scene } from './scene.ts';
 import { ground } from './terrain.ts';
 
+export { HOMES };
+
 /** The houses around: walls of stone or plaster, balconies, shutters, and a tank on every flat roof. */
 export function neighbours(scene: Scene) {
   HOMES.forEach((h, i) => building(scene, h, 100 + i));

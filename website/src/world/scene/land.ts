@@ -7,6 +7,8 @@ import { field } from './soil.ts';
 import { capStones, stoneWall } from './stones.ts';
 import { STEP, eastBend, ground, inPlot, isRoad, slope, southBend, terrace } from './terrain.ts';
 
+export { ground, isRoad };
+
 /** One corner of the net that lies over the land. */
 interface Corner {
   x: number;
