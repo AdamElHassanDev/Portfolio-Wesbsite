@@ -1,7 +1,6 @@
 import { LIGHT, type Style } from '../builder.ts';
 import { add, type Vec } from '../math.ts';
-import { curve } from './curve.ts';
-import { CAP, CONCRETE, CREAM, IRON, PLASTIC } from './materials.ts';
+import { CAP, CONCRETE, CREAM, IRON } from './materials.ts';
 import { EAST, INNER, NORTH, NOTCH, ROOF, UPPER_SOUTH, WEST } from './plan.ts';
 import type { Scene } from './scene.ts';
 
@@ -17,7 +16,6 @@ export function flatRoof(scene: Scene) {
   b.face([NOTCH, ROOF, UPPER_SOUTH], [EAST - NOTCH, 0, 0], [0, 0, INNER - UPPER_SOUTH], slab);
   parapets(scene);
   columns(scene);
-  hoses(scene);
 }
 
 /** Only the inner side and the cap: the outer side belongs to the wall below. */
@@ -73,62 +71,4 @@ function columns(scene: Scene) {
         } else b.bar(from, add(from, [lean, r.between(0.37, 0.64), lean * 0.5]), 0.016, steel);
       }
   }
-}
-
-/** Water and power find their way across the roof, and a small pressure tank stands in the corner. */
-function hoses(scene: Scene) {
-  const b = scene.solid;
-  const lying = (points: [number, number][], radius: number, style: Style) =>
-    b.tube(
-      curve(
-        points.map(([x, z]) => [x, ROOF + radius, z]),
-        12,
-      ),
-      radius,
-      style,
-      5,
-    );
-  const rubber: Style = { colour: '#26282a' };
-  lying(
-    [
-      [-1.2, -4.6],
-      [2.2, -3.4],
-      [0.9, 0.6],
-      [2.3, 1.6],
-    ],
-    0.024,
-    rubber,
-  );
-  lying(
-    [
-      [-1.1, -4.4],
-      [3, -3],
-      [2, 0.4],
-      [6.2, 1.1],
-    ],
-    0.016,
-    rubber,
-  );
-  lying(
-    [
-      [1.2, -2.9],
-      [2.3, -1.6],
-      [3.4, -0.3],
-      [5.1, 1.7],
-    ],
-    0.015,
-    { colour: '#5d8394' },
-  );
-  b.turned(
-    [6.35, ROOF, 1.3],
-    [
-      [0.13, 0],
-      [0.17, 0.06],
-      [0.17, 0.4],
-      [0.12, 0.49],
-      [0.02, 0.52],
-    ],
-    12,
-    { ...PLASTIC, colour: '#b4beb8', light: LIGHT.one },
-  );
 }
