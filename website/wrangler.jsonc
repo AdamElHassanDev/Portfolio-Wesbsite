@@ -1,0 +1,7 @@
+// Tells Wrangler, the upload tool of Cloudflare, what to upload and where. Used by tools/deploy.ts.
+{
+  "name": "elhassanservices",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+}

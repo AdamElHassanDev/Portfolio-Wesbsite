@@ -1,0 +1,38 @@
+# Cloudflare Pages sends these headers with every file, and so does tools/preview.ts on this computer.
+# A path may hold one *. Every block that matches counts, from top to bottom. "! Name" first takes a header away.
+
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+  Permissions-Policy: accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=(), xr-spatial-tracking=()
+  Cross-Origin-Opener-Policy: same-origin
+  Speculation-Rules: "/prefetch.json"
+  ! Access-Control-Allow-Origin
+
+# The names of these files change with their content, so a browser never has to ask for them again.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Which pages the browser may fetch ahead, when the mouse rests on a link.
+/prefetch.json
+  Content-Type: application/speculationrules+json
+  Cache-Control: public, max-age=86400
+
+/*.m3u8
+  Content-Type: application/vnd.apple.mpegurl
+/*.mpd
+  Content-Type: application/dash+xml
+/*.m4s
+  Content-Type: video/iso.segment
+/*.webmanifest
+  Content-Type: application/manifest+json
+
+# The addresses for trying things out stay out of search results.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
