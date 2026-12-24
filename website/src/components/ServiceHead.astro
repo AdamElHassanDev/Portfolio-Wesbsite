@@ -1,0 +1,159 @@
+---
+import type { Service } from '../content/business.ts';
+import { messages, type Language } from '../i18n/index.ts';
+import Icon from './ServiceIcon.astro';
+import WhatsApp from './WhatsAppButton.astro';
+
+interface Props {
+  language: Language;
+  service: Service;
+  heading: string;
+  intro: string;
+}
+const { language, service, heading, intro } = Astro.props;
+const { name, picture } = messages(language).services[service];
+/** A line breaks after a comma or a full stop, not in the middle of a thought. */
+const phrases = heading.split(/(?<=[,،.])\s+/);
+---
+
+<header>
+  <div class="text">
+    <h1>
+      <span class="name">
+        <Icon name={service} />
+        {name}
+      </span>
+      <span class="heading">{phrases.map((phrase) => [<span>{phrase}</span>, ' '])}</span>
+    </h1>
+    <p>{intro}</p>
+    <WhatsApp {language} {service} />
+  </div>
+  <div class="window" role="img" aria-label={picture}></div>
+</header>
+
+<style>
+  header {
+    --mark: var(--dot);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /*
+   * The name comes first for readers and search engines, the picture first for the eye. The picture takes the height
+   * that the text leaves free on the first screen, but never so little or so much that the word in it is cut.
+   */
+  .window {
+    grid-row: 1;
+    inline-size: 100%;
+    block-size: 62vw;
+    block-size: clamp(55vw, 100svh - 29rem, 75vw);
+    background: var(--line);
+  }
+
+  .text {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.875rem, 2.4vh, 1.5rem);
+    padding: clamp(1rem, 2.8vh, 1.5rem) var(--edge) 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-weight: 600;
+    line-height: var(--leading-tight);
+  }
+
+  /* For readers who enlarge the text: the icon moves above the name, and the longest name still fits on one line. */
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2em 0.3em;
+    font-size: min(var(--title-large), 15vw);
+  }
+
+  .name :global(svg) {
+    flex: none;
+    inline-size: auto;
+    max-inline-size: none;
+    block-size: 0.95em;
+  }
+
+  .heading {
+    display: block;
+    margin-block-start: var(--space-2);
+    font-size: var(--title);
+    font-weight: 400;
+  }
+
+  .heading span {
+    display: inline-block;
+  }
+
+  p {
+    max-inline-size: 34em;
+    margin: 0;
+    font-size: var(--text-large);
+    text-wrap: balance;
+  }
+
+  @media (min-width: 40rem) {
+    .text {
+      align-items: start;
+    }
+  }
+
+  /* Text beside the picture, as on the home page. */
+  @media (min-width: 60rem), (min-width: 40rem) and (orientation: landscape) {
+    header {
+      grid-template-columns: 5fr 7fr;
+      min-block-size: min(82vh, 50vw);
+      min-block-size: min(82svh, 50vw);
+    }
+
+    .window {
+      grid-area: 1 / 2;
+      block-size: auto;
+    }
+
+    .text {
+      justify-content: end;
+    }
+
+    /* Covers the line under the bar until the page is scrolled: bar and text are one surface, as on the home page. */
+    .text::before {
+      content: '';
+      position: absolute;
+      z-index: 2;
+      inset-block-start: 0;
+      inset-inline: 0;
+      block-size: 2px;
+      background: var(--paper);
+    }
+  }
+
+  /* A phone on its side. */
+  @media (max-height: 30rem) {
+    .name {
+      font-size: var(--title);
+    }
+
+    .heading {
+      font-size: var(--title-small);
+    }
+  }
+
+  @media (min-width: 60rem) and (min-height: 40rem) {
+    .text {
+      padding-block-start: calc(var(--space-6) + 6rem);
+    }
+
+    .name :global(svg) {
+      position: absolute;
+      inset-block-start: var(--space-6);
+      inset-inline-start: var(--edge);
+      block-size: 4.5rem;
+    }
+  }
+</style>
