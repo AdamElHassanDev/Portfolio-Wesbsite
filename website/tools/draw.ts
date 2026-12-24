@@ -1,7 +1,7 @@
 // Makes the line drawings of the site from the 3D model. Run it after a change of the house or of the story:
 //   node tools/draw.ts                        all of them, about a minute
 //   node tools/draw.ts services               the drawings that explain a service
-//   node tools/draw.ts sketches solar,open    the sketches that stand in for a picture while it loads
+//   node tools/draw.ts sketches solar,sunset  the sketches that stand in for a picture while it loads
 // --lang    en,ar,fr         --shape   wide,tall         only for sketches
 // --out     another folder than src/assets/drawings
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { SERVICES, type Service } from '../src/content/business.ts';
 import { LANGUAGES, type Language } from '../src/i18n/languages.ts';
-import { MOMENTS, motif, type Chapter, type Shape } from './draw/moments.ts';
+import { MOMENTS, motif, type Name, type Shape } from './draw/moments.ts';
 import { PLATES } from './draw/services/index.ts';
 import { plate } from './draw/services/plate.ts';
 import { sketch } from './draw/sketch.ts';
@@ -39,10 +39,10 @@ if (kind !== 'sketches')
 
 if (kind !== 'services') {
   const world = createWorld();
-  for (const chapter of (names?.split(',') ?? Object.keys(MOMENTS)) as Chapter[])
+  for (const name of (names?.split(',') ?? Object.keys(MOMENTS)) as Name[])
     for (const shape of values.shape.split(',') as Shape[])
       for (const language of values.lang.split(',') as Language[]) {
-        const text = sketch(world, motif(chapter, shape, language));
-        save('sketches', `${chapter}-${shape}-${language}`, text);
+        const text = sketch(world, motif(name, shape, language));
+        save('sketches', `${name}-${shape}-${language}`, text);
       }
 }
