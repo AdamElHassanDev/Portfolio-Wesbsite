@@ -25,7 +25,7 @@ void main() {
   vec2 step_ = fwidth(vU * vec2(${columns * cell}., ${rows * cell}.)); vec4 t = texture(uLeaves, vU); float a = t.a * vShown * (1. + log2(max(max(step_.x, step_.y), 1.)) * .10); a = clamp((a - .42) / max(fwidth(a), .0001) + .5, 0., 1.); if (a < .05) discard;
   vec3 n = normalize(vN), v = normalize(uEye - vP), base = vC * (t.rgb * 2.1 + .2), light = gathered(vL) * (.88 + .3 * n.y);
   if (sunny()) light += uSunColour * lit(vP, vec3(0.)) * (max(dot(n, uSunDir) * .8 + .2, 0.) * .85 + vec3(.5, .46, .2) * pow(max(dot(-v, uSunDir), 0.), 3.)); // sunlight on the leaves, and through them
-  o = finish(haze(base * light + signal(vP, .8), vP), a);
+  o = finish(haze(base * light + signal(vP, .8, base), vP), a);
 }`,
 };
 
