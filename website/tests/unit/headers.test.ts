@@ -89,6 +89,7 @@ test('the headers of the site', () => {
   assert.equal(page['cache-control'], undefined, 'pages are asked for again every time');
   assert.match(site('/_astro/index.abc.js')['cache-control'], /^public, max-age=31536000, immutable$/);
   assert.match(site('/media/roof/1.m4s')['cache-control'], /immutable/);
+  assert.match(site('/boot.js')['cache-control'], /stale-while-revalidate/);
   assert.equal(site('/media/roof/main.m3u8')['content-type'], 'application/vnd.apple.mpegurl');
   assert.equal(site('/media/roof/main.mpd')['content-type'], 'application/dash+xml');
   assert.equal(site('/media/roof/1.m4s')['content-type'], 'video/iso.segment');
