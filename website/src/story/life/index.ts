@@ -8,6 +8,7 @@ import { prepare } from '../../world/render/bodies.ts';
 import type { Frame } from '../../world/render/frame.ts';
 import type { Renderer } from '../../world/render/renderer.ts';
 import type { Clock, Place } from '../place.ts';
+import { RESIDENTS, balconies } from './balconies.ts';
 import { createCat } from './cat.ts';
 import { flock } from './flock.ts';
 import { hens } from './hens.ts';
@@ -22,17 +23,17 @@ export type Inhabit = (frame: Frame, chapter: Now['chapter'], t: number, place: 
 /** Seconds in which life appears in a picture that is already there. */
 const ARRIVING = 1.2;
 
-/** Makes everything ready. Until then the pictures stay as they are. `born` says at which second it is there. */
+/** Makes everything ready. Until then the pictures stay as they are. `born` says at which second it begins to appear. */
 export async function settle(renderer: Renderer, born: () => number): Promise<Inhabit> {
   const { models, traffic, all: cars } = createTraffic(renderer.parts.car);
-  await prepare(renderer, [...PIGEONS, CAT.model, ...HENS, ...PEOPLE, ...models]);
+  await prepare(renderer, [...PIGEONS, CAT.model, ...HENS, ...PEOPLE, ...models, ...RESIDENTS]);
   const cat = createCat(renderer.parts.solid);
   const near: ((now: Now) => Life)[] = [cat, hens, people, traffic, flock];
   /** What is small and far away. The weakest devices, which draw fewer leaves, do without it. */
-  const far: ((now: Now) => Life)[] = [(now) => street(cars, now)];
+  const far: ((now: Now) => Life)[] = [balconies, (now) => street(cars, now)];
   const start = born();
   return (frame, chapter, t, place, { time, lively = 1 }) => {
-    const here = smooth(start, start + ARRIVING, time);
+    const here = time < start + ARRIVING ? smooth(start, start + ARRIVING, time) : 1;
     if (here <= 0) return frame;
     const life = [...near, ...(renderer.leaves < 1 ? [] : far)].map((one) =>
       one({ chapter, t, frame, place, time, lively }),
@@ -42,8 +43,14 @@ export async function settle(renderer: Renderer, born: () => number): Promise<In
     return {
       ...frame,
       bodies: [...(frame.bodies ?? []), ...bodies],
-      glints: life.flatMap(({ glints = [] }) => glints.map((one) => ({ ...one, colour: mul(one.colour, here) }))),
-      beams: life.flatMap(({ beams = [] }) => beams.map((one) => ({ ...one, power: one.power * here }))).slice(0, 2),
+      glints: [
+        ...(frame.glints ?? []),
+        ...life.flatMap(({ glints = [] }) => glints.map((one) => ({ ...one, colour: mul(one.colour, here) }))),
+      ],
+      beams: [
+        ...(frame.beams ?? []),
+        ...life.flatMap(({ beams = [] }) => beams.map((one) => ({ ...one, power: one.power * here }))),
+      ].slice(0, 2),
     };
   };
 }
