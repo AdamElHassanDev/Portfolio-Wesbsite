@@ -47,9 +47,9 @@ export function film(
   }
 
   /** The film has the shape of the picture that the styles show at this moment. */
-  const shapeNow = () =>
-    [...element.querySelectorAll<HTMLElement>('[data-shape]')].find((picture) => picture.getClientRects().length)
-      ?.dataset.shape as Shape | undefined;
+  const pictureNow = () =>
+    [...element.querySelectorAll<HTMLElement>('[data-shape]')].find((picture) => picture.getClientRects().length);
+  const shapeNow = () => pictureNow()?.dataset.shape as Shape | undefined;
 
   function getBeginning() {
     const shape = shapeNow();
@@ -61,6 +61,17 @@ export function film(
       if (beginning === made) beginning = undefined;
     });
     return (beginning = made);
+  }
+
+  /**
+   * Browsers load nothing inside a <template>, so the sharp picture for the end is only asked for when it is taken out.
+   * It waits until the whole film is here, so that they never share a slow line.
+   */
+  function takeOutLastPicture() {
+    const { buffered, duration, ended } = video;
+    const isHere = buffered.length > 0 && buffered.end(buffered.length - 1) > duration - 0.1;
+    const template = isHere || ended ? pictureNow()?.querySelector('template') : undefined;
+    template?.replaceWith(template.content);
   }
 
   /** Back to the picture. */
@@ -132,6 +143,7 @@ export function film(
     isMoving = false;
     show('paused');
   });
+  video.addEventListener('timeupdate', takeOutLastPicture);
   video.addEventListener('ended', () => {
     finish();
     show('ended');
