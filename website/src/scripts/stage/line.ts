@@ -3,8 +3,8 @@
 import { LENGTH, LENGTHS } from '../../story/pace.ts';
 import { clamp } from '../../world/math.ts';
 
-/** When the day leaves something out, the line still goes the whole way, in so many milliseconds. */
-const JUMP = 450;
+/** When the day leaves something out, the line still goes the whole way, in so many milliseconds: about as long as the camera flies. */
+const JUMP = 1200;
 /** Nothing that plays or winds moves further than this from one picture to the next. A part of the line. */
 const LEAP = 0.02;
 
@@ -32,6 +32,8 @@ export class Line {
     element.style.gridTemplateColumns = LENGTHS.map((length) => `minmax(0, ${length}fr)`).join(' ');
     const press = (event: PointerEvent) => {
       if (!event.isPrimary || event.button) return;
+      // From now on the handle is where the finger is.
+      for (const glide of element.getAnimations()) glide.finish();
       element.setPointerCapture(event.pointerId);
       element.dataset.pulled = '';
       this.pull(event);
@@ -51,11 +53,14 @@ export class Line {
     // So fine that no screen shows a step.
     const at = Math.round(((this.pulled ?? second) / LENGTH) * 2000) / 2000;
     if (at === this.at) return;
+    const { element } = this;
     const behind = this.at < 0 ? 0 : this.at - at;
     this.at = at;
-    this.element.style.setProperty('--at', String(at));
+    element.style.setProperty('--at', String(at));
     if (!this.glides || this.pulled !== null || Math.abs(behind) < LEAP) return;
-    this.element.animate({ '--behind': [behind, 0] }, { duration: JUMP, easing: 'ease-out' });
+    // It may still be on its way to another place.
+    const late = Number(getComputedStyle(element).getPropertyValue('--behind'));
+    element.animate({ '--behind': [behind + late, 0] }, { duration: JUMP, easing: 'ease-in-out' });
   }
 
   private pull({ clientX }: PointerEvent) {

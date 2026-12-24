@@ -1,7 +1,7 @@
 // Decides when a picture is drawn: quickly while something moves, calmly for the wind, and never without a reason.
 import type { Chapters } from './chapters.ts';
 import type { Movement } from './clock.ts';
-import { DISSOLVE, dissolve, rise } from './cut.ts';
+import { DISSOLVE, cover, dissolve, rise } from './cut.ts';
 import { follow, heightOf, isJump, split } from './day.ts';
 import type { Picture } from './picture.ts';
 import type { Player } from './player.ts';
@@ -55,9 +55,9 @@ export class Loop {
     this.wasQuick = false;
   }
 
-  draw() {
+  draw(seconds = 0) {
     const { chapters, room, movement, picture } = this.scene;
-    picture.draw(this.shown, movement, performance.now() < this.bare ? undefined : room.seenAt(chapters.y));
+    picture.draw(this.shown, movement, performance.now() < this.bare ? undefined : room.seenAt(chapters.y), seconds);
   }
 
   private next(now: number) {
@@ -70,19 +70,20 @@ export class Loop {
 
     player.advance(seconds);
     movement.advance(seconds);
-    if (player.hasCut || isJump(this.shown, chapters.moment)) this.cut();
+    const isLate = picture.isFlying && player.isPulling;
+    if (player.hasCut || isLate || isJump(this.shown, chapters.moment)) this.cut();
     // While everything is stopped, the picture belongs to the place of the page and to nothing else.
     else if (movement.isStopped && !player.isMoving) this.shown = chapters.moment;
     else this.shown = follow(this.shown, chapters.moment, seconds);
 
     if (this.wasQuick) picture.note(passed);
-    this.wasQuick = player.isMoving || movement.isQuick || this.shown !== chapters.moment;
-    this.draw();
+    this.draw(this.wasQuick ? seconds : 0);
+    this.wasQuick = player.isMoving || movement.isQuick || picture.isFlying || this.shown !== chapters.moment;
     if (this.wasQuick) this.wake();
     else if (movement.runs) this.timer = window.setTimeout(() => this.wake(), REST);
   }
 
-  /** Too far to follow. The last picture is drawn once more, because a canvas forgets it when it has been shown. */
+  /** Too far to follow: the camera flies there. Under a hand, and on a slow device, the old picture dissolves. */
   private cut() {
     const { canvas, chapters, movement, picture, player, room } = this.scene;
     const { sections, present, tops } = chapters;
@@ -90,8 +91,15 @@ export class Loop {
     const ground = groundOf(panelOf(sections[from]));
     const isBare = isClear(ground);
     const seen = room.seenAt(heightOf(this.shown, tops));
-    picture.draw(this.shown, movement, seen);
-    dissolve(canvas, seen, ground);
+    if (player.hasCut && !player.isPulling && picture.canFly) {
+      if (!isBare && isClear(groundOf(panelOf(sections[present])))) cover(canvas, seen, ground);
+      picture.fly(player.landing, movement);
+    } else {
+      // The last picture is drawn once more, because a canvas forgets it when it has been shown.
+      picture.draw(this.shown, movement, seen);
+      dissolve(canvas, seen, ground);
+      picture.land();
+    }
     this.shown = chapters.moment;
     if (present !== from) rise(panelOf(sections[present]), isBare);
     if (isBare) this.bare = performance.now() + DISSOLVE;

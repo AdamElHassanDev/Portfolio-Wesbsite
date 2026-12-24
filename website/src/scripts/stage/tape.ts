@@ -12,8 +12,6 @@ const FASTEST = 5;
 const [GENTLE, QUICK, AT_ONCE] = [4, 8, 12];
 /** Seconds in which most of the push of a wheel runs off. */
 const SWING = 0.25;
-/** A cut leaves out everything until so many seconds before the moment. The rest is a soft landing. */
-const APPROACH = 2.2;
 /** Closer than this, two speeds are the same. */
 const SAME = 0.004;
 /** Shorter steps than any screen has, so that a slow device takes the same way as a quick one. */
@@ -25,7 +23,7 @@ interface Way {
   eager: number;
   landing: number;
 }
-const FLIGHT: Way = { fastest: 10, eager: 9, landing: 1.4 };
+const WIND: Way = { fastest: 10, eager: 9, landing: 1.4 };
 /** Under a finger that pulls the line it has to come along at once. */
 const PULL: Way = { fastest: 30, eager: 36, landing: 6 };
 
@@ -91,15 +89,7 @@ export class Tape {
 
   /** Winds to a moment. There it plays on, or stands still when nothing plays. */
   windTo(moment: number) {
-    this.aim({ second: secondOf(moment), way: FLIGHT, waits: false });
-  }
-
-  /** Leaves out everything on the way, and lands softly. The day comes from before, as it does when it plays. */
-  cutTo(moment: number) {
-    const second = secondOf(moment);
-    const from = second > APPROACH ? second - APPROACH : second + APPROACH;
-    this.set(from, (second - from) * FLIGHT.landing, 0);
-    this.windTo(moment);
+    this.aim({ second: secondOf(moment), way: WIND, waits: false });
   }
 
   /** Comes along with somebody who pulls the line, and waits under their finger. */

@@ -2,6 +2,7 @@
 // fast it goes and where to, and it goes on from there. Whoever moves the page with a finger has it in their hand.
 // Only Pause and the end of the day stop it. It waits for somebody who writes, chooses, or reads with the keyboard.
 import { EVENING } from '../../story/evening.ts';
+import { USUAL } from '../../story/journey.ts';
 import { momentAfter, secondOf } from '../../story/pace.ts';
 import type { Answer } from './answer.ts';
 import { Attention, CONTROLS } from './attention.ts';
@@ -21,8 +22,10 @@ const EARLY = 1;
 const TOP = 0.02;
 /** So close to the end, Play begins once more. */
 const LAST = 0.1;
-/** Further than this, in seconds of the day, a press on the line leaves out what lies between. */
-const FAR = 12;
+/** Further than this, in seconds of the day, a press on the line leaves out what lies between. Nearer is the handle itself. */
+const FAR = 4;
+/** A finger that slides by more than this on the line, in seconds of the day, pulls the handle. */
+const SLIDE = 1.5;
 /** Less than this, in windows, is no journey: the browser has moved the page a little by itself. */
 const NUDGE = 0.12;
 /** Seconds in which the browser may look for a quoted sentence once more. Chrome does so until 3 seconds after loading. */
@@ -65,7 +68,7 @@ export interface Parts {
 }
 
 export class Player {
-  /** The day leaves something out. The picture before has to dissolve. */
+  /** The day leaves something out. The camera has to fly there. */
   hasCut = false;
   private readonly parts: Parts;
   private readonly attention: Attention;
@@ -83,8 +86,9 @@ export class Player {
   private searched = 0;
   /** What happens when the day has come to the chapter somebody has asked for. */
   private arrive: (() => void) | null = null;
-  /** Somebody pulls the handle on the line. */
+  /** Somebody holds the handle on the line. The finger came down at the first of these seconds of the day, and is at the second one. */
   private isPulled = false;
+  private grip = [0, 0];
 
   constructor(parts: Parts, signal: AbortSignal) {
     const { chapters, control, wake } = parts;
@@ -117,6 +121,11 @@ export class Player {
     return !this.isHeld && (this.tape.speed !== 0 || this.tape.isWinding || !!this.press.side);
   }
 
+  /** Somebody pulls the handle and wants to see what is there, not how one gets there. */
+  get isPulling() {
+    return this.isPulled && Math.abs(this.grip[1] - this.grip[0]) > SLIDE;
+  }
+
   /** The scene can be seen for the first time. */
   begin() {
     const { chapters, control, movement } = this.parts;
@@ -129,7 +138,7 @@ export class Player {
     if (QUOTE) return this.quote(QUOTE);
     const { moment, present } = chapters;
     const isLink = Math.abs(moment - chapters.readable(present)) < TOP && !chapters.isPast;
-    if (isLink && !control.isPaused) return this.cut(() => this.tape.cutTo(chapters.landing(present)));
+    if (isLink && !control.isPaused) return this.cut(() => this.land(chapters.landing(present)));
     this.tape.start(moment);
   }
 
@@ -193,7 +202,7 @@ export class Player {
     const [wasMoving, wasWinding] = [this.isMoving, tape.isWinding];
     tape.step(seconds, press.side ? press.side * RUN : plays ? 1 : 0);
     if (wasMoving || tape.speed || this.hasCut) chapters.go(tape.moment);
-    if (wasWinding && !tape.isWinding) {
+    if ((wasWinding || this.hasCut) && !tape.isWinding) {
       this.arrive?.();
       this.leave();
     }
@@ -335,7 +344,9 @@ export class Player {
       this.isHeld = false;
       if (control.state === 'ended') control.state = 'playing';
       if (Math.abs(second - secondOf(chapters.moment)) > FAR) this.cut(() => tape.start(momentAfter(second)));
+      this.grip = [second, second];
     }
+    this.grip[1] = second;
     this.isPulled = !isOver;
     tape.pullTo(second, !isOver);
     wake();
@@ -367,10 +378,14 @@ export class Player {
     event.preventDefault();
     this.windTo(chapter, () => {
       const { pathname, search } = location;
-      // The browser writes the address, and its reading goes on there.
-      if (!isControl) return (location.hash = hash);
-      history.replaceState(history.state, '', chapter ? hash : pathname + search);
-      return control.announce(chapter);
+      if (isControl) {
+        history.replaceState(history.state, '', chapter ? hash : pathname + search);
+        return control.announce(chapter);
+      }
+      // The browser writes the address, and its reading goes on there. It also moves the page to where the word can be
+      // read, but the day is on its way.
+      location.hash = hash;
+      chapters.go(this.tape.moment);
     });
   }
 
@@ -392,9 +407,22 @@ export class Player {
     const goal = control.isPaused ? chapters.readable(chapter) : chapters.landing(chapter);
     if (!this.isMoving) tape.start(moment);
     if (goal >= moment && isNear(moment, goal)) tape.windTo(goal);
-    else this.cut(() => tape.cutTo(goal));
+    else this.cut(() => this.land(goal));
     this.arrive = arrive;
     control.goal = chapter;
+  }
+
+  /** Where the day will be when a camera that leaves now has landed. */
+  get landing() {
+    return momentAfter(secondOf(this.parts.chapters.moment) + USUAL * this.tape.speed);
+  }
+
+  /** Puts the tape so far before a moment that it has come there when the camera lands. Stopped it is there at once. */
+  private land(goal: number) {
+    const { parts, tape } = this;
+    if (parts.control.isPaused) return tape.start(goal);
+    // The text of the chapter is there from the beginning, so the day never comes from the chapter before.
+    tape.letGo(Math.max(Math.floor(goal), momentAfter(secondOf(goal) - USUAL)), 1);
   }
 
   /** The day leaves something out. `turn` puts the tape somewhere else. */
