@@ -1,73 +1,37 @@
 // Calculates, for every texel of the light texture, how sky, lamps and sunlight reach it, bounces included.
-import type { Builder } from '../../src/world/builder.ts';
-import { add, mul, type Vec } from '../../src/world/math.ts';
 import { LIGHT_WIDTH } from '../../src/world/parts.ts';
 import { createScene } from '../../src/world/scene/index.ts';
-import { MATERIAL } from '../../src/world/scene/materials.ts';
-import { SPRITE } from '../../src/world/scene/scene.ts';
 import { buildTree } from './bvh.ts';
+import { shapes } from './shapes.ts';
+import { borrow, calm, code, repair, texels } from './texels.ts';
 import { VERTEX, fragment } from './tracer.ts';
 
 const SAMPLES = Number(new URLSearchParams(location.search).get('samples') ?? 256);
 const TILE = 128;
-/** Texels that see the inside of a wall more often than this are repaired from their neighbours. */
-const WRONG = 0.33;
+/** A texel with less than this share of free sight lies behind something. */
+const FREE = 0.04;
 
 const scene = createScene();
 const solid = scene.solid.pack(LIGHT_WIDTH);
-const [W, H] = [solid.width, solid.height];
-const texels = places(solid);
-const layers = await trace();
-repair(layers);
-await store(layers);
-document.title = `done ${solid.exactRows}`;
+const places = texels(solid);
+const [W, H] = [places.width, places.height];
 
-/** All triangles with how much light they return, and whether they are leaves that let part of it through. */
-function shapes() {
-  const corners: number[] = [];
-  const info: [number, number][] = [];
-  const bright = (c: ArrayLike<number>) =>
-    (c[0] / 255) ** 2.2 * 0.2126 + (c[1] / 255) ** 2.2 * 0.7152 + (c[2] / 255) ** 2.2 * 0.0722;
-  const { position, normal, colour, index } = solid.arrays();
-  for (let i = 0; i < index.length; i += 3) {
-    const material = normal[index[i] * 4 + 3];
-    if (material === MATERIAL.lamp || material === MATERIAL.bulb) continue;
-    for (let k = 0; k < 3; k++) corners.push(...position.subarray(index[i + k] * 3, index[i + k] * 3 + 3));
-    info.push([Math.min(0.82, bright(colour.subarray(index[i] * 4))), 0]);
-  }
-  const quad = (a: Vec, b: Vec, c: Vec, d: Vec, light: number, leaf: number) => {
-    corners.push(...a, ...b, ...c, ...a, ...c, ...d);
-    info.push([light, leaf], [light, leaf]);
-  };
-  for (const { origin: o, u, v } of scene.panels) quad(o, add(o, u), add(add(o, u), v), add(o, v), 0.04, 0);
-  for (const card of scene.cards) {
-    if (card.sprite === SPRITE.grass) continue;
-    const at = (x: number, y: number) => add(add(card.at, mul(card.right, x)), mul(card.up, y));
-    quad(at(-0.8, -0.8), at(0.8, -0.8), at(0.8, 0.8), at(-0.8, 0.8), bright(card.colour), 1);
-  }
-  return { corners: new Float32Array(corners), info };
+try {
+  const [free, ...layers] = await trace();
+  const good = Uint8Array.from(places.owner, (owner, i) => (owner >= 0 && free[i] > FREE ? 1 : 0));
+  console.log(`${good.filter((g, i) => !g && places.owner[i] >= 0).length} texels lie behind something`);
+  borrow(places, solid, layers, good);
+  repair(places, layers, good);
+  await store(calm(places, layers));
+  document.title = `done ${solid.exactRows}`;
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  document.title = 'failed';
 }
 
-/** The point and direction every texel stands for, and the chart it belongs to. */
-function places(b: Builder) {
-  const at = new Float32Array(W * H * 4);
-  const facing = new Float32Array(W * H * 4);
-  const owner = new Int32Array(W * H).fill(-1);
-  b.charts.forEach((c, i) => {
-    for (let y = 0; y < c.height; y++)
-      for (let x = 0; x < c.width; x++) {
-        const [p, n] = c.at(c.width > 1 ? x / (c.width - 1) : 0.5, c.height > 1 ? y / (c.height - 1) : 0.5);
-        const o = (c.y + y) * W + c.x + x;
-        at.set([...p, 1], o * 4);
-        facing.set(n, o * 4);
-        owner[o] = i;
-      }
-  });
-  return { at, facing, owner };
-}
-
+/** The share of rays that started in the open, and then the light of the nine sources. */
 async function trace() {
-  const { corners, info } = shapes();
+  const { corners, info } = shapes(scene, solid.arrays());
   const tree = buildTree(corners);
   console.log(`${info.length} triangles, ${W} × ${H} texels, ${SAMPLES} samples`);
   const triangles = new Float32Array(tree.order.length * 12);
@@ -93,11 +57,16 @@ async function trace() {
     for (const filter of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
       gl.texParameteri(gl.TEXTURE_2D, filter, gl.NEAREST);
   };
-  table(0, tree.nodes, 2048);
-  table(1, triangles, 3072);
-  table(2, texels.at, W);
-  table(3, texels.facing, W);
-  table(4, lamps, 512);
+  const tables: [string, Float32Array, number][] = [
+    ['uNodes', tree.nodes, 2048],
+    ['uShapes', triangles, 3072],
+    ['uAt', places.at, W],
+    ['uFacing', places.facing, W],
+    ['uAcross', places.across, W],
+    ['uDown', places.down, W],
+    ['uLamps', lamps, 512],
+  ];
+  tables.forEach(([, data, width], unit) => table(unit, data, width));
 
   const program = gl.createProgram();
   for (const [type, source] of [
@@ -112,9 +81,7 @@ async function trace() {
   }
   gl.linkProgram(program);
   gl.useProgram(program);
-  ['uNodes', 'uShapes', 'uAt', 'uFacing', 'uLamps'].forEach((name, i) =>
-    gl.uniform1i(gl.getUniformLocation(program, name), i),
-  );
+  tables.forEach(([name], unit) => gl.uniform1i(gl.getUniformLocation(program, name), unit));
   const frame = gl.getUniformLocation(program, 'uFrame');
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
@@ -134,86 +101,48 @@ async function trace() {
   gl.enable(gl.SCISSOR_TEST);
   gl.bindVertexArray(gl.createVertexArray());
 
-  // In small tiles, with pauses, so the computer stays usable.
   for (let s = 0; s < SAMPLES; s++) {
     gl.uniform1i(frame, s);
-    for (let y = 0; y < H; y += TILE) {
+    for (let y = 0; y < H; y += TILE)
       for (let x = 0; x < W; x += TILE) {
         gl.scissor(x, y, TILE, TILE);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
-      if (s % 2 === 0) {
-        gl.finish();
-        await new Promise((r) => setTimeout(r));
-      }
-    }
+    await finished(gl);
     if (s % 256 === 255) console.log(`${s + 1} samples`);
   }
 
-  const out: Float32Array[] = [];
-  for (const target of targets) {
+  const [sky, inside, outside] = targets.map((target) => {
     gl.readBuffer(target);
     const pixels = new Float32Array(W * H * 4);
     gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, pixels);
-    for (let k = 0; k < (target === targets[0] ? 4 : 3); k++)
-      out.push(Float32Array.from({ length: W * H }, (_, i) => pixels[i * 4 + k] / SAMPLES));
-  }
-  return out;
+    return pixels;
+  });
+  // Only the rays that started in the open count, and their number is in the last channel.
+  const share = Float32Array.from({ length: W * H }, (_, i) => sky[i * 4 + 3] / SAMPLES);
+  const light = [sky, inside, outside].flatMap((pixels) =>
+    [0, 1, 2].map((k) => Float32Array.from(share, (_, i) => pixels[i * 4 + k] / Math.max(1, sky[i * 4 + 3]))),
+  );
+  return [share, ...light];
 }
 
-/** Texels inside a wall, and the empty space between charts, take the light of their neighbours. The fourth layer counts wrong looks. */
-function repair(all: Float32Array[]) {
-  const [wrong] = all.splice(3, 1);
-  const { owner } = texels;
-  const good = new Uint8Array(W * H);
-  let repaired = 0;
-  for (let i = 0; i < good.length; i++) {
-    if (owner[i] < 0) continue;
-    const c = solid.charts[owner[i]];
-    const bad = wrong[i] > WRONG && c.width * c.height > 16;
-    good[i] = bad ? 0 : 1;
-    if (bad) repaired++;
+/** The next sample waits for the last one. A long queue would block the computer, and the system would stop it. */
+async function finished(gl: WebGL2RenderingContext) {
+  const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  while (sync && gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED) {
+    if (gl.isContextLost()) throw new Error('The system has stopped the calculation. Start it again.');
+    await new Promise((r) => setTimeout(r));
   }
-  const around = [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-    [1, 1],
-    [-1, 1],
-    [1, -1],
-    [-1, -1],
-  ];
-  for (let round = 0; round < 40; round++) {
-    const fresh: [number, number[]][] = [];
-    for (let i = 0; i < good.length; i++) {
-      if (good[i]) continue;
-      const [x, y] = [i % W, Math.floor(i / W)];
-      const near = around
-        .map(([dx, dy]) => [x + dx, y + dy])
-        .filter(([u, v]) => u >= 0 && v >= 0 && u < W && v < H)
-        .map(([u, v]) => v * W + u)
-        .filter((j) => good[j] && (owner[i] < 0 || owner[j] === owner[i]));
-      if (near.length) fresh.push([i, all.map((layer) => near.reduce((sum, j) => sum + layer[j], 0) / near.length)]);
-    }
-    if (!fresh.length) break;
-    for (const [i, values] of fresh) {
-      good[i] = 1;
-      values.forEach((v, k) => (all[k][i] = v));
-    }
-  }
-  console.log(`${repaired} texels repaired`);
+  gl.deleteSync(sync);
 }
 
-/** Nine grey pictures in a square of three by three, brightness on a curve that keeps dark tones fine. */
+/** Nine grey pictures in a square of three by three. */
 async function store(all: Float32Array[]) {
   const pixels = new Uint8Array(W * H * 9);
   all.forEach((layer, k) => {
     const [left, top] = [(k % 3) * W, Math.floor(k / 3) * H];
-    for (let i = 0; i < layer.length; i++) {
-      const v = (Math.log(1 + (500 * Math.min(layer[i], 20)) / 20) / Math.log(501)) * 255;
-      pixels[(top + Math.floor(i / W)) * W * 3 + left + (i % W)] = Math.round(v);
-    }
+    layer.forEach((v, i) => (pixels[(top + Math.floor(i / W)) * W * 3 + left + (i % W)] = Math.round(code(v))));
   });
   const header = new TextEncoder().encode(`P5 ${W * 3} ${H * 3} 255\n`);
   await fetch('/save?path=light.pgm', { method: 'POST', body: new Blob([header, pixels]) });

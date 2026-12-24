@@ -11,8 +11,9 @@ const { page, close } = await openPage(`${server.origin}/tools/bake/index.html?s
   width: 400,
   height: 300,
 });
-await page.waitForFunction(() => document.title.startsWith('done'), null, { timeout: 0 });
-const rows = Number((await page.title()).split(' ')[1]);
+await page.waitForFunction(() => /^(done|failed)/.test(document.title), null, { timeout: 0 });
+const [result, rows] = (await page.title()).split(' ');
 await close();
 server.close();
-storeLight(join(ROOT, 'tools/output/light.pgm'), rows);
+if (result === 'done') storeLight(join(ROOT, 'tools/output/light.pgm'), Number(rows));
+else process.exitCode = 1;
