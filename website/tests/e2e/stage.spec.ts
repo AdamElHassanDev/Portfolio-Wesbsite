@@ -313,9 +313,11 @@ test('after the graphics card has lost the scene it is opened once more, and the
 }) => {
   await open(page);
   await scrollToMoment(page, 'electrical', 0.5);
+  // After a jump the last picture still lies over the scene for a moment, on a canvas of its own.
   const lose = () =>
     page
       .locator('[data-stage] canvas')
+      .first()
       .evaluate((canvas: HTMLCanvasElement) =>
         canvas.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext(),
       );
