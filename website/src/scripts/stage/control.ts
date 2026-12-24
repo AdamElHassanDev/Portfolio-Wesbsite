@@ -54,6 +54,8 @@ export class Control {
     this.stops = chapters.names.map((_, i) => chapters.readable(i));
     this.after = chapters.sections[chapters.sections.length - 1].nextElementSibling?.id ?? '';
     if (this.isPaused) this.button.dataset.move = 'off';
+    // Until here nobody has seen the buttons, because nothing would have happened.
+    element.dataset.works = '';
     this.button.addEventListener(
       'click',
       () => {

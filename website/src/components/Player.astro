@@ -83,6 +83,11 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
     --inset: var(--edge);
   }
 
+  /* Its place is there from the beginning, the buttons only when the script that they need has arrived. */
+  [data-player]:not([data-works]) > * {
+    visibility: hidden;
+  }
+
   /* The page after the day lies on top of it. */
   [data-player][inert] {
     visibility: hidden;
