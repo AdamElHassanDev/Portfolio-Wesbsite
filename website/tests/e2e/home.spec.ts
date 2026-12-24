@@ -27,17 +27,20 @@ for (const { path } of HOMES)
   });
 
 // A word fills most of the width of its picture. A picture that is higher than wide would lose both ends of it.
-test.describe('on a small phone held sideways', () => {
-  test.use({ viewport: { width: 640, height: 330 }, isMobile: true, hasTouch: true });
-  for (const { path } of HOMES)
-    test(`every still picture on ${path} shows its whole word`, async ({ page }) => {
-      await page.goto(path);
-      for (const service of SERVICES) {
-        const box = await page.locator(`[data-chapter="${service}"] ${HOOKS.still}`).boundingBox();
-        expect(box!.height, service).toBeLessThanOrEqual(box!.width);
-      }
-    });
-});
+for (const isPhone of [true, false])
+  test.describe(isPhone ? 'on a small phone held sideways' : 'in a low window of a computer', () => {
+    test.use({ viewport: { width: 640, height: 330 }, isMobile: isPhone, hasTouch: isPhone });
+    for (const { path } of HOMES)
+      test(`every still picture on ${path} shows its whole word`, async ({ page }) => {
+        await page.goto(path);
+        // The styles count the scroll bar of a computer as a part of the window.
+        const bar = await page.evaluate(() => innerWidth - document.documentElement.clientWidth);
+        for (const service of SERVICES) {
+          const box = await page.locator(`[data-chapter="${service}"] ${HOOKS.still}`).boundingBox();
+          expect(box!.height, service).toBeLessThanOrEqual(box!.width + bar);
+        }
+      });
+  });
 
 for (const size of [PHONE, LAPTOP])
   for (const isLiving of [false, true])
