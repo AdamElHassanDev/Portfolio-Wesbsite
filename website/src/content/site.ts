@@ -30,16 +30,20 @@ export const alternates = (page: PageName) => [
   { hreflang: 'x-default', href: address(DEFAULT, page) },
 ];
 
-/** All pages with their other languages, for sitemap.xml. No dates: a wrong date is worse than none. */
-export function sitemap() {
-  const page = (language: Language, name: PageName) => [
-    '<url>',
-    `<loc>${address(language, name)}</loc>`,
-    ...alternates(name).map(
-      ({ hreflang, href }) => `<xhtml:link rel="alternate" hreflang="${hreflang}" href="${href}"/>`,
-    ),
-    '</url>',
-  ];
+/** All pages with their other languages, for sitemap.xml, and when their texts last changed, if that is known. */
+export function sitemap(modified: (language: Language, page: PageName) => string | undefined) {
+  const page = (language: Language, name: PageName) => {
+    const date = modified(language, name);
+    return [
+      '<url>',
+      `<loc>${address(language, name)}</loc>`,
+      ...(date ? [`<lastmod>${date}</lastmod>`] : []),
+      ...alternates(name).map(
+        ({ hreflang, href }) => `<xhtml:link rel="alternate" hreflang="${hreflang}" href="${href}"/>`,
+      ),
+      '</url>',
+    ];
+  };
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',

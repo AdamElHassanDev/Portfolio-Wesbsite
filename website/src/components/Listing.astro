@@ -1,6 +1,7 @@
 ---
 // How a page stands elsewhere: in search results, in the answers of assistants and in chats.
 import { SERVICES } from '../content/business.ts';
+import { modified } from '../content/dates.ts';
 import { graph, toScript } from '../content/schema.ts';
 import { absolute, address, alternates, chatTitle, siteName, type PageName } from '../content/site.ts';
 import { messages, type Language } from '../i18n/index.ts';
@@ -50,5 +51,5 @@ const card = {
 <script
   is:inline
   type="application/ld+json"
-  set:html={toScript(graph({ language, page, title, description, image }))}
+  set:html={toScript(graph({ language, page, title, description, image, modified: modified(language, page) }))}
 />

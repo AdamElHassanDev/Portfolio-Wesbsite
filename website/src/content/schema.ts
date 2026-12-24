@@ -22,6 +22,8 @@ export interface PageFacts {
   description: string;
   /** The full address of the picture that people see when the page is sent in a chat. */
   image: string;
+  /** When its texts last changed, if that is known. */
+  modified?: string;
 }
 
 const HOME = address('en');
@@ -108,7 +110,7 @@ function breadcrumbs(language: Language, name: Service): Thing {
 }
 
 /** Everything about one page in a single graph. Its parts point to each other by their identifiers. */
-export function graph({ language, page, title, description, image }: PageFacts): Graph {
+export function graph({ language, page, title, description, image, modified }: PageFacts): Graph {
   const url = address(language, page);
   const name = SERVICES.find((known) => known === page);
   const subject = page === '' ? BUSINESS_ID : name && serviceId(language, name);
@@ -119,6 +121,7 @@ export function graph({ language, page, title, description, image }: PageFacts):
     name: title,
     description,
     inLanguage: language,
+    ...(modified && { dateModified: modified }),
     isPartOf: { '@id': WEBSITE_ID },
     primaryImageOfPage: { '@type': 'ImageObject', url: image },
     ...(subject && { mainEntity: { '@id': subject } }),
