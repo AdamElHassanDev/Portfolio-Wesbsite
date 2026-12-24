@@ -19,7 +19,7 @@ work:
       text: 'Une lampe qui clignote, une pièce sans courant : nous trouvons la cause et nous réparons.'
 
 parts:
-  title: L’installation électrique d’une maison
+  title: Le câblage électrique d’une maison
   text: De la rue à chaque prise.
   items:
     - title: Arrivée du courant
