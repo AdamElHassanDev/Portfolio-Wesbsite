@@ -137,6 +137,17 @@ test('elsewhere a stroke is nothing, so the page can move', () => {
   assert.equal(visitor.tricks.stroke({ x: 200, y: 200, reach: 0 }, true), false);
 });
 
+test('nobody can spoil the phone number', () => {
+  for (const place of PLACES) {
+    const visitor = new Visitor(place);
+    for (const [column, row] of [
+      [0, 1],
+      [24, 10],
+    ])
+      assert.equal(visitor.find(visitor.see('software', 1.5), windowAt(visitor, column, row)), null, nameOf(place));
+  }
+});
+
 test('when the building writes something else, all windows are its own again', () => {
   for (const [name, t, clock] of [
     ['the phone number', 1.3, {}],
@@ -203,4 +214,32 @@ test('many quick taps never ask for more rings than can be drawn', () => {
   for (let i = 0; i < 12; i++) visitor.tap(visitor.see('networks', 0.5), ROOFTOP, 'the net');
   visitor.wait(1);
   assert.ok(visitor.see('networks', 0.5).touched!.rings!.length <= RINGS);
+});
+
+// --- The car ---
+
+const CAR: Vec = [-12.1, 0.7, -10.1];
+
+test('the car blinks twice when it is unlocked, and once when it is locked', () => {
+  const visitor = new Visitor(LAPTOP);
+  const before = visitor.see('networks', 0.5);
+  const blinks = () => {
+    visitor.tap(visitor.see('networks', 0.5), CAR, 'the car');
+    let [count, wasOn] = [0, false];
+    while (visitor.tricks.isMoving) {
+      visitor.wait(0.02);
+      const lamps = visitor.see('networks', 0.5).flares.slice(before.flares.length);
+      const isOn = lamps.some(({ colour }) => colour[0] > 0.5);
+      if (isOn && !wasOn) count++;
+      wasOn = isOn;
+    }
+    return count;
+  };
+  assert.deepEqual([blinks(), blinks(), blinks()], [2, 1, 2]);
+  assert.deepEqual(visitor.see('networks', 0.5), before);
+});
+
+test('behind the house nobody can touch the car', () => {
+  const visitor = new Visitor(LAPTOP);
+  assert.equal(visitor.find(visitor.see('open', 0.5), CAR, MOUSE), null);
 });

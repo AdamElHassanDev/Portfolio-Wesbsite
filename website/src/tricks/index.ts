@@ -4,6 +4,7 @@ import type { Language } from '../i18n/languages.ts';
 import type { Frame } from '../world/render/frame.ts';
 import { Aim, type Point } from './aim.ts';
 import { Breakers } from './breakers.ts';
+import { Car } from './car.ts';
 import { Letters } from './letters.ts';
 import { Signal } from './signal.ts';
 import type { Found, Trick } from './trick.ts';
@@ -17,7 +18,7 @@ export class Tricks {
   private seen: { frame: Frame; size: [width: number, height: number] } | null = null;
 
   constructor(language: Language) {
-    this.all = [new Letters(language), new Breakers(), new Signal(), new Windows()];
+    this.all = [new Letters(language), new Breakers(), new Car(), new Signal(), new Windows()];
   }
 
   /** Puts everything that has been changed into a picture for a stage of this size. */
