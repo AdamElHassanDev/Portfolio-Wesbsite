@@ -28,24 +28,28 @@ const { naming } = messages(Astro.props.language);
   }
 
   input,
-  label {
-    grid-area: 1 / 1;
+  label,
+  button {
+    grid-row: 1;
     min-block-size: var(--touch);
   }
 
   input {
+    grid-column: 1;
     font-size: var(--text-large);
     font-weight: var(--bold);
   }
 
   /* Stands in the field until there is a name in it. */
   label {
+    grid-column: 1 / -1;
     align-content: center;
     color: var(--soft);
     pointer-events: none;
   }
 
   button {
+    grid-column: 2;
     min-inline-size: var(--touch);
     padding-inline-start: 1rem;
     color: var(--soft);
