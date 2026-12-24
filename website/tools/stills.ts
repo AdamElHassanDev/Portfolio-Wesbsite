@@ -86,13 +86,17 @@ async function take({ name, t, place }: { name: Name; t: number; place: Place })
   return (window as unknown as { draw(shot: Shot): number }).draw({ chapter, t, clock, frame });
 }
 
+// The living scene takes over from its still, so they show the same surfaces: those of the first picture, before finer ones
+// have arrived. Only the shadows are as fine as they can be.
+const VIEW = 'first&shadow=4096';
+
 const server = await serve();
 for (const language of values.lang.split(',') as Language[])
   for (const shape of values.shape.split(',') as Shape[]) {
     const sizes = new Set(names.map((name) => PLANS[name].size[shape].join('x')));
     for (const size of sizes) {
       const [width, height] = size.split('x').map(Number);
-      const { page, close } = await openPage(`${server.origin}/tools/scene/index.html?lang=${language}`, {
+      const { page, close } = await openPage(`${server.origin}/tools/scene/index.html?lang=${language}&${VIEW}`, {
         width,
         height,
       });

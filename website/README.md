@@ -52,7 +52,7 @@ src/
   scripts/        what runs in the browser, except the 3D scene; boot.js runs first
   story/          which picture belongs to which scroll position; pure functions, no page
   world/          the 3D scene: shapes, letters, light and shaders; no page, no text
-  assets/         fonts, photos, drawings, stills, baked light
+  assets/         fonts, photos, drawings, stills, baked light, surfaces
 tools/            programs run by hand: light, stills, drawings, photos, films, preview, size limits
 tests/            unit/ for functions, built/ for the files of a build, e2e/ for the site in a browser
 ```
@@ -70,6 +70,8 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 - **Playing.** The day plays by itself, because the script moves the page: `story/pace.ts` says at which second it reaches which picture. Links, the address and a reload work as on every page. Scrolling is a jog dial: down is quicker, up goes back, and then the day plays on. It waits while somebody aims at a link, writes, or reads with the keyboard. `components/Player.astro` has Back, Pause or Play, and Next.
 - **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen.
 - **Loading.** Text first, then a tiny picture out of focus, then the still, then the 3D scene. Each step is optional.
+
+Once the scene stands and the browser has time, photo scans of grass, plaster, stone, earth and wood make its surfaces clearer, and a strong graphics card draws finer shadows and edges (`scripts/stage/sharpen.ts`). Slow lines, data savers and busy graphics cards go without. `assets/surfaces/sources.json` names the scans, and `tools/surfaces.ts` makes the pictures from them.
 
 ## Rules of the code
 

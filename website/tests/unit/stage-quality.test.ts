@@ -13,19 +13,35 @@ const SCREENS = [
 ];
 
 for (const { name, width, height, density } of SCREENS)
-  test(`levels for a ${name}`, () => {
-    const list = levels(width, height, density);
-    const pixels = list.map(({ ratio }) => width * height * ratio ** 2);
-    assert.ok(list.length >= 2);
-    assert.deepEqual(list[0], { ratio: list[0].ratio, shadow: name.includes('phone') ? 1024 : 2048, leaves: 1 });
-    assert.ok(list[0].ratio <= Math.min(density, 2) + 1e-9, 'never more pixels than the screen has');
-    assert.ok(pixels[0] <= 8.3e6 + 1);
-    assert.ok(Math.min(...pixels) >= Math.min(width * height, 0.6e6) - 1, 'never so few that it looks bad');
-    for (let i = 1; i < list.length; i++) {
-      assert.ok(pixels[i] <= pixels[i - 1] && pixels[i] >= pixels[i - 1] * 0.7, 'no visible leap between two levels');
-      assert.ok(list[i].shadow <= list[i - 1].shadow && list[i].leaves <= list[i - 1].leaves);
-    }
-  });
+  for (const plenty of [0, Infinity])
+    test(`levels for a ${name}${plenty ? ' with a very strong graphics card' : ''}`, () => {
+      const list = levels(width, height, density, plenty);
+      const pixels = list.map(({ ratio }) => width * height * ratio ** 2);
+      const shadow = (name.includes('phone') ? 1024 : 2048) * (plenty ? 2 : 1);
+      assert.ok(list.length >= 2);
+      assert.deepEqual(list[0], { ratio: list[0].ratio, shadow, leaves: 1 });
+      assert.ok(list[0].ratio <= (plenty ? 2 : Math.min(density, 2)) + 1e-9, 'never more pixels than can be seen');
+      assert.ok(pixels[0] <= 8.3e6 + 1);
+      assert.ok(Math.min(...pixels) >= Math.min(width * height, 0.6e6) - 1, 'never so few that it looks bad');
+      for (let i = 1; i < list.length; i++) {
+        assert.ok(pixels[i] <= pixels[i - 1] && pixels[i] >= pixels[i - 1] * 0.7, 'no visible leap between two levels');
+        assert.ok(list[i].shadow <= list[i - 1].shadow && list[i].leaves <= list[i - 1].leaves);
+      }
+    });
+
+test('only the time that is left makes the picture finer than the screen', () => {
+  const [width, height] = [2048, 996];
+  const best = (plenty: number) => levels(width, height, 1, plenty)[0];
+  assert.deepEqual(best(20e6), { ratio: 2, shadow: 4096, leaves: 1 });
+  assert.ok(Math.abs(best(4e6).ratio ** 2 * width * height - 4e6) < 1, 'as many pixels as the card has time for');
+  assert.deepEqual(best(3e6), { ratio: 1, shadow: 4096, leaves: 1 }, 'a little more would not be seen');
+  assert.deepEqual(levels(width, height, 1, 1.5e6), levels(width, height, 1), 'a card with enough to do gets nothing');
+  const list = levels(width, height, 1, 20e6);
+  assert.ok(
+    list.every(({ ratio, shadow }) => shadow < 4096 || ratio >= 1),
+    'whoever has to save saves on the shadows too',
+  );
+});
 
 /** The level for a graphics card that needs some time for every picture and more for every million pixels. */
 async function chosen(always: number, million: number, coldPictures = 0) {

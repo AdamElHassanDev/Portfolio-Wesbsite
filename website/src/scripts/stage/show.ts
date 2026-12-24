@@ -7,6 +7,7 @@ import { Loop } from './loop.ts';
 import { Picture } from './picture.ts';
 import { Player } from './player.ts';
 import { Room } from './room.ts';
+import { sharpen } from './sharpen.ts';
 
 /** After so many milliseconds without anybody looking, the memory goes back to the device. */
 const PATIENCE = 60_000;
@@ -64,6 +65,7 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
       arrange();
       root.dataset.ready = '';
       wake();
+      void sharpen({ picture, room, wake, arrange, signal: mine.signal });
     } catch (reason) {
       broken(reason);
     }

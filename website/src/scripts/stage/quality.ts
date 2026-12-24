@@ -15,21 +15,30 @@ const MOST = 8.3e6;
 const STEP = 4 / 3;
 /** With fewer pixels than this, a still picture looks better. */
 const LEAST = 0.6e6;
-/** Smaller windows than this, in pixels of the page, are phones. The fine shadow map would show nothing more there. */
-const PHONE = 0.45e6;
+/** Smaller windows than this, in pixels of the page, are phones. Their shadow maps are half as wide. */
+export const PHONE = 0.45e6;
+/** With less than half as many pixels again, nobody sees that there are more than the screen has. */
+const WORTH = 1.5;
 
-/** All levels for a screen, from the finest to the quickest, in even steps of about a quarter of the pixels. */
-export function levels(width: number, height: number, density: number): Quality[] {
+/** Milliseconds for a picture that is drawn finer than the screen. Nobody may ever feel it. */
+export const PLENTY = 5;
+
+/**
+ * All levels for a screen, from the finest to the quickest, in even steps of about a quarter of the pixels. With `plenty`,
+ * the pixels a card draws in that time, there are finer shadows and up to two by two pixels for every one of the page.
+ */
+export function levels(width: number, height: number, density: number, plenty = 0): Quality[] {
   const area = width * height;
-  const most = Math.min(area * Math.min(density, 2) ** 2, MOST);
+  const screen = Math.min(area * Math.min(density, 2) ** 2, MOST);
+  const more = Math.min(area * 4, MOST, plenty);
+  const most = more > screen * WORTH ? more : screen;
   const least = Math.min(most, Math.max(Math.min(area, LEAST), most / 6));
   const steps = Math.ceil(Math.log(most / least) / Math.log(STEP));
-  const shadow = area < PHONE ? 1024 : 2048;
-  const list = Array.from({ length: steps + 1 }, (_, i) => ({
-    ratio: Math.sqrt((most * (least / most) ** (i / Math.max(1, steps))) / area),
-    shadow,
-    leaves: 1,
-  }));
+  const map = area < PHONE ? 1024 : 2048;
+  const list = Array.from({ length: steps + 1 }, (_, i) => {
+    const pixels = most * (least / most) ** (i / Math.max(1, steps));
+    return { ratio: Math.sqrt(pixels / area), shadow: plenty >= screen && pixels >= screen ? map * 2 : map, leaves: 1 };
+  });
   return [...list, { ...list[steps], shadow: 1024, leaves: 0.6 }];
 }
 
