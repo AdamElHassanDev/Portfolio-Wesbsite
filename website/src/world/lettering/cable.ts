@@ -24,7 +24,7 @@ export interface Cable {
 }
 
 const RINGS = 960;
-const SIDES = 14;
+const SIDES = 18;
 /** Metres of cable between two points of the calculation. */
 const STEP = 0.15;
 

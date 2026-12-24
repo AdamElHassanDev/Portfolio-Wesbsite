@@ -60,7 +60,7 @@ float lit(vec3 p, vec3 n) {
   float sum = look(s, slope, vec2(0.)) + look(s, slope, d) + look(s, slope, -d) + look(s, slope, e) + look(s, slope, -e);
   if (sum < .001 || sum > 4.999 || n == vec3(0.)) return mix(sum * .2, 1., rim);
   for (float i = .5; i < 12.; i++) { d = mat2(-.7374, .6755, -.6755, -.7374) * d; sum += look(s, slope, d * sqrt(i / 12.)); }
-  return mix(sum / 17., 1., rim);
+  return mix(smoothstep(.1, .9, sum / 17.), 1., rim);
 }
 bool sunny() { return dot(uSunColour, uSunColour) > 1e-6; }
 ${SIGNAL}`;
