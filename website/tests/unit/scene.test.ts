@@ -3,12 +3,13 @@ import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 import type { SolidArrays } from '../../src/world/builder.ts';
 import { CHAPTERS } from '../../src/story/index.ts';
-import { add, cross, dot, len, mul, norm, sub, type Vec } from '../../src/world/math.ts';
+import { RAD, add, cross, dot, len, mul, norm, random, sub, type Vec } from '../../src/world/math.ts';
 import { LIGHT_WIDTH } from '../../src/world/parts.ts';
 import { createScene } from '../../src/world/scene/index.ts';
 import { MATERIAL } from '../../src/world/scene/materials.ts';
 import { TERRACE, WEST } from '../../src/world/scene/plan.ts';
 import { mark } from '../../tools/bake/mark.ts';
+import { rays, type Hit } from './rays.ts';
 import { CLOCK, PLACES, nameOf } from './solar-screens.ts';
 
 const build = () => {
@@ -92,6 +93,48 @@ test('no surface lies in the same plane as another one', () => {
     covered.map(({ middle }) => middle),
     [],
   );
+});
+
+test('no camera of the story looks under the land', () => {
+  const follow = rays(arrays);
+  const r = random(1);
+  /** Cypresses have a core of the same matt material, but it stands upright. */
+  const isLand = ({ triangle }: Hit) => {
+    const [, up, , material] = arrays.normal.subarray(arrays.index[triangle * 3] * 4);
+    return up > 0.5 * 127 && (material === MATERIAL.ground || material === MATERIAL.road);
+  };
+  /** The middle part of the land, which has no edge: from west to east and from north to south. */
+  const middle = [
+    { axis: 0, from: -200, to: 100 },
+    { axis: 2, from: -240, to: 34 },
+  ];
+  const slips = (eye: Vec, along: Vec) => {
+    const hit = follow(eye, along);
+    if (hit && (!hit.back || isLand(hit))) return hit.back;
+    // The ray saw nothing or the inside of something. If the land lies over it then, it came through a hole.
+    const leaves = middle.map(({ axis, from, to }) => ((along[axis] > 0 ? to : from) - eye[axis]) / along[axis]);
+    const end = hit ? hit.distance - 0.01 : Math.min(...leaves);
+    if (end < 0) return false;
+    const above = follow(add(eye, mul(along, end)), [1e-5, 1, 1e-5]);
+    return above !== null && above.back && isLand(above);
+  };
+  const holes = [];
+  for (const place of PLACES.filter(({ language }) => language !== 'fr'))
+    for (const [name, chapter] of Object.entries(CHAPTERS))
+      for (let t = 0; t <= 1; t += 0.1) {
+        const { eye, target, fov } = chapter(t, place, CLOCK);
+        const ahead = norm(sub(target, eye));
+        const right = norm(cross(ahead, [0, 1, 0]));
+        const high = Math.tan((fov * RAD) / 2);
+        const up = mul(cross(right, ahead), high);
+        const side = mul(right, (high * place.width) / place.height);
+        for (let k = 0; k < 300; k++) {
+          const along = norm(add(ahead, add(mul(side, r.between(-1, 1)), mul(up, r.between(-1, 1)))));
+          if (slips(eye, along))
+            holes.push(`${name} at ${t.toFixed(1)} on ${nameOf(place)}, from ${eye} along ${along}`);
+        }
+      }
+  assert.deepEqual(holes, []);
 });
 
 test('nothing stands on the wall where the cables write', () => {
