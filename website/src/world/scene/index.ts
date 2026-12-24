@@ -1,0 +1,27 @@
+import { garden } from './garden.ts';
+import { house } from './house.ts';
+import { land } from './land.ts';
+import { neighbours } from './neighbours.ts';
+import { plants } from './plants.ts';
+import { roofGear } from './roofGear.ts';
+import { Scene } from './scene.ts';
+import { solar } from './solar.ts';
+import { street } from './street.ts';
+import { switchboard } from './switchboard.ts';
+import { terrace } from './terrace.ts';
+
+/** The house in the hills of North Lebanon and everything around it. */
+export function createScene() {
+  const scene = new Scene();
+  house(scene);
+  solar(scene);
+  roofGear(scene);
+  switchboard(scene);
+  terrace(scene);
+  garden(scene);
+  land(scene);
+  neighbours(scene);
+  plants(scene);
+  street(scene);
+  return scene;
+}

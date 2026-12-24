@@ -1,0 +1,552 @@
+// Puts the scene on the graphics card and draws one picture for a given state.
+import {
+  RAD,
+  UNCHANGED,
+  add,
+  clamp,
+  compass,
+  lookAt,
+  mix,
+  mul,
+  multiply,
+  norm,
+  orthographic,
+  perspective,
+  smooth,
+  sub,
+  type Matrix,
+  type Vec,
+} from '../math.ts';
+import type { Parts } from '../parts.ts';
+import { SKY, skyAt } from '../sky.ts';
+import { createBlock } from './block.ts';
+import type { Camera, Frame } from './frame.ts';
+import { compile, mesh, ready, set, texture, type Mesh, type Program, type Value } from './gl.ts';
+import { FLARE, GLOW, SKYDOME } from './shaders/air.ts';
+import { BLOCK, BLOCK_GLOW } from './shaders/block.ts';
+import { CABLE, CABLE_DEPTH } from './shaders/cable.ts';
+import { DEPTH, LEAVES, LEAVES_DEPTH } from './shaders/leaves.ts';
+import { DOT, HALO, LETTERS } from './shaders/sign.ts';
+import { GLASS, PANEL, SOLID } from './shaders/surfaces.ts';
+
+const SHADERS = {
+  solid: SOLID,
+  panel: PANEL,
+  glass: GLASS,
+  leaves: LEAVES,
+  letters: LETTERS,
+  dot: DOT,
+  sky: SKYDOME,
+  glow: GLOW,
+  halo: HALO,
+  flare: FLARE,
+  cable: CABLE,
+  block: BLOCK,
+  blockGlow: BLOCK_GLOW,
+  depth: DEPTH,
+  leavesDepth: LEAVES_DEPTH,
+  cableDepth: CABLE_DEPTH,
+};
+type Name = keyof typeof SHADERS;
+
+/** Which texture unit each picture lives in. */
+const UNIT = {
+  uSky: 0,
+  uLight0: 1,
+  uLight1: 2,
+  uLight2: 3,
+  uNoise: 4,
+  uShadow: 5,
+  uLeaves: 6,
+  uHalo: 7,
+  uPath: 8,
+  uWord: 9,
+  uGrid: 10,
+};
+
+/** Straight lines between points, for values chosen by eye. */
+const curve = (points: [number, number][]) => (x: number) => {
+  let i = 0;
+  while (i < points.length - 2 && points[i + 1][0] < x) i++;
+  const [[x0, y0], [x1, y1]] = [points[i], points[i + 1]];
+  return mix(y0, y1, clamp((x - x0) / (x1 - x0)));
+};
+/** Brightness of sky and sun, and the exposure of the picture, for every height of the sun in degrees. */
+const SKY_POWER = curve([
+  [-18, 0],
+  [-14, 0.0012],
+  [-11, 0.0035],
+  [-9, 0.008],
+  [-7.5, 0.014],
+  [-6, 0.024],
+  [-5, 0.034],
+  [-4, 0.05],
+  [-3, 0.076],
+  [-2, 0.105],
+  [-1, 0.14],
+  [0, 0.17],
+  [1, 0.19],
+  [2.5, 0.21],
+  [5, 0.29],
+  [9, 0.36],
+  [15, 0.37],
+  [25, 0.38],
+  [40, 0.4],
+  [60, 0.42],
+]);
+const SUN_POWER = curve([
+  [-0.5, 0],
+  [0.3, 0.35],
+  [1, 0.8],
+  [2.5, 1.5],
+  [5, 2.2],
+  [9, 3],
+  [15, 3.7],
+  [25, 4.3],
+  [40, 4.7],
+  [60, 5],
+]);
+const EXPOSURE = curve([
+  [-18, 1.7],
+  [-9, 1.5],
+  [-5, 1.3],
+  [-2, 1.1],
+  [1, 0.92],
+  [5, 0.68],
+  [12, 0.47],
+  [22, 0.39],
+  [40, 0.345],
+  [60, 0.33],
+]);
+
+const NEAR = 0.4;
+const FAR = 5200;
+
+function projection({ fov, shift }: Camera, aspect: number) {
+  const p = perspective(fov * RAD, aspect, NEAR, FAR);
+  if (shift) [p[8], p[9]] = shift;
+  return p;
+}
+/** The matrix that takes a point of the scene to the screen. */
+export const viewOf = (camera: Camera, aspect: number): Matrix =>
+  multiply(projection(camera, aspect), lookAt(camera.eye, camera.target));
+
+/** The dusk in our hills has no purple, and its embers are orange instead of red. The shaders do the same to the sky. */
+function muted(q: Vec, sunHeight: number): Vec {
+  const c = [q[0], q[1] + Math.max(0, Math.min(q[0], q[2]) - q[1]) * 0.85, q[2]];
+  c[0] = mix(c[0], Math.min(c[0], c[1] * 0.74), smooth(1.05, 1.6, c[2] / Math.max(c[1], 1e-4)));
+  c[1] = Math.max(c[1], c[0] * 0.36);
+  c[2] = Math.max(c[2], c[0] * 0.13);
+  const grey = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+  const k = mix(0.84, 0.6, smooth(4, 16, sunHeight));
+  return [mix(grey, c[0], k) * 1.02, mix(grey, c[1], k), mix(grey, c[2], k) * 0.93];
+}
+
+export interface RendererOptions {
+  /** Width and height of the shadow map in pixels. */
+  shadowSize?: number;
+  /** For tests: keeps the last picture readable. */
+  keep?: boolean;
+}
+
+export class Renderer {
+  readonly gl: WebGL2RenderingContext;
+  private readonly parts: Parts;
+  private readonly programs = {} as Record<Name, Program>;
+  private readonly meshes: Record<string, Mesh>;
+  private readonly shadowSize: number;
+  private readonly shadowFrame: WebGLFramebuffer;
+  private shadowState: number[] = [];
+  private shadowView: Matrix = UNCHANGED;
+  private block?: { mesh: Mesh; size: [number, number]; columns: number; rows: number; grid: WebGLTexture };
+
+  private constructor(gl: WebGL2RenderingContext, parts: Parts, options: RendererOptions) {
+    this.gl = gl;
+    this.parts = parts;
+    for (const [name, shader] of Object.entries(SHADERS)) this.programs[name as Name] = compile(gl, shader);
+    this.meshes = createMeshes(gl, parts);
+    createTextures(gl, parts);
+    this.setLight(null);
+    this.shadowSize = options.shadowSize ?? 2048;
+    this.shadowFrame = this.createShadow();
+  }
+
+  /** Returns null where WebGL2 is missing. Rejects when the graphics driver refuses a program. */
+  static async create(canvas: HTMLCanvasElement, parts: Parts, options: RendererOptions = {}) {
+    const gl = canvas.getContext('webgl2', {
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: options.keep ?? false,
+    });
+    if (!gl) return null;
+    const renderer = new Renderer(gl, parts, options);
+    await ready(gl, Object.values(renderer.programs));
+    return renderer;
+  }
+
+  /** The three pictures with baked light. Until they arrive, everything stands in an even, soft light. */
+  setLight(layers: Uint8Array<ArrayBuffer>[] | null) {
+    const { gl } = this;
+    const plain = [
+      [125, 40, 40],
+      [0, 0, 0],
+      [0, 60, 60],
+    ];
+    const [width, height] = layers ? this.parts.lightSize : [1, 1];
+    for (let i = 0; i < 3; i++)
+      texture(gl, 1 + i, {
+        width,
+        height,
+        inside: gl.RGB8,
+        format: gl.RGB,
+        data: layers?.[i] ?? new Uint8Array(plain[i]),
+      });
+  }
+
+  private createShadow() {
+    const { gl, shadowSize: size } = this;
+    const map = texture(gl, UNIT.uShadow, {
+      width: size,
+      height: size,
+      inside: gl.DEPTH_COMPONENT24,
+      format: gl.DEPTH_COMPONENT,
+      type: gl.UNSIGNED_INT,
+      data: null,
+      compare: true,
+    });
+    const frame = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0);
+    gl.drawBuffers([gl.NONE]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return frame;
+  }
+
+  private use(name: Name, values: Record<string, Value>) {
+    this.gl.useProgram(this.programs[name].program);
+    set(this.gl, this.programs[name], values);
+  }
+
+  private triangles(m: Mesh) {
+    this.gl.bindVertexArray(m.vao);
+    this.gl.drawElements(this.gl.TRIANGLES, m.count, this.gl.UNSIGNED_INT, 0);
+  }
+
+  private cards(m: Mesh, count: number) {
+    this.gl.bindVertexArray(m.vao);
+    this.gl.drawArraysInstanced(this.gl.TRIANGLE_STRIP, 0, 4, count);
+  }
+
+  private quad() {
+    this.gl.bindVertexArray(this.meshes.quad.vao);
+    this.gl.drawArrays(this.gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  /** The shadow map is drawn again only when the light or something that moves has changed. */
+  private drawShadow(direction: Vec, f: Frame) {
+    const { gl, meshes, shadowSize: size } = this;
+    const { middle, reach } = f.shadow;
+    const state = [...direction, ...middle, reach, ...(f.word ?? []), f.cable?.pull ?? -1];
+    if (state.length === this.shadowState.length && state.every((x, i) => Math.abs(x - this.shadowState[i]) < 1e-5))
+      return;
+    this.shadowState = state;
+    const up = Math.abs(direction[1]) > 0.95 ? [0, 0, -1] : [0, 1, 0];
+    const uView = multiply(orthographic(reach, 1, 130), lookAt(add(middle, mul(direction, 70)), middle, up));
+    this.shadowView = uView;
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFrame);
+    gl.viewport(0, 0, size, size);
+    gl.depthMask(true);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(1.5, 2);
+    this.use('depth', { uView, uPlace: UNCHANGED });
+    this.triangles(meshes.solid);
+    this.triangles(meshes.panels);
+    if (f.word) {
+      this.use('depth', { uPlace: f.word });
+      this.triangles(meshes.word);
+    }
+    if (f.cable) {
+      this.use('cableDepth', { ...UNIT, uView, uPull: [f.cable.pull, ...this.parts.cable.size, 0] });
+      this.triangles(meshes.cable);
+    }
+    this.use('leavesDepth', { ...UNIT, uView });
+    this.cards(meshes.leaves, this.parts.leaves.casting);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  /** The block is built when it is first needed, and again if the screen turns. */
+  private setBlock({ columns, rows, light }: NonNullable<Frame['block']>) {
+    const { gl } = this;
+    if (this.block?.columns !== columns || this.block.rows !== rows) {
+      const shape = createBlock(columns, rows);
+      const attributes = [
+        { data: shape.position, size: 3 },
+        { data: shape.normal, size: 3 },
+        { data: shape.cell, size: 3 },
+      ];
+      if (this.block) gl.deleteTexture(this.block.grid);
+      const grid = texture(gl, UNIT.uGrid, {
+        width: columns,
+        height: rows,
+        inside: gl.R8,
+        format: gl.RED,
+        data: new Uint8Array(columns * rows),
+      });
+      this.block = { mesh: mesh(gl, attributes, shape.index), size: shape.size, columns, rows, grid };
+    }
+    gl.activeTexture(gl.TEXTURE0 + UNIT.uGrid);
+    gl.bindTexture(gl.TEXTURE_2D, this.block.grid);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, columns, rows, gl.RED, gl.UNSIGNED_BYTE, light);
+    return this.block;
+  }
+
+  /** Light and camera of a frame, in the names the shaders use. */
+  private common(f: Frame, aspect: number): Record<string, Value> {
+    const { height } = f.sun;
+    const sky = skyAt(this.parts.sky, height);
+    const sunDir = compass(f.sun.azimuth, height);
+    const side = norm([sunDir[0], 0, sunDir[2]]);
+    const power = SKY_POWER(height);
+    const night = mul([0.0105, 0.0142, 0.0185], smooth(2, -12, height));
+    const mutedSky = muted(sky.ambient, height);
+    const ambient = add(mul(mutedSky, power * (1 + 0.9 * smooth(1, -5, height))), mul(night, 1.3));
+    const glow = mul(
+      sub(muted(sky.glow, height), mutedSky).map((c) => Math.max(0, c)),
+      power,
+    );
+    const moon = f.moon && f.moon.strength > 0 ? f.moon : null;
+    const sunPower = SUN_POWER(height);
+    const direct = moon
+      ? mul([0.62, 0.8, 1], moon.strength)
+      : mul(
+          muted(sky.sunlight, height).map((c) => Math.max(c, 0.02)),
+          sunPower,
+        );
+    const lightDir = moon ? compass(moon.azimuth, moon.height) : sunDir;
+    if (sunPower > 0 || moon) this.drawShadow(lightDir, f);
+
+    const look = lookAt(f.eye, f.target);
+    const blur = Math.max(f.shadow.blur / (2 * f.shadow.reach), 1.2 / this.shadowSize);
+    return {
+      ...UNIT,
+      uView: multiply(projection(f, aspect), look),
+      uRight: [look[0], look[4], look[8]],
+      uUp: [look[1], look[5], look[9]],
+      uEye: f.eye,
+      uTime: f.time,
+      uExposure: EXPOSURE(height) * (f.exposure ?? 1),
+      uSunSide: [side[0], side[2]],
+      uSlice: sky.slice,
+      uSkyPower: power,
+      uSqueeze: 0.44 * smooth(11, -2, height),
+      uMute: mix(0.84, 0.7, smooth(4, 16, height)),
+      uNight: night,
+      uSunDir: lightDir,
+      uSunColour: direct,
+      uAmbient: ambient,
+      uGlow: glow,
+      uHaze: [0.0014, 0.85, 1],
+      uHazeColour: add(mul(ambient, 0.72), mul(glow, mix(0.012, 0.05, smooth(-4, 2, height)))),
+      uLampColour: [1, 0.66, 0.36],
+      uLamps: f.lamps,
+      uSides: [
+        clamp(-side[0] * 1.2 + 0.1),
+        clamp(side[0] * 1.2 + 0.1),
+        smooth(0, 8, height) * smooth(38, 26, height),
+        smooth(26, 38, height),
+      ],
+      uShadowView: this.shadowView,
+      uShadowSoft: blur,
+      uLightSize: this.parts.lightSize,
+      uTown: [f.village[0], f.village[1], 0, 0],
+      uBoard: f.board,
+      uWave: f.wave?.now ?? [0, 0, 1, 0],
+      uRouter: f.wave?.from ?? [0, 0, 0],
+      uWordBox: f.wave?.box ?? [0, 0, 1, 1],
+      uWordView: f.wave?.view ?? UNCHANGED,
+      uWind: 1,
+      uPixel: (2 * Math.tan((f.fov * RAD) / 2)) / this.gl.drawingBufferHeight,
+    };
+  }
+
+  draw(f: Frame) {
+    const { gl, meshes, parts } = this;
+    const [width, height] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
+    const aspect = width / height;
+    const common = this.common(f, aspect);
+    const use = (name: Name, more: Record<string, Value> = {}) => this.use(name, { ...common, ...more });
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, width, height);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.depthFunc(gl.LEQUAL);
+    gl.disable(gl.BLEND);
+    gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
+
+    use('solid');
+    this.triangles(meshes.solid);
+    use('panel');
+    this.triangles(meshes.panels);
+    if (f.sign) {
+      gl.enable(gl.CULL_FACE);
+      use('letters', { uPlace: f.sign.matrix, uLit: f.sign.lit, uFront: f.sign.front });
+      this.triangles(meshes.sign);
+      gl.disable(gl.CULL_FACE);
+    }
+    const block = f.block && this.setBlock(f.block);
+    if (f.block && block) {
+      use('block', { uBlock: f.block.at });
+      this.triangles(block.mesh);
+    }
+    if (f.cable) {
+      use('cable', { uPull: [f.cable.pull, ...parts.cable.size, 0], uCurrent: f.cable.current });
+      this.triangles(meshes.cable);
+    }
+    for (const dot of f.dots) {
+      use('dot', { uPlace: dot.matrix, uDotColour: dot.colour, uPaint: dot.paint, uHorizon: dot.horizon });
+      this.triangles(meshes.dot);
+    }
+    gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    use('leaves');
+    this.cards(meshes.leaves, parts.leaves.count);
+    gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+
+    const [right, up] = [common.uRight as Vec, common.uUp as Vec];
+    const reach = Math.tan((f.fov * RAD) / 2);
+    const [x, y] = [mul(right, reach * aspect), mul(up, reach)];
+    const ahead = add(add(norm(sub(f.target, f.eye)), mul(x, f.shift?.[0] ?? 0)), mul(y, f.shift?.[1] ?? 0));
+    use('sky', {
+      uBack: [...x, 0, ...y, 0, ...ahead, 0, 0, 0, 0, 1],
+      uCloud: [...f.clouds, 0, 0],
+      uStars: [f.stars, f.starTurn, 0, 0],
+      uSunDisc: f.disc,
+      uSunDir: compass(f.sun.azimuth, f.sun.height),
+    });
+    gl.bindVertexArray(meshes.screen.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.depthMask(false);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    use('glass');
+    this.triangles(meshes.glass);
+    use('glow');
+    this.cards(meshes.glow, parts.glows.count);
+
+    gl.blendFunc(gl.ONE, gl.ONE);
+    if (f.sign && f.sign.lit.some((v) => v > 0)) {
+      const letters = parts.sign.centres.length;
+      const power = f.sign.lit.reduce((sum, v) => sum + v, 0) / letters;
+      use('halo', { uPlace: f.sign.matrix, uHaloBox: parts.haloBox, uHaloPower: power });
+      this.quad();
+    }
+    if (f.block && block) {
+      use('blockGlow', { uBlock: f.block.at, uBlockSize: block.size });
+      this.quad();
+    }
+    for (const flare of f.flares) {
+      use('flare', { uAt: flare.at, uReach: flare.reach, uFlare: flare.colour, uHorizon: flare.horizon });
+      this.quad();
+    }
+    gl.bindVertexArray(null);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+  }
+
+  /** Gives the graphics memory back at once. */
+  dispose() {
+    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+}
+
+function createMeshes(gl: WebGL2RenderingContext, parts: Parts): Record<string, Mesh> {
+  const { solid, panels, glass, leaves, glows } = parts;
+  const corner = { data: new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), size: 2 };
+  const letters = (s: {
+    position: Float32Array<ArrayBuffer>;
+    normal: Int8Array<ArrayBuffer>;
+    index: Uint32Array<ArrayBuffer>;
+  }) =>
+    mesh(
+      gl,
+      [
+        { data: s.position, size: 3 },
+        { data: s.normal, size: 4, type: gl.BYTE },
+      ],
+      s.index,
+    );
+  return {
+    solid: mesh(
+      gl,
+      [
+        { data: solid.position, size: 3 },
+        { data: solid.normal, size: 4, type: gl.BYTE },
+        { data: solid.colour, size: 4, type: gl.UNSIGNED_BYTE, normalized: true },
+        { data: solid.light, size: 2 },
+      ],
+      solid.index,
+    ),
+    panels: mesh(
+      gl,
+      [
+        { data: panels.position, size: 3 },
+        { data: panels.normal, size: 3 },
+        { data: panels.place, size: 2 },
+        { data: panels.light, size: 2 },
+      ],
+      panels.index,
+    ),
+    glass: mesh(
+      gl,
+      [
+        { data: glass.position, size: 3 },
+        { data: glass.normal, size: 3 },
+      ],
+      glass.index,
+    ),
+    leaves: mesh(gl, [
+      corner,
+      { data: leaves.centre, size: 4, instanced: true },
+      { data: leaves.right, size: 3, instanced: true },
+      { data: leaves.up, size: 3, instanced: true },
+      { data: leaves.normal, size: 4, type: gl.BYTE, instanced: true },
+      { data: leaves.colour, size: 4, type: gl.UNSIGNED_BYTE, normalized: true, instanced: true },
+      { data: leaves.light, size: 2, instanced: true },
+    ]),
+    glow: mesh(gl, [
+      corner,
+      { data: glows.at, size: 4, instanced: true },
+      { data: glows.style, size: 2, instanced: true },
+    ]),
+    sign: letters(parts.sign),
+    word: letters(parts.shadowWord),
+    dot: letters(parts.dot),
+    cable: mesh(gl, [{ data: parts.cable.vertices, size: 3 }], parts.cable.index),
+    quad: mesh(gl, [corner]),
+    screen: mesh(gl, [{ data: new Float32Array([-1, -1, 3, -1, -1, 3]), size: 2 }]),
+  };
+}
+
+function createTextures(gl: WebGL2RenderingContext, parts: Parts) {
+  texture(gl, UNIT.uSky, { ...SKY, inside: gl.RGBA16F, format: gl.RGBA, type: gl.FLOAT, data: parts.sky.data });
+  texture(gl, UNIT.uNoise, { ...parts.noise, inside: gl.RGBA8, format: gl.RGBA, mip: true, repeat: true });
+  texture(gl, UNIT.uLeaves, { ...parts.leafPicture, inside: gl.RGBA8, format: gl.RGBA, mip: true });
+  texture(gl, UNIT.uHalo, { ...parts.halo, inside: gl.R8, format: gl.RED });
+  texture(gl, UNIT.uPath, {
+    width: parts.cable.width,
+    height: parts.cable.height,
+    inside: gl.RGBA32F,
+    format: gl.RGBA,
+    type: gl.FLOAT,
+    data: parts.cable.data,
+    smooth: false,
+  });
+  texture(gl, UNIT.uWord, { ...parts.rings, inside: gl.R8, format: gl.RED, mip: true });
+}
