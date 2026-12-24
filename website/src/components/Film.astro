@@ -1,7 +1,7 @@
 ---
-// A film of one of our jobs: its first picture and, on top of it, the film and its button. scripts/film.ts starts it.
-// It fills its place on the page. A place with only a height or only a width gets the other one from the film, also
-// before anything has loaded.
+// A film of one of our jobs: its first picture, on top of it the film and its button, and the last picture for the end.
+// scripts/film.ts starts it. It fills its place on the page. A place with only a height or only a width gets the other
+// one from the film, also before anything has loaded.
 import type { HTMLAttributes } from 'astro/types';
 import { getImage } from 'astro:assets';
 import { FILMS, type FilmName } from '../content/films.ts';
@@ -12,18 +12,18 @@ interface Props extends HTMLAttributes<'div'> {
   /** Describes the film to somebody who cannot see it. */
   label: string;
   language: Language;
-  /** The height of its place, as a CSS length. Only decides which file of the first picture is loaded. */
+  /** The height of its place, as a CSS length. Only decides which files of the pictures are loaded. */
   height?: string;
 }
 const { name, label, language, height = 'min(70vh, 100vw)', class: className, ...rest } = Astro.props;
 const { films } = messages(language);
 
 const POSTERS = import.meta.glob<{ default: ImageMetadata }>('../assets/posters/*.webp', { eager: true });
+/** Few browsers need the second one, so it has fewer widths. */
 const FORMATS = [
-  ['avif', 52],
-  ['webp', 74],
+  { format: 'avif', quality: 52, widths: [480, 720, 1080, 1440, 1920] },
+  { format: 'webp', quality: 74, widths: [720, 1440] },
 ] as const;
-const WIDTHS = [480, 720, 1080, 1440, 1920];
 /** What a press on the button does, and its sign. */
 const SIGNS = [
   ['play', 'M2 1.5v13L14 8z'],
@@ -31,25 +31,32 @@ const SIGNS = [
   ['again', 'M8 2.6V0L3.2 3.9 8 7.8V5.1a3.7 3.7 0 1 1-3.7 3.7H1.8A6.2 6.2 0 1 0 8 2.6z'],
 ] as const;
 
+function picture(file: string) {
+  const found = POSTERS[`../assets/posters/${file}.webp`];
+  if (!found) throw new Error(`There is no picture "${file}" yet. Run: node tools/films.ts`);
+  return found.default;
+}
+
+const sources = (src: ImageMetadata) =>
+  Promise.all(
+    FORMATS.map(async ({ format, quality, widths }) => {
+      const fitting = widths.filter((width) => width <= src.width);
+      const images = await Promise.all(fitting.map((width) => getImage({ src, width, format, quality })));
+      const srcset = images.map((image, i) => `${image.src} ${fitting[i]}w`).join(', ');
+      return { type: `image/${format}`, srcset, largest: images.at(-1)!.src };
+    }),
+  );
+
 const shapes = (['tall', 'wide'] as const).filter((shape) => FILMS[name][shape]);
 const pictures = await Promise.all(
   shapes.map(async (shape) => {
-    const src = POSTERS[`../assets/posters/${name}-${shape}.webp`].default;
-    const widths = WIDTHS.filter((width) => width <= src.width);
-    const sources = FORMATS.map(async ([format, quality]) => {
-      const images = await Promise.all(widths.map((width) => getImage({ src, width, format, quality })));
-      return {
-        type: `image/${format}`,
-        srcset: images.map((image, i) => `${image.src} ${widths[i]}w`).join(', '),
-        src: images[1].src,
-      };
-    });
-    const width = (dots: number) => `calc(${((dots * src.width) / src.height).toFixed(3)} * ${height})`;
+    const src = picture(`${name}-${shape}`);
     return {
-      ...{ shape, src, sources: await Promise.all(sources) },
+      ...{ shape, src },
       preview: await getImage({ src, width: 32, format: 'webp', quality: 50 }),
-      // On sharp screens one and a half dots per point: the film that takes its place has no more.
-      sizes: `(min-resolution: 2.5dppx) ${width(0.5)}, (min-resolution: 1.75dppx) ${width(0.75)}, ${width(1)}`,
+      first: await sources(src),
+      last: await sources(picture(`${name}-${shape}-last`)),
+      sizes: `calc(${(src.width / src.height).toFixed(3)} * ${height})`,
     };
   }),
 );
@@ -62,15 +69,16 @@ const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder)
 {shapes.length > 0 && (
   <div {...rest} class:list={['film', className]} data-film={name}>
     <div class:list={{ both: shapes.length > 1 }} data-press>
-      {pictures.map(({ shape, src, sources, preview, sizes }) => (
+      {pictures.map(({ shape, src, preview, first, last, sizes }) => (
         <div data-shape={shape}>
           <img class="preview" src={preview.src} width="32" height="32" alt="" loading="lazy" decoding="async" />
           <picture>
-            {sources.map(({ type, srcset }) => (
+            {first.map(({ type, srcset }) => (
               <source {type} {srcset} {sizes} />
             ))}
             <img
-              src={sources.at(-1)!.src}
+              class="first"
+              src={first.at(-1)!.largest}
               width={src.width}
               height={src.height}
               alt={label}
@@ -78,6 +86,16 @@ const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder)
               decoding="async"
             />
           </picture>
+          {plays && (
+            <template>
+              <picture>
+                {last.map(({ type, srcset }) => (
+                  <source {type} {srcset} {sizes} />
+                ))}
+                <img class="last" src={last.at(-1)!.largest} alt="" decoding="async" />
+              </picture>
+            </template>
+          )}
         </div>
       ))}
       {plays && <video muted playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture />}
@@ -116,6 +134,7 @@ const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder)
   .film {
     position: relative;
     overflow: hidden;
+    isolation: isolate;
     background: var(--night);
   }
 
@@ -124,7 +143,7 @@ const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder)
   }
 
   /* The only part that takes up room. With a width of 100 %, Safari would not know its shape until it has loaded. */
-  picture img {
+  .first {
     position: relative;
     inline-size: auto;
     min-inline-size: 100%;
@@ -136,6 +155,7 @@ const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder)
   }
 
   .preview,
+  .last,
   video {
     position: absolute;
     inset: 0;
@@ -161,12 +181,20 @@ const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder)
     }
   }
 
+  .last,
   video {
     opacity: 0;
   }
 
-  :is([data-state='playing'], [data-state='paused'], [data-state='ended']) video {
+  /* At the end, a picture takes over that is sharper than the film. When the film starts again, it is gone at once. */
+  :is([data-state='playing'], [data-state='paused'], [data-state='ended']) video,
+  [data-state='ended'] .last {
     opacity: 1;
+  }
+
+  .last,
+  .controls {
+    z-index: 1;
   }
 
   [data-state] [data-press] {
@@ -193,25 +221,23 @@ const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder)
   }
 
   button {
-    display: grid;
     min-block-size: var(--button-height);
     padding-inline: var(--space-3) var(--space-4);
     font-weight: var(--bold);
     text-align: start;
   }
 
+  /* Only as wide as the one word in it, because on phones a film is hardly wider than two buttons. */
   [data-sign] {
-    grid-area: 1 / 1;
-    display: flex;
+    display: none;
     align-items: center;
     gap: var(--space-2);
-    visibility: hidden;
   }
 
   :is([data-state='poster'], [data-state='loading'], [data-state='paused'], [data-state='failed']) [data-sign='play'],
   [data-state='playing'] [data-sign='pause'],
   [data-state='ended'] [data-sign='again'] {
-    visibility: visible;
+    display: flex;
   }
 
   svg {
@@ -234,7 +260,8 @@ const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder)
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    video {
+    video,
+    [data-state='ended'] .last {
       transition: opacity 0.3s;
     }
 

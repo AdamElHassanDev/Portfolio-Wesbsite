@@ -70,9 +70,9 @@ export const ar: Messages = {
     },
   },
   films: {
-    play: 'تشغيل الفيديو',
-    pause: 'إيقاف الفيديو',
-    again: 'إعادة الفيديو',
+    play: 'تشغيل',
+    pause: 'إيقاف مؤقّت',
+    again: 'إعادة',
     failed: 'لم يعمل الفيديو.',
   },
   naming: {

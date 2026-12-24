@@ -54,6 +54,8 @@ const visit = (page: Page, name = NAME) => page.goto(`${site.origin}/${name}/`);
 const film = (page: Page) => page.locator('[data-film]');
 const button = (one: Locator) => one.getByRole('button');
 const video = (one: Locator) => one.locator('video');
+/** The sharp picture for the end. It is in the page as soon as the film no longer needs the line. */
+const last = (one: Locator) => one.locator('.last');
 const time = (one: Locator) => video(one).evaluate((element: HTMLVideoElement) => element.currentTime);
 const shape = (one: Locator) =>
   video(one).evaluate((element: HTMLVideoElement) => element.videoWidth / element.videoHeight);
@@ -120,6 +122,7 @@ function listen(page: Page) {
   return {
     media: () => asked.filter((path) => path.startsWith('/media/')),
     library: () => asked.filter((path) => /hls/.test(path)),
+    last: () => asked.filter((path) => path.includes('-last.')),
   };
 }
 
@@ -149,8 +152,10 @@ for (const [player, prepare] of [
       await expect(button(one)).toHaveAccessibleName(TEXT.again);
       await patience(page);
       await is(one, 'ended');
-      // It rests on its last picture, also for somebody who comes back.
-      await expect(video(one)).toHaveCSS('opacity', '1');
+      // It rests on a sharp picture, also for somebody who comes back.
+      await expect(last(one)).toHaveCSS('opacity', '1');
+      await expect(last(one)).toHaveJSProperty('complete', true);
+      expect(await last(one).boundingBox()).toEqual(await video(one).boundingBox());
       await bring(page, 3);
       await bring(page);
       await patience(page);
@@ -159,6 +164,7 @@ for (const [player, prepare] of [
       await button(one).click();
       await moves(one);
       expect(await time(one)).toBeLessThan(3);
+      await expect(last(one)).toHaveCSS('opacity', '0');
     });
 
     test('it stops when it leaves the screen, and goes on when it comes back', async ({ page }) => {
@@ -198,6 +204,12 @@ for (const [player, prepare] of [
     test('a line of 60 kB a second is enough', async ({ page }) => {
       await slowDown(page);
       const notes = await watch(page);
+      const asked = listen(page);
+      /** Parts of the film that were still on their way when the page asked for the sharp picture. */
+      const late: string[] = [];
+      page.on('requestfinished', (request) => {
+        if (asked.last().length && request.url().includes('/media/')) late.push(request.url());
+      });
       await bring(page);
       await expect(film(page)).toHaveAttribute('data-state', 'ended', { timeout: 25_000 });
       const { start, gap } = await notes();
@@ -206,6 +218,8 @@ for (const [player, prepare] of [
         .annotations.push({ type: 'measured', description: `starts after ${start} ms, never waits ${gap} ms` });
       expect(start).toBeLessThan(prepare === withoutPlayer ? 6000 : 2500);
       expect(gap).toBeLessThan(500);
+      expect(asked.last()).toHaveLength(1);
+      expect(late).toEqual([]);
     });
   });
 
@@ -222,7 +236,7 @@ test('nothing is loaded for somebody who passes by, and then only what is needed
     }
   });
   await patience(page);
-  expect([...asked.media(), ...asked.library()]).toEqual([]);
+  expect([...asked.media(), ...asked.library(), ...asked.last()]).toEqual([]);
 
   await bring(page);
   await moves(film(page));
@@ -363,6 +377,20 @@ test.describe('without the files', () => {
     await moves(one);
     await expect(one.getByText(TEXT.failed)).toHaveCount(0);
   });
+
+  test('a film whose sharp last picture is missing rests on its own', async ({ page }) => {
+    await page.route('**/*-last.*', (route) => route.fulfill({ status: 404 }));
+    await visit(page);
+    await bring(page);
+    const one = film(page);
+    await moves(one);
+    await finish(one);
+    await expect(last(one)).toHaveJSProperty('naturalWidth', 0);
+    await expect(video(one)).toHaveCSS('opacity', '1');
+    await expect(one.getByText(TEXT.failed)).toHaveCount(0);
+    await button(one).click();
+    await moves(one);
+  });
 });
 
 test.describe('for visitors who want calm', () => {
@@ -443,9 +471,11 @@ test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false });
 
   test('there is a picture with its text, and no button that does nothing', async ({ page }) => {
+    const asked = listen(page);
     await visit(page);
     await film(page).scrollIntoViewIfNeeded();
     await expect(film(page).getByRole('img', { name: NAME })).toBeVisible();
     await expect(button(film(page))).toHaveCount(0);
+    expect(asked.last()).toEqual([]);
   });
 });
