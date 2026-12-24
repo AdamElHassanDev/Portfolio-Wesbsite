@@ -47,12 +47,13 @@ const home = page === '';
     --mark: var(--band-idle);
   }
 
-  /* A short name still has room for a finger. The gaps between the names stay even. */
+  /* A short name still has room for a finger, which does not grow with the letters. The gaps between the names stay
+     even. */
   a::before {
     content: '';
     position: absolute;
     inset-block: 0;
-    inset-inline: min(0px, (100% - var(--touch)) / 2);
+    inset-inline: min(0px, (100% - 44px) / 2);
   }
 
   /* The dot of the icon is the only sign for "you are here", as in the logo. */

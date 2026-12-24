@@ -1,7 +1,7 @@
 // Many apps on Android open links in a window of their own. There the letters have the size that is set for the device,
 // and everything else keeps its size, also what is measured in "rem". Chrome alone cannot do that, so this test does it.
 import type { Page } from '@playwright/test';
-import { HOOKS, PHONE, SIZES } from './contract.ts';
+import { HOOKS, MODE, PHONE, SIZES } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { HOMES, PAGES } from './site.ts';
 import { visit } from './visit.ts';
@@ -25,6 +25,8 @@ async function openEnlarged(page: Page, path: string, share: number) {
 }
 
 const SMALL = SIZES[0];
+/** A phone while the bars of its browser are shown. */
+const LOW = { width: 390, height: 664 };
 
 for (const size of [PHONE, SMALL])
   test.describe(`${size.width} x ${size.height}`, () => {
@@ -36,6 +38,24 @@ for (const size of [PHONE, SMALL])
             await openEnlarged(page, path, share);
             expect(await visit(page)).toEqual([]);
           });
+      });
+  });
+
+/** Chrome has a setting for larger letters of its own. It enlarges everything that is measured in "rem". */
+for (const [size, letters] of [
+  [{ width: 360, height: 640 }, 19],
+  [PHONE, 21],
+  [LOW, 24],
+] as const)
+  test.describe(`${size.width} x ${size.height}, set to letters of ${letters} px`, () => {
+    test.use({ viewport: size, isMobile: true, hasTouch: true });
+    for (const { path } of HOMES)
+      test(path, { tag: path === '/ar/' ? [] : ['@full'] }, async ({ page }) => {
+        const chrome = await page.context().newCDPSession(page);
+        await chrome.send('Page.setFontSizes', { fontSizes: { standard: letters, fixed: letters } });
+        await page.goto(path);
+        expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(`${letters}px`);
+        expect(await visit(page)).toEqual([]);
       });
   });
 
@@ -53,11 +73,16 @@ test.describe('the control of the day', () => {
   for (const { path } of HOMES)
     for (const share of [1, 1.15, 1.3])
       test(`keeps its three buttons on ${path} with letters of ${Math.round(share * 100)} %`, async ({ page }) => {
-        await openEnlarged(page, path, share);
-        // In the opening there is no way back yet.
-        await page.locator(HOOKS.back).evaluate((back) => back.removeAttribute('hidden'));
         for (const width of [320, 353, 360, 390]) {
           await page.setViewportSize({ width, height: 740 });
+          await openEnlarged(page, path, share);
+          await page.waitForTimeout(300);
+          // Where a text needs more room than there is beside the pictures, the page is still and has no control.
+          const mode = await page.locator('html').getAttribute(MODE);
+          if (share === 1) expect(mode).toBe('live');
+          if (mode === 'still') continue;
+          // In the opening there is no way back yet.
+          await page.locator(HOOKS.back).evaluate((back) => back.removeAttribute('hidden'));
           const [strip, ...buttons] = await page
             .locator(`${HOOKS.player}, ${HOOKS.player} :is(a, button)`)
             .evaluateAll((all) =>
