@@ -2,6 +2,7 @@
 import { RAD, type Vec } from '../../../src/world/math.ts';
 import { rounded, type Model, type Point } from '../model.ts';
 import { seen } from './eye.ts';
+import { device } from './gear.ts';
 import type { Layer } from './plate.ts';
 import { loop, upright } from './things.ts';
 
@@ -24,7 +25,7 @@ export function router(m: Model, [x, y, z]: Vec): Layer[] {
       ],
       STRONG,
     );
-  m.plate(rounded(x - w / 2, y, w, h, 0.06), z, z + deep, { ...STRONG, round: true });
+  device(m, rounded(x - w / 2, y, w, h, 0.06), z, z + deep);
   const front = ([u, v]: Point) => seen([x + u, y + v, z + deep]);
   return [
     { shape: rounded(-w / 2, 0, w, h, 0.06).map(front), ink: true },
@@ -32,18 +33,13 @@ export function router(m: Model, [x, y, z]: Vec): Layer[] {
   ];
 }
 
-/** A flat disc under the ceiling, and its signal as three quiet arcs. Gives the place where its cable ends. */
-export function wifiPoint(m: Model, [x, y, z]: Vec): Point {
-  m.turned(
-    [x, y - 0.2, z],
-    [
-      [0.26, 0],
-      [0.36, 0.07],
-      [0.36, 0.2],
-    ],
-    { ...STRONG, crease: 60, round: true },
-  );
-  for (const r of [0.34, 0.6, 0.86])
+/** A flat black dome under the ceiling, and its signal as three quiet arcs. Gives the place where its cable ends. */
+export function wifiPoint(m: Model, [x, y, z]: Vec): { end: Point; layer: Layer } {
+  const dome = Array.from({ length: 17 }, (_, i): Point => {
+    const a = (i / 16) * Math.PI;
+    return seen([x + Math.cos(a) * 0.42, y - Math.sin(a) ** 0.6 * 0.2, z]);
+  });
+  for (const r of [0.38, 0.66, 0.94])
     m.line(
       Array.from({ length: 21 }, (_, i): Vec => {
         const a = (-52 + (i / 20) * 104) * RAD;
@@ -51,15 +47,21 @@ export function wifiPoint(m: Model, [x, y, z]: Vec): Point {
       }),
       { ...FINE, round: true },
     );
-  return seen([x, y - 0.02, z]);
+  return { end: seen([x, y - 0.02, z]), layer: { shape: dome, ink: true } };
 }
 
 /** Stands on a low sideboard in front of the wall. From the middle of the floor below it. */
 export function television(m: Model, [x, y, z]: Vec): Point {
   m.box(x - 0.95, y + 0.1, z, x + 0.95, y + 0.48, z + 0.42);
   for (const dx of [-0.32, 0.32]) m.line(upright(x + dx, y + 0.1, y + 0.48, z + 0.43));
-  m.box(x - 0.22, y + 0.48, z + 0.15, x + 0.22, y + 0.56, z + 0.3, STRONG);
-  m.plate(rounded(x - 0.8, y + 0.56, 1.6, 0.92, 0.05), z + 0.18, z + 0.25, { ...STRONG, round: true });
+  m.line(
+    [
+      [x - 0.25, y + 0.49, z + 0.25],
+      [x + 0.25, y + 0.49, z + 0.25],
+    ],
+    STRONG,
+  );
+  device(m, rounded(x - 0.8, y + 0.56, 1.6, 0.92, 0.05), z + 0.18, z + 0.25);
   m.line(loop(rounded(x - 0.74, y + 0.62, 1.48, 0.8, 0.02), z + 0.255), FINE);
   return seen([x - 0.3, y + 1.48, z + 0.22]);
 }
@@ -87,12 +89,10 @@ export function camera(m: Model, [x, y, z]: Vec) {
   const turn = ([u, v]: Point): Point => [x - 0.14 - u * c - v * s, y - u * s + v * c];
   const body = rounded(0, -0.1, 0.52, 0.2, 0.05).map(turn);
   m.plate(body, z - 0.1, z + 0.1, { ...STRONG, round: true });
-  m.plate(
-    [turn([-0.03, 0.12]), turn([0.62, 0.12]), turn([0.62, 0.15]), turn([-0.03, 0.15])],
-    z - 0.12,
-    z + 0.12,
-    STRONG,
-  );
+  m.plate([turn([-0.03, 0.12]), turn([0.62, 0.12]), turn([0.62, 0.15]), turn([-0.03, 0.15])], z - 0.12, z + 0.12, {
+    ...STRONG,
+    rank: 1,
+  });
   m.line(
     [
       [x, y + 0.02, z],

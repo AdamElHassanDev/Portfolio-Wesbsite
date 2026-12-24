@@ -102,7 +102,7 @@ export const open = (points: Point[], steps = 5): Point[] => {
 
 function person(m: Model, [x, y, z]: Vec, side: 1 | -1, body: Point[], tall: number) {
   const flat = (points: Point[], [dx, dy]: Point, lift: number) =>
-    m.solid([points.map(([px, py]) => [x + side * (px + dx), y + py + dy, z + lift])], { round: true, rank: 1 });
+    m.solid([points.map(([px, py]) => [x + side * (px + dx), y + py + dy, z + lift])], { round: true, rank: 2 });
   const head = Array.from({ length: 24 }, (_, i): Point => {
     const a = (i / 24) * TAU;
     const [u, v] = [Math.cos(a) * 0.075, Math.sin(a) * 0.102];

@@ -21,12 +21,18 @@ export type Arc = [Point, Point, Point];
 export const along = ([a, b, c]: Arc, t: number) =>
   a.map((x, k) => (1 - t) ** 2 * x + 2 * t * (1 - t) * b[k] + t * t * c[k]) as Point;
 
+/** How finely somebody draws. All measures are pixels. */
 export interface Hand {
-  /** Smallest distance between two lines that run side by side, in pixels. */
+  /** Smallest distance between two lines that run side by side. */
   gap: number;
-  /** Lines shorter than this are left out, in pixels. */
+  /** Lines shorter than this are left out. */
   shortest: number;
+  /** Smaller shapes are left out as a whole. */
+  smallest?: number;
 }
+
+/** Shapes from this rank on are always complete. */
+const COMPLETE = 2;
 
 /** A line that may be drawn. An edge shows only where the picture really changes beside it, a stroke wherever nothing hides it. */
 export interface Candidate extends Look {
@@ -142,17 +148,17 @@ export function visibleArcs(arcs: Arc[], near: number, depth: DepthPicture): Arc
   return rows;
 }
 
-/** Cuts a row of samples into visible pieces. Very short breaks are drawn over, and each piece has one weight. */
+/** Cuts a row of samples into visible pieces of one weight. Very short breaks are drawn over. */
 function runs(samples: Sample[]) {
   const out: { points: Point[]; weight: Weight }[] = [];
   let [from, to] = [-1, -1];
   const close = () => {
-    const part = samples.slice(from, to + 1);
-    if (from >= 0 && part.length > 1) {
-      const points = part.filter((s, k) => k === 0 || k === part.length - 1 || s.corner).map((s) => s.at);
-      const heavy = part.filter((s) => s.state === 'outline').length;
-      out.push({ points, weight: heavy > part.length / 2 ? 'outline' : 'detail' });
-    }
+    if (from >= 0 && to > from)
+      for (const { first, last, weight } of stretches(samples.slice(from, to + 1))) {
+        const part = samples.slice(from + first, from + last + 1);
+        const points = part.filter((s, k) => k === 0 || k === part.length - 1 || s.corner).map((s) => s.at);
+        out.push({ points, weight });
+      }
     from = -1;
   };
   samples.forEach(({ state }, i) => {
@@ -163,6 +169,29 @@ function runs(samples: Sample[]) {
   });
   close();
   return out;
+}
+
+/** A line does not change its weight for less than this many samples, which lie one unit apart. */
+const STEADY = 14;
+
+/** Where a visible line is an outline, and where it is not. Neighbours share the sample between them. */
+function stretches(samples: Sample[]) {
+  let list: { first: number; last: number; weight: Weight }[] = [];
+  const add = (first: number, last: number, weight: Weight) => {
+    const before = list[list.length - 1];
+    if (before?.weight === weight) before.last = last;
+    else list.push({ first: before ? before.last : first, last, weight });
+  };
+  samples.forEach(({ state }, i) => add(i, i, state ?? list[list.length - 1].weight));
+  const long = ({ first, last }: { first: number; last: number }) => last - first;
+  for (;;) {
+    const short = list.reduce((a, b) => (long(b) < long(a) ? b : a));
+    if (list.length === 1 || long(short) >= STEADY) return list;
+    short.weight = short.weight === 'outline' ? 'detail' : 'outline';
+    const all = list;
+    list = [];
+    for (const { first, last, weight } of all) add(first, last, weight);
+  }
 }
 
 /** The part of a segment on the sheet. Nearness is a straight function along it, so cutting is safe. */
@@ -202,12 +231,17 @@ export function choose(pieces: Piece[], { pixel }: Sheet, hands: Hand[]): Piece[
     .map((piece) => ({ piece, long: length(piece.points) }))
     .sort((a, b) => heavy(b.piece) - heavy(a.piece) || b.piece.rank - a.piece.rank || b.long - a.long);
 
-  return hands.map(({ gap, shortest }) => {
+  return hands.map(({ gap, shortest, smallest = 0 }) => {
     const out: Piece[] = [];
     for (const { piece, long } of order) {
-      if (long < shortest * pixel) continue;
+      const complete = piece.rank >= COMPLETE;
+      // A line that is shorter than the gap only leads to another one that had no room.
+      const least = (complete ? gap : shortest) * pixel;
+      if (long < least || (!complete && piece.size < smallest * pixel)) continue;
       for (const points of placed.free(piece.points, gap * pixel)) {
-        if (length(points) < shortest * pixel) continue;
+        // The end of a line that otherwise runs beside another one looks like a slip of the pen.
+        const rest = length(points);
+        if (rest < least || (rest < long * 0.3 && rest < 3 * shortest * pixel)) continue;
         placed.add(points);
         out.push({ ...piece, points });
       }

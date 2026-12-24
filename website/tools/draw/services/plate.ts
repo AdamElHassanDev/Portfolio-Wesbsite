@@ -6,7 +6,7 @@ import { draw, type Flat } from '../paper.ts';
 import { flatPath, strokePath } from '../svg.ts';
 import { View, type Sheet } from '../view.ts';
 import { EYE } from './eye.ts';
-import { split, type Way } from './ways.ts';
+import { shorter, split, type Way } from './ways.ts';
 
 /** Something close to us, painted over what was cut: white, or black like it. */
 export interface Layer {
@@ -67,7 +67,7 @@ export function plate({ model, frame, cuts, layers = [], ways, pipe, dots, flats
   ];
 
   const hands = [
-    { gap: 2.6 * PHONE, shortest: 5 * PHONE },
+    { gap: 2.6 * PHONE, shortest: 5 * PHONE, smallest: 8 * PHONE },
     { gap: 2.4, shortest: 4 },
   ];
   const { levels, crowns } = draw(model, view, hands, flats?.(view));
@@ -84,8 +84,8 @@ export function plate({ model, frame, cuts, layers = [], ways, pipe, dots, flats
   };
   const near = layers.map(({ shape, ink }) => area([shape], ink ? undefined : PAPER)).join('');
   const saw = cuts.map((shape) => shape.map(place));
-  const parts = (list: Way[]) => {
-    const all = list.map((way) => split({ ...way, points: way.points.map(place) }, saw));
+  const parts = (list: Way[], cut = 0) => {
+    const all = list.map((way) => split(shorter({ ...way, points: way.points.map(place) }, cut), saw));
     return { open: flatPath(all.flatMap((w) => w.open)), hidden: flatPath(all.flatMap((w) => w.hidden)) };
   };
   const thick = (d: string, width: number, colour = 'currentColor', cap = 'butt') =>
@@ -94,10 +94,11 @@ export function plate({ model, frame, cuts, layers = [], ways, pipe, dots, flats
   const water = parts(pipe ? [pipe] : []);
   const hollow =
     thick(water.open, 9, PAPER) + thick(water.open, 5) + thick(water.open, 3, PAPER) + thick(water.hidden, 3, PAPER);
-  // Black on white, and white on black where it runs inside a wall. A gap keeps other lines away from it.
+  // Black on white, and white on black where it runs inside a wall. A gap keeps other lines away from it, but not the
+  // outline of the thing where it ends.
   const way = parts(ways);
   const cables =
-    thick(way.open, 7, PAPER) +
+    thick(parts(ways, 5).open, 7, PAPER) +
     thick(way.hidden, 5) +
     thick(way.open, 2.5, undefined, 'round') +
     thick(way.hidden, 2.5, PAPER);

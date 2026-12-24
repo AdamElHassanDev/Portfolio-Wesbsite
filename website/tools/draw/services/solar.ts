@@ -16,7 +16,7 @@ export function solar(): Plate {
   tank(m, [0.6, roof, -1.9], false);
   kitchen(m, west + 0.2, middle - 0.75, ground, back);
   standing(m, [-1.25, ground, -1], -1);
-  bicycle(m, [4.35, ground, back + 0.35]);
+  bicycle(m, [4.35, ground, back + 0.9]);
   festoon(m, [west + 0.08, 5.7, -0.1], [middle - 0.1, 5.55, -1.9], 0.3, 8);
   m.line([
     [west + 0.08, upper + 0.86, -0.1],
@@ -26,15 +26,15 @@ export function solar(): Plate {
   inverter(m, [1.3, 1.33, back]);
   battery(m, [1.3, ground, back]);
   breakerBox(m, [3.3, 1.34, back]);
-  const light = lamp(m, [3.6, upperCeiling, -1.4], 0.95);
+  const light = lamp(m, [3.6, upperCeiling, -1.4], 1.12);
   table(m, [3.6, upper, -1.4], 0.7);
   chair(m, [2.65, upper, -1.4], 1);
   sitting(m, [2.65, upper, -1.4], 1);
   chair(m, [4.55, upper, -1.4], -1);
 
   const wall = (x: number, y: number) => seen([x, y, back + 0.24]);
-  const [top, side] = [wall(1.3, 2.19), wall(1.64, 1.72)];
-  const box = [wall(2.87, 1.72), wall(3.3, 2.14)];
+  const [top, side, foot] = [wall(1.3, 2.19), wall(1.64, 1.72), wall(1.3, 1.33)];
+  const box = [wall(2.87, 1.72), seen([3.3, 2.14, back + 0.14])];
   const edge = seen(slope(corner, 22)(1, 0, 0));
   const [low, over]: Point[] = [
     [0, 3.38],
@@ -44,14 +44,14 @@ export function solar(): Plate {
     model: m,
     flats: (view) => [
       ...pine(view, [-2.15, 0], 8.35, 3.9),
-      cypress(view, [7.35, 0.6], 4.7, 5),
-      cypress(view, [7.88, 0.5], 3.6, 9),
+      cypress(view, [7.3, 0.6], 4.7, 9, 5),
+      cypress(view, [7.98, 0.5], 3.5, 10, 9),
     ],
     cuts: cuts(),
     frame: FRAME,
     ways: [
       { points: [[top[0], edge[1]], top] },
-      { points: [wall(1.3, 1.33), wall(1.3, 1.1)] },
+      { points: [foot, [foot[0], seen([1.3, 1.1, back + 0.34])[1]]] },
       { points: [side, box[0]] },
       { points: [box[1], [box[1][0], low[1]], [over[0], low[1]], over, [light[0], over[1]], light] },
     ],

@@ -1,13 +1,19 @@
 // What we install, drawn with the strong line. Everything is a little larger than in life, so it can be read on a phone.
-import { RAD, TAU, type Vec } from '../../../src/world/math.ts';
-import { rounded, type Model, type Point } from '../model.ts';
+import { RAD, type Vec } from '../../../src/world/math.ts';
+import { rounded, type Look, type Model, type Point } from '../model.ts';
 import { seen } from './eye.ts';
-import { loop } from './things.ts';
+import { loop, upright } from './things.ts';
 
 const STRONG = { weight: 'outline', rank: 2 } as const;
 const FINE = { weight: 'detail', rank: 1 } as const;
 
-const rectangle = (x0: number, y0: number, x1: number, y1: number): Point[] => [
+/** Something flat that hangs on a wall or stands there: its front has the strong line, its depth the fine one. */
+export function device(m: Model, outline: Point[], z0: number, z1: number) {
+  m.plate(outline, z0, z1, { ...FINE, round: true });
+  m.line(loop(outline, z1 + 0.002), { ...STRONG, round: true });
+}
+
+export const rectangle = (x0: number, y0: number, x1: number, y1: number): Point[] => [
   [x0, y0],
   [x1, y0],
   [x1, y1],
@@ -59,7 +65,7 @@ export function panels(m: Model, corner: Vec, count: number, foot: number, stron
 export function inverter(m: Model, [x, y, z]: Vec) {
   const [w, h, deep] = [0.68, 0.86, 0.24];
   const front = z + deep + 0.004;
-  m.plate(rounded(x - w / 2, y, w, h, 0.09), z, z + deep, { ...STRONG, round: true });
+  device(m, rounded(x - w / 2, y, w, h, 0.09), z, z + deep);
   m.line(loop(rounded(x - 0.17, y + h * 0.6, 0.34, 0.2, 0.03), front), { ...FINE, round: true });
   const seam = Array.from({ length: 9 }, (_, i): Vec => {
     const t = i / 8;
@@ -72,7 +78,7 @@ export function inverter(m: Model, [x, y, z]: Vec) {
 export function battery(m: Model, [x, y, z]: Vec) {
   const [w, h, deep] = [0.72, 0.98, 0.34];
   const front = z + deep + 0.004;
-  m.plate(rounded(x - w / 2, y + 0.06, w, h - 0.06, 0.05), z, z + deep, { ...STRONG, round: true });
+  device(m, rounded(x - w / 2, y + 0.06, w, h - 0.06, 0.05), z, z + deep);
   for (const side of [-0.24, 0.24])
     m.box(x + side - 0.05, y, z + 0.05, x + side + 0.05, y + 0.06, z + deep - 0.05, FINE);
   m.line(
@@ -89,18 +95,12 @@ export function battery(m: Model, [x, y, z]: Vec) {
 export function breakerBox(m: Model, [x, y, z]: Vec) {
   const [w, h, deep] = [0.86, 0.8, 0.14];
   const front = z + deep + 0.004;
-  m.plate(rounded(x - w / 2, y, w, h, 0.02), z, z + deep, STRONG);
+  device(m, rounded(x - w / 2, y, w, h, 0.02), z, z + deep);
   for (const row of [0.12, 0.45]) {
     m.line(loop(rectangle(x - 0.33, y + row, x + 0.33, y + row + 0.22), front), FINE);
     for (let i = 1; i < 6; i++) {
       const at = x - 0.33 + i * 0.11;
-      m.line(
-        [
-          [at, y + row, front],
-          [at, y + row + 0.22, front],
-        ],
-        { ...FINE, rank: 0 },
-      );
+      m.line(upright(at, y + row, y + row + 0.22, front), { ...FINE, rank: 2 });
     }
   }
 }
@@ -109,10 +109,10 @@ export function breakerBox(m: Model, [x, y, z]: Vec) {
 export function lamp(m: Model, [x, y, z]: Vec, drop: number): Point {
   const low = y - drop;
   const bell: Point[] = [
-    [0.31, 0],
-    [0.28, 0.1],
-    [0.18, 0.18],
-    [0.05, 0.24],
+    [0.36, 0],
+    [0.3, 0.13],
+    [0.17, 0.27],
+    [0.06, 0.33],
   ];
   m.turned([x, low, z], bell, { ...STRONG, crease: 60, round: true });
   // A few short strokes say that it is on.
@@ -120,13 +120,13 @@ export function lamp(m: Model, [x, y, z]: Vec, drop: number): Point {
     const [s, c] = [Math.sin(a * RAD), Math.cos(a * RAD)];
     m.line(
       [
-        [x + s * 0.42, low - 0.04 - c * 0.12, z],
-        [x + s * 0.62, low - 0.04 - c * 0.32, z],
+        [x + s * 0.48, low - 0.06 - c * 0.12, z],
+        [x + s * 0.7, low - 0.06 - c * 0.34, z],
       ],
-      FINE,
+      { ...FINE, rank: 2 },
     );
   }
-  return seen([x, low + 0.24, z]);
+  return seen([x, low + 0.33, z]);
 }
 
 export function socket(m: Model, [x, y, z]: Vec) {
@@ -141,18 +141,23 @@ export function socket(m: Model, [x, y, z]: Vec) {
     );
 }
 
-/** A round water tank with two ribs, from the middle of its foot. */
-export function tank(m: Model, at: Vec, strong: boolean) {
-  const profile: Point[] = [
+/** A round water tank with two ribs, from the middle of its foot. The one that matters has a lid. */
+export function tank(m: Model, [x, y, z]: Vec, strong: boolean) {
+  const look = strong ? STRONG : {};
+  const body: Point[] = [
     [0.52, 0],
     [0.55, 0.06],
     [0.55, 1.0],
     [0.46, 1.16],
     [0.2, 1.24],
-    [0.2, 1.32],
   ];
-  m.turned(at, profile, strong ? STRONG : {});
-  for (const y of [0.35, 0.68]) m.line(half(at, 0.555, y), { ...FINE, round: true });
+  const lid: Point[] = [
+    [0.2, 0],
+    [0.2, 0.08],
+  ];
+  m.turned([x, y, z], body, look);
+  if (strong) m.turned([x, y + 1.24, z], lid, look);
+  for (const h of [0.35, 0.68]) m.line(half([x, y, z], 0.555, h), { ...FINE, round: true });
 }
 
 /** The front half of a circle around an upright axis. */
@@ -164,35 +169,49 @@ const half = ([x, y, z]: Vec, r: number, h: number): Vec[] =>
 
 /** A pump on its pressure tank. Gives the place where the pipe to the roof begins, and where the cable ends on the paper. */
 export function pump(m: Model, [x, y, z]: Vec): { outlet: Vec; motor: Point } {
-  // A drum that lies along x, a little rounded at its ends.
-  const drum = (x0: number, x1: number, middle: number, r: number) => {
-    const ring = (at: number, k: number) =>
-      Array.from({ length: 28 }, (_, i): Vec => {
-        const a = (i / 28) * TAU;
-        return [at, middle + Math.cos(a) * r * k, z + Math.sin(a) * r * k];
-      });
-    const rings = [ring(x0, 0.78), ring(x0 + 0.06, 1), ring(x1 - 0.06, 1), ring(x1, 0.78)];
-    const sides = rings.slice(1).flatMap((next, k) =>
-      next.map((_, i) => {
-        const j = (i + 1) % next.length;
-        return [rings[k][i], rings[k][j], next[j], next[i]];
-      }),
+  // Seen exactly from the side, so it stays clear when it is small.
+  const part = (outline: Point[], near = 0) =>
+    device(
+      m,
+      outline.map(([u, v]) => [x + u, y + v]),
+      z - 0.01,
+      z + near,
     );
-    m.solid([[...rings[0]].reverse(), rings[rings.length - 1], ...sides], { ...STRONG, crease: 40, round: true });
-  };
-  drum(x - 0.56, x + 0.46, y + 0.4, 0.29);
-  for (const foot of [-0.34, 0.24]) m.box(x + foot - 0.05, y, z - 0.2, x + foot + 0.05, y + 0.14, z + 0.2);
-  m.box(x - 0.3, y + 0.66, z - 0.1, x + 0.16, y + 0.8, z + 0.1);
-  drum(x - 0.44, x + 0.1, y + 0.97, 0.18);
-  drum(x + 0.12, x + 0.34, y + 0.97, 0.25);
-  // Cooling ribs of the motor.
-  for (const rib of [-0.3, -0.21, -0.12, -0.03])
+  const line = (points: Point[], look: Look) =>
     m.line(
+      points.map(([u, v]) => [x + u, y + v, z + 0.02]),
+      look,
+    );
+  for (const foot of [-0.4, 0.26])
+    line(
       [
-        [x + rib, y + 0.86, z + 0.18],
-        [x + rib, y + 1.1, z + 0.18],
+        [foot, 0.12],
+        [foot, 0],
+        [foot + 0.14, 0],
+        [foot + 0.14, 0.12],
+      ],
+      STRONG,
+    );
+  part(rounded(-0.64, 0.12, 1.28, 0.5, 0.17), 0.01);
+  // The ends of the tank are welded on.
+  for (const [seam, bow] of [
+    [-0.42, -0.04],
+    [0.42, 0.04],
+  ])
+    line(
+      [0, 0.25, 0.5, 0.75, 1].map((t) => [seam + bow * Math.sin(t * Math.PI), 0.13 + t * 0.48]),
+      { ...FINE, round: true },
+    );
+  // The motor with its cooling ribs, and the housing with the outlet for the water.
+  part(rounded(-0.06, 0.7, 0.62, 0.38, 0.05));
+  for (const rib of [0.8, 0.89, 0.98])
+    line(
+      [
+        [0.06, rib],
+        [0.44, rib],
       ],
       FINE,
     );
-  return { outlet: [x + 0.23, y + 1.21, z], motor: seen([x + 0.34, y + 0.97, z]) };
+  part(rounded(-0.34, 0.64, 0.28, 0.56, 0.05), 0.01);
+  return { outlet: [x - 0.2, y + 1.2, z], motor: seen([x + 0.56, y + 0.89, z]) };
 }

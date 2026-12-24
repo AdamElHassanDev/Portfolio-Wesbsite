@@ -56,6 +56,12 @@ function halves(bit: Bit, t: number): [Bit, Bit] {
   ];
 }
 
+/** From the beginning to the end of some pieces, as the crow flies. */
+const long = (list: Bit[]) => {
+  const [from, to] = [list[0][0], list[list.length - 1].at(-1)!];
+  return Math.hypot(to[0] - from[0], to[1] - from[1]);
+};
+
 const at = (bit: Bit, t: number) => halves(bit, t)[1][0];
 
 function within([x, y]: Point, shape: Point[]) {
@@ -67,29 +73,60 @@ function within([x, y]: Point, shape: Point[]) {
   return inside;
 }
 
-/** Cuts a way wherever it enters or leaves one of the shapes. */
-export function split(way: Way, shapes: Point[][]) {
-  const runs: { inside: boolean; bits: Bit[] }[] = [];
-  const hidden = (p: Point) => shapes.some((shape) => within(p, shape));
-  const add = (bit: Bit, inside: boolean) => {
-    const last = runs[runs.length - 1];
-    if (last?.inside === inside) last.bits.push(bit);
-    else runs.push({ inside, bits: [bit] });
+/** The same way without its very ends. */
+export function shorter({ points, hangs }: Way, by: number): Way {
+  const closer = (p: Point, to: Point) => mix(p, to, by / Math.hypot(to[0] - p[0], to[1] - p[1]));
+  const last = points.length - 1;
+  return {
+    points: [closer(points[0], points[1]), ...points.slice(1, last), closer(points[last], points[last - 1])],
+    hangs,
   };
+}
+
+/** A stretch of a way that lies inside a cut wall, or outside of all of them. */
+interface Stretch {
+  inside: boolean;
+  bits: Bit[];
+}
+
+/** Puts neighbours of the same kind together. */
+function joined(list: Stretch[]) {
+  const out: Stretch[] = [];
+  for (const { inside, bits } of list) {
+    const last = out[out.length - 1];
+    if (last?.inside === inside) last.bits.push(...bits);
+    else out.push({ inside, bits: [...bits] });
+  }
+  return out;
+}
+
+/** What is shorter than this inside a wall does not run in it, but only through it. */
+const CROSSING = 30;
+
+/** Cuts a way wherever it begins or ends to run inside one of the shapes. */
+export function split(way: Way, shapes: Point[][]) {
+  const hidden = (p: Point) => shapes.some((shape) => within(p, shape));
+  const found: Stretch[] = [];
   const steps = 200;
   for (const bit of bits(way)) {
     let [rest, from] = [bit, 0];
-    let state = hidden(at(bit, 0.5 / steps));
+    let inside = hidden(at(bit, 0.5 / steps));
     for (let k = 1; k < steps; k++) {
       const next = hidden(at(bit, (k + 0.5) / steps));
-      if (next === state) continue;
+      if (next === inside) continue;
       const [before, after] = halves(rest, (k / steps - from) / (1 - from));
-      add(before, state);
-      [rest, from, state] = [after, k / steps, next];
+      found.push({ inside, bits: [before] });
+      [rest, from, inside] = [after, k / steps, next];
     }
-    add(rest, state);
+    found.push({ inside, bits: [rest] });
   }
-  const written = (inside: boolean) => runs.filter((r) => r.inside === inside).map((r) => run(r.bits));
+  const stretches = joined(
+    joined(found).map(({ inside, bits }, i, all) => {
+      const crosses = i > 0 && i < all.length - 1 && long(bits) < CROSSING;
+      return { inside: inside && !crosses, bits };
+    }),
+  );
+  const written = (inside: boolean) => stretches.filter((s) => s.inside === inside).map((s) => run(s.bits));
   return { open: written(false), hidden: written(true) };
 }
 

@@ -24,14 +24,14 @@ export function electrical(): Plate {
 
   const [cable] = pole(m, 7.6, -0.15);
   breakerBox(m, [4.5, 1.3, back]);
-  const { outlet, motor } = pump(m, [1.4, ground, -1.6]);
+  const { outlet, motor } = pump(m, [1.85, ground, -1.6]);
   const lamps = {
-    kitchen: lamp(m, [-1.6, ceiling, -1.2], 0.62),
-    lower: lamp(m, [2.7, ceiling, -1.2], 0.62),
-    upper: lamp(m, [3.1, upperCeiling, -1.4], 0.95),
+    kitchen: lamp(m, [-1.68, ceiling, -1.2], 0.74),
+    lower: lamp(m, [2.7, ceiling, -1.2], 0.8),
+    upper: lamp(m, [3.1, upperCeiling, -1.4], 1.05),
   };
   const outlets: Vec[] = [
-    [-2.95, ground + 1.32, back],
+    [-3.08, ground + 1.32, back],
     [0.62, upper + 0.45, back],
   ];
   for (const at of outlets) socket(m, at);
@@ -66,7 +66,7 @@ export function electrical(): Plate {
       [6.86, 5.85],
       [box.foot[0] - 0.56, box.side[1]],
       [2.45, slab],
-      [0.76, 1.36],
+      [0.94, 1.36],
     ],
   };
 }

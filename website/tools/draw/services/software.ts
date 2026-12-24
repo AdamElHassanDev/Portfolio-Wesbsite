@@ -35,8 +35,8 @@ export function software(): Plate {
     ways: [{ points: [near.send, ...down(box)] }, { points: down(screen) }],
     dots: [
       [-5.4, 5.35],
-      [screen[0] - 0.92, screen[1] - 0.2],
-      [box[0] - 0.94, box[1] - 0.02],
+      [screen[0] - 1.12, screen[1] - 0.2],
+      [box[0] - 1, box[1] - 0.02],
     ],
   };
 }

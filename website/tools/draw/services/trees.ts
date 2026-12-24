@@ -64,9 +64,9 @@ export function pine(view: View, [x, foot]: Point, top: number, wide: number): F
   ];
 }
 
-/** A slim flame. */
-export function cypress(view: View, [x, foot]: Point, high: number, seed: number): Flat {
-  const { at, near } = paper(view, -9);
+/** A slim flame, at a depth behind the cut. */
+export function cypress(view: View, [x, foot]: Point, high: number, depth: number, seed: number): Flat {
+  const { at, near } = paper(view, -depth);
   const r = random(seed);
   const wide = high * 0.1;
   const side = (s: 1 | -1): Point[] =>
