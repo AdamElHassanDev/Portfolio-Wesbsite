@@ -61,7 +61,7 @@ test('mistakes that Cloudflare would skip in silence are errors', () => {
     'a line that is too long': `/a\n  X-A: ${'1'.repeat(2000)}`,
     'too many blocks': Array.from({ length: 101 }, (_, i) => `/${i}\n  X-A: 1`).join('\n'),
   };
-  for (const [what, text] of Object.entries(wrong)) assert.throws(() => parseHeaders(text), what);
+  for (const [what, text] of Object.entries(wrong)) assert.throws(() => parseHeaders(text), /line \d|101 blocks/, what);
 });
 
 test('redirects keep the rest of the address', () => {
