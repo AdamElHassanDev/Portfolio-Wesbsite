@@ -43,6 +43,10 @@ if (kind !== 'services') {
     for (const shape of values.shape.split(',') as Shape[])
       for (const language of values.lang.split(',') as Language[]) {
         const name = `${chapter}-${shape}-${language}`;
-        save('sketches', name, sketch(world, frameOf(chapter, shape, language), MOMENTS[chapter].sheet[shape]));
+        save(
+          'sketches',
+          name,
+          sketch(world, frameOf(chapter, shape, language), MOMENTS[chapter].sheet[shape], language),
+        );
       }
 }
