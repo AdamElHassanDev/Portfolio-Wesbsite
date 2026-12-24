@@ -18,7 +18,6 @@ export const fr: Messages = {
   actions: {
     whatsapp: 'Écrire sur WhatsApp',
     call: 'Appeler',
-    email: 'Envoyer un e-mail',
     next: (name) => `Suite\u00A0: ${name}`,
     stop: 'Arrêter l’animation',
     move: 'Relancer l’animation',
@@ -100,10 +99,10 @@ export const fr: Messages = {
   },
   naming: {
     label: 'Tapez le nom de votre entreprise',
-    hint: 'Regardez l’immeuble.',
     clear: 'Effacer',
   },
   contact: {
+    name: 'Contact',
     title: 'Dites-nous ce qu’il vous faut.',
     text: [
       'Vous parlez directement à la personne qui fait le travail. Nous répondons en arabe ou en anglais.',

@@ -17,7 +17,6 @@ export const en: Messages = {
   actions: {
     whatsapp: 'Chat on WhatsApp',
     call: 'Call',
-    email: 'Send an email',
     next: (name) => `Next: ${name}`,
     stop: 'Stop the animation',
     move: 'Start the animation',
@@ -95,10 +94,10 @@ export const en: Messages = {
   },
   naming: {
     label: 'Type the name of your business',
-    hint: 'Watch the building.',
     clear: 'Clear',
   },
   contact: {
+    name: 'Contact',
     title: 'Tell us what you need.',
     text: [
       'You deal directly with the owner.',

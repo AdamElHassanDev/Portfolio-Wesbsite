@@ -49,7 +49,7 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
         <div class="ways">
           <a href={path(language, service)}>{text.more}</a>
           <Next href={after ? `#${after}` : '#contact'}>
-            {actions.next(after ? services[after].name : contact.phone)}
+            {actions.next(after ? services[after].name : contact.name)}
           </Next>
         </div>
       </div>
