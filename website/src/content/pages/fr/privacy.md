@@ -5,7 +5,7 @@ description: Ce site n’utilise ni cookies ni outils de suivi. Ce que vous y é
 
 Ce site n’utilise ni cookies ni outils de suivi. Ce que vous y écrivez ne nous est pas envoyé.
 
-Votre choix de thème et de langue reste sur votre appareil.
+Vos choix sur ce site, comme le thème et la langue, restent sur votre appareil.
 
 Le site est hébergé par [Cloudflare](https://www.cloudflare.com/fr-fr/privacypolicy/). Pour vous envoyer les pages, Cloudflare traite des données techniques, comme votre adresse IP (le numéro de votre connexion internet).
 
