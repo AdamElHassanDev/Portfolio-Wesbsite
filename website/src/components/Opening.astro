@@ -196,7 +196,8 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
       justify-self: stretch;
     }
 
-    .ways > :global(*) {
+    /* "[data-panel]" makes this stronger than the rules of the buttons themselves. */
+    [data-panel] > .ways > :global(*) {
       flex: 1 1 auto;
       gap: 0.5rem;
       padding-inline: 0.5rem;
@@ -206,7 +207,7 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
       font-size: 1.1875rem;
     }
 
-    .ways :global(.call) {
+    [data-panel] > .ways > :global(.call) {
       gap: 0;
       font-size: 1rem;
     }
@@ -232,6 +233,17 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
 
       p {
         max-inline-size: 41vw;
+      }
+
+      /* The bar would cut it off. */
+      [data-panel] > :global([data-next]) {
+        display: none;
+      }
+
+      /* Not across the lit house, where nobody could read them. */
+      [data-panel] > .ways > :global(*) {
+        flex: none;
+        padding-inline: 0.75rem;
       }
     }
   }
