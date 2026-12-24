@@ -23,6 +23,7 @@ export const drift = (from: number, to: number, seconds: number) =>
 export class Movement implements Clock {
   time = 0;
   intro = OVER;
+  nearer = 1;
   pointer: [number, number] = [0, 0];
   /** `before` is what the windows wrote until now. */
   writing = { text: '', since: OVER, before: '' };
@@ -64,8 +65,11 @@ export class Movement implements Clock {
     this.writing.text = lettersOf(input?.value ?? '');
   }
 
-  /** The film at the beginning. */
+  /** The film at the beginning. The first time it goes on from the still picture, which has come closer until now. */
   begin() {
+    const isSeen = !('ready' in document.documentElement.dataset);
+    const still = document.querySelector('[data-nearer]');
+    this.nearer = (isSeen && still && Number(getComputedStyle(still).scale)) || 1;
     this.intro = 0;
   }
 
