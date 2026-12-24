@@ -68,10 +68,11 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     inset-inline-start: calc(-1 * var(--edge));
     inline-size: min(65rem, 100vw);
     background: radial-gradient(
-      ellipse max(100%, 45rem) 100% at var(--start, 0%) 100%,
+      ellipse clamp(45rem, 100vw, 65rem) 100% at var(--start, 0%) 100%,
       rgb(var(--picture-shade) / 0.8),
-      rgb(var(--picture-shade) / 0.62) 35%,
-      rgb(var(--picture-shade) / 0.22) 70%,
+      rgb(var(--picture-shade) / 0.64) 42%,
+      rgb(var(--picture-shade) / 0.3) 70%,
+      rgb(var(--picture-shade) / 0.08) 88%,
       rgb(var(--picture-shade) / 0)
     );
     pointer-events: none;
