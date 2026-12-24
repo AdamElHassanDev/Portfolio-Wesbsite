@@ -17,7 +17,7 @@ for (const { name, width, height, density } of SCREENS)
     const list = levels(width, height, density);
     const pixels = list.map(({ ratio }) => width * height * ratio ** 2);
     assert.ok(list.length >= 2);
-    assert.deepEqual(list[0], { ratio: list[0].ratio, shadow: 2048, leaves: 1 });
+    assert.deepEqual(list[0], { ratio: list[0].ratio, shadow: name.includes('phone') ? 1024 : 2048, leaves: 1 });
     assert.ok(list[0].ratio <= Math.min(density, 2) + 1e-9, 'never more pixels than the screen has');
     assert.ok(pixels[0] <= 8.3e6 + 1);
     assert.ok(Math.min(...pixels) >= Math.min(width * height, 0.6e6) - 1, 'never so few that it looks bad');
@@ -61,12 +61,25 @@ test('a processor alone cannot do it, and is asked only once', async () => {
   assert.deepEqual(await chosen(90, 300), { level: -1, last: 8, asked: 1, taken: Infinity });
 });
 
-/** Lets a pretended graphics card draw: `cost` gives the milliseconds for a level, the screen shows 60 pictures a second. */
-function play(pace: Pace, pictures: number, cost: (level: number) => number, refresh = 1000 / 60) {
+/**
+ * Lets a pretended graphics card draw: `cost` gives the milliseconds for a level, the screen shows 60 pictures a second.
+ * As in a browser, one picture may wait while the next one is calculated. Returns all levels in their order.
+ */
+function play(
+  pace: Pace,
+  pictures: number,
+  cost: (level: number) => number,
+  { refresh = 1000 / 60, isKnown = false } = {},
+) {
   const seen: number[] = [];
+  let [now, last, before] = [0, 0, 0];
   for (let i = 0; i < pictures; i++) {
-    pace.note(Math.max(1, Math.ceil(cost(pace.level) / refresh - 0.01)) * refresh);
-    if (seen[seen.length - 1] !== pace.level) seen.push(pace.level);
+    let next = now + refresh;
+    while (before > next) next += refresh;
+    pace.note(next - now, isKnown ? cost(pace.level) : undefined);
+    now = next;
+    [before, last] = [last, Math.max(last, now) + cost(pace.level)];
+    if (seen.at(-1) !== pace.level) seen.push(pace.level);
   }
   return seen;
 }
@@ -82,7 +95,7 @@ test('late pictures lead to a quicker level, step by step, until they come in ti
   const pace = new Pace(0, 6);
   assert.deepEqual(
     play(pace, 200, (level) => 45 * 0.75 ** level),
-    [0, 1, 2, 3, 4],
+    [0, 1, 2, 3],
   );
 });
 
@@ -93,9 +106,10 @@ test('a single hiccup changes nothing', () => {
 });
 
 test('a phone that shows 30 pictures a second keeps its quality', () => {
-  const pace = new Pace(2, 8);
-  play(pace, 300, () => 5, 1000 / 30);
-  assert.equal(pace.level, 2);
+  assert.deepEqual(
+    play(new Pace(2, 8), 3000, () => 5, { refresh: 1000 / 30 }),
+    [2],
+  );
 });
 
 test('after the heat is over the quality comes back, but only to where it began', () => {
@@ -108,7 +122,43 @@ test('after the heat is over the quality comes back, but only to where it began'
 
 test('a finer level that fails is tried less and less often', () => {
   const pace = new Pace(0, 6);
-  const changes = play(pace, 20_000, (level) => (level < 2 ? 20 : 10)).length;
+  const changes = play(pace, 20_000, (level) => (level < 2 ? 26 : 10)).length;
   assert.ok(changes < 14, `${changes} changes in five minutes of scrolling`);
   assert.equal(pace.level, 2);
+});
+
+test('a busy device keeps its quality while the graphics card rests', () => {
+  const pace = new Pace(0, 6);
+  // Half of the pictures come too late, but the card has worked on each of them for a millisecond only.
+  for (let i = 0; i < 2000; i++) pace.note(i % 2 ? 50 : 1000 / 60, 1);
+  assert.equal(pace.level, 0);
+});
+
+test('a first choice that was too careful is corrected soon when the card tells its time', () => {
+  const pace = new Pace(3, 6);
+  play(pace, 180, (level) => 4 * 0.75 ** level, { isKnown: true });
+  assert.equal(pace.level, 0);
+});
+
+test('a finer level is not even tried when the card says that it would take too long', () => {
+  assert.deepEqual(
+    play(new Pace(2, 6), 5000, (level) => 16 * 0.75 ** level, { isKnown: true }),
+    [2],
+  );
+});
+
+test('a graphics card that is really slow gets a quicker level, whether it tells its time or not', () => {
+  for (const isKnown of [true, false]) {
+    const pace = new Pace(0, 6);
+    play(pace, 500, (level) => 30 * 0.75 ** level, { isKnown });
+    assert.ok(pace.level >= 1 && pace.level <= 4, `level ${pace.level}`);
+  }
+});
+
+test('when a quicker level does not help, the quality comes back', () => {
+  const pace = new Pace(0, 6);
+  // The page itself takes 25 ms for every picture.
+  const levels = play(pace, 6000, () => 25);
+  assert.equal(pace.level, 0);
+  assert.ok(levels.length < 10, `${levels.length} changes`);
 });

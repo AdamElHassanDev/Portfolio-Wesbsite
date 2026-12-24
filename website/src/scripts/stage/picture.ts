@@ -8,13 +8,18 @@ import { split } from './day.ts';
 import type { Box } from './place.ts';
 import { Pace, choose, levels, type Quality } from './quality.ts';
 import type { Room } from './room.ts';
+import { Stopwatch } from './stopwatch.ts';
 
 const language = document.documentElement.lang as Language;
+
+/** Milliseconds for the rehearsal. A device that needs more is not made for this. */
+const PATIENCE = 6000;
 
 export class Picture {
   private readonly renderer: Renderer;
   private readonly room: Room;
   private readonly names: Name[];
+  private readonly watch: Stopwatch;
   private list: Quality[] = [];
   private pace = new Pace(0, 0);
   private present: Quality = { ratio: 1, shadow: 0, leaves: 1 };
@@ -46,10 +51,15 @@ export class Picture {
     this.renderer = renderer;
     this.room = room;
     this.names = names;
+    this.watch = new Stopwatch(renderer.gl);
   }
 
   /** Draws the part `seen` of the stage, or all of it. */
   draw(moment: number, clock: Clock, seen?: Box) {
+    this.watch.measure(() => this.paint(moment, clock, seen));
+  }
+
+  private paint(moment: number, clock: Clock, seen?: Box) {
     const { renderer, room, present } = this;
     const { chapter, t } = split(moment, this.names.length);
     const name = this.names[chapter];
@@ -65,7 +75,7 @@ export class Picture {
   /** Milliseconds between two pictures that followed each other. When they come too late, the next one is coarser. */
   note(interval: number) {
     const { level } = this.pace;
-    this.pace.note(interval);
+    this.pace.note(interval, this.watch.taken);
     if (this.pace.level !== level) this.apply(this.list[this.pace.level]);
   }
 
@@ -102,22 +112,30 @@ export class Picture {
 
   /** Draws every chapter very small. The driver finishes a program at its first use, which would be felt while scrolling. */
   private async rehearse(clock: Clock, signal: AbortSignal) {
+    const start = performance.now();
     this.renderer.resize(64, 64);
     for (let moment = 0; moment < this.names.length; moment += 0.25) {
-      this.draw(moment, clock);
+      this.paint(moment, clock);
       await settled(this.renderer.gl);
       signal.throwIfAborted();
+      if (performance.now() - start > PATIENCE) throw new Error('the graphics card is much too slow');
     }
   }
 
   /** Milliseconds for one picture as the canvas is now. */
   private async time(moment: number, clock: Clock, signal: AbortSignal) {
+    const { watch } = this;
     const start = performance.now();
+    watch.taken = Infinity;
     // The sun moves a little every time, so each picture draws its own shadows, as while scrolling.
-    for (let i = 0; i < 4; i++) this.draw(moment + i / 100, clock);
+    watch.measure(() => {
+      for (let i = 0; i < 4; i++) this.paint(moment + i / 100, clock);
+    });
     await settled(this.renderer.gl);
     signal.throwIfAborted();
-    return (performance.now() - start) / 4;
+    const all = performance.now() - start;
+    watch.look();
+    return Math.min(watch.taken, all) / 4;
   }
 
   /** Finds the finest quality that is quick enough on this device. */
