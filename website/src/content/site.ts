@@ -24,6 +24,9 @@ export const chatTitle = (language: Language, title: string) => title.replace(` 
 export const absolute = (file: string) => new URL(file, BUSINESS.site).href;
 export const address = (language: Language, page: PageName = '') => absolute(path(language, page));
 
+/** Shows IndexNow that an announcement comes from us. It stands at /<key>.txt for everybody, so it is no secret. */
+export const INDEXNOW_KEY = '0d24540e31328064f4989cf8119f0e38';
+
 /** The same page in every language. x-default is for readers of any other language. */
 export const alternates = (page: PageName) => [
   ...LANGUAGES.map((language) => ({ hreflang: language as string, href: address(language, page) })),
