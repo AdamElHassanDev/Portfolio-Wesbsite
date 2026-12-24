@@ -82,6 +82,8 @@
   /* The frame of every page: the bar at the top, the bar at the bottom, the text column beside the pictures. */
   --header: 5rem;
   --bar: 0rem;
+  /* The control of the 3D scene: a strip above the bottom bar on upright screens, a corner of the picture on wide ones. */
+  --player: 3.5rem;
   /* How much of the window the bar at the top hides while the page moves. */
   --covered: var(--header);
   --column: clamp(20rem, 34%, 34rem);
