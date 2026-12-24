@@ -280,6 +280,19 @@ test('the last picture lives on until the photos come', async ({ page }) => {
   await isReady(page);
 });
 
+test('a while after the end of the day nothing is drawn any more, until something moves', async ({ page }) => {
+  const pictures = await countPictures(page);
+  await openPlaying(page, '/#contact');
+  await expect(page.locator('html')).toHaveAttribute('data-play', 'ended', { timeout: 20_000 });
+  await page.waitForTimeout(8000);
+  const before = await pictures();
+  await page.waitForTimeout(1000);
+  expect(await pictures()).toBe(before);
+  await page.mouse.move(1100, 500);
+  await page.mouse.move(900, 400);
+  await expect.poll(pictures).toBeGreaterThan(before + 10);
+});
+
 test('the memory goes back when nobody has looked for a minute, and the scene comes back with the visitor', async ({
   page,
 }) => {
