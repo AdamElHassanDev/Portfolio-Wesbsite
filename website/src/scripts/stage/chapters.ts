@@ -47,7 +47,7 @@ export class Chapters {
   /** The way from the end of the last chapter to the window, once something below the day can be seen. */
   private past: number | null = null;
 
-  constructor(stage: HTMLElement, sections: HTMLElement[], signal: AbortSignal) {
+  constructor(stage: HTMLElement, sections: HTMLElement[]) {
     this.stage = stage;
     this.sections = sections;
     this.names = sections.map((section) => section.dataset.chapter as Name);
@@ -57,10 +57,9 @@ export class Chapters {
     const boxes = new ResizeObserver(() => this.refit());
     for (const box of [document.body, stage, ...sections.flatMap((section) => [...section.children])])
       boxes.observe(box);
-    signal.addEventListener('abort', () => boxes.disconnect());
     // The observer comes later than this, but still before the browser paints.
-    addEventListener('resize', () => this.refit(), { signal });
-    addEventListener('scroll', () => this.read(), { passive: true, signal });
+    addEventListener('resize', () => this.refit());
+    addEventListener('scroll', () => this.read(), { passive: true });
   }
 
   /** Height on the page of the line that a chapter has to reach. */

@@ -5,11 +5,6 @@ import { Control } from './stage/control.ts';
 import { followFocus } from './stage/focus.ts';
 import { goStill } from './stage/still.ts';
 
-const end = new AbortController();
-
-/** Takes away everything this script has added to the page. */
-export const stop = () => end.abort();
-
 /** Resolves when the page is complete and the browser has nothing better to do. */
 async function usable() {
   if (document.readyState !== 'complete') await new Promise((done) => addEventListener('load', done, { once: true }));
@@ -20,22 +15,17 @@ async function usable() {
 }
 
 function begin(stage: HTMLElement, player: HTMLElement, sections: HTMLElement[]) {
-  const chapters = new Chapters(stage, sections, end.signal);
+  const chapters = new Chapters(stage, sections);
   // The name somebody writes on the windows stays in this browser. The keyboard of a phone goes and shows it.
   const naming = document.querySelector('[data-naming]');
-  naming?.addEventListener(
-    'submit',
-    (event) => {
-      event.preventDefault();
-      naming.querySelector('input')?.blur();
-    },
-    { signal: end.signal },
-  );
+  naming?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    naming.querySelector('input')?.blur();
+  });
   if (document.documentElement.dataset.mode !== 'live') return;
 
   const life = new AbortController();
   const { signal } = life;
-  end.signal.addEventListener('abort', () => life.abort());
   const fail = (reason: unknown) => {
     if (signal.aborted) return;
     life.abort();
