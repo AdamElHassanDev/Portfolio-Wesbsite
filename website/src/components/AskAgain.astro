@@ -1,9 +1,10 @@
 ---
 import { SERVICES, type Service } from '../content/business.ts';
 import { messages, path, type Language } from '../i18n/index.ts';
-import Call from './CallButton.astro';
-import Icon from './ServiceIcon.astro';
-import WhatsApp from './WhatsAppButton.astro';
+import Call from './Call.astro';
+import Icon from './Icon.astro';
+import Text from './Text.astro';
+import WhatsApp from './WhatsApp.astro';
 
 interface Props {
   language: Language;
@@ -19,7 +20,9 @@ const others = SERVICES.filter((other) => other !== service);
   <div>
     <h2>{contact.title}</h2>
     {contact.text.map((line) => (
-      <p>{line}</p>
+      <p>
+        <Text text={line} />
+      </p>
     ))}
     <div class="ways">
       <WhatsApp {language} {service} place="picture" />
@@ -30,7 +33,7 @@ const others = SERVICES.filter((other) => other !== service);
     {others.map((other) => (
       <li>
         <a href={path(language, other)}>
-          <Icon name={other} />
+          <Icon name={other} small />
           {services[other].name}
         </a>
       </li>
