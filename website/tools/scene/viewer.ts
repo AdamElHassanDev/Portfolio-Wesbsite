@@ -19,6 +19,8 @@ export interface Shot {
   frame?: Partial<Frame>;
   /** Fingers that touch the picture, one after the other: a place on the screen, and the seconds that pass afterwards. */
   touches?: [x: number, y: number, seconds: number][];
+  /** So many seconds after the chapter has given its hint. */
+  hint?: number;
   /** What was touched for the last picture stays as it is. */
   goesOn?: boolean;
   /** Shows where the text of the page stands. */
@@ -80,19 +82,28 @@ console.log(`parts ${Math.round(made - start)} ms, graphics ${Math.round(perform
 
 let tricks: Tricks;
 
-function draw({ chapter, t, clock, frame, touches = [], goesOn, text: shown }: Shot) {
+function draw({ chapter, t, clock, frame, touches = [], hint = 0, goesOn, text: shown }: Shot) {
   const now: Clock = { time: 5, intro: 99, pointer: [0, 0], writing: { text: '', since: 99 }, ...clock };
   if (!goesOn) {
     tricks = new Tricks(language);
     tricks.bring(BALL);
   }
   const dressed = () => tricks.dress({ ...CHAPTERS[chapter](t, place(), now), ...frame }, [innerWidth, innerHeight]);
+  const wait = (seconds: number) => {
+    for (let s = 0; s < seconds; s += 0.01) tricks.advance(0.01);
+  };
   for (const [x, y, seconds] of touches) {
     dressed();
-    const found = tricks.find({ x, y, reach: 22 });
+    // A finger on small screens, and the mouse on large ones.
+    const found = tricks.find({ x, y, reach: innerWidth < 600 ? 22 : 8 });
     if (!found) console.log(`nothing answers at ${x}, ${y}`);
     found?.tap();
-    for (let s = 0; s < seconds; s += 0.01) tricks.advance(0.01);
+    wait(seconds);
+  }
+  if (hint) {
+    dressed();
+    tricks.hint(chapter);
+    wait(hint);
   }
   renderer!.draw(dressed());
   renderer!.gl.finish();
