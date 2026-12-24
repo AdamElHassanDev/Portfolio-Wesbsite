@@ -1,0 +1,3 @@
+# What GitHub counts as code: the site, not the drawings of the logo.
+identity/** linguist-documentation
+website/pnpm-lock.yaml linguist-generated
