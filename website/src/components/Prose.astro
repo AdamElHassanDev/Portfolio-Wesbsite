@@ -1,0 +1,39 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<article>
+  <h1>{title}</h1>
+  <slot />
+</article>
+
+<style>
+  article {
+    max-inline-size: 44rem;
+    padding: var(--space-6) var(--edge) 0;
+    font-size: var(--text-large);
+  }
+
+  h1 {
+    margin: 0 0 var(--space-5);
+    font-size: var(--title-large);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+
+  article > :global(p) {
+    margin: 0 0 var(--space-4);
+    text-wrap: pretty;
+  }
+
+  article :global(a) {
+    color: inherit;
+    text-decoration-thickness: 0.0625em;
+    text-underline-offset: 0.25em;
+  }
+</style>
