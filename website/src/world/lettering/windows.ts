@@ -37,6 +37,7 @@ const SIZES: Size[] = [
   { face: bold, double: true, cursor: 3.6 },
   { face: large, double: true, cursor: 3 },
   { face: { ...large, arabic: ARABIC_SMALL }, double: true, cursor: 3 },
+  { face: { ...narrow, arabic: undefined }, double: true, cursor: 3 },
   HEADLINE,
   { face: large, double: false, cursor: 1.7 },
   { face: narrow, double: false, cursor: 1.6 },
@@ -50,6 +51,14 @@ const SIZES: Size[] = [
 const LAST = SIZES[SIZES.length - 1];
 /** Columns that stay dark at both ends of the building. */
 const MARGIN = 1;
+/** The cursor may stand past the last window, in front of the stair tower, which is this many windows wide. */
+const TOWER = 1.6;
+/** Dark columns between a text and its cursor. */
+const gapOf = ({ double }: Size) => (double ? 2 : 1);
+
+/** How wide a line may be, so that the cursor still finds its place on the building. */
+const roomFor = (size: Size, columns: number) =>
+  Math.min(columns - 2 * MARGIN, Math.floor(columns + TOWER - gapOf(size) - size.cursor));
 
 const write = (text: string, { face, double }: Size, back: boolean) => {
   const line = writeLine(text, face, back);
@@ -154,18 +163,19 @@ const MIDDLE: Spot = { y: 0, shift: 0 };
 
 function arrange(text: string, columns: number, rows: number): WindowText {
   const words = text.normalize('NFC').split(/\s+/u).filter(Boolean);
-  const room = columns - 2 * MARGIN;
   if (!words.length) return lay([], [], columns, rows, HEADLINE);
 
   const back = runsBack(text);
   const known = PICTURES[words.join(' ')];
   const picture = known && pictured(known.picture, known.below, back);
-  if (picture && picture.width <= room && tall([picture], [MIDDLE]) <= rows)
+  if (picture && picture.width <= roomFor(HEADLINE, columns) && tall([picture], [MIDDLE]) <= rows)
     return lay([picture], [MIDDLE], columns, rows, { ...HEADLINE, face: { ...bold, capital: picture.high + 1 } });
 
-  const parts = words.flatMap((word) => divide(word, back, room));
+  const widest = roomFor(LAST, columns);
+  const parts = words.flatMap((word) => divide(word, back, widest));
   for (const size of SIZES) {
     if (!size.face.arabic && isBack(text)) continue;
+    const room = roomFor(size, columns);
     const widths = parts.map((word) => write(word, size, back).width);
     const lines = even(widths, SPACE * (size.double ? 2 : 1), room)?.map((line) =>
       write(line.map((i) => parts[i]).join(' '), size, back),
@@ -175,9 +185,9 @@ function arrange(text: string, columns: number, rows: number): WindowText {
     if (tall(lines, spots) <= rows) return lay(lines, spots, columns, rows, size);
   }
   // Longer than any name: the lines are filled to the end, and only the last ones stay.
-  const lines = cut(words.join(' '), LAST, back, room).map((part) => write(part, LAST, back));
-  while (lines.length > 1 && tall(lines, stack(lines, LAST, rows, room)) > rows) lines.shift();
-  return lay(lines, stack(lines, LAST, rows, room), columns, rows, LAST);
+  const lines = cut(words.join(' '), LAST, back, widest).map((part) => write(part, LAST, back));
+  while (lines.length > 1 && tall(lines, stack(lines, LAST, rows, widest)) > rows) lines.shift();
+  return lay(lines, stack(lines, LAST, rows, widest), columns, rows, LAST);
 }
 
 /** Puts the lines in the middle of the building. */
@@ -191,9 +201,9 @@ function lay(lines: Line[], spots: Spot[], columns: number, rows: number, size: 
     const middle = Math.round((rows - spots[0].y - face.capital * (double ? 2 : 1)) / 2);
     const ground = Math.min(Math.max(middle, -lines[lines.length - 1].low), rows - 1 - spots[0].y - lines[0].high);
     const { back } = line.ends[0];
-    // In the middle, but the cursor needs its place too: 1 window of air, then itself.
+    // In the middle, but the cursor needs its place too: some air, then itself.
     const spare = columns - line.width;
-    const lean = Math.max(0, Math.min(Math.floor(spare / 2), Math.ceil(1 + cursor - 0.8 - spare / 2)));
+    const lean = Math.max(0, Math.min(Math.floor(spare / 2), Math.ceil(gapOf(size) + cursor - 0.8 - spare / 2)));
     const left = Math.round(spare / 2) + (spots[i].shift || (back ? lean : -lean));
     const y = ground + spots[i].y;
     for (const [dx, dy, letter] of line) {
@@ -202,7 +212,7 @@ function lay(lines: Line[], spots: Spot[], columns: number, rows: number, size: 
         cells[row * columns + column] = letters + letter + 1;
     }
     const place = (x: number, back: boolean) => ({
-      x: left + x + (back ? -1 : 1) * ((double ? 2 : 1) + cursor / 2),
+      x: left + x + (back ? -1 : 1) * (gapOf(size) + cursor / 2),
       y: y + cursor * CURSOR_HEIGHT,
     });
     if (!i) ends.push(place(back ? line.width - cursor : cursor - 2, back));

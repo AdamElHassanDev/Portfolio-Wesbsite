@@ -66,6 +66,14 @@ test('a name stands in the middle and as large as possible', () => {
   assert.ok(Math.abs(Math.min(...columns) - (47 - Math.max(...columns))) <= 1);
 });
 
+test('the cursor never stands beside the building', () => {
+  for (const [columns, rows] of GRIDS)
+    for (const name of [...NAMES, 'Sami', 'Rana', 'Shop', 'Jbeil', 'Haddad', 'Market', 'Flowers', 'حداد', 'خشب حداد']) {
+      const [left, , right] = setText(name, columns, rows).box;
+      assert.ok(left > -1.7 && right < columns + 1.7, `${name}: ${left} to ${right}`);
+    }
+});
+
 test('names of up to 30 letters keep their words whole', () => {
   for (const [columns, rows] of GRIDS)
     for (const name of ['Supermarché Khoury et Fils', 'International Trading Company', 'شركة النور للتجارة العامة']) {
