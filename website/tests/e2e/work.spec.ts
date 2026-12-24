@@ -104,22 +104,34 @@ test.describe('on a laptop', () => {
     });
 
   test('only the pictures near the middle are loaded', async ({ page }) => {
-    const pictures: string[] = [];
-    page.on('response', async (response) => {
+    const pictures = new Set<string>();
+    page.on('response', (response) => {
       const { pathname } = new URL(response.url());
       const name = jobsOf().find((job) =>
         pathname.startsWith(photoOf(job) ? `/_astro/${job}.` : `/_astro/${filmOf(job)}-`),
       );
       // The previews of the whole row together are smaller than one picture.
-      if (name && Number(response.headers()['content-length']) > 2000) pictures.push(name);
+      if (name && Number(response.headers()['content-length']) > 2000) pictures.add(name);
     });
     await page.goto('/');
     await page.waitForTimeout(1000);
-    expect(pictures, 'at the top of the page').toEqual([]);
+    expect([...pictures], 'at the top of the page').toEqual([]);
     await open(page);
-    await expect.poll(() => new Set(pictures).size).toBe(3);
+    await expect
+      .poll(() =>
+        jobsOf()
+          .slice(0, 3)
+          .filter((job) => !pictures.has(job)),
+      )
+      .toEqual([]);
     await page.waitForTimeout(500);
-    expect([...new Set(pictures)].sort()).toEqual(jobsOf().slice(0, 3).sort());
+    // The browser itself may add the next one.
+    expect(
+      jobsOf()
+        .slice(4)
+        .filter((job) => pictures.has(job)),
+      'far away',
+    ).toEqual([]);
   });
 
   test('a film plays once it lies still in the middle, and stays in its place', async ({ page }) => {
