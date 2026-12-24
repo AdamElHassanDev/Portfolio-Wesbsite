@@ -143,7 +143,7 @@ for (const [name, recipe] of Object.entries(RECIPES)) {
     });
     return statSync(join(OUT, file)).size;
   };
-  const sizes = [write(`${name}.webp`, recipe.large), write(`${name}-small.webp`, recipe.small)];
+  const sizes = [write(`surface-${name}.webp`, recipe.large), write(`surface-${name}-small.webp`, recipe.small)];
   large += sizes[0];
   small += sizes[1];
   console.log(name.padEnd(10), ...sizes.map((size) => `${Math.round(size / 1000)} kB`.padStart(8)));

@@ -8,24 +8,24 @@ type Surface = (typeof LAYERS)[number];
 
 const PICTURES: Record<Surface, { large: URL; small: URL }> = {
   meadow: {
-    large: new URL('../assets/surfaces/meadow.webp', import.meta.url),
-    small: new URL('../assets/surfaces/meadow-small.webp', import.meta.url),
+    large: new URL('../assets/surfaces/surface-meadow.webp', import.meta.url),
+    small: new URL('../assets/surfaces/surface-meadow-small.webp', import.meta.url),
   },
   plaster: {
-    large: new URL('../assets/surfaces/plaster.webp', import.meta.url),
-    small: new URL('../assets/surfaces/plaster-small.webp', import.meta.url),
+    large: new URL('../assets/surfaces/surface-plaster.webp', import.meta.url),
+    small: new URL('../assets/surfaces/surface-plaster-small.webp', import.meta.url),
   },
   stone: {
-    large: new URL('../assets/surfaces/stone.webp', import.meta.url),
-    small: new URL('../assets/surfaces/stone-small.webp', import.meta.url),
+    large: new URL('../assets/surfaces/surface-stone.webp', import.meta.url),
+    small: new URL('../assets/surfaces/surface-stone-small.webp', import.meta.url),
   },
   earth: {
-    large: new URL('../assets/surfaces/earth.webp', import.meta.url),
-    small: new URL('../assets/surfaces/earth-small.webp', import.meta.url),
+    large: new URL('../assets/surfaces/surface-earth.webp', import.meta.url),
+    small: new URL('../assets/surfaces/surface-earth-small.webp', import.meta.url),
   },
   wood: {
-    large: new URL('../assets/surfaces/wood.webp', import.meta.url),
-    small: new URL('../assets/surfaces/wood-small.webp', import.meta.url),
+    large: new URL('../assets/surfaces/surface-wood.webp', import.meta.url),
+    small: new URL('../assets/surfaces/surface-wood-small.webp', import.meta.url),
   },
 };
 const PIXELS = { large: 1024, small: 512 };

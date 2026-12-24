@@ -153,15 +153,21 @@ test('the first view and the scene are weighed apart', () => {
       '_astro/hls.js': code(50_000, ''),
       '_astro/world.js': code(
         4000,
-        'var s=`#version 300 es`;new Worker(new URL("/_astro/worker-1.js",import.meta.url));import("./player.js")',
+        'var s=`#version 300 es`;new Worker(new URL("/_astro/worker-1.js",import.meta.url));import("./player.js");import("./finer.js")',
       ),
+      '_astro/finer.js': code(
+        1500,
+        'import{s}from"./world.js";new URL(`/_astro/surface-sand.A-b_1.webp`);new URL(`/_astro/surface-sand-small-Cd2.webp`)',
+      ),
+      '_astro/surface-sand.A-b_1.webp': noise(30_000),
+      '_astro/surface-sand-small-Cd2.webp': noise(10_000),
       '_astro/worker-1.js': code(6000, ''),
       '_astro/player.js': code(9000, ''),
       '_astro/light.a1.webp': noise(7000),
       '_astro/light-exact-b_2.webp': noise(8000),
     }),
   );
-  const { weigh, firstView, scene } = openWeights(site);
+  const { weigh, firstView, scene, second } = openWeights(site);
   const view = firstView(site.pages[0]);
   const about = (files: string[], expected: number) =>
     assert.ok(Math.abs(weigh(files) - expected) < 0.2 * expected, `${weigh(files)} instead of about ${expected}`);
@@ -169,4 +175,6 @@ test('the first view and the scene are weighed apart', () => {
   assert.equal(weigh(view.pictures), 50_000, 'the picture that is not lazy, and the urgent one');
   about(view.scripts, 3000);
   about(scene(site.pages[0]), 3000 + 4000 + 6000 + 7000 + 8000);
+  about(second(site.pages[0], 'large'), 1500 + 30_000);
+  about(second(site.pages[0], 'small'), 1500 + 10_000);
 });
