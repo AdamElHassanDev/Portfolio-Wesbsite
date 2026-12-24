@@ -141,6 +141,7 @@ export class Picture {
     this.present = quality;
     this.renderer.resize(Math.round(width * quality.ratio), Math.round(height * quality.ratio));
     this.renderer.setShadowSize(quality.shadow);
+    this.renderer.samples = Math.max(1, quality.ratio / devicePixelRatio);
   }
 
   /** From the page to the canvas, which counts from below. Two pixels more hide the edge under the panel. */

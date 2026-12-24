@@ -185,6 +185,8 @@ export class Renderer {
   private readonly parts: Parts;
   /** The part of the canvas that can be seen: left, bottom, width and height in pixels. Nothing else is drawn. */
   window: [number, number, number, number] | null = null;
+  /** Pixels of the canvas for one of the screen, along one side, and at least one. Stars and far lamps need it to keep their size. */
+  samples = 1;
   /** Share of the leaves that is drawn. The grass stands at the end of the list, so it goes first. */
   leaves = 1;
   /** The least softness of the edge of a shadow, as a share of the shadow map. It is never less than two of its pixels. */
@@ -486,7 +488,7 @@ export class Renderer {
       uBoard: f.board,
       ...this.signal(f),
       uWind: 1,
-      uPixel: (2 * Math.tan((f.fov * RAD) / 2)) / this.gl.drawingBufferHeight,
+      uPixel: (2 * Math.tan((f.fov * RAD) / 2) * this.samples) / this.gl.drawingBufferHeight,
     };
   }
 
@@ -571,7 +573,7 @@ export class Renderer {
     use('sky', {
       uBack: [...x, 0, ...y, 0, ...ahead, 0, 0, 0, 0, 1],
       uCloud: [...f.clouds, 0, 0],
-      uStars: [f.stars, f.starTurn, 0, 0],
+      uStars: [f.stars, f.starTurn, this.samples, 0],
       uSunDisc: f.disc,
       uSunDir: compass(f.sun.azimuth, f.sun.height),
       uVivid: 1 + 0.5 * smooth(9, 1, f.sun.height),

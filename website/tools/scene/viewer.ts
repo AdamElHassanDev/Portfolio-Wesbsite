@@ -56,6 +56,7 @@ const made = performance.now();
 const shadowSize = Number(query.get('shadow') ?? shadow);
 const renderer = await Renderer.create(canvas, parts, { keep: true, shadowSize });
 if (!renderer) throw new Error('WebGL2 is missing');
+renderer.samples = Math.max(1, ratio / devicePixelRatio);
 const pictures = await Promise.all(
   ['light', 'light-exact'].map((name) => fetch(`/src/assets/world/${name}.webp`).then((r) => (r.ok ? r.blob() : null))),
 );
