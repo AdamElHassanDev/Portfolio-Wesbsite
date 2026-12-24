@@ -270,11 +270,10 @@ test('a name on the windows is drawn, and never leaves the browser', async ({ pa
   expect(asked.filter((url) => /Sannine/.test(decodeURIComponent(url)))).toEqual([]);
 });
 
-test('the last picture lives on until the page ends', async ({ page }) => {
+test('the last picture lives on until the photos come', async ({ page }) => {
   const pictures = await countPictures(page);
   await open(page, '/#contact');
-  await page.keyboard.press('End');
-  await expect.poll(() => page.evaluate(() => innerHeight + scrollY - document.body.scrollHeight)).toBeGreaterThan(-2);
+  await page.evaluate(() => document.querySelector('#contact')!.scrollIntoView({ block: 'end', behavior: 'instant' }));
   await page.waitForTimeout(500);
   const before = await pictures();
   await expect.poll(pictures).toBeGreaterThan(before + 5);
