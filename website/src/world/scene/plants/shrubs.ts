@@ -82,11 +82,11 @@ export function citrus(scene: Scene, [x, z, tall]: number[], fruit: string, seed
     b.turned(
       at,
       [
-        [0, k],
-        [k * 0.8, k * 0.6],
-        [k, 0],
-        [k * 0.8, -k * 0.6],
         [0, -k],
+        [k * 0.8, -k * 0.6],
+        [k, 0],
+        [k * 0.8, k * 0.6],
+        [0, k],
       ],
       7,
       { colour: fruit, material: MATERIAL.plain, light: LIGHT.one, chart },

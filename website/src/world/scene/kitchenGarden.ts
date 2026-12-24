@@ -112,5 +112,7 @@ function basin(scene: Scene, x0: number, z0: number, x1: number, z1: number) {
     [0.13, 0.7],
     [0.08, 0.7],
   ];
-  b.turned([x1 + 0.42, 0, z1 - 0.2], jar, 14, CLAY);
+  const foot: Vec = [x1 + 0.42, 0, z1 - 0.2];
+  b.turned(foot, jar, 14, CLAY);
+  b.disc(add(foot, [0, 0.665, 0]), [0, 1, 0], 0.1, { ...CLAY, colour: '#2a1c16' });
 }

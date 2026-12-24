@@ -42,9 +42,10 @@ export function pine(scene: Scene, { x, z, tall, spread, seed, fine = false }: T
   /** The foot, in metres above its lowest point, spreads towards the soil. The rest is given in shares of the height. */
   const foot = (fine ? [0, 0.32, 0.6, 1.1] : [0, 0.5]).map((y) => y / (tall + 0.3));
   const heights = [...foot, ...(fine ? [0.2, 0.4, 0.6, 0.78, 0.92] : [0.35, 0.7, 0.92])];
+  // The trunk ends in a point, because from above one looks between the needles.
   b.limb(
-    heights.map(stem),
-    heights.map((t) => thick * (mix(1.1, 0.34, t ** 1.4) + 0.75 * Math.exp((-t * (tall + 0.3)) / 0.35))),
+    [...heights, 0.95].map(stem),
+    [...heights.map((t) => thick * (mix(1.1, 0.34, t ** 1.4) + 0.75 * Math.exp((-t * (tall + 0.3)) / 0.35))), 0],
     { ...BARK, probe: [0.6, 0, 0.6] },
     fine ? 9 : 6,
   );
