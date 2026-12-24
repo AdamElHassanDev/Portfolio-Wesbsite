@@ -57,12 +57,12 @@ function wall(place: Place, clock: Clock, k: number, arrived: number): Frame {
   const [left, right] = [corners[0][2], corners[1][2]];
   const small = ((place.free[2] - place.free[0]) / 2) * place.width < 600 && ends[1] === 'board';
   const seen = small ? Math.max(1 - k, arrived) : 1;
-  const [z0, z1] = [mix(left - 2, left, k), mix(right, BOARD.z + BOARD.width / 2, seen)];
+  const [z0, z1] = [mix(left - 2.3, left, k), mix(right, BOARD.z + BOARD.width / 2, seen)];
   return {
     ...calm(clock),
     ...fit(
       {
-        points: [...corners, ...onWall(z0, 0.5, z1, 5.6)],
+        points: [...corners, ...onWall(z0, 0.2, z1, mix(5.9, 5.6, k))],
         from: [-1, 0.24 - 0.04 * k, 0.6 - 0.18 * k],
         fov: lens(place, 44),
         margin: 0.04,
