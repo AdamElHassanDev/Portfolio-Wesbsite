@@ -38,7 +38,9 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
           <ul>
             {text.needs.map((need) => (
               <li>
-                <Text text={need} />
+                <span>
+                  <Text text={need} />
+                </span>
               </li>
             ))}
           </ul>
@@ -151,11 +153,8 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
     }
 
     .what {
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.75rem;
-    }
-
-    .what > * {
-      grid-column: 1 / -1;
     }
 
     .what > :global(svg) {
@@ -188,11 +187,8 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
     }
 
     .what {
+      grid-template-columns: minmax(0, 1fr);
       gap: calc(0.9 * var(--beat)) 1rem;
-    }
-
-    .what > * {
-      grid-column: 1 / -1;
     }
 
     .what > :global(svg) {
@@ -251,13 +247,16 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
       font-size: 1rem;
     }
 
-    .what > h2 {
-      grid-column: auto;
-      font-size: 2.25rem;
+    .what {
+      grid-template-columns: auto minmax(0, 1fr);
     }
 
     .what > p {
       font-size: 1.0625rem;
+    }
+
+    h2 {
+      font-size: 2.25rem;
     }
   }
 </style>
