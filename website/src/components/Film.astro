@@ -92,7 +92,7 @@ const plays = shapes.every((shape) => media.includes(FILMS[name][shape]!.folder)
                 {last.map(({ type, srcset }) => (
                   <source {type} {srcset} {sizes} />
                 ))}
-                <img class="last" src={last.at(-1)!.largest} alt="" decoding="async" />
+                <img class="last" src={last.at(-1)!.largest} alt="" loading="lazy" decoding="async" />
               </picture>
             </template>
           )}
