@@ -285,8 +285,8 @@ const pictures = await Promise.all(
     }
   }
 
-  /* Very large text in a small window. */
-  @media (max-width: 15rem) {
+  /* Very large text in a small window, or a film that is hardly wider than one word because the window is so low. */
+  @media (max-width: 15rem), (max-height: 17rem) {
     .controls {
       font-size: var(--text-small);
     }
