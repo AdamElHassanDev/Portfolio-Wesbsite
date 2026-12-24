@@ -131,12 +131,12 @@ export const en: Messages = {
       },
       terminals: {
         caption: 'Inverter installation',
-        detail: 'Deye hybrid inverter, with its breakers beside it.',
+        detail: 'Deye inverter, with its breakers beside it.',
         alt: 'A hand holds a thick white cable in front of an open Deye inverter. On the right is a box with breakers.',
       },
       building: {
         caption: 'Solar on an apartment building',
-        detail: 'Three groups of panels, with room left for the water heaters.',
+        detail: 'Panels on raised frames, with room left for the water heaters.',
         alt: 'Three groups of solar panels and three solar water heaters on the flat roof of an apartment building, seen from the air.',
       },
       battery: {

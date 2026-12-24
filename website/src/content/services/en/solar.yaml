@@ -13,7 +13,7 @@ work:
       text: We first check whether your inverter can charge one, as not every model can.
     - title: Lower generator costs
       text: The system uses solar power first and the generator last.
-    - title: Peak shaving
+    - title: Extra power at peak times
       text: When several large appliances run at once, the battery adds the missing power.
     - title: Choice of equipment
       text: Usually Longi panels, Deye inverters and Dyness batteries, or another brand where it suits you better.
