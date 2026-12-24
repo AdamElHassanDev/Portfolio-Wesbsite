@@ -7,6 +7,8 @@ export const BUSINESS = {
   phone: '+9613601360',
   phoneShown: '+961 3 601 360',
   email: 'contact@elhassanservices.com',
+  /** Our own pages on other sites, for example on Google Maps or Instagram. None yet. */
+  profiles: [] as readonly string[],
 } as const;
 
 /** The four services, in the order they appear everywhere. The word is also the address of the page and the name of the icon. */

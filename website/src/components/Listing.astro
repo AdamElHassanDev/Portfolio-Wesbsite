@@ -1,6 +1,7 @@
 ---
 // How a page stands elsewhere: in search results, in the answers of assistants and in chats.
-import { SERVICES } from '../content/business.ts';
+import { getImage } from 'astro:assets';
+import { JOBS, SERVICES } from '../content/business.ts';
 import { modified } from '../content/dates.ts';
 import { graph, toScript } from '../content/schema.ts';
 import { absolute, address, alternates, chatTitle, siteName, type PageName } from '../content/site.ts';
@@ -22,6 +23,11 @@ const file = `${language}-${service ?? 'home'}.jpg`;
 const picture = pictures[`../assets/share/${file}`]?.default;
 if (!picture) throw new Error(`src/assets/share/${file} is missing. Run node tools/share.ts`);
 const image = absolute(picture.src);
+
+/** The photos that the home page shows. A job without a file is left out. */
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/jobs/*.webp', { eager: true });
+const jobs = page === '' ? JOBS.flatMap((job) => files[`../assets/jobs/${job}.webp`]?.default ?? []) : [];
+const photos = await Promise.all(jobs.map(async (src) => absolute((await getImage({ src, width: 1200 })).src)));
 
 /** The names of the languages at Meta, which reads the card for WhatsApp, Facebook and Instagram. */
 const LOCALES: Record<Language, string> = { en: 'en_US', ar: 'ar_AR', fr: 'fr_FR' };
@@ -51,5 +57,5 @@ const card = {
 <script
   is:inline
   type="application/ld+json"
-  set:html={toScript(graph({ language, page, title, description, image, modified: modified(language, page) }))}
+  set:html={toScript(graph({ language, page, title, description, image, modified: modified(language, page), photos }))}
 />

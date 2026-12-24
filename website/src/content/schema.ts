@@ -24,6 +24,8 @@ export interface PageFacts {
   image: string;
   /** When its texts last changed, if that is known. */
   modified?: string;
+  /** The full addresses of our photos on this page. */
+  photos?: string[];
 }
 
 const HOME = address('en');
@@ -45,30 +47,36 @@ const lebanon = (language: Language): Thing => ({
  * that works in homes and buildings. The other services are named in the offers.
  */
 function business(language: Language): Thing {
-  const { open, message } = messages(language);
   return {
     '@type': 'Electrician',
     '@id': BUSINESS_ID,
     name: BUSINESS.name,
     alternateName: BUSINESS.arabicName,
-    description: open.text,
     url: HOME,
     logo: absolute('/icon-512.png'),
     telephone: BUSINESS.phone,
     email: BUSINESS.email,
     contactPoint: {
       '@type': 'ContactPoint',
-      name: 'WhatsApp',
       contactType: 'customer service',
       telephone: BUSINESS.phone,
-      url: whatsapp(message),
+      email: BUSINESS.email,
+      url: whatsapp(messages(language).message),
       availableLanguage: ['ar', 'en'],
     },
     address: { '@type': 'PostalAddress', addressRegion: REGION[language], addressCountry: 'LB' },
     areaServed: lebanon(language),
     knowsLanguage: ['ar', 'en'],
+    ...(BUSINESS.profiles.length > 0 && { sameAs: BUSINESS.profiles }),
   };
 }
+
+/** What only the home page says about the business: everything it does, in one sentence, in pictures and as a list. */
+const portrait = (language: Language, photos: string[]) => ({
+  description: messages(language).open.text,
+  ...(photos.length > 0 && { image: photos }),
+  makesOffer: SERVICES.map((name): Thing => ({ '@type': 'Offer', itemOffered: service(language, name) })),
+});
 
 function service(language: Language, name: Service): Thing {
   const text = messages(language).services[name];
@@ -83,9 +91,6 @@ function service(language: Language, name: Service): Thing {
     ...(name !== 'software' && { areaServed: lebanon(language) }),
   };
 }
-
-const offers = (language: Language) =>
-  SERVICES.map((name): Thing => ({ '@type': 'Offer', itemOffered: service(language, name) }));
 
 const website: Thing = {
   '@type': 'WebSite',
@@ -110,7 +115,7 @@ function breadcrumbs(language: Language, name: Service): Thing {
 }
 
 /** Everything about one page in a single graph. Its parts point to each other by their identifiers. */
-export function graph({ language, page, title, description, image, modified }: PageFacts): Graph {
+export function graph({ language, page, title, description, image, modified, photos = [] }: PageFacts): Graph {
   const url = address(language, page);
   const name = SERVICES.find((known) => known === page);
   const subject = page === '' ? BUSINESS_ID : name && serviceId(language, name);
@@ -130,7 +135,7 @@ export function graph({ language, page, title, description, image, modified }: P
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { ...business(language), ...(page === '' && { makesOffer: offers(language) }) },
+      { ...business(language), ...(page === '' && portrait(language, photos)) },
       website,
       webpage,
       ...(name ? [service(language, name), breadcrumbs(language, name)] : []),
