@@ -126,7 +126,7 @@ export class Picture {
     const { width, height } = this.room;
     const [best] = levels(width, height, devicePixelRatio, Infinity);
     const hasMore = best.ratio > ratio || best.shadow > shadow;
-    if (!this.isFinest || !hasMore || this.taken > PLENTY) return;
+    if (!this.isFinest || !hasMore || Math.min(this.taken, this.watch.taken) > PLENTY) return;
     let taken = Infinity;
     for (let i = 0; i < 3; i++) taken = Math.min(taken, await this.time(this.repeat, signal));
     this.plenty = (ratio ** 2 * width * height * PLENTY) / taken;
