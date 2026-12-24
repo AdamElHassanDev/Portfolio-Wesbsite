@@ -8,6 +8,7 @@ import type { Camera, Frame } from '../world/render/frame.ts';
 import { CELL } from '../world/render/storey.ts';
 import { blend, during, ease } from './blend.ts';
 import { calm } from './calm.ts';
+import { carry, type Light } from './carry.ts';
 import { fit } from './framing.ts';
 import { late } from './handover.ts';
 import type { Clock, Place } from './place.ts';
@@ -16,6 +17,8 @@ const NAME: Record<Language, string> = { en: 'Software', ar: 'برمجيات', f
 /** The lowest floor of the block, in the middle of its front. */
 const AT: Vec = [34, 4, -200];
 
+/** The red dot of the router flies ahead of the camera and becomes the cursor. */
+const FLYING = [0.01, 0.2];
 const TYPING = [0.22, 0.42];
 /** The number comes while the contact details come up. Whoever jumps to them, to t = 1, finds it there. */
 const CALLING = [0.84, 0.94];
@@ -104,22 +107,25 @@ export function software(t: number, place: Place, clock: Clock): Frame {
   }
 
   const end = shown.ends[letters];
-  const cursor: Vec = add(AT, [end.x * CELL[0] - half, end.y * CELL[1], 2.6]);
-  const writes = t > TYPING[0] && t < TYPING[1];
-  const blinks = t > 0.12 && (writes || clock.writing.since % 1.05 < 0.6);
+  const at = add(AT, [end.x * CELL[0] - half, end.y * CELL[1], 2.6]);
+  const cursor: Light = {
+    dot: { matrix: placed(at, 0, (shown.cursor * CELL[0]) / 2.24), colour: [0, 0, 0], paint: 1, horizon: -1 },
+    flare: { at: add(at, [0, 0, shown.cursor]), reach: shown.cursor * 4, colour: [0.18, 0.032, 0.012], horizon: -1 },
+  };
+  const camera = fly(start, there, ease(during(0, 0.17, t)), ease(during(0.01, 0.24, t)));
+  const [dot = cursor.dot] = start.dots;
+  const [flare = cursor.flare] = start.flares;
+  const red = carry({ dot, flare }, start.eye, cursor, camera.eye, ease(during(FLYING[0], FLYING[1], t)) ** 1.4);
+  const shines = t < TYPING[1] || clock.writing.since % 1.05 < 0.6;
   return {
     ...blend(
       start,
       { ...calm(clock), sun: { height: -10, azimuth: 300 }, stars: 1, village: [0.3, 0.5], board: 1 },
       ease(during(0, 0.2, t)),
     ),
-    ...fly(start, there, ease(during(0, 0.17, t)), ease(during(0.01, 0.24, t))),
+    ...camera,
     block: { columns, rows, at: AT, light },
-    dots: blinks
-      ? [{ matrix: placed(cursor, 0, (shown.cursor * CELL[0]) / 2.24), colour: [0, 0, 0], paint: 1, horizon: -1 }]
-      : [],
-    flares: blinks
-      ? [{ at: add(cursor, [0, 0, shown.cursor]), reach: shown.cursor * 4, colour: [0.18, 0.032, 0.012], horizon: -1 }]
-      : [],
+    dots: shines ? [red.dot] : [],
+    flares: shines ? [red.flare] : [],
   };
 }
