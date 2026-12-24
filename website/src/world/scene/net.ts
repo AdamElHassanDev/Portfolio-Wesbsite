@@ -1,7 +1,7 @@
 // The net that lies over the land: its lines, its corners, and how it is cut at the edges of the terraces.
 import { clamp, mix, type Vec } from '../math.ts';
 import { PLOT } from './plan.ts';
-import { STEP, eastBend, inPlot, slope, southBend } from './terrain.ts';
+import { STEP, eastBend, inPlot, slope, southBend, terrace } from './terrain.ts';
 
 /** One corner of the net that lies over the land. */
 export interface Corner {
@@ -61,6 +61,9 @@ export function bent(x: number, z: number): [number, number] {
   return [x + eastBend(down), down];
 }
 
+/** Whether a cell of the net lies on the other side of the garden walls, where the roads are. */
+export const isBelow = (x: number, z: number) => (x > PLOT.x1 && z > PLOT.z0) || z > PLOT.z1;
+
 /**
  * The corners of the net, each calculated when it is first asked for. Beside the garden walls the land is asked for
  * twice: as the ground above the wall, and as the ground below it.
@@ -93,6 +96,31 @@ export function net() {
       const [u, v] = [i / (wide - 1), j / (DOWN.length - 1)];
       return { x, z, y, level: Math.floor(y / STEP), strength, east, south, u, v };
     })());
+}
+
+/** The cell of the net that holds a place, and how far the place lies between its two lines. */
+function cell(stops: number[], at: number): [number, number] {
+  const next = stops.findIndex((stop) => stop > at);
+  const i = next < 0 ? stops.length - 2 : Math.max(0, next - 1);
+  return [i, clamp((at - stops[i]) / (stops[i + 1] - stops[i]))];
+}
+
+/**
+ * A place right above the land as it is drawn. Between the corners of the net the land is flat, so in a hollow or on a
+ * crest it lies higher or lower than the hill itself, and light measured on the hill would be measured under the ground.
+ */
+export function above(corner: ReturnType<typeof net>, x: number, z: number): Vec {
+  const [[i, s], [j, t]] = [cell(ACROSS, x), cell(DOWN, z)];
+  const below = isBelow((ACROSS[i] + ACROSS[i + 1]) / 2, (DOWN[j] + DOWN[j + 1]) / 2);
+  const [p, r] = [corner(i, j, below), corner(i + 1, j + 1, below)];
+  // Every cell is drawn as two triangles, on both sides of the line from its first to its last corner.
+  const q = s < t ? corner(i, j + 1, below) : corner(i + 1, j, below);
+  const [most, least] = [Math.max(s, t), Math.min(s, t)];
+  const between = (k: 'x' | 'y' | 'z' | 'strength') => mix(p[k], q[k], most) + (r[k] - q[k]) * least;
+  // Where terraces run out into a meadow, the drawn land can lie higher than this by a third of the change.
+  const strengths = [p.strength, q.strength, r.strength];
+  const change = Math.max(...strengths) - Math.min(...strengths);
+  return [between('x'), terrace(between('y'), between('strength')) + 0.1 + change * 0.34, between('z')];
 }
 
 /**

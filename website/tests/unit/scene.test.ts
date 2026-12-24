@@ -95,14 +95,16 @@ test('no surface lies in the same plane as another one', () => {
   );
 });
 
+const follow = rays(arrays);
+
+/** Cypresses have a core of the same matt material as the fields, but it stands upright. */
+const isLand = ({ triangle }: Hit, kinds: number[] = [MATERIAL.ground, MATERIAL.road]) => {
+  const [, up, , material] = arrays.normal.subarray(arrays.index[triangle * 3] * 4);
+  return up > 0.5 * 127 && kinds.includes(material);
+};
+
 test('no camera of the story looks under the land', () => {
-  const follow = rays(arrays);
   const r = random(1);
-  /** Cypresses have a core of the same matt material, but it stands upright. */
-  const isLand = ({ triangle }: Hit) => {
-    const [, up, , material] = arrays.normal.subarray(arrays.index[triangle * 3] * 4);
-    return up > 0.5 * 127 && (material === MATERIAL.ground || material === MATERIAL.road);
-  };
   /** The middle part of the land, which has no edge: from west to east and from north to south. */
   const middle = [
     { axis: 0, from: -200, to: 100 },
@@ -135,6 +137,22 @@ test('no camera of the story looks under the land', () => {
         }
       }
   assert.deepEqual(holes, []);
+});
+
+test('the light of the land is measured above it', () => {
+  // Under the ground it is dark, and that would show as a spot in the fields.
+  const land = solid.charts.reduce((most, chart) =>
+    chart.width * chart.height > most.width * most.height ? chart : most,
+  );
+  const wrong = [];
+  for (let v = 0; v < land.height; v++)
+    for (let u = 0; u < land.width; u++) {
+      const [at] = land.at(u / (land.width - 1), v / (land.height - 1));
+      const over = follow(at, [1e-5, 1, 1e-5]);
+      // The ramp of the drive lies on the land as well, but what is under it is never seen.
+      if (over?.back && isLand(over, [MATERIAL.ground])) wrong.push(at);
+    }
+  assert.deepEqual(wrong, []);
 });
 
 test('nothing stands on the wall where the cables write', () => {
