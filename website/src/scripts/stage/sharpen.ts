@@ -52,7 +52,7 @@ export async function sharpen({ picture, room, wake, arrange, signal }: Scene) {
   const size = surfacesFor(room.width * room.height, picture.isFinest, connection);
   let clear = 0;
 
-  /** Goes from 0 to 1, with pictures in between even when nothing else moves. */
+  /** Goes from 0 to 1, with pictures in between even when nothing else moves. Resolves after the last one. */
   const fade = (show: (share: number) => void) =>
     new Promise<void>((done) => {
       const start = performance.now();
@@ -60,8 +60,7 @@ export async function sharpen({ picture, room, wake, arrange, signal }: Scene) {
         const x = Math.min(1, (performance.now() - start) / FADE);
         show(x * x * (3 - 2 * x));
         wake();
-        if (x < 1 && !signal.aborted) requestAnimationFrame(next);
-        else done();
+        requestAnimationFrame(x < 1 && !signal.aborted ? next : () => done());
       };
       next();
     });
@@ -74,8 +73,11 @@ export async function sharpen({ picture, room, wake, arrange, signal }: Scene) {
       await Promise.all(fades);
       clear = fades.length;
       await rest();
+      signal.throwIfAborted();
       await picture.enrich(signal);
       arrange();
+      // The edges of the shadows follow by themselves, a little with every picture.
+      await fade(() => {});
     }
   } catch (reason) {
     if (!signal.aborted) console.info('The scene stays as it is:', reason);
