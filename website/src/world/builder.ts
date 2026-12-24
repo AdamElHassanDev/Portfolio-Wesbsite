@@ -46,6 +46,23 @@ export type Hole = [number, number, number, number];
 const channels = (c: string | number[]) =>
   typeof c === 'string' ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : c;
 
+/** The place itself if it lies inside the corners, or else the nearest one on their edge. `size` is the length of the two axes. */
+function nearest([s, t]: [number, number], corners: [number, number][], [w, h]: [number, number]): [number, number] {
+  let inside = false;
+  let best: [number, number] = [s, t];
+  let distance = Infinity;
+  corners.forEach(([s1, t1], i) => {
+    const [s0, t0] = corners.at(i - 1)!;
+    if (t0 > t !== t1 > t && s < s0 + ((t - t0) / (t1 - t0)) * (s1 - s0)) inside = !inside;
+    const [dx, dy] = [(s1 - s0) * w, (t1 - t0) * h];
+    const k = Math.min(1, Math.max(0, ((s - s0) * w * dx + (t - t0) * h * dy) / (dx * dx + dy * dy)));
+    const [x, y] = [mix(s0, s1, k), mix(t0, t1, k)];
+    const d = Math.hypot((x - s) * w, (y - t) * h);
+    if (d < distance) [best, distance] = [[x, y], d];
+  });
+  return inside ? [s, t] : best;
+}
+
 export class Builder {
   readonly charts: Chart[] = [];
   width = 0;
@@ -143,9 +160,14 @@ export class Builder {
   /** A flat piece with any number of corners, cut out of the rectangle u × v. Corners are shares of its two edges, in order. */
   plate(origin: Vec, u: Vec, v: Vec, corners: [number, number][], style: Style) {
     const n = norm(cross(u, v));
-    const chart = style.chart ?? this.faceChart(origin, u, v, n, style);
-    const at = corners.map(([s, t]) => this.vertex(add(add(origin, mul(u, s)), mul(v, t)), n, style, chart, s, t));
-    for (let i = 1; i < at.length - 1; i++) this.triangle(at[0], at[i], at[i + 1]);
+    const on = (s: number, t: number) => add(add(origin, mul(u, s)), mul(v, t));
+    // Beside the piece the light of its nearest edge goes on, so nothing from behind the edge shines in.
+    const size: [number, number] = [len(u), len(v)];
+    const at: Surface = (s, t) => [on(...nearest([s, t], corners, size)), n];
+    const texels = (length: number) => Math.max(2, Math.ceil(length * this.density * (style.density ?? 1)) + 1);
+    const chart = style.chart ?? this.addChart(texels(size[0]), texels(size[1]), at);
+    const points = corners.map(([s, t]) => this.vertex(on(s, t), n, style, chart, s, t));
+    for (let i = 1; i < points.length - 1; i++) this.triangle(points[0], points[i], points[i + 1]);
   }
 
   private faceChart(origin: Vec, u: Vec, v: Vec, n: Vec, style: Style) {
@@ -207,8 +229,9 @@ export class Builder {
 
   /** The same with a radius for every point, for trunks and branches. */
   limb(points: Vec[], radii: number[], style: Style, sides = 5) {
-    const half = points.length >> 1;
-    const chart = style.chart ?? this.single(add(points[half], style.probe ?? [0, radii[half] + 0.03, 0]));
+    const half = (points.length - 1) / 2;
+    const middle = mul(add(points[Math.floor(half)], points[Math.ceil(half)]), 0.5);
+    const chart = style.chart ?? this.single(add(middle, style.probe ?? [0, radii[Math.floor(half)] + 0.03, 0]));
     let side: Vec = [0, 0, 0];
     const rings = points.map((p, i) => {
       const ahead = norm(sub(points[Math.min(i + 1, points.length - 1)], points[Math.max(i - 1, 0)]));
@@ -223,40 +246,97 @@ export class Builder {
       });
     });
     for (let i = 0; i < rings.length - 1; i++)
-      for (let k = 0; k < sides; k++) this.quad(rings[i][k], rings[i][k + 1], rings[i + 1][k + 1], rings[i + 1][k]);
+      for (let k = 0; k < sides; k++) this.quad(rings[i][k], rings[i + 1][k], rings[i + 1][k + 1], rings[i][k + 1]);
   }
 
-  /** A square bar between two points, for steel frames and railings. */
+  /** A square bar between two points, for railings and thin steel. Its ends stay open. */
   bar(a: Vec, b: Vec, thickness: number, style: Style) {
     const ahead = norm(sub(b, a));
     const side = norm(cross(ahead, Math.abs(ahead[1]) > 0.9 ? [0, 0, 1] : [0, 1, 0]));
     const up = cross(side, ahead);
     const t = thickness / 2;
-    const s = { ...style, chart: style.chart ?? this.single(add(mul(add(a, b), 0.5), mul(side, t + 0.04))) };
+    const probe = style.probe ?? mul(side, t + 0.04);
+    const s = { ...style, chart: style.chart ?? this.single(add(mul(add(a, b), 0.5), probe)) };
     const sides = [side, up, mul(side, -1), mul(up, -1)];
     sides.forEach((x, i) => {
       const y = sides[(i + 1) % 4];
-      this.face(add(add(a, mul(x, t)), mul(y, -t)), mul(y, thickness), sub(b, a), s);
+      this.face(add(add(a, mul(x, t)), mul(y, t)), mul(y, -thickness), sub(b, a), s);
     });
   }
 
-  /** A turned shape around an upright axis; profile is a list of [radius, height]. */
+  /** A closed block that may lean: a corner and three edges, where u × v points along w. */
+  block(corner: Vec, u: Vec, v: Vec, w: Vec, style: Style) {
+    const s: Style = { light: LIGHT.few, ...style };
+    if (s.light === LIGHT.one && s.chart === undefined) {
+      const middle = add(corner, mul(add(add(u, v), w), 0.5));
+      s.chart = this.single(add(middle, style.probe ?? mul(w, 0.5 + 0.04 / len(w))));
+    }
+    for (const [from, p, q] of [
+      [add(corner, w), u, v],
+      [corner, v, u],
+      [corner, u, w],
+      [add(corner, v), w, u],
+      [corner, w, v],
+      [add(corner, u), v, w],
+    ])
+      this.face(from, p, q, s);
+  }
+
+  /** A flat round plate that looks along its normal. */
+  disc(centre: Vec, normal: Vec, radius: number, style: Style, sides = 14) {
+    const n = norm(normal);
+    const right = norm(cross(Math.abs(n[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], n));
+    const up = cross(n, right);
+    const chart = style.chart ?? this.single(add(centre, style.probe ?? mul(n, 0.04)), style.probe ? [0, 0, 0] : n);
+    const middle = this.vertex(centre, n, style, chart, 0, 0);
+    const rim = Array.from({ length: sides + 1 }, (_, k) => {
+      const a = (k / sides) * Math.PI * 2;
+      const out = add(mul(right, Math.cos(a) * radius), mul(up, Math.sin(a) * radius));
+      return this.vertex(add(centre, out), n, style, chart, 0, 0);
+    });
+    for (let k = 0; k < sides; k++) this.triangle(middle, rim[k], rim[k + 1]);
+  }
+
+  /** A closed round body between two points. */
+  drum(a: Vec, b: Vec, radius: number, style: Style, sides = 14) {
+    const ahead = sub(b, a);
+    this.tube([a, b], radius, { ...style, probe: style.probe ?? [0, radius + 0.04, 0] }, sides);
+    this.disc(a, mul(ahead, -1), radius, style, sides);
+    this.disc(b, ahead, radius, style, sides);
+  }
+
+  /** A turned shape around an upright axis; profile is a list of [radius, height]. Sharp bends in it stay sharp. */
   turned(centre: Vec, profile: [number, number][], sides: number, style: Style, size?: [number, number]) {
     const rows = profile.length - 1;
-    const at: Surface = (u, v) => {
+    /** How far the skin between two points of the profile looks outwards, and up. */
+    const slopes = Array.from({ length: rows }, (_, i) =>
+      norm([profile[i + 1][1] - profile[i][1], profile[i][0] - profile[i + 1][0], 0]),
+    );
+    const place = (u: number, [r, y]: [number, number], slope: Vec): [Vec, Vec] => {
       const a = -u * Math.PI * 2;
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      return [add(centre, [c * r, y, s * r]), [c * slope[0], slope[1], s * slope[0]]];
+    };
+    const at: Surface = (u, v) => {
       const k = Math.min(v * rows, rows - 1e-6);
       const i = Math.floor(k);
-      const [r0, y0] = profile[i];
-      const [r1, y1] = profile[i + 1];
-      const r = mix(r0, r1, k - i);
-      const slope = norm([y1 - y0, -(r1 - r0), 0]);
-      return [
-        [centre[0] + Math.cos(a) * r, centre[1] + mix(y0, y1, k - i), centre[2] + Math.sin(a) * r],
-        norm([Math.cos(a) * slope[0], slope[1], Math.sin(a) * slope[0]]),
-      ];
+      const [p, q] = [profile[i], profile[i + 1]];
+      return place(u, [mix(p[0], q[0], k - i), mix(p[1], q[1], k - i)], slopes[i]);
     };
-    this.surface(sides, rows, at, style, size);
+    const chart =
+      style.chart ?? (size ? this.addChart(size[0], size[1], at) : this.single(...(style.probeAt ?? at(0.5, 0.5))));
+    const ring = (i: number, slope: Vec) =>
+      Array.from({ length: sides + 1 }, (_, k) =>
+        this.vertex(...place(k / sides, profile[i], slope), style, chart, k / sides, i / rows),
+      );
+    let from = ring(0, slopes[0]);
+    slopes.forEach((slope, i) => {
+      const next = slopes[i + 1];
+      const soft = next && dot(slope, next) > 0.7;
+      const to = ring(i + 1, soft ? norm(add(slope, next)) : slope);
+      for (let k = 0; k < sides; k++) this.quad(from[k], from[k + 1], to[k + 1], to[k]);
+      from = soft || !next ? to : ring(i + 1, next);
+    });
   }
 
   /** Places every chart in the light texture: small ones in rows that are stored exactly, large ones in the part that is compressed. */
