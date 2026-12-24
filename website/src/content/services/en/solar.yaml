@@ -1,0 +1,46 @@
+service: solar
+title: Solar panels and batteries in Lebanon | ElHassan Services
+description: Panels, hybrid inverters and lithium batteries for homes and small businesses across Lebanon, planned for the hours when the power is out.
+heading: Sun by day, battery by night
+intro: We plan and install solar systems for homes and small businesses, with a battery sized for your nights.
+
+work:
+  title: What we do
+  items:
+    - title: Complete systems
+      text: Panels, inverter, battery and breaker box, planned as one.
+    - title: A battery for existing panels
+      text: We check your inverter first, because not every one can charge a battery.
+    - title: Less from the generator
+      text: The system is set to use the sun first and the generator last.
+    - title: Power at busy moments
+      text: When the oven and the pump run together, the battery adds what is missing.
+    - title: Equipment that suits you
+      text: Often Longi panels, Deye inverters and Dyness batteries, but we are not tied to a brand.
+
+parts:
+  title: How solar works
+  text: From the roof to your sockets.
+  items:
+    - title: Panels
+      text: They turn daylight into power. On a steel frame, the roof below stays free.
+    - title: Hybrid inverter
+      text: "It turns the panels' power into the kind your sockets use. It also picks the source: sun, battery, state power or generator."
+    - title: Battery
+      text: It keeps the day's power for the night. A bigger one gives you more hours.
+    - title: Breaker box
+      text: It protects the house. From here the power reaches every room.
+
+questions:
+  title: Questions
+  items:
+    - question: What happens when the state power goes out?
+      answer: The battery takes over by itself, in less than a second. Most devices do not notice.
+    - question: How many panels do I need?
+      answer: That depends on how much power you use. Your last bills tell us most of it.
+    - question: Can it run the air conditioner at night?
+      answer: Yes, if we plan the battery for it. An air conditioner uses more than the fridge, the lights and the television together.
+    - question: Do I still need the generator?
+      answer: On grey winter days it helps, because the panels give less. A smaller subscription is often enough.
+    - question: What if a part fails?
+      answer: Every part has its factory warranty. A part that fails within it is replaced.
