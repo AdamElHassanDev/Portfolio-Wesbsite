@@ -9,13 +9,14 @@ import { messages, type Language } from '../i18n/index.ts';
 
 interface Props extends HTMLAttributes<'div'> {
   name: FilmName;
-  /** Describes the film to somebody who cannot see it. */
+  /** Describes the film to somebody who cannot see it, and the picture that stands here without the film. */
   label: string;
+  still?: string;
   language: Language;
   /** The height of its place, as a CSS length. Only decides which files of the pictures are loaded. */
   height?: string;
 }
-const { name, label, language, height = 'min(70vh, 100vw)', class: className, ...rest } = Astro.props;
+const { name, label, still = label, language, height = 'min(70vh, 100vw)', class: className, ...rest } = Astro.props;
 const { films } = messages(language);
 
 const POSTERS = import.meta.glob<{ default: ImageMetadata }>('../assets/posters/*.webp', { eager: true });
@@ -83,7 +84,7 @@ const pictures = await Promise.all(
               src={first.at(-1)!.largest}
               width={src.width}
               height={src.height}
-              alt={label}
+              alt={plays ? label : still}
               loading="lazy"
               decoding="async"
             />

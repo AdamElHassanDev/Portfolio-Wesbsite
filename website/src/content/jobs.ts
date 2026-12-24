@@ -107,5 +107,6 @@ export function jobText(language: Language, job: Job) {
   const text = messages(language).jobs.items[job];
   if (!text?.caption || !text.alt)
     throw new Error(`"${job}" in "Our work" needs a caption and an alt under jobs.items in src/i18n/${language}.ts`);
+  if (filmOf(job) && !text.still) throw new Error(`The film "${job}" needs a "still" in src/i18n/${language}.ts, too`);
   return text;
 }

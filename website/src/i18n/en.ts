@@ -26,7 +26,7 @@ export const en: Messages = {
     backTo: (name) => `Back: ${name}`,
     pause: 'Pause',
     play: 'Play',
-    hint: 'Scroll to go faster or back',
+    hint: { mouse: 'Scroll to go faster or back', touch: 'Tap to pause,\nhold to go faster' },
     start: 'Start',
   },
   message: 'Hello, I have a question.',
@@ -94,7 +94,7 @@ export const en: Messages = {
     failed: 'The video did not load.',
   },
   naming: {
-    label: 'Type the name of your business',
+    label: 'Write your business name in lights',
     clear: 'Clear',
   },
   contact: {
@@ -122,6 +122,7 @@ export const en: Messages = {
       cupboard: {
         caption: 'Breaker boxes hidden in a cupboard',
         alt: 'Video: a hand opens the door of a gray cupboard. Behind it are two white breaker boxes with red digits.',
+        still: 'An open gray cupboard with two white breaker boxes with red digits.',
       },
       hallway: {
         caption: 'Everything on one narrow wall',
@@ -130,6 +131,7 @@ export const en: Messages = {
       house: {
         caption: 'The raised panels leave the roof free',
         alt: 'Video: the camera goes from mountains and red roofs down to two roofs with solar panels. On the flat one they stand on high frames.',
+        still: 'Two roofs with solar panels, seen from the air. On the flat one they stand on high frames.',
       },
       terminals: {
         caption: 'Connecting an inverter',
@@ -142,10 +144,13 @@ export const en: Messages = {
       battery: {
         caption: 'The battery has its own breaker',
         alt: 'Video: the camera moves back from a white Deye inverter. Below it are the breaker boxes, beside it a tall white Dyness battery. A small box with one breaker links the two.',
+        still:
+          'A white Deye inverter. Below it are the breaker boxes, beside it a tall white Dyness battery. A small box with one breaker links the two.',
       },
       flight: {
         caption: 'Twenty panels on one roof',
         alt: 'Video: slow flight over three groups of dark blue solar panels on a flat roof. Beside it is a roof with red tiles.',
+        still: 'Three groups of dark blue solar panels on a flat roof, seen from the air.',
       },
       corner: {
         caption: 'A flat battery on the wall',
@@ -154,6 +159,7 @@ export const en: Messages = {
       sunset: {
         caption: 'Evening under the panels',
         alt: 'Video: an orange evening sky over the city, seen from under dark solar panels.',
+        still: 'An orange evening sky over the city, seen from under dark solar panels.',
       },
     },
   },

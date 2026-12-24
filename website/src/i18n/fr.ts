@@ -26,8 +26,8 @@ export const fr: Messages = {
     back: 'Retour',
     backTo: (name) => `Retour\u00A0: ${name}`,
     pause: 'Pause',
-    play: 'Lecture',
-    hint: 'Défilez pour aller plus vite',
+    play: 'Lire',
+    hint: { mouse: 'Défilez pour aller plus vite', touch: 'Appui\u00A0: pause\nAppui long\u00A0: vite' },
     start: 'Début',
   },
   message: 'Bonjour, j’ai une question.',
@@ -93,13 +93,13 @@ export const fr: Messages = {
     },
   },
   films: {
-    play: 'Lecture',
+    play: 'Lire',
     pause: 'Pause',
     again: 'Revoir',
     failed: 'La vidéo ne s’est pas chargée.',
   },
   naming: {
-    label: 'Tapez le nom de votre entreprise',
+    label: 'Écrivez votre nom en lumières',
     clear: 'Effacer',
   },
   contact: {
@@ -127,6 +127,7 @@ export const fr: Messages = {
       cupboard: {
         caption: 'Tableaux électriques cachés dans un placard',
         alt: 'Vidéo : une main ouvre la porte d’un placard gris. Derrière, deux tableaux électriques blancs avec des chiffres rouges.',
+        still: 'Un placard gris ouvert avec deux tableaux électriques blancs aux chiffres rouges.',
       },
       hallway: {
         caption: 'Système complet sur un mur étroit',
@@ -135,6 +136,8 @@ export const fr: Messages = {
       house: {
         caption: 'Les panneaux surélevés laissent le toit libre',
         alt: 'Vidéo : la caméra descend des montagnes et des toits rouges vers deux toits avec des panneaux solaires. Sur le toit plat, ils sont posés sur de hautes structures.',
+        still:
+          'Deux toits avec des panneaux solaires, vus du ciel. Sur le toit plat, ils sont posés sur de hautes structures.',
       },
       terminals: {
         caption: 'Raccordement d’un onduleur',
@@ -147,10 +150,13 @@ export const fr: Messages = {
       battery: {
         caption: 'La batterie a son propre disjoncteur',
         alt: 'Vidéo : la caméra recule devant un onduleur Deye blanc. En dessous, les tableaux électriques ; à côté, une haute batterie Dyness blanche. Un petit coffret avec un disjoncteur relie les deux.',
+        still:
+          'Un onduleur Deye blanc. En dessous, les tableaux électriques ; à côté, une haute batterie Dyness blanche. Un petit coffret avec un disjoncteur relie les deux.',
       },
       flight: {
         caption: 'Vingt panneaux sur un seul toit',
         alt: 'Vidéo : vol lent au-dessus de trois groupes de panneaux solaires bleu foncé sur un toit plat, à côté d’un toit de tuiles rouges.',
+        still: 'Trois groupes de panneaux solaires bleu foncé sur un toit plat, vus du ciel.',
       },
       corner: {
         caption: 'Une batterie plate au mur',
@@ -159,6 +165,7 @@ export const fr: Messages = {
       sunset: {
         caption: 'Le soir sous les panneaux',
         alt: 'Vidéo : un ciel orange au coucher du soleil au-dessus de la ville, vu de dessous des panneaux solaires.',
+        still: 'Un ciel orange au coucher du soleil au-dessus de la ville, vu de dessous des panneaux solaires.',
       },
     },
   },

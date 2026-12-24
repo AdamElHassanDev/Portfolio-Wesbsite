@@ -44,14 +44,14 @@ for (const name of service ? [service] : SERVICES) {
     </div>
     <ul role="list" data-row>
       {jobs.map((job) => {
-        const { caption, alt } = jobText(language, job);
+        const { caption, alt, still } = jobText(language, job);
         const film = filmOf(job);
         return (
           <li id={places.get(job)}>
             <figure>
               {film ? (
                 <div class="film">
-                  <Film name={film} label={alt} {language} />
+                  <Film name={film} label={alt} {still} {language} />
                 </div>
               ) : (
                 <Photo {job} {alt} />

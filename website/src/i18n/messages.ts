@@ -44,8 +44,8 @@ export interface Messages {
     /** Stops and starts everything that moves by itself. */
     pause: string;
     play: string;
-    /** Stands in the opening, where nothing lies behind. On a phone it has room for two short lines. */
-    hint: string;
+    /** Stands in the opening, where nothing lies behind. On a phone it has room for two or three short lines. */
+    hint: { mouse: string; touch: string };
     /** Name of the opening. */
     start: string;
   };
@@ -75,9 +75,10 @@ export interface Messages {
     close: string;
     /**
      * One for every name in content/jobs.ts, which tests/unit/jobs.test.ts makes sure of. The caption says what to
-     * notice, `alt` describes the whole photo or film to somebody who does not see it.
+     * notice, `alt` describes the whole photo or film to somebody who does not see it, and `still` the picture that
+     * stands there without the film.
      */
-    items: Partial<Record<string, { caption: string; alt: string }>>;
+    items: Partial<Record<string, { caption: string; alt: string; still?: string }>>;
   };
   footer: { privacy: string; rights: (year: number) => string };
   missing: { title: string; text: string; home: string };
