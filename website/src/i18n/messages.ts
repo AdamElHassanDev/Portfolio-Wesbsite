@@ -44,6 +44,8 @@ export interface Messages {
   films: {
     play: string;
     pause: string;
+    /** Starts a film that has reached its end. */
+    again: string;
     failed: string;
     roof: { label: string; caption: string };
     cupboard: { label: string; caption: string };
