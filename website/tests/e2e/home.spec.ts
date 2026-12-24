@@ -146,4 +146,17 @@ test.describe('the name on the building', () => {
     await expect(input).toHaveValue('My shop');
     await expect(page).toHaveURL('/#software');
   });
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: PHONE, isMobile: true, hasTouch: true });
+
+    test('"Done" takes the keyboard away, which hides the building', async ({ page }) => {
+      await openLiving(page, '/#software');
+      const input = page.locator(HOOKS.naming);
+      await input.tap();
+      await expect(input).toBeFocused();
+      await input.press('Enter');
+      await expect(input).not.toBeFocused();
+    });
+  });
 });
