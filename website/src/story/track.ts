@@ -1,11 +1,16 @@
-/** A smooth way through values at given moments. It never overshoots: between two moments it stays between their values. */
-export function track(points: [at: number, value: number][]) {
+/**
+ * A smooth way through values at given moments. It never overshoots: between two moments it stays between their values.
+ * It starts and ends level. An end that is `open` keeps the direction of its last two points instead.
+ */
+export function track(points: [at: number, value: number][], open = { start: false, end: false }) {
   const steps = points.slice(1).map(([x, y], i) => (y - points[i][1]) / (x - points[i][0]));
-  // How steep the way is at every point: level at both ends and where it turns round, otherwise the harmonic middle of its two sides.
+  // How steep the way is at every point: level where it turns round, otherwise the harmonic middle of its two sides.
   const slopes = points.map((_, i) => {
     const [a, b] = [steps[i - 1] ?? 0, steps[i] ?? 0];
     return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
   });
+  if (open.start) slopes[0] = steps[0];
+  if (open.end) slopes[steps.length] = steps[steps.length - 1];
   return (x: number) => {
     let i = 0;
     while (i < points.length - 2 && points[i + 1][0] < x) i++;
