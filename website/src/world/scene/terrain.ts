@@ -73,8 +73,11 @@ const PADS = HOMES.map((h) => {
 
 function pad(x: number, z: number, y: number): [number, number] {
   for (const p of PADS) {
-    const far = Math.hypot(x - p.x, z - p.z) - p.reach;
-    if (far < 7) return [mix(y, p.y, smooth(6, 0.5, far)), smooth(1.5, 7, far)];
+    // Most places are far from every house, which is told without the root.
+    const square = (x - p.x) ** 2 + (z - p.z) ** 2;
+    if (square >= (p.reach + 7) ** 2) continue;
+    const far = Math.sqrt(square) - p.reach;
+    return [mix(y, p.y, smooth(6, 0.5, far)), smooth(1.5, 7, far)];
   }
   return [y, 1];
 }

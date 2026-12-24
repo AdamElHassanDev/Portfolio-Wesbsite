@@ -43,8 +43,26 @@ export interface SolidArrays {
 /** A hole in a face, in metres along its two edges: from u, from v, to u, to v. */
 export type Hole = [number, number, number, number];
 
-const channels = (c: string | number[]) =>
-  typeof c === 'string' ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : c;
+/** The set has 150,000 corners but only some dozens of written colours, so each is read once. */
+const known = new Map<string, number[]>();
+function channels(c: string | number[]) {
+  if (typeof c !== 'string') return c;
+  let found = known.get(c);
+  if (!found) known.set(c, (found = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))));
+  return found;
+}
+
+/** There is room for so many corners at first. */
+const ROOM = 1 << 18;
+
+type Numbers = Float32Array<ArrayBuffer> | Int8Array<ArrayBuffer> | Uint8Array<ArrayBuffer> | Uint32Array<ArrayBuffer>;
+
+/** The same numbers with twice the room. */
+function doubled<A extends Numbers>(full: A): A {
+  const wide = new (full.constructor as new (length: number) => A)(full.length * 2);
+  wide.set(full);
+  return wide;
+}
 
 /** The place itself if it lies inside the corners, or else the nearest one on their edge. `size` is the length of the two axes. */
 function nearest([s, t]: [number, number], corners: [number, number][], [w, h]: [number, number]): [number, number] {
@@ -70,13 +88,16 @@ export class Builder {
   /** Rows at the top of the light texture that hold the small charts and must be stored exactly. */
   exactRows = 0;
 
-  private readonly position: number[] = [];
-  private readonly normal: number[] = [];
-  private readonly colour: number[] = [];
-  private readonly material: number[] = [];
-  private readonly extra: number[] = [];
-  private readonly chart: number[] = [];
-  private readonly index: number[] = [];
+  private corners = 0;
+  private position = new Float32Array(ROOM * 3);
+  /** The fourth number is the material. */
+  private normal = new Int8Array(ROOM * 4);
+  /** The fourth number is the extra one. */
+  private colour = new Uint8Array(ROOM * 4);
+  /** The chart and the place on it. */
+  private place = new Float32Array(ROOM * 3);
+  private indices = 0;
+  private index = new Uint32Array(ROOM * 3);
   private frame: { turn: (n: Vec) => Vec; origin: Vec } | null = null;
   private readonly density: number;
 
@@ -113,21 +134,36 @@ export class Builder {
       p = add(this.frame.turn(p), this.frame.origin);
       n = this.frame.turn(n);
     }
-    this.position.push(p[0], p[1], p[2]);
-    this.normal.push(n[0], n[1], n[2]);
-    this.colour.push(c[0], c[1], c[2]);
-    this.material.push(style.material ?? 0);
-    this.extra.push(style.extra ?? 0);
-    this.chart.push(chart, u, v);
-    return this.position.length / 3 - 1;
+    if (this.corners * 3 === this.position.length) {
+      this.position = doubled(this.position);
+      this.normal = doubled(this.normal);
+      this.colour = doubled(this.colour);
+      this.place = doubled(this.place);
+    }
+    const [three, four] = [this.corners * 3, this.corners * 4];
+    for (let k = 0; k < 3; k++) {
+      this.position[three + k] = p[k];
+      this.normal[four + k] = Math.round(n[k] * 127);
+      this.colour[four + k] = c[k];
+    }
+    this.normal[four + 3] = style.material ?? 0;
+    this.colour[four + 3] = style.extra ?? 0;
+    this.place[three] = chart;
+    this.place[three + 1] = u;
+    this.place[three + 2] = v;
+    return this.corners++;
   }
 
   triangle(a: number, b: number, c: number) {
-    this.index.push(a, b, c);
+    if (this.indices === this.index.length) this.index = doubled(this.index);
+    this.index[this.indices++] = a;
+    this.index[this.indices++] = b;
+    this.index[this.indices++] = c;
   }
 
   quad(a: number, b: number, c: number, d: number) {
-    this.index.push(a, b, c, a, c, d);
+    this.triangle(a, b, c);
+    this.triangle(a, c, d);
   }
 
   /** One texel for a whole part. A zero normal tells the bake to gather light from every side. */
@@ -204,7 +240,7 @@ export class Builder {
     const chart =
       style.chart ??
       (size ? this.addChart(size[0], size[1], style.lightAt ?? at) : this.single(...(style.probeAt ?? at(0.5, 0.5))));
-    const first = this.position.length / 3;
+    const first = this.corners;
     for (let j = 0; j <= rows; j++)
       for (let i = 0; i <= columns; i++) {
         const [p, n] = at(i / columns, j / rows);
@@ -371,19 +407,19 @@ export class Builder {
 
   /** The finished arrays for the graphics card. */
   arrays(): SolidArrays {
-    const count = this.position.length / 3;
-    const light = new Float32Array(count * 2);
-    const normal = new Int8Array(count * 4);
-    const colour = new Uint8Array(count * 4);
-    for (let i = 0; i < count; i++) {
-      light.set(this.lightPosition(this.chart[i * 3], this.chart[i * 3 + 1], this.chart[i * 3 + 2]), i * 2);
-      for (let k = 0; k < 3; k++) {
-        normal[i * 4 + k] = Math.round(this.normal[i * 3 + k] * 127);
-        colour[i * 4 + k] = this.colour[i * 3 + k];
-      }
-      normal[i * 4 + 3] = this.material[i];
-      colour[i * 4 + 3] = this.extra[i];
+    const light = new Float32Array(this.corners * 2);
+    for (let i = 0; i < this.corners; i++) {
+      const at = i * 3;
+      const [x, y] = this.lightPosition(this.place[at], this.place[at + 1], this.place[at + 2]);
+      light[i * 2] = x;
+      light[i * 2 + 1] = y;
     }
-    return { position: new Float32Array(this.position), normal, colour, light, index: new Uint32Array(this.index) };
+    return {
+      position: this.position.slice(0, this.corners * 3),
+      normal: this.normal.slice(0, this.corners * 4),
+      colour: this.colour.slice(0, this.corners * 4),
+      light,
+      index: this.index.slice(0, this.indices),
+    };
   }
 }
