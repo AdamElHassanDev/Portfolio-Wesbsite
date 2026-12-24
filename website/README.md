@@ -85,10 +85,13 @@ The site is a free project of Cloudflare Pages. It is uploaded from this compute
    What is off here would put code of Cloudflare into our pages, set a cookie although the privacy page promises none, or make pages slower. For the same reason leave Web Analytics off.
 
 4. **Check.** Run `pnpm deploy --check`. It compares the site on the internet with this computer and says which switch is still wrong. A new domain may need some minutes before it answers.
+5. **Be found.** Go on with [LAUNCH.md](LAUNCH.md). It says how search engines and the map get to know the site.
 
 ### After every change
 
 Run `pnpm check` and `pnpm e2e`, commit, then run `pnpm deploy`. Visitors get the new version within a minute.
+
+If a text has changed, run `node tools/announce.ts --send` after that, so search engines hear of it at once.
 
 ### When something is wrong
 
