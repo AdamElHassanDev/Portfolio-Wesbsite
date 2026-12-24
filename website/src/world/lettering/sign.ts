@@ -1,5 +1,7 @@
 // The logo as a large sign on the hill: opal letters with light behind them, held by a steel frame.
+import { hill } from './hill.ts';
 import { DOTS, ELHASSAN, HASAN, KHADAMAT, SERVICES } from './outlines.ts';
+import { scaffold } from './scaffold.ts';
 import { Letters, type Solid } from './solid.ts';
 
 export type Script = 'latin' | 'arabic';
@@ -10,50 +12,58 @@ export interface Sign extends Solid {
   /** Width and height in metres. The writing line of the lower word is at zero. */
   width: number;
   height: number;
-  /** Middle of every letter. */
-  centres: [number, number][];
+  /** Sixteen letters as lamps, one after another: middle and size of the face in square metres. Unused ones stay dark. */
+  lamps: number[];
   /** Middle of every dot. The first one is the dot the sun turns into. */
   dots: [number, number][];
 }
 
-/** Distance between the two writing lines in the approved drawings. */
-const LINES = { latin: 850, arabic: 852 };
-
-export function createSign(script: Script, detail = 1): Sign {
-  const lift = LINES[script];
-  const latin = script === 'latin';
-  const upper = latin ? ELHASSAN : KHADAMAT;
-  const lower = latin ? SERVICES : HASAN;
-  const outlines: Sign['outlines'] = [
-    ...upper.map((d): [string, number] => [d, -lift]),
-    ...lower.map((d): [string, number] => [d, 0]),
-  ];
-  const width = latin ? 51.2 : 25.195;
-  const height = (lift + 700) / 100;
-
-  const letters = new Letters();
-  for (const [path, down] of outlines) letters.add(path, 0, down, 1.5, 0.07, detail);
-  const centres = [...letters.centres];
-  frame(letters, width, height);
-
-  const at = (list: number[][], up: number) => list.map(([x, y]): [number, number] => [x / 100, (up - y) / 100]);
-  const dots = latin ? at(DOTS.services, 0) : [...at(DOTS.hasan, 0), ...at(DOTS.khadamat, lift)];
-  return { ...letters.finish(), outlines, width, height, centres, dots };
+/** The flat drawing of the sign in metres, for the story that places it and lights it up. */
+export interface Plate {
+  width: number;
+  height: number;
+  /** The lowest point of all letters. */
+  low: number;
+  dots: [number, number][];
+  /** About the middle of every letter. */
+  letters: [number, number][];
 }
 
-/** The steel behind the letters: rails, posts that go down into the hill, and braces. */
-function frame(m: Letters, width: number, height: number) {
-  const t = 0.055;
-  const back = -0.32;
-  for (const y of [0.9, 4.1, 9.4, height - 2.3]) m.bar(0.2, y - t, back - t, width - 0.3, y + t, back + t);
-  const bays = Math.round(width / 6.1);
-  const step = (width - 2.4) / bays;
-  for (let i = 0; i <= bays; i++) {
-    const x = 1.2 + i * step;
-    m.bar(x - t, -26, back - 0.4, x + t, height - 2.1, back - 0.4 + 2 * t);
-    if (i === bays) break;
-    const [a, b] = i % 2 ? [x + step, x] : [x, x + step];
-    m.brace(a, 4.1, b, 9.4, back - 0.3, 0.035);
-    m.brace(a, -4.6, b, 0.9, back - 0.3, 0.035);
-  }
+/** Distance between the two writing lines in the approved drawings. */
+const LINES = { latin: 850, arabic: 852 };
+const dots = (list: number[][], up: number) => list.map(([x, y]): [number, number] => [x / 100, (up - y) / 100]);
+
+const row = (list: number[], y: number) => list.map((x): [number, number] => [x, y]);
+
+export const PLATES: Record<Script, Plate> = {
+  latin: {
+    width: 51.2,
+    height: 15.5,
+    low: -0.14,
+    dots: dots(DOTS.services, 0),
+    letters: [...row([3, 8, 14, 21, 28, 34, 41, 48], 11.5), ...row([3, 11, 17, 24, 29, 35, 42, 48], 3)],
+  },
+  arabic: {
+    width: 25.195,
+    height: 15.52,
+    low: -2.4,
+    dots: [...dots(DOTS.hasan, 0), ...dots(DOTS.khadamat, LINES.arabic)],
+    letters: [...row([11, 20, 3], 11), ...row([12, 24], 3)],
+  },
+};
+
+export function createSign(script: Script, detail = 1): Sign {
+  const plate = PLATES[script];
+  const [upper, lower] = script === 'latin' ? [ELHASSAN, SERVICES] : [KHADAMAT, HASAN];
+  const outlines: Sign['outlines'] = [
+    ...upper.map((d): [string, number] => [d, -LINES[script]]),
+    ...lower.map((d): [string, number] => [d, 0]),
+  ];
+  const letters = new Letters();
+  for (const [path, down] of outlines) letters.add(path, 0, down, { depth: 1.4, rim: 0.08, detail });
+  const ground = hill(letters, plate, script === 'latin' ? 1 : -1);
+  scaffold(letters, plate, ground);
+  const { width, height } = plate;
+  const lamps = Array.from({ length: 16 }, (_, i) => letters.lamps[i] ?? [0, 0, 0]).flat();
+  return { ...letters.finish(), outlines, width, height, lamps, dots: plate.dots };
 }

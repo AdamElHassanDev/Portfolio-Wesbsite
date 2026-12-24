@@ -511,8 +511,19 @@ export class Renderer {
     this.triangles(meshes.panels);
     if (f.sign) {
       gl.enable(gl.CULL_FACE);
-      use('letters', { uPlace: f.sign.matrix, uLit: f.sign.lit, uFront: f.sign.front });
+      gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+      const [sun] = f.flares;
+      use('letters', {
+        uPlace: f.sign.matrix,
+        uLit: f.sign.lit,
+        uFront: f.sign.front,
+        uLetters: parts.sign.lamps,
+        uHaloBox: parts.haloBox,
+        uBall: sun ? [...sun.at, sun.reach] : [0, 0, 0, 1],
+        uBallColour: sun ? sun.colour : [0, 0, 0],
+      });
       this.triangles(meshes.sign);
+      gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
       gl.disable(gl.CULL_FACE);
     }
     const block = f.block && this.setBlock(f.block);
@@ -545,6 +556,7 @@ export class Renderer {
     const [right, up] = [common.uRight as Vec, common.uUp as Vec];
     const reach = Math.tan((f.fov * RAD) / 2);
     const [x, y] = [mul(right, reach * aspect), mul(up, reach)];
+    const town = [f.village[0], f.village[1], f.village[2] ?? 0, 0];
     const ahead = add(add(norm(sub(f.target, f.eye)), mul(x, f.shift?.[0] ?? 0)), mul(y, f.shift?.[1] ?? 0));
     use('sky', {
       uBack: [...x, 0, ...y, 0, ...ahead, 0, 0, 0, 0, 1],
@@ -552,6 +564,8 @@ export class Renderer {
       uStars: [f.stars, f.starTurn, 0, 0],
       uSunDisc: f.disc,
       uSunDir: compass(f.sun.azimuth, f.sun.height),
+      uVivid: 1 + 0.5 * smooth(9, 1, f.sun.height),
+      uTown: town,
     });
     gl.bindVertexArray(meshes.screen.vao);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -567,7 +581,7 @@ export class Renderer {
     }
     use('glass');
     this.triangles(meshes.glass);
-    use('glow');
+    use('glow', { uTown: town });
     this.cards(meshes.glow, parts.glows.count);
     if (block) {
       use('blockCards', wall);
@@ -576,15 +590,14 @@ export class Renderer {
 
     gl.blendFunc(gl.ONE, gl.ONE);
     if (f.sign && f.sign.lit.some((v) => v > 0)) {
-      const letters = parts.sign.centres.length;
-      const power = f.sign.lit.reduce((sum, v) => sum + v, 0) / letters;
-      use('halo', { uPlace: f.sign.matrix, uHaloBox: parts.haloBox, uHaloPower: power });
-      this.quad();
+      use('halo', { uPlace: f.sign.matrix, uHaloBox: parts.haloBox, uLit: f.sign.lit, uLetters: parts.sign.lamps });
+      this.cards(meshes.quad, 16 * 6);
     }
     if (block) {
       use('blockGlow', wall);
       this.quad();
     }
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     for (const flare of f.flares) {
       use('flare', { uAt: flare.at, uReach: flare.reach, uFlare: flare.colour, uHorizon: flare.horizon });
       this.quad();

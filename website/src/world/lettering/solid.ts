@@ -1,5 +1,5 @@
-// Turns flat outlines into solid letters: a face, a narrow bevel and sides.
-import { TAU } from '../math.ts';
+// Turns flat outlines into solid letters: a face, a narrow metal rim and sides.
+import { TAU, add, cross, lerp, mul, norm, sub, type Vec } from '../math.ts';
 import type { Word } from './alphabet.ts';
 
 type Point = [number, number];
@@ -10,7 +10,7 @@ const SCALE = 0.01;
 
 export interface Solid {
   position: Float32Array<ArrayBuffer>;
-  /** Normal, and in the fourth number which letter it belongs to. */
+  /** Normal, and in the fourth number which part it belongs to. */
   normal: Int8Array<ArrayBuffer>;
   index: Uint32Array<ArrayBuffer>;
 }
@@ -45,7 +45,11 @@ function rings(path: string, dx: number, dy: number, detail: number) {
     if (command === 'C') {
       const p = [x, y, n(0), n(1), n(2), n(3), n(4), n(5)];
       i += 6;
-      const steps = Math.max(2, Math.round((Math.hypot(p[6] - p[0], p[7] - p[1]) / 60 + 2) * detail));
+      // As many pieces as it takes to stay within one unit of the drawing, so the letters are those of the logo.
+      const bend = Math.max(
+        ...[0, 2].map((q) => Math.hypot(p[q] - 2 * p[q + 2] + p[q + 4], p[q + 1] - 2 * p[q + 3] + p[q + 5])),
+      );
+      const steps = Math.max(2, Math.ceil(Math.sqrt(0.75 * bend) * detail));
       for (let k = 1; k <= steps; k++) {
         const t = k / steps;
         const s = 1 - t;
@@ -151,99 +155,119 @@ function edges(ring: Ring) {
   });
 }
 
-/** Collects solid letters into one mesh. */
+/** What a vertex belongs to. Faces of letters count from 0, windows from 71 to 127; render/shaders/sign.ts uses the same numbers. */
+export const PART = {
+  edge: 32,
+  steel: 64,
+  ground: 65,
+  needles: 66,
+  leaves: 67,
+  wood: 68,
+  wall: 69,
+  roof: 70,
+  window: 71,
+} as const;
+
+export interface Profile {
+  /** Thickness of the letter. */
+  depth: number;
+  /** Width of the metal rim around the face. */
+  rim?: number;
+  /** Fineness of the curves. */
+  detail?: number;
+}
+
+/** Collects solid letters, and what holds them, into one mesh. */
 export class Letters {
-  /** Middle of every letter, in metres: the light on the sign spreads from the dot to them. */
-  readonly centres: Point[] = [];
+  /** Every letter as a lamp: its middle and the size of its face in square metres. */
+  readonly lamps: [x: number, y: number, area: number][] = [];
   private readonly position: number[] = [];
   private readonly normal: number[] = [];
   private readonly index: number[] = [];
 
-  private vertex(x: number, y: number, z: number, nx: number, ny: number, nz: number, tag: number) {
-    const l = Math.hypot(nx, ny, nz) / 127;
-    this.position.push(x, y, z);
-    this.normal.push(nx / l, ny / l, nz / l, tag);
+  vertex(p: Vec, n: Vec, part: number) {
+    const l = Math.hypot(...n) / 127;
+    this.position.push(...p);
+    this.normal.push(n[0] / l, n[1] / l, n[2] / l, part);
     return this.position.length / 3 - 1;
   }
 
-  private quad(a: number, b: number, c: number, d: number) {
+  triangle(a: number, b: number, c: number) {
+    this.index.push(a, b, c);
+  }
+
+  quad(a: number, b: number, c: number, d: number) {
     this.index.push(a, b, c, a, c, d);
   }
 
-  /** Adds an outline. Every separate piece of it becomes a letter of its own. */
-  add(path: string, dx: number, dy: number, depth: number, bevel: number, detail: number) {
-    for (const shape of shapes(rings(path, dx, dy, detail))) {
-      const tag = this.centres.length;
-      const xs = shape[0].map((p) => p[0]);
-      const ys = shape[0].map((p) => p[1]);
-      this.centres.push([(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]);
+  /** A small picture of leaves, seen from both sides. Instead of a normal it keeps its place in the picture and how much light reaches it (0 to 1). */
+  card(centre: Vec, side: Vec, up: Vec, light: number, part: number) {
+    const first = this.position.length / 3;
+    for (const [u, v] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ]) {
+      this.position.push(...add(add(centre, mul(side, u)), mul(up, v)));
+      this.normal.push(u * 127, v * 127, light * 127, part);
+    }
+    this.quad(first, first + 1, first + 2, first + 3);
+    this.quad(first + 3, first + 2, first + 1, first);
+  }
 
-      const outlines = shape.map(edges);
-      const inner = outlines.map((o) =>
-        o.map(({ point, shift }): Point => [point[0] - shift[0] * bevel, point[1] - shift[1] * bevel]),
-      );
-      const face = inner.flat().map((p) => this.vertex(p[0], p[1], depth, 0, 0, 1, tag));
-      for (const t of triangles(inner)) this.index.push(face[t]);
-      outlines.forEach((o, r) =>
-        o.forEach((a, i) => {
-          const k = (i + 1) % o.length;
-          const b = o[k];
-          const at = (p: Point, z: number, n: Point, up: number) => this.vertex(p[0], p[1], z, n[0], n[1], up, tag);
-          const low = depth - bevel;
+  /** Adds an outline. Every separate piece of it becomes a letter of its own. */
+  add(path: string, dx: number, dy: number, { depth, rim = 0, detail = 1 }: Profile) {
+    for (const shape of shapes(rings(path, dx, dy, detail))) {
+      const letter = this.lamps.length;
+      const middle = (k: 0 | 1) => {
+        const list = shape[0].map((p) => p[k]);
+        return (Math.min(...list) + Math.max(...list)) / 2;
+      };
+      this.lamps.push([middle(0), middle(1), shape.reduce((sum, ring) => sum + area(ring), 0) / 2]);
+
+      // The face is the outline itself. The rim lies on it, so a narrow corner can never change the shape of a letter.
+      const faces = shape.flat().map((p) => this.vertex([...p, depth], [0, 0, 1], letter));
+      for (const t of triangles(shape)) this.index.push(faces[t]);
+      const edge = letter + PART.edge;
+      const top = depth + rim * 0.4;
+      for (const outline of shape.map(edges))
+        outline.forEach((a, i) => {
+          const b = outline[(i + 1) % outline.length];
+          const at = (p: Point, z: number, n: Point, up: number) => this.vertex([...p, z], [...n, up], edge);
           this.quad(
             at(a.point, 0, a.after, 0),
             at(b.point, 0, b.before, 0),
-            at(b.point, low, b.before, 0),
-            at(a.point, low, a.after, 0),
+            at(b.point, top, b.before, 0),
+            at(a.point, top, a.after, 0),
           );
+          if (!rim) return;
+          const inner = ({ point: [x, y], shift }: typeof a): Point => [x - shift[0] * rim, y - shift[1] * rim];
           this.quad(
-            at(a.point, low, a.after, 0.35),
-            at(b.point, low, b.before, 0.35),
-            at(inner[r][k], depth, b.before, 1.4),
-            at(inner[r][i], depth, a.after, 1.4),
+            at(a.point, top, a.after, 2),
+            at(b.point, top, b.before, 2),
+            at(inner(b), top, b.before, 5),
+            at(inner(a), top, a.after, 5),
           );
-        }),
-      );
+        });
     }
   }
 
-  /** A square bar of steel; it never lights up. */
-  bar(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) {
-    const c = [
-      [x0, y0, z1],
-      [x1, y0, z1],
-      [x1, y1, z1],
-      [x0, y1, z1],
-      [x0, y0, z0],
-      [x1, y0, z0],
-      [x1, y1, z0],
-      [x0, y1, z0],
-    ];
-    const sides = [
-      [0, 1, 2, 3, 0, 0, 1],
-      [5, 4, 7, 6, 0, 0, -1],
-      [1, 5, 6, 2, 1, 0, 0],
-      [4, 0, 3, 7, -1, 0, 0],
-      [3, 2, 6, 7, 0, 1, 0],
-      [4, 5, 1, 0, 0, -1, 0],
-    ];
-    for (const [p, q, r, s, nx, ny, nz] of sides) {
-      const [a, b, d, e] = [p, q, r, s].map((k) => this.vertex(c[k][0], c[k][1], c[k][2], nx, ny, nz, STEEL));
-      this.quad(a, b, d, e);
-    }
-  }
-
-  /** A flat brace between two points. */
-  brace(ax: number, ay: number, bx: number, by: number, z: number, half: number) {
-    const l = Math.hypot(bx - ax, by - ay) / half;
-    const [dx, dy] = [(by - ay) / l, -(bx - ax) / l];
-    const [a, b, c, d] = [
-      [ax - dx, ay - dy],
-      [ax + dx, ay + dy],
-      [bx + dx, by + dy],
-      [bx - dx, by - dy],
-    ].map(([x, y]) => this.vertex(x, y, z, 0, 0, 1, STEEL));
-    this.quad(a, b, c, d);
+  /** A square bar between two points, cut into pieces so that light can change along it. */
+  bar(from: Vec, to: Vec, thickness: number, pieces = 1, part: number = PART.steel) {
+    const ahead = norm(sub(to, from));
+    const side = norm(cross(ahead, Math.abs(ahead[1]) > 0.9 ? [0, 0, 1] : [0, 1, 0]));
+    const up = cross(side, ahead);
+    const t = thickness / 2;
+    const sides = [side, up, mul(side, -1), mul(up, -1)];
+    sides.forEach((n, i) => {
+      const next = sides[(i + 1) % 4];
+      const row = Array.from({ length: pieces + 1 }, (_, k) => {
+        const p = add(lerp(from, to, k / pieces), mul(n, t));
+        return [-t, t].map((s) => this.vertex(add(p, mul(next, s)), n, part));
+      });
+      for (let k = 0; k < pieces; k++) this.quad(row[k][0], row[k][1], row[k + 1][1], row[k + 1][0]);
+    });
   }
 
   finish(): Solid {
@@ -255,13 +279,10 @@ export class Letters {
   }
 }
 
-/** The tag of everything that is not a letter. */
-const STEEL = 31;
-
 /** A thin word in metres, standing on its writing line: the sun throws its shadow on the terrace. */
 export function thinWord(word: Word, detail = 0.6): Solid & { width: number } {
   const letters = new Letters();
-  for (const [path, shift] of word.outlines) letters.add(path, shift, 0, 0.12, 0.01, detail);
+  for (const [path, shift] of word.outlines) letters.add(path, shift, 0, { depth: 0.12, detail });
   return { ...letters.finish(), width: word.width * SCALE };
 }
 
