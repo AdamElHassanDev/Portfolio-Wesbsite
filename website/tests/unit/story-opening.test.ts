@@ -7,11 +7,11 @@ import { hillside } from '../../src/story/hillside.ts';
 import { opening } from '../../src/story/opening.ts';
 import type { Clock, Place } from '../../src/story/place.ts';
 import { PLATES } from '../../src/world/lettering/sign.ts';
-import { dot, len, sub, transform, type Vec } from '../../src/world/math.ts';
+import { RAD, dot, len, sub, transform, type Vec } from '../../src/world/math.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
 import { EAST, SOUTH, TERRACE, WEST } from '../../src/world/scene/plan.ts';
-import { BUTTON, STAGES, type Stage } from './opening-screens.ts';
+import { STAGES, type Stage } from './opening-screens.ts';
 
 const CLOCK: Clock = { time: 5, intro: 99, pointer: [0, 0], writing: { text: '', since: 99 } };
 const steps = (from: number, to: number, count: number) =>
@@ -55,7 +55,7 @@ test('ends exactly as the night begins, whether the film has finished or not', (
     }
 });
 
-test('the whole name stands in the picture, clear of the button in the corner, on every screen', () => {
+test('the whole name stands in the picture on every screen, and on upright ones in the middle', () => {
   for (const [i, place] of STAGES.entries())
     for (const frame of restless(place, i)) {
       const name = nameIn(frame, place)!;
@@ -63,9 +63,11 @@ test('the whole name stands in the picture, clear of the button in the corner, o
         name.left > 4 && name.right < place.width - 4 && name.top > 4,
         `${place.name}: ${JSON.stringify(name)}`,
       );
-      const away = place.language === 'ar' ? name.left : place.width - name.right;
-      assert.ok(name.top > BUTTON || away > BUTTON, `${place.name}: ${away} from the side, ${name.top} from the top`);
     }
+  for (const place of STAGES.filter(({ width, height }) => width < height)) {
+    const { left, right } = nameIn(film(99, place), place)!;
+    assert.ok(Math.abs(left + right - place.width) < 0.02 * place.width, `${place.name}: from ${left} to ${right}`);
+  }
 });
 
 test('the title stands beside the house on wide screens, and on upright ones it leaves the lit upper floor free', () => {
@@ -115,13 +117,27 @@ test('the sun stands over the sea in the first picture, beside or below the name
       [-1.12, 1.12].flatMap((x) => [-0.7, 0.7].map((y) => transform(matrix, [x, y, 0]))),
     );
     const name = nameIn(frame, place)!;
-    const horizon = ((1 - hillside(place).horizon) / 2) * place.height;
+    const [x, y, z] = sub(frame.target, frame.eye);
+    const horizon = ((1 + y / Math.hypot(x, z) / Math.tan((frame.fov * RAD) / 2)) / 2) * place.height;
     assert.ok(sun.left > 0 && sun.right < place.width && sun.bottom < horizon + 1, `${place.name}: ${sun.bottom}`);
     assert.ok(
       sun.right < name.left || sun.left > name.right || sun.top > name.bottom,
       `${place.name}: the sun reaches ${sun.top}, the letters ${name.bottom}`,
     );
   }
+});
+
+test('the sun stays in the picture until it has sunk', () => {
+  for (const place of STAGES)
+    for (const intro of steps(0, FLIGHT.sunk - 0.3, 10)) {
+      const frame = film(intro, place);
+      const sun = box(
+        frame,
+        place,
+        [-1.12, 1.12].map((x) => transform(frame.dots[0].matrix, [x, 0, 0])),
+      );
+      assert.ok(sun.left > 3 && sun.right < place.width - 3, `${place.name} at ${intro}: ${sun.left} to ${sun.right}`);
+    }
 });
 
 test('the sun comes to rest where the logo has its dot', () => {
@@ -151,6 +167,35 @@ test('the first letter lights up when the dot touches it, and the last one befor
     assert.ok(lit(FLIGHT.lands - 0.01).every((v) => v === 0));
     assert.equal(lit(FLIGHT.lands + 0.02).filter((v) => v > 0).length, 1);
     assert.deepEqual(lit(EVENING.cut), lit(EVENING.end));
+  }
+});
+
+test('the camera comes down and closer from the first picture on, and still moves when the day begins', () => {
+  for (const place of STAGES) {
+    const frames = steps(0, 8, 80).map((intro) => film(intro, place));
+    for (let i = 1; i < frames.length; i++) {
+      const [a, b] = [frames[i - 1].eye, frames[i].eye];
+      assert.ok(b[1] < a[1] && len(b) < len(a), `${place.name}: it turns back at ${i}`);
+      assert.ok(i < 5 || len(sub(a, b)) > 0.05, `${place.name}: it nearly stops at ${i}`);
+    }
+    const [first, last] = [frames[0], film(99, place)].map((frame) => nameIn(frame, place)!);
+    assert.ok(last.right - last.left > 1.04 * (first.right - first.left), `${place.name}: hardly any way`);
+    const end = place.language === 'ar' ? 'left' : 'right';
+    assert.ok(Math.abs(last[end] - first[end]) < 0.01 * place.width, `${place.name}: the end of the name moves`);
+  }
+});
+
+test('the film goes on from a still picture that has come closer', () => {
+  for (const place of STAGES) {
+    const nearer = 1.05;
+    const [still, frame] = [1, nearer].map((nearer) =>
+      nameIn(opening(0, place, { ...CLOCK, intro: 0, nearer }), place),
+    ) as { left: number; right: number; bottom: number }[];
+    const grown = (x: number) => place.width / 2 + (x - place.width / 2) * nearer;
+    assert.ok(Math.abs(frame.left - grown(still.left)) < 0.5 && Math.abs(frame.right - grown(still.right)) < 0.5);
+    assert.ok(Math.abs(frame.bottom - still.bottom) < 2, `${place.name}: ${still.bottom} and ${frame.bottom}`);
+    assert.ok(frame.left > 0 && frame.right < place.width, `${place.name}: the name is cut off`);
+    assert.deepEqual(opening(0, place, { ...CLOCK, nearer }), opening(0, place, CLOCK));
   }
 });
 

@@ -8,12 +8,14 @@ import {
   norm,
   perspective,
   placed,
+  sub,
   transform,
   type Matrix,
   type Vec,
 } from '../world/math.ts';
 import type { Plate } from '../world/lettering/sign.ts';
 import type { Camera } from '../world/render/frame.ts';
+import { glide, type Path, type Way } from './glide.ts';
 
 /** Where things stand on the screen: x runs from -1 (left) to 1 (right), widths are shares of the screen, heights shares of half of it. */
 export interface Composition {
@@ -23,8 +25,10 @@ export interface Composition {
   house: { x: number; width: number };
   /** `behind` is how far behind the house it stands, in metres, and `turn` how far it turns away from the camera, in degrees. */
   sign: { x: number; width: number; behind: number; turn: number };
-  /** Where the sun goes down, how high it stands over the eye in the first picture, in degrees, and how wide it is, in radians. */
+  /** Where the sun stands in the first picture, how high over the eye, in degrees, and how wide it is, in radians. */
   sun: { x: number; high: number; wide: number };
+  /** How the camera comes. Everything else, except the sun, describes the picture at the end of the way. */
+  way: Way;
   /** Free space, from top to bottom: above the sign, between sign and horizon, between horizon and house. */
   gaps: [number, number, number];
 }
@@ -39,10 +43,8 @@ export interface Stand {
   dots: Vec[];
 }
 
-export interface Setting {
-  camera: Camera;
-  /** Height of the horizon on the screen. */
-  horizon: number;
+/** The camera, on its way with the lower end of the name at rest. It is the end away from the sun, so the name grows towards it. */
+export interface Setting extends Path {
   sign: Stand;
   /** Direction of the sunset and first height of the sun in degrees, and its width in radians. West is 270; a little past north is more than 360. */
   sunset: { azimuth: number; high: number; wide: number };
@@ -82,17 +84,26 @@ export function compose(c: Composition, plate: Plate, aspect: number, top: numbe
   for (let i = 0; i < 8; i++) steep += degrees(transform(view(at(steep)), TOP)[1] - (horizon - c.gaps[2]));
   const camera = at(steep);
 
-  const look = lookAt(camera.eye, camera.target);
-  /** The direction from the camera through a place on the screen. */
-  const ray = (x: number, y: number): Vec =>
-    norm([0, 1, 2].map((k) => -look[k * 4 + 2] + look[k * 4] * x * half * aspect + look[k * 4 + 1] * y * half));
-  const [side, up] = [ray(c.sun.x, horizon), ray(c.sign.x, horizon + c.gaps[1])];
+  /** The direction from a camera through a place on its screen. */
+  const ray = (from: Camera, x: number, y: number): Vec => {
+    const look = lookAt(from.eye, from.target);
+    return norm([0, 1, 2].map((k) => -look[k * 4 + 2] + look[k * 4] * x * half * aspect + look[k * 4 + 1] * y * half));
+  };
+  const up = ray(camera, c.sign.x, horizon + c.gaps[1]);
   const foot = add(camera.eye, mul(up, away + c.sign.behind));
+  const sign = stand(c.sign, plate, view(camera), foot, Math.atan2(-up[0], -up[2]) + c.sign.turn * RAD);
+  const path: Path = {
+    camera,
+    way: c.way,
+    corner: transform(sign.matrix, [c.sun.x > 0 ? 0 : plate.width, plate.low, 0]),
+  };
+  const first = glide(path, 0);
+  const [x, y, z] = sub(first.target, first.eye);
+  const side = ray(first, c.sun.x, -y / Math.hypot(x, z) / half);
   const azimuth = Math.atan2(side[0], -side[2]) / RAD;
   return {
-    camera,
-    horizon,
-    sign: stand(c.sign, plate, view(camera), foot, Math.atan2(-up[0], -up[2]) + c.sign.turn * RAD),
+    ...path,
+    sign,
     sunset: { azimuth: azimuth + 360, high: c.sun.high, wide: c.sun.wide },
   };
 }
