@@ -1,0 +1,62 @@
+---
+import type { Language } from '../i18n/index.ts';
+import { SHAPES, file, preview, sources, type StillName } from './still.ts';
+
+interface Props {
+  name: StillName;
+  language: Language;
+  /** Describes the picture to somebody who cannot see it. */
+  alt: string;
+}
+const { name, language, alt } = Astro.props;
+const all = await sources(name, language);
+const wide = file(name, 'wide', language);
+const [blurredWide, blurredTall] = [await preview(name, 'wide', language), await preview(name, 'tall', language)];
+// The first picture of the page loads at once, every other one shortly before it is seen.
+const first = name === 'open';
+const loading = first ? 'eager' : 'lazy';
+---
+
+<div class="still">
+  <picture class="preview" aria-hidden="true">
+    <source media={SHAPES.tall} srcset={blurredTall.src} />
+    <img src={blurredWide.src} width="32" height="21" alt="" {loading} decoding="async" />
+  </picture>
+  <slot />
+  <picture>
+    {all.map(({ media, type, srcset, sizes }) => (
+      <source {media} {type} {srcset} {sizes} />
+    ))}
+    <img
+      src={all.at(-1)!.src}
+      width={wide.width}
+      height={wide.height}
+      {alt}
+      {loading}
+      decoding="async"
+      fetchpriority={first ? 'high' : undefined}
+    />
+  </picture>
+</div>
+
+<style>
+  .still {
+    position: relative;
+    block-size: 100%;
+    overflow: hidden;
+    background: var(--night);
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .preview img {
+    scale: 1.08;
+    filter: blur(1rem);
+  }
+</style>
