@@ -20,7 +20,7 @@ import {
 import { TABLE, pose } from '../lettering/cable.ts';
 import type { Parts } from '../parts.ts';
 import { SKY, skyAt } from '../sky.ts';
-import { createBlock, spread } from './block.ts';
+import { createBlock, spread, type BlockShape } from './block.ts';
 import type { Camera, Frame } from './frame.ts';
 import {
   breathe,
@@ -377,23 +377,28 @@ export class Renderer {
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TABLE.width, TABLE.height, gl.RGBA, gl.FLOAT, cable.table);
   }
 
-  /** The block is built when it is first needed, and again if the screen turns. */
+  /** Puts a finished block on the graphics card, in place of an older one. */
+  putBlock({ columns, rows }: Pick<NonNullable<Frame['block']>, 'columns' | 'rows'>, shape: BlockShape) {
+    const { gl } = this;
+    if (this.block) {
+      gl.deleteTexture(this.block.grid);
+      for (const old of [this.block.storey, this.block.rest, this.block.cards]) drop(gl, old);
+    }
+    return (this.block = createBlockMeshes(gl, columns, rows, shape));
+  }
+
+  /** Lights the windows. If the screen has got another shape, the block that suits it is built first. */
   private setBlock({ columns, rows, light, at }: NonNullable<Frame['block']>): Block {
     const { gl } = this;
-    if (this.block?.columns !== columns || this.block.rows !== rows) {
-      if (this.block) {
-        gl.deleteTexture(this.block.grid);
-        for (const old of [this.block.storey, this.block.rest, this.block.cards]) drop(gl, old);
-      }
-      this.block = putBlock(gl, columns, rows, at);
-    }
-    const { grid, picture } = this.block;
+    const isHere = this.block?.columns === columns && this.block.rows === rows;
+    const block = isHere ? this.block! : this.putBlock({ columns, rows }, createBlock(columns, rows, at));
+    const { grid, picture } = block;
     spread(light, columns, rows, picture);
     gl.activeTexture(gl.TEXTURE0 + UNIT.uGrid);
     gl.bindTexture(gl.TEXTURE_2D, grid);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, columns, rows, gl.RG, gl.UNSIGNED_BYTE, picture);
-    return this.block;
+    return block;
   }
 
   /** The rings of the signal. The word fills its box, and the shader gets one matrix from the scene to the picture of it. */
@@ -668,8 +673,12 @@ function createMeshes(gl: WebGL2RenderingContext, parts: Parts, later: (() => vo
   };
 }
 
-function putBlock(gl: WebGL2RenderingContext, columns: number, rows: number, at: Vec): Block {
-  const { storey, rest, cards } = createBlock(columns, rows, at);
+function createBlockMeshes(
+  gl: WebGL2RenderingContext,
+  columns: number,
+  rows: number,
+  { storey, rest, cards }: BlockShape,
+): Block {
   const shape = (s: Shape) =>
     mesh(
       gl,

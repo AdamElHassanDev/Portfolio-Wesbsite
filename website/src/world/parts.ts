@@ -180,13 +180,13 @@ function glows(lamps: Glow[]) {
   return { at: new Float32Array(at), style: new Float32Array(style), count: at.length / 4 };
 }
 
-/** The big arrays inside the parts, so a worker can hand them over without copying. */
-export function buffers(parts: Parts) {
+/** The big arrays inside something, so a worker can hand them over without copying. */
+export function buffers(made: object) {
   const found = new Set<ArrayBuffer>();
   const visit = (value: unknown) => {
     if (ArrayBuffer.isView(value)) found.add(value.buffer as ArrayBuffer);
     else if (value && typeof value === 'object') Object.values(value).forEach(visit);
   };
-  visit(parts);
+  visit(made);
   return [...found];
 }

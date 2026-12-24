@@ -15,6 +15,13 @@ const language = document.documentElement.lang as Language;
 /** Milliseconds for the rehearsal. A device that needs more is not made for this. */
 const PATIENCE = 6000;
 
+const placeAt = (room: Room, moment: number): Place => ({
+  width: room.width,
+  height: room.height,
+  free: room.freeAt(moment),
+  language,
+});
+
 export class Picture {
   private readonly renderer: Renderer;
   private readonly room: Room;
@@ -35,7 +42,9 @@ export class Picture {
     now: { moment: number; clock: Clock },
     signal: AbortSignal,
   ) {
-    const renderer = await openWorld(canvas, language, signal);
+    // Early in its chapter the block writes only one text, so asking for it is quick.
+    const { block } = CHAPTERS.software(0.3, placeAt(room, now.moment), now.clock);
+    const renderer = await openWorld(canvas, { language, block }, signal);
     try {
       const picture = new Picture(renderer, room, names);
       await picture.rehearse(now.clock, signal);
@@ -63,7 +72,7 @@ export class Picture {
     const { renderer, room, present } = this;
     const { chapter, t } = split(moment, this.names.length);
     const name = this.names[chapter];
-    const place: Place = { width: room.width, height: room.height, free: room.freeAt(moment), language };
+    const place = placeAt(room, moment);
     // The building of the software goes on, from 1 to 2, and writes the phone number beside the contact details.
     const frame = name === 'contact' ? CHAPTERS.software(1 + t, place, clock) : CHAPTERS[name](t, place, clock);
     // Leaves go and come one after the other, so nobody sees it happen.
