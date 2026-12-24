@@ -41,7 +41,7 @@ A film stands in the same list, with `film` instead of `photo`, and needs the sa
 
 ```
 public/           files that are copied as they are: headers, icons and robots.txt
-media/            films as HLS and DASH, made by tools/films.ts, not in git
+media/            films as HLS and DASH, made by tools/films.ts, kept outside of git by tools/store.ts
 src/
   content/        facts about the business and the longer pages
   i18n/           every short text, one file per language, all of the same type
@@ -80,12 +80,26 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 
 ## Put it online
 
-The site is a free project of Cloudflare Pages. It is uploaded from this computer, because the films are not in git.
+The site is a free project of Cloudflare Pages, linked to this repository on GitHub: **every push to `main` is built there and goes online by itself.** The free plan has 500 builds a month, so collect small changes and push them together.
 
-### The first time
+### After every change
 
-1. **Upload.** Run `pnpm deploy`. It fetches the upload tool of Cloudflare, which takes some minutes on a slow line. Then Cloudflare opens in the browser: log in and allow the access. The command checks and builds the site, makes the project `elhassanservices`, uploads everything and compares every address with this computer. At the end it prints an address that ends with `.pages.dev`. Open it on a phone and look around. Search engines are told to ignore this address.
-2. **Connect the domain.** Open [dash.cloudflare.com](https://dash.cloudflare.com), then Workers & Pages > elhassanservices > Custom domains > Set up a custom domain. Type `elhassanservices.com`, select Continue and confirm the new DNS record. Do the same with `www.elhassanservices.com`. Do not change anything else under DNS: the MX and TXT records there bring the email.
+1. Run `pnpm check` and `pnpm e2e`, then commit. The date of a page in the sitemap is the date of its last commit.
+2. If there is a new film, run `node tools/store.ts --send`. Films are too large for git, so they are kept beside it, in the release `films` on GitHub. Every build fetches them from there, and stops when one is missing.
+3. Push, then run `pnpm live --wait`. It waits until Cloudflare has finished and compares every address on the internet with this computer.
+4. If a text has changed, run `node tools/announce.ts --send`, so search engines hear of it at once.
+
+### When something is wrong
+
+- **The build failed:** the version before stays online. The reason stands in Workers & Pages > elhassanservices > Deployments > View details.
+- **Back to the version before:** the same list, three dots beside an older version, Rollback to this deployment.
+
+### How it was set up
+
+Only needed again for a new account or another domain.
+
+1. **Link the project.** Open [dash.cloudflare.com](https://dash.cloudflare.com), then Workers & Pages > Create application > Pages > Connect to Git, and choose the repository. Project name `elhassanservices`, production branch `main`, framework preset Astro, build command `pnpm build`, build output directory `dist`, root directory `website`. Under Environment variables add `PNPM_VERSION` with the number from `packageManager` in `package.json`. At the end there is an address that ends with `.pages.dev`; search engines are told to ignore it.
+2. **Connect the domain.** In the project open Custom domains > Set up a custom domain. Type `elhassanservices.com`, select Continue and confirm the new DNS record. Do the same with `www.elhassanservices.com`. Do not change anything else under DNS: the MX and TXT records there bring the email.
 3. **Set the switches.** Open the domain `elhassanservices.com` in the dashboard and go through this list:
 
    | Where                       | What                                                                           |
@@ -98,16 +112,5 @@ The site is a free project of Cloudflare Pages. It is uploaded from this compute
 
    What is off here would put code of Cloudflare into our pages, set a cookie although the privacy page promises none, or make pages slower. For the same reason leave Web Analytics off.
 
-4. **Check.** Run `pnpm deploy --check`. It compares the site on the internet with this computer and says which switch is still wrong. A new domain may need some minutes before it answers.
+4. **Check.** Run `pnpm live`. It says which switch is still wrong. A new domain may need some minutes before it answers.
 5. **Be found.** Go on with [LAUNCH.md](LAUNCH.md). It says how search engines and the map get to know the site.
-
-### After every change
-
-Run `pnpm check` and `pnpm e2e`, commit, then run `pnpm deploy`. Visitors get the new version within a minute.
-
-If a text has changed, run `node tools/announce.ts --send` after that, so search engines hear of it at once.
-
-### When something is wrong
-
-- **Back to the version before:** Workers & Pages > elhassanservices > Deployments, three dots beside an older version, Rollback to this deployment.
-- **The command does not work:** run `pnpm build`, open the project in the dashboard, select Create a new deployment and drag the folder `dist` into it. This works for up to 1,000 files, and `pnpm check` counts them.
