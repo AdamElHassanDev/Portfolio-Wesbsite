@@ -12,7 +12,6 @@ interface Props {
   language: Language;
   /** In which windows the picture has its tall shape. Without this rule it always has the wide one. */
   tall?: string;
-  class?: string;
 }
 
 /** Made by tools/draw.ts. */
@@ -22,20 +21,13 @@ const FILES = import.meta.glob<string>('../assets/drawings/sketches/*.svg', {
   eager: true,
 });
 
-const { name, language, tall, class: className } = Astro.props;
+const { name, language, tall } = Astro.props;
 const [wide, upright] = ['wide', 'tall'].map(
   (shape) => FILES[`../assets/drawings/sketches/${name}-${shape}-${language}.svg`],
 );
 ---
 
-<div
-  class:list={['sketch', className]}
-  aria-hidden="true"
-  data-sketch
-  data-wide={wide}
-  data-tall={upright}
-  data-rule={tall}
->
+<div class="sketch" aria-hidden="true" data-sketch data-wide={wide} data-tall={upright} data-rule={tall}>
   <svg>
     <use width="100%" height="100%"></use>
   </svg>

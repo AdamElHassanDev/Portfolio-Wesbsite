@@ -6,8 +6,6 @@ import type { Language } from '../i18n/index.ts';
 interface Props {
   service: Service;
   language: Language;
-  /** What the drawing shows, for people who cannot see it. Without it, the titles of the parts are read out. */
-  label?: string;
 }
 
 /** Made by tools/draw.ts. */
@@ -20,7 +18,8 @@ const FILES = import.meta.glob<string>('../assets/drawings/services/*.svg', {
 const { service, language } = Astro.props;
 const file = FILES[`../assets/drawings/services/${service}.svg`];
 const { title, items } = (await serviceText(language, service)).parts;
-const { label = [title, ...items.map((part, i) => `${i + 1} ${part.title}`)].join('. ') } = Astro.props;
+/** What the drawing shows, for people who cannot see it. */
+const label = [title, ...items.map((part, i) => `${i + 1} ${part.title}`)].join('. ');
 ---
 
 {/* One file for both themes and every size. Its pieces take their colours from the page, which an <img> could not do. */}
