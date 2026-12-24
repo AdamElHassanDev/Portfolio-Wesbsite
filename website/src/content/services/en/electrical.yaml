@@ -1,46 +1,46 @@
 service: electrical
 title: Electrician and house wiring in Lebanon | ElHassan Services
-description: House wiring, breaker boxes, three-phase pumps and any other electrical work, for homes, shops and factories across Lebanon.
-heading: Every cable in its place
-intro: ElHassan Services does all kinds of electrical work for homes, shops and factories across Lebanon.
+description: Electrical installations for homes, businesses and industry across Lebanon, from house wiring and distribution boards to three-phase power and repairs.
+heading: Safe wiring, from home to industry
+intro: ElHassan Services installs electrical wiring, distribution boards and three-phase power for homes, businesses and industry across Lebanon. Every cable and breaker is sized for the load it carries.
 
 work:
   title: What we do
   items:
     - title: House wiring
-      text: Cables, sockets, switches and lights, in a new house or an old one.
-    - title: Breaker boxes
-      text: We build new ones, and make old ones safe and tidy.
+      text: Cables, sockets, switches and lighting, for new houses and renovations.
+    - title: Distribution boards
+      text: We build new breaker boxes and make old ones safe.
     - title: Three-phase pumps
-      text: We connect and protect large pumps, which run on three live wires instead of one.
-    - title: Machines and workshops
-      text: Cables and breakers strong enough for large motors.
-    - title: Faults and repairs
-      text: We find out why the lights flicker or a room has no power, and fix it.
+      text: We connect and protect large water pumps, which run on three live wires instead of one.
+    - title: Workshops and industry
+      text: Cables and breakers sized for large motors and machines.
+    - title: Fault finding and repair
+      text: We trace the cause of tripping breakers, flickering lights or a room without power, and repair it.
 
 parts:
-  title: How the power reaches you
+  title: How an electrical installation works
   text: From the street to every socket.
   items:
-    - title: The line from the street
-      text: State electricity and generator power come in here.
-    - title: Breaker box
-      text: Each breaker switches its line off before the cable gets too hot. A safety switch (RCD) protects people from electric shocks.
+    - title: Incoming supply
+      text: The line from the street. State electricity and generator power enter here.
+    - title: Distribution board (breaker box)
+      text: Each breaker cuts off its circuit before the cable overheats. A safety switch (RCD) protects people from electric shock.
     - title: Cables in the walls
-      text: They feed the sockets and lights. The water heater and other large appliances each get a line of their own.
+      text: They supply the sockets and lights. The water heater and other large appliances each have a circuit of their own.
     - title: Water pump
-      text: A pump needs the most power when it starts, so it gets its own cable and breaker.
+      text: Its motor draws the most current when it starts, so it has its own cable and breaker.
 
 questions:
-  title: Questions
+  title: Common questions
   items:
     - question: Why does my breaker keep tripping?
-      answer: 'Too much is running on that line, or something on it is faulty. Leave the breaker off and call us. Do not put in a bigger one: the cable can overheat and burn.'
+      answer: 'The circuit is overloaded, or something on it is faulty. Leave the breaker off and call us. Do not fit a larger one: the cable can overheat and catch fire.'
     - question: When should I call an electrician?
-      answer: When a socket is warm, something smells burnt or an appliance gives you a small shock. Do not touch it again. Switch off its breaker and call us.
-    - question: How do I protect the fridge when the power comes back?
-      answer: We add a small device to the breaker box. It cuts the power while the voltage is too high or too low.
-    - question: Can the house switch to the generator by itself?
-      answer: Yes, with an automatic transfer switch. It switches over when the power goes out, and back when it returns.
+      answer: When a socket is warm, something smells burnt or an appliance gives a slight shock. Do not touch it again. Switch off its breaker and call us.
+    - question: How can I protect my appliances when the power returns?
+      answer: With a voltage protector in the breaker box. It cuts the power while the voltage is too high or too low.
+    - question: Can the house switch to the generator automatically?
+      answer: Yes, with an automatic transfer switch. It changes to the generator when state electricity fails, and back when it returns.
     - question: Do I need three-phase power?
-      answer: 'Most homes do not. It is for large motors: a well pump, an elevator, workshop machines.'
+      answer: Most homes do not. It is meant for large motors, such as well pumps, elevators and workshop machines.
