@@ -306,6 +306,21 @@ export class Renderer {
     return this.block;
   }
 
+  /** The rings of the signal. The word fills its box, and the shader gets one matrix from the scene to the picture of it. */
+  private signal({ wave }: Frame): Record<string, Value> {
+    if (!wave) return { uWave: [0, 0, 1, 0] };
+    const { wide, tall } = this.parts.rings;
+    const [strength, movement, distance, reach] = wave.now;
+    const [x, y, halfWidth, halfHeight] = wave.box;
+    const [sx, sy] = [wide / halfWidth, tall / halfHeight];
+    return {
+      uWave: [strength, movement, 1 / distance, reach],
+      uRouter: wave.from,
+      uWordView: multiply([sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, 1, 0, -x * sx, -y * sy, 0, 1], wave.view),
+      uCalm: 0,
+    };
+  }
+
   /** Light and camera of a frame, in the names the shaders use. */
   private common(f: Frame, aspect: number): Record<string, Value> {
     const { height } = f.sun;
@@ -366,10 +381,7 @@ export class Renderer {
       uLightSize: this.parts.lightSize,
       uTown: [f.village[0], f.village[1], 0, 0],
       uBoard: f.board,
-      uWave: f.wave?.now ?? [0, 0, 1, 0],
-      uRouter: f.wave?.from ?? [0, 0, 0],
-      uWordBox: f.wave?.box ?? [0, 0, 1, 1],
-      uWordView: f.wave?.view ?? UNCHANGED,
+      ...this.signal(f),
       uWind: 1,
       uPixel: (2 * Math.tan((f.fov * RAD) / 2)) / this.gl.drawingBufferHeight,
     };
@@ -414,7 +426,7 @@ export class Renderer {
       this.triangles(meshes.dot);
     }
     gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-    use('leaves');
+    use('leaves', { uCalm: 3 });
     this.cards(meshes.leaves, parts.leaves.count);
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
 

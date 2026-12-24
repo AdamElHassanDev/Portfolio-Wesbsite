@@ -1,0 +1,46 @@
+service: software
+title: Software made to order for your business | ElHassan Services
+description: Software for orders, stock, invoices and bookings, websites and apps, built around your business. Based in Lebanon, working with businesses anywhere.
+heading: Write the order once. The rest follows.
+intro: We build software around the way your business works, wherever you are.
+
+work:
+  title: What we can build
+  items:
+    - title: Orders and invoices
+      text: Taken by phone, at the counter or on the road, and kept in one list.
+    - title: Stock in every place
+      text: One count for the shop, the store room and the van.
+    - title: What customers owe
+      text: Every account up to date, without the notebook.
+    - title: Online bookings
+      text: Customers pick a free hour, and no hour is given twice.
+    - title: A website
+      text: One place online where people see what you do and how to reach you.
+    - title: An app
+      text: For people who work on the road, on the phone they already have.
+
+parts:
+  title: One order, three places
+  text: You see all of it from anywhere.
+  items:
+    - title: Your customer’s phone
+      text: The customer chooses and sends the order.
+    - title: The counter
+      text: The order arrives complete, and one press makes the invoice.
+    - title: The store room
+      text: The stock counts itself down. You see in time what runs low.
+
+questions:
+  title: Questions
+  items:
+    - question: Why not use an existing program?
+      answer: If one fits, use it. If none does, we build yours.
+    - question: Do I need to know exactly what I want?
+      answer: No. Show us the notebook or the list you use today, and we start from there.
+    - question: Can it handle dollars and lira?
+      answer: Yes. Every amount keeps its currency and the rate of its day.
+    - question: What if the internet goes down?
+      answer: If we plan for it, the counter keeps working and sends everything later.
+    - question: Can you take over my old lists?
+      answer: Excel lists, usually yes. A paper notebook has to be typed in once.

@@ -1,0 +1,54 @@
+---
+// How a page stands elsewhere: in search results, in the answers of assistants and in chats.
+import { SERVICES } from '../content/business.ts';
+import { graph, toScript } from '../content/schema.ts';
+import { absolute, address, alternates, chatTitle, siteName, type PageName } from '../content/site.ts';
+import { messages, type Language } from '../i18n/index.ts';
+
+interface Props {
+  language: Language;
+  page: PageName;
+  title: string;
+  description: string;
+}
+const { language, page, title, description } = Astro.props;
+const text = messages(language);
+const url = address(language, page);
+const service = SERVICES.find((name) => name === page);
+
+const pictures = import.meta.glob<{ default: ImageMetadata }>('../assets/share/*.jpg', { eager: true });
+const file = `${language}-${service ?? 'home'}.jpg`;
+const picture = pictures[`../assets/share/${file}`]?.default;
+if (!picture) throw new Error(`src/assets/share/${file} is missing. Run node tools/share.ts`);
+const image = absolute(picture.src);
+
+/** The names of the languages at Meta, which reads the card for WhatsApp, Facebook and Instagram. */
+const LOCALES: Record<Language, string> = { en: 'en_US', ar: 'ar_AR', fr: 'fr_FR' };
+const card = {
+  'og:type': 'website',
+  'og:site_name': siteName(language),
+  'og:locale': LOCALES[language],
+  'og:url': url,
+  'og:title': chatTitle(language, title),
+  'og:description': description,
+  'og:image': image,
+  'og:image:width': picture.width,
+  'og:image:height': picture.height,
+  'og:image:alt': service ? text.services[service].picture : text.open.picture,
+};
+---
+
+<meta name="robots" content="max-image-preview:large" />
+<link rel="canonical" href={url} />
+{alternates(page).map((link) => (
+  <link rel="alternate" {...link} />
+))}
+{Object.entries(card).map(([property, content]) => (
+  <meta property={property} content={String(content)} />
+))}
+<meta name="twitter:card" content="summary_large_image" />
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={toScript(graph({ language, page, title, description, image }))}
+/>

@@ -1,0 +1,121 @@
+---
+import { SERVICES, type Service } from '../content/business.ts';
+import { messages, path, type Language } from '../i18n/index.ts';
+import Call from './CallButton.astro';
+import Icon from './ServiceIcon.astro';
+import WhatsApp from './WhatsAppButton.astro';
+
+interface Props {
+  language: Language;
+  /** The service this page is about. The others are offered as the next step. */
+  service?: Service;
+}
+const { language, service } = Astro.props;
+const { contact, services } = messages(language);
+const others = SERVICES.filter((other) => other !== service);
+---
+
+<section>
+  <div>
+    <h2>{contact.title}</h2>
+    {contact.text.map((line) => (
+      <p>{line}</p>
+    ))}
+    <div class="ways">
+      <WhatsApp {language} {service} place="picture" />
+      <Call {language} number />
+    </div>
+  </div>
+  <ul role="list">
+    {others.map((other) => (
+      <li>
+        <a href={path(language, other)}>
+          <Icon name={other} />
+          {services[other].name}
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  section {
+    /* On the red everything is white, the dots of the icons too. */
+    --mark: var(--on-red);
+    --focus: var(--on-red);
+    --focus-gap: var(--red);
+    margin-block-start: var(--space-7);
+    padding: var(--space-7) var(--edge);
+    background: var(--red);
+    color: var(--on-red);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-4);
+    font-size: var(--title-large);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    font-size: var(--text-large);
+  }
+
+  .ways {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-block-start: var(--space-5);
+  }
+
+  ul {
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    border-block-end: 1px solid var(--on-red);
+    list-style: none;
+  }
+
+  li a {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: center;
+    padding-block: var(--space-3);
+    border-block-start: 1px solid var(--on-red);
+    color: inherit;
+    font-size: var(--title-small);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  li :global(svg) {
+    inline-size: auto;
+    block-size: 1em;
+  }
+
+  @media (hover: hover) {
+    li a:hover {
+      text-decoration: underline;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .ways {
+      flex-flow: wrap;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    section {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+      column-gap: var(--space-6);
+    }
+
+    ul {
+      margin: 0;
+    }
+  }
+</style>

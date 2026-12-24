@@ -99,20 +99,21 @@ export function haloPicture(outlines: [string, number][], box: Box): Picture {
   return { data: Uint8Array.from(near, (v, i) => Math.min(255, v * 0.45 + far[i] * 0.75)), width, height };
 }
 
-/** A word as a grey picture, filling the width or the height, whichever comes first. */
+/** A word as a soft grey picture that it fills almost to the edges: `wide` and `tall` are its share of width and height. */
 export function wordPicture({ outlines, width }: Word): Picture & { wide: number; tall: number } {
-  const [w, h, room] = [1024, 256, 20];
+  const [w, h, room] = [1024, 256, 16];
   const numbers = outlines.flatMap(([path]) =>
     (path.match(/-?\d+(\.\d+)?/g) ?? []).filter((_, i) => i % 2).map(Number),
   );
   const [top, bottom] = [Math.min(...numbers), Math.max(...numbers)];
-  const scale = Math.min((w - 2 * room) / width, (h - 2 * room) / (bottom - top));
+  const [across, down] = [(w - 2 * room) / width, (h - 2 * room) / (bottom - top)];
   const g = board(w, h);
   for (const [path, shift] of outlines) {
-    g.setTransform(scale, 0, 0, scale, (w - width * scale) / 2 + shift * scale, h / 2 - ((top + bottom) / 2) * scale);
+    g.setTransform(across, 0, 0, down, room + shift * across, room - top * down);
     g.fill(new Path2D(path));
   }
-  return { ...grey(g), wide: (width * scale) / w, tall: ((bottom - top) * scale) / h };
+  const data = Uint8Array.from(blur(Float32Array.from(grey(g).data), w, h, 2));
+  return { data, width: w, height: h, wide: 1 - (2 * room) / w, tall: 1 - (2 * room) / h };
 }
 
 /** Four sprites side by side: pine needles, leaves, cypress scales and a tuft of grass. */

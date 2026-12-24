@@ -1,0 +1,37 @@
+service: software
+title: Logiciels sur mesure pour entreprises | ElHassan Services
+description: 'Commandes, factures, stock ou site internet : des logiciels écrits pour votre façon de travailler. Au Liban ou à distance.'
+heading: Du cahier au logiciel
+intro: Nous regardons comment se passe votre journée, puis nous écrivons le programme qu’il vous faut. Au Liban ou à distance.
+work:
+  title: Ce que nous faisons
+  items:
+    - title: Commandes et factures
+      text: Écrites une seule fois, faciles à retrouver.
+    - title: Stock et achats
+      text: Ce qui reste, et ce qu’il faut racheter.
+    - title: Site internet
+      text: Pour qu’on vous trouve et qu’on voie ce que vous proposez.
+    - title: Votre propre application
+      text: Un outil qui n’existe pas encore, écrit pour votre équipe.
+parts:
+  title: Le chemin d’une commande
+  text: Vous voyez tout, où que vous soyez.
+  items:
+    - title: Le téléphone du client
+      text: Pour choisir et commander, même quand le magasin est fermé.
+    - title: Le comptoir
+      text: La commande s’affiche et la facture est prête.
+    - title: Le dépôt
+      text: Le stock se met à jour tout seul.
+questions:
+  title: Vos questions
+  items:
+    - question: Pourquoi ne pas prendre un logiciel tout prêt ?
+      answer: S’il vous convient, prenez-le. S’il vous oblige à changer votre façon de travailler, mieux vaut en écrire un pour vous.
+    - question: Faut-il s’y connaître en informatique ?
+      answer: Non. Vous expliquez votre travail, nous faisons le reste.
+    - question: Mes listes sont dans Excel. Faut-il tout retaper ?
+      answer: Non. Clients, articles et prix peuvent être repris de vos fichiers.
+    - question: Et si internet est coupé ?
+      answer: Le logiciel peut continuer, puis tout envoyer quand internet revient. Il faut le prévoir dès le début.

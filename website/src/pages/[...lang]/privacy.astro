@@ -1,0 +1,29 @@
+---
+import { render } from 'astro:content';
+import AskAgain from '../../components/AskAgain.astro';
+import Prose from '../../components/Prose.astro';
+import { BUSINESS } from '../../content/business.ts';
+import { pageText, textPaths } from '../../content/texts.ts';
+import type { Language } from '../../i18n/index.ts';
+import Page from '../../layouts/Page.astro';
+
+export const getStaticPaths = textPaths;
+
+interface Props {
+  language: Language;
+}
+const { language } = Astro.props;
+const text = await pageText(language, 'privacy');
+const { title, description } = text.data;
+const { Content } = await render(text);
+const business = language === 'ar' ? BUSINESS.arabicName : BUSINESS.name;
+---
+
+<Page {language} page="privacy" title={`${title} | ${business}`} {description}>
+  <main>
+    <Prose {title}>
+      <Content />
+    </Prose>
+    <AskAgain {language} />
+  </main>
+</Page>

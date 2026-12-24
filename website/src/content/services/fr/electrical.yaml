@@ -1,0 +1,43 @@
+service: electrical
+title: Travaux d’électricité au Liban | ElHassan Services
+description: Câblage de maisons, tableaux électriques, pompes triphasées et recherche de pannes, de la maison à l’industrie. Partout au Liban.
+heading: Chaque câble à sa place
+intro: Nous séparons les circuits et protégeons chacun d’eux. Si l’un tombe en panne, le reste de la maison garde le courant.
+work:
+  title: Ce que nous faisons
+  items:
+    - title: Maisons et commerces
+      text: Câblage, prises et éclairage, dans le neuf comme dans l’ancien.
+    - title: Tableau électrique
+      text: Un tableau neuf, ou l’ancien remis en ordre.
+    - title: Pompes triphasées
+      text: Le raccordement, et la protection qui empêche la pompe de griller.
+    - title: Ateliers et industrie
+      text: Le courant amené jusqu’aux machines, triphasé compris.
+    - title: Recherche de panne
+      text: La cause d’abord, la réparation ensuite.
+parts:
+  title: Le chemin du courant
+  text: De la rue jusqu’à vos prises.
+  items:
+    - title: La ligne de la rue
+      text: Elle amène le courant de l’État ou du générateur jusqu’à la maison.
+    - title: Le tableau électrique
+      text: Il partage le courant entre les pièces et coupe en cas de danger.
+    - title: Les câbles
+      text: Dans les murs, ils vont aux prises et aux lampes. Trop fins, ils chauffent.
+    - title: La pompe
+      text: Elle monte l’eau au réservoir et a sa propre ligne.
+questions:
+  title: Vos questions
+  items:
+    - question: Pourquoi le disjoncteur saute-t-il ?
+      answer: Trop d’appareils sur la même ligne, ou un défaut dans un appareil ou un câble. S’il saute encore, laissez-le coupé et faites vérifier l’installation.
+    - question: Une prise chauffe. Est-ce dangereux ?
+      answer: Oui, un mauvais contact peut mettre le feu. N’utilisez plus cette prise et faites-la vérifier.
+    - question: La machine à laver donne de petites décharges. Est-ce normal ?
+      answer: Non, c’est dangereux. Ne l’utilisez plus et faites vérifier la mise à la terre.
+    - question: Faut-il refaire toute l’installation ?
+      answer: Pas toujours. Parfois, un nouveau tableau et quelques lignes suffisent.
+    - question: Quand faut-il du triphasé ?
+      answer: Pour une grosse pompe, un ascenseur ou des machines d’atelier. Une maison s’en passe le plus souvent.

@@ -1,0 +1,33 @@
+---
+import AskAgain from '../../components/AskAgain.astro';
+import Parts from '../../components/Parts.astro';
+import Rows from '../../components/Rows.astro';
+import ServiceHead from '../../components/ServiceHead.astro';
+import { SERVICES, type Service } from '../../content/business.ts';
+import { serviceText, textPaths } from '../../content/texts.ts';
+import type { Language } from '../../i18n/index.ts';
+import Page from '../../layouts/Page.astro';
+
+export const getStaticPaths = () =>
+  textPaths().flatMap(({ params, props }) =>
+    SERVICES.map((service) => ({ params: { ...params, service }, props: { ...props, service } })),
+  );
+
+interface Props {
+  language: Language;
+  service: Service;
+}
+const { language, service } = Astro.props;
+const { title, description, heading, intro, work, parts, questions } = await serviceText(language, service);
+const answers = questions.items.map(({ question, answer }) => ({ title: question, text: answer }));
+---
+
+<Page {language} page={service} {title} {description}>
+  <main>
+    <ServiceHead {language} {service} {heading} {intro} />
+    <Rows title={work.title} rows={work.items} large />
+    <Parts {...parts} />
+    <Rows title={questions.title} rows={answers} />
+    <AskAgain {language} {service} />
+  </main>
+</Page>

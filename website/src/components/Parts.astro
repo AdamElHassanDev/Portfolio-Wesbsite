@@ -1,0 +1,115 @@
+---
+interface Props {
+  title: string;
+  text: string;
+  items: { title: string; text: string }[];
+}
+const { title, text, items } = Astro.props;
+---
+
+{/* The drawing goes into the slot. Its numbered dots and the list belong together. */}
+<section>
+  <div class="title">
+    <h2>{title}</h2>
+    <p>{text}</p>
+  </div>
+  <div class="drawing">
+    <slot />
+  </div>
+  <ol role="list">
+    {items.map((item) => (
+      <li>
+        <h3>{item.title}</h3>
+        <p>{item.text}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  section {
+    padding: var(--space-7) var(--edge) 0;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--title);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    text-wrap: balance;
+  }
+
+  .title p {
+    margin-block: var(--space-2) var(--space-4);
+    font-size: var(--text-large);
+  }
+
+  .drawing {
+    aspect-ratio: 4 / 3;
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+    align-content: start;
+    align-items: start;
+    gap: var(--space-4);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: part;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-3);
+    counter-increment: part;
+  }
+
+  /* The dot of the logo, a lying pebble 1.6 times as wide as high. The drawing has the same ones. */
+  li::before {
+    content: counter(part);
+    inline-size: 2.4rem;
+    border-radius: 1rem;
+    background: var(--dot);
+    color: var(--paper);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: 1.5rem;
+    text-align: center;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: var(--text-large);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  li p {
+    grid-column: 2;
+    max-inline-size: 34rem;
+    margin: 0.25rem 0 0;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 60rem) {
+    section {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      grid-template-rows: auto 1fr;
+      column-gap: var(--space-6);
+    }
+
+    .drawing {
+      grid-area: 1 / 1 / 3 / 2;
+      align-self: start;
+    }
+
+    .title {
+      grid-area: 1 / 2;
+    }
+  }
+</style>
