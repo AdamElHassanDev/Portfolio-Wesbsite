@@ -37,6 +37,8 @@ vec3 grain(vec4 k, vec2 q, vec4 pixel, mat2 turn, vec2 piece) {
   return share * vec3(t.x * k.z, t.yz * turn * k.w);
 }
 
+bool isFine() { float sum = 0.; for (int i = 0; i < ${LAYERS.length}; i++) sum += uFine[i]; return sum > 0.; }
+
 void refine(vec2 q, vec3 a, bool upright, inout vec3 base, inout vec3 relief) {
   vec4 pixel = vec4(dFdx(q), dFdy(q)); vec2 cell = vec2(0.); float strength = 1.; int kind;
   if (vM == 7) { float bare = smoothstep(.18, .32, (vC.r - vC.g) / vC.r); kind = bare < .5 ? 0 : 1; strength = abs(1. - 2. * bare); } // brown is earth, green is grass
@@ -149,7 +151,7 @@ void main() {
   else if (vM == 7) meadow(fine, wide, base, n);
   else if (vM == 8) base *= .72 + .5 * texture(uNoise, vec2(q.x * 3., q.y * .25)).r; // wood
   else if (vM == 13) base *= .8 + .3 * fine.r + .1 * wide.g; // asphalt
-  refine(q, a, upright, base, relief);
+  if (isFine()) refine(q, a, upright, base, relief);
   if (vM == 10 || vM == 14) { // lamps
     int g = int(vE + .5); float on = g == 0 ? uLamps.x : g == 1 ? uLamps.y : g == 2 ? uLamps.z : uLamps.w;
     o = finish(base * (uAmbient * .5 + uSunColour * .2 * daylight() + uLampColour * on * (vM == 14 ? 3.2 : 1.9)), 1.); return;

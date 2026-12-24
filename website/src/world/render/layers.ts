@@ -1,5 +1,5 @@
 // The fine surfaces on the graphics card: one picture with a layer for every material, made there from grey pictures.
-import { breathe, compile, lengthen, ready, set, type Program, type Shader } from './gl.ts';
+import { breathe, compile, ready, set, type Program, type Shader } from './gl.ts';
 
 /** The renderer uses the units before these. */
 const [LAYERS, GREY] = [11, 12];
@@ -46,7 +46,9 @@ export class Layers {
     gl.bindTexture(target, this.picture);
     gl.texStorage3D(target, Math.log2(size) + 1, gl.RGBA8, size, size, count);
     gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    lengthen(gl, target);
+    // Ground is seen from the side, where one pixel covers a long and narrow piece of it.
+    const long = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (long) gl.texParameteri(target, long.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   }
 
   /** Makes one layer, whatever size its picture has. */
