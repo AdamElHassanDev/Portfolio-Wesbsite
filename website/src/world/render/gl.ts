@@ -71,6 +71,7 @@ export async function ready(gl: GL, programs: Program[]) {
     }
   else await settled(gl);
   for (const p of programs) {
+    // Asking for the state of a program blocks for a moment, so every question gets its own task.
     await breathe();
     if (!gl.getProgramParameter(p.program, gl.LINK_STATUS)) {
       const logs = (gl.getAttachedShaders(p.program) ?? []).map((s) => gl.getShaderInfoLog(s));
@@ -160,6 +161,9 @@ export async function filled(meshes: Mesh[]) {
       send();
     }
 }
+
+/** Gives everything back at once. Waiting for the garbage collector would keep the memory for minutes. */
+export const release = (gl: GL) => gl.getExtension('WEBGL_lose_context')?.loseContext();
 
 export function drop(gl: GL, { vao, buffers }: Mesh) {
   gl.deleteVertexArray(vao);

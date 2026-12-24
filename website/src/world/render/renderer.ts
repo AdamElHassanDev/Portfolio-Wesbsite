@@ -22,7 +22,20 @@ import type { Parts } from '../parts.ts';
 import { SKY, skyAt } from '../sky.ts';
 import { createBlock, spread } from './block.ts';
 import type { Camera, Frame } from './frame.ts';
-import { compile, drop, filled, mesh, ready, set, texture, type Mesh, type Program, type Value } from './gl.ts';
+import {
+  breathe,
+  compile,
+  drop,
+  filled,
+  mesh,
+  ready,
+  release,
+  set,
+  texture,
+  type Mesh,
+  type Program,
+  type Value,
+} from './gl.ts';
 import { FLARE, GLOW, SKYDOME } from './shaders/air.ts';
 import { BLOCK, BLOCK_CARDS, BLOCK_GLOW } from './shaders/block.ts';
 import { CABLE, CABLE_DEPTH, CABLE_SHADE } from './shaders/cable.ts';
@@ -171,7 +184,7 @@ export class Renderer {
   private readonly parts: Parts;
   /** The part of the canvas that can be seen: left, bottom, width and height in pixels. Nothing else is drawn. */
   window: [number, number, number, number] | null = null;
-  /** Share of the leaves that is drawn. Below 1 the grass is left out. */
+  /** Share of the leaves that is drawn. The grass stands at the end of the list, so it goes first. */
   leaves = 1;
   private readonly programs: Record<Name, Program>;
   private readonly meshes: Record<string, Mesh>;
@@ -201,14 +214,22 @@ export class Renderer {
       preserveDrawingBuffer: options.keep ?? false,
     });
     if (!gl) return null;
-    // The driver can work on the programs while the parts are still being calculated.
-    const programs = {} as Record<Name, Program>;
-    for (const [name, shader] of Object.entries(SHADERS)) programs[name as Name] = compile(gl, shader);
-    const renderer = new Renderer(gl, await parts, programs);
-    renderer.setShadowSize(options.shadowSize ?? 2048);
-    await filled(Object.values(renderer.meshes));
-    await ready(gl, Object.values(programs));
-    return renderer;
+    try {
+      // The driver can work on the programs while the parts are still being calculated.
+      const programs = {} as Record<Name, Program>;
+      for (const [name, shader] of Object.entries(SHADERS)) {
+        await breathe();
+        programs[name as Name] = compile(gl, shader);
+      }
+      const renderer = new Renderer(gl, await parts, programs);
+      renderer.setShadowSize(options.shadowSize ?? 2048);
+      await filled(Object.values(renderer.meshes));
+      await ready(gl, Object.values(programs));
+      return renderer;
+    } catch (reason) {
+      release(gl);
+      throw reason;
+    }
   }
 
   /** Changes the number of pixels. The canvas is empty afterwards, so a picture must follow before the browser shows it. */
@@ -285,7 +306,8 @@ export class Renderer {
   private drawShadow(direction: Vec, f: Frame) {
     const { gl, meshes, shadowSize: size } = this;
     const { middle, reach } = f.shadow;
-    const state = [...direction, ...middle, reach, this.leaves, ...(f.word ?? []), f.cable?.pull ?? -1];
+    const leaves = Math.min(this.parts.leaves.casting, Math.ceil(this.parts.leaves.count * this.leaves));
+    const state = [...direction, ...middle, reach, leaves, ...(f.word ?? []), f.cable?.pull ?? -1];
     if (state.length === this.shadowState.length && state.every((x, i) => Math.abs(x - this.shadowState[i]) < 1e-5))
       return;
     this.shadowState = state;
@@ -316,7 +338,7 @@ export class Renderer {
       }
     }
     this.use('leavesDepth', { ...UNIT, uView });
-    this.cards(meshes.leaves, Math.ceil(this.parts.leaves.casting * this.leaves));
+    this.cards(meshes.leaves, leaves);
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
@@ -491,7 +513,7 @@ export class Renderer {
     }
     gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     use('leaves', { uCalm: 3 });
-    this.cards(meshes.leaves, this.leaves < 1 ? Math.ceil(parts.leaves.casting * this.leaves) : parts.leaves.count);
+    this.cards(meshes.leaves, Math.ceil(parts.leaves.count * this.leaves));
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
 
     const [right, up] = [common.uRight as Vec, common.uUp as Vec];
@@ -549,7 +571,7 @@ export class Renderer {
 
   /** Gives the graphics memory back at once. */
   dispose() {
-    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
+    release(this.gl);
   }
 }
 
