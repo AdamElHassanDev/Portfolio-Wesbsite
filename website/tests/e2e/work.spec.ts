@@ -108,7 +108,9 @@ test.describe('on a laptop', () => {
     page.on('response', (response) => {
       const { pathname } = new URL(response.url());
       const name = jobsOf().find((job) => {
-        const files = photoOf(job) ? [job] : [`${filmOf(job)}-wide`, `${filmOf(job)}-tall`];
+        // Where the films cannot play, their last pictures stand in the row.
+        const end = hasFilms ? '' : '-last';
+        const files = photoOf(job) ? [job] : ['wide', 'tall'].map((shape) => `${filmOf(job)}-${shape}${end}`);
         return files.some((file) => pathname.startsWith(`/_astro/${file}.`));
       });
       // The previews of the whole row together are smaller than one picture.
