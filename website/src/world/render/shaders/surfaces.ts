@@ -1,3 +1,4 @@
+import { BREAKERS } from '../../scene/switchboard.ts';
 import type { Shader } from '../gl.ts';
 import { COMMON, LIGHTING } from './common.ts';
 
@@ -56,6 +57,14 @@ void refine(vec2 q, vec3 a, bool upright, inout vec3 base, inout vec3 relief) {
   relief = !upright ? vec3(g.y, 0., g.z) : a.x > a.z ? vec3(0., g.z, g.y) : vec3(g.yz, 0.);
 }`;
 
+/** Turns the lever of a breaker around its axis: 0 is up, 1 is down. */
+const LEVER = `
+uniform float uLevers[${BREAKERS.length}]; const float AXIS[${BREAKERS.length}] = float[${BREAKERS.length}](${BREAKERS.map(({ axis }) => axis.toFixed(4)).join()});
+void turn(int i, inout vec3 p, inout vec3 n) {
+  float turned = 1. - 2. * uLevers[i], up = p.y - AXIS[i];
+  p.xy = vec2(p.x - abs(up) * sqrt(max(1. - turned * turned, 0.)), AXIS[i] + up * turned); n.y *= turned;
+}`;
+
 /**
  * Everything solid. The number in vM is a material from scene/materials.ts; vE is its extra number.
  * Every pattern is measured in metres and has the same brightness on average as the paint it stands on.
@@ -63,8 +72,8 @@ void refine(vec2 q, vec3 a, bool upright, inout vec3 base, inout vec3 relief) {
 export const SOLID: Shader = {
   attributes: ['aPosition', 'aNormal', 'aColour', 'aLight'],
   vertex: `
-in vec3 aPosition; in vec4 aNormal, aColour; in vec2 aLight; uniform mat4 uView; out vec3 vP, vN, vC; out vec2 vL; flat out int vM; out float vE;
-void main() { vP = aPosition; vN = aNormal.xyz / 127.; vM = int(aNormal.w + .5); vC = pow(aColour.rgb, vec3(2.2)); vE = aColour.a * 255.; vL = aLight; gl_Position = uView * vec4(aPosition, 1.); }`,
+in vec3 aPosition; in vec4 aNormal, aColour; in vec2 aLight; uniform mat4 uView; out vec3 vP, vN, vC; out vec2 vL; flat out int vM; out float vE;${LEVER}
+void main() { vP = aPosition; vN = aNormal.xyz / 127.; vM = int(aNormal.w + .5); vC = pow(aColour.rgb, vec3(2.2)); vE = aColour.a * 255.; vL = aLight; if (vM == 16) turn(int(vE + .5), vP, vN); gl_Position = uView * vec4(vP, 1.); }`,
   fragment: `${COMMON}${LIGHTING}${LINE}${SHADE}${CLOSE}
 in vec3 vP, vN, vC; in vec2 vL; flat in int vM; in float vE; out vec4 o; uniform float uBoard; uniform vec4 uTown;
 ${GRAIN}

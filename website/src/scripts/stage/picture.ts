@@ -40,6 +40,8 @@ export class Picture {
   private measured = '';
   /** Draws what was drawn last. */
   private repeat = () => {};
+  /** Changes a finished picture of the story before it is drawn. */
+  dress = (frame: Frame) => frame;
 
   /** Rejects when something is missing, when the graphics card is too slow, and when `signal` says stop. */
   static async open(
@@ -73,7 +75,7 @@ export class Picture {
 
   /** Draws the part `seen` of the stage, or all of it. */
   draw(moment: number, clock: Clock, seen?: Box) {
-    this.repeat = () => this.paint(this.frameAt(moment, clock), seen);
+    this.repeat = () => this.paint(this.dress(this.frameAt(moment, clock)), seen);
     this.watch.measure(this.repeat);
   }
 

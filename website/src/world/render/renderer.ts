@@ -44,6 +44,7 @@ import { DOT, HALO, LETTERS } from './shaders/sign.ts';
 import { GLASS, LAYERS, PANEL, SOLID } from './shaders/surfaces.ts';
 import type { Shape } from './shapes.ts';
 import { CELL } from './storey.ts';
+import { touched } from './touched.ts';
 
 const SHADERS = {
   solid: SOLID,
@@ -487,6 +488,7 @@ export class Renderer {
       uTown: [f.village[0], f.village[1], 0, 0],
       uBoard: f.board,
       ...this.signal(f),
+      ...touched(f),
       uWind: 1,
       uPixel: (2 * Math.tan((f.fov * RAD) / 2) * this.samples) / this.gl.drawingBufferHeight,
     };

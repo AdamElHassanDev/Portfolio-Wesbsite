@@ -1,0 +1,42 @@
+// Small things in the scene that answer a touch. The story does not know them: they change its finished pictures.
+// Nothing in this folder touches the page.
+import type { Frame } from '../world/render/frame.ts';
+import { Aim, type Point } from './aim.ts';
+import { Breakers } from './breakers.ts';
+import type { Found, Trick } from './trick.ts';
+
+export type { Point } from './aim.ts';
+
+export class Tricks {
+  private readonly all: Trick[] = [new Breakers()];
+  /** What the visitor sees: a finger means what lies under it there. */
+  private seen: { frame: Frame; size: [width: number, height: number] } | null = null;
+
+  /** Puts everything that has been changed into a picture for a stage of this size. */
+  dress(frame: Frame, size: [width: number, height: number]) {
+    const dressed = this.all.reduce((picture, trick) => trick.dress(picture), frame);
+    this.seen = { frame: dressed, size };
+    return dressed;
+  }
+
+  /** The thing under a point of the stage. */
+  find(point: Point): Found | null {
+    if (!this.seen) return null;
+    const { frame, size } = this.seen;
+    const aim = new Aim(frame, size, point);
+    return this.all.reduce<Found | null>((best, trick) => {
+      const found = trick.find(aim, frame);
+      if (!found || !best) return found ?? best;
+      return found.away < best.away || (found.away === best.away && found.depth < best.depth) ? found : best;
+    }, null);
+  }
+
+  advance(seconds: number) {
+    for (const trick of this.all) trick.advance(seconds);
+  }
+
+  /** Something needs every picture. */
+  get isMoving() {
+    return this.all.some((trick) => trick.isMoving);
+  }
+}

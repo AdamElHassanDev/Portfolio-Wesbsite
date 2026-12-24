@@ -6,6 +6,7 @@ import { follow, heightOf, isJump, split } from './day.ts';
 import type { Picture } from './picture.ts';
 import type { Player } from './player.ts';
 import { groundOf, isClear, panelOf, type Room } from './room.ts';
+import type { Touch } from './touch.ts';
 
 /** Shortest time between two pictures in milliseconds. A little less than at 60 a second, for screens that are not exact. */
 const QUICK = 10;
@@ -21,6 +22,7 @@ export interface Scene {
   movement: Movement;
   picture: Picture;
   player: Player;
+  touch: Touch;
 }
 
 export class Loop {
@@ -61,7 +63,7 @@ export class Loop {
   }
 
   private next(now: number) {
-    const { chapters, movement, picture, player } = this.scene;
+    const { chapters, movement, picture, player, touch } = this.scene;
     this.frame = 0;
     const passed = now - this.last;
     if (passed < QUICK) return this.wake();
@@ -70,13 +72,14 @@ export class Loop {
 
     player.advance(seconds);
     movement.advance(seconds);
+    touch.advance(seconds);
     if (player.hasCut || isJump(this.shown, chapters.moment)) this.cut();
     // While everything is stopped, the picture belongs to the place of the page and to nothing else.
     else if (movement.isStopped && !player.isMoving) this.shown = chapters.moment;
     else this.shown = follow(this.shown, chapters.moment, seconds);
 
     if (this.wasQuick) picture.note(passed);
-    this.wasQuick = player.isMoving || movement.isQuick || this.shown !== chapters.moment;
+    this.wasQuick = player.isMoving || movement.isQuick || touch.isMoving || this.shown !== chapters.moment;
     this.draw();
     if (this.wasQuick) this.wake();
     else if (movement.runs) this.timer = window.setTimeout(() => this.wake(), REST);

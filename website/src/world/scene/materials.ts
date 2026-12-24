@@ -18,6 +18,7 @@ export const MATERIAL = {
   road: 13,
   bulb: 14,
   signal: 15,
+  lever: 16,
 } as const;
 
 const M = MATERIAL;

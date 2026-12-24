@@ -16,7 +16,8 @@ interface Day {
   takes: (event: PointerEvent) => boolean;
   /** The side that a long press holds, or 0 where it means something else. */
   sideAt: (event: PointerEvent) => Side;
-  tap: () => void;
+  /** Gets the event with which the tap began. */
+  tap: (event: PointerEvent) => void;
   /** Called when a side is held, and with 0 when it is let go. */
   hold: (side: Side) => void;
   /** The finger has begun to move the page. */
@@ -26,7 +27,7 @@ interface Day {
 export class Press {
   side: Side = 0;
   private readonly day: Day;
-  private pointer: { id: number; x: number; y: number; isFinger: boolean } | null = null;
+  private pointer: { event: PointerEvent; isFinger: boolean } | null = null;
   private timer = 0;
   /** A finger has let go of a side at this time. */
   private left = -AFTER;
@@ -35,7 +36,7 @@ export class Press {
   constructor(day: Day, places: HTMLElement[], signal: AbortSignal) {
     this.day = day;
     const options = { passive: true, signal };
-    const isMine = ({ pointerId }: PointerEvent) => pointerId === this.pointer?.id;
+    const isMine = ({ pointerId }: PointerEvent) => pointerId === this.pointer?.event.pointerId;
     window.addEventListener('pointerdown', (event) => this.begin(event), options);
     window.addEventListener('pointermove', (event) => isMine(event) && this.move(event), options);
     window.addEventListener('pointerup', (event) => isMine(event) && this.end(true), options);
@@ -56,9 +57,8 @@ export class Press {
   private begin(event: PointerEvent) {
     // A second finger makes the page larger.
     if (this.pointer) return this.end(false);
-    const { pointerId: id, clientX: x, clientY: y, pointerType } = event;
     if (!event.isPrimary || event.button || !this.day.takes(event)) return;
-    this.pointer = { id, x, y, isFinger: pointerType !== 'mouse' };
+    this.pointer = { event, isFinger: event.pointerType !== 'mouse' };
     this.timer = window.setTimeout(() => {
       this.side = this.day.sideAt(event);
       if (this.side) this.day.hold(this.side);
@@ -67,7 +67,7 @@ export class Press {
   }
 
   private move({ clientX, clientY }: PointerEvent) {
-    const { x, y } = this.pointer!;
+    const { clientX: x, clientY: y } = this.pointer!.event;
     if (!this.side && Math.hypot(clientX - x, clientY - y) > SLIP) this.lose();
   }
 
@@ -84,6 +84,6 @@ export class Press {
     this.side = 0;
     if (side && pointer?.isFinger) this.left = performance.now();
     if (side) this.day.hold(0);
-    else if (isTap && pointer) this.day.tap();
+    else if (isTap && pointer) this.day.tap(pointer.event);
   }
 }

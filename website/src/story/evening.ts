@@ -32,7 +32,8 @@ const HOMES_LIT = track([
 ]);
 
 /** A lamp that starts: a flash, a moment of doubt, and then it burns. */
-const start = (x: number) => (x < 0 ? 0 : x < 0.05 ? 0.75 : x < 0.1 ? 0.12 : mix(0.8, 1, clamp((x - 0.1) / 0.35)));
+export const start = (x: number) =>
+  x < 0 ? 0 : x < 0.05 ? 0.75 : x < 0.1 ? 0.12 : mix(0.8, 1, clamp((x - 0.1) / 0.35));
 
 /** Strength of the neighbours while the power fails: down, up once more, gone. */
 function failing(x: number) {

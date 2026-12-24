@@ -145,7 +145,7 @@ export function electrical(t: number, place: Place, clock: Clock): Frame {
   // The lamps are the last piece of the work: they come out of the wall when the word stands, and wait for the current.
   const out = ease(during(0.93, 1, pull));
   const lit = cables.dots.map((_, i) => during(0, 0.006, t - beats.lamps - i * 0.01));
-  const digits = shine(eye, METER, 0.42, [0.5, 0.07, 0.03], on * mix(0.3, 1, dark) * (1 - up));
+  const digits = shine(eye, METER, 0.42, [0.5, 0.07, 0.03], on * mix(0.3, 1, dark) * (1 - up), 'board');
   return {
     ...frame,
     ...camera,

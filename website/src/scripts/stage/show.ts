@@ -9,6 +9,7 @@ import { Picture } from './picture.ts';
 import { Player } from './player.ts';
 import { Room } from './room.ts';
 import { sharpen } from './sharpen.ts';
+import { Touch } from './touch.ts';
 
 /** After so many milliseconds without anybody looking, the memory goes back to the device. */
 const PATIENCE = 60_000;
@@ -38,7 +39,8 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
   };
   const movement = new Movement(wake, signal);
   const answer = new Answer(document.querySelector<HTMLElement>('[data-answer]')!, chapters, room);
-  const player = new Player({ chapters, control, movement, room, answer, wake }, signal);
+  const touch = new Touch(chapters, room, wake, signal);
+  const player = new Player({ chapters, control, movement, room, answer, touch, wake }, signal);
 
   async function open() {
     const mine = (life = new AbortController());
@@ -60,7 +62,8 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
       room.measure();
       const now = { moment: chapters.moment, clock: movement };
       const picture = await Picture.open(canvas, room, chapters.names, now, mine.signal);
-      const loop = new Loop({ canvas, chapters, room, movement, picture, player });
+      picture.dress = (frame) => touch.dress(frame);
+      const loop = new Loop({ canvas, chapters, room, movement, picture, player, touch });
       scene = { loop, picture };
       if (isFirst) player.begin();
       isFirst = false;

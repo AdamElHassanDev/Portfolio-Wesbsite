@@ -9,6 +9,9 @@ export interface Camera {
   shift?: number[];
 }
 
+/** What hangs on a breaker of the box on the west wall goes out with it: the word on the wall, or the display in the box. */
+export type Wired = 'word' | 'board';
+
 export interface Dot {
   matrix: Matrix;
   colour: Vec;
@@ -16,6 +19,7 @@ export interface Dot {
   paint: number;
   /** The dot disappears below this height above the horizon. */
   horizon: number;
+  wired?: Wired;
 }
 
 export interface Flare {
@@ -23,6 +27,13 @@ export interface Flare {
   reach: number;
   colour: Vec;
   horizon: number;
+  wired?: Wired;
+}
+
+/** What somebody has changed in the scene with a finger. Without it everything is as it was built. */
+export interface Touched {
+  /** How far the levers of the breakers have been turned down, from 0 to 1. */
+  levers: number[];
 }
 
 /** Everything the renderer needs to know to draw one picture. */
@@ -54,4 +65,5 @@ export interface Frame extends Camera {
   /** Strength, movement, distance between rings, how far they have come; where the word stands on the screen of `view`. */
   wave?: { now: number[]; from: Vec; box: number[]; view: Matrix };
   block?: { columns: number; rows: number; at: Vec; light: Uint8Array<ArrayBuffer> };
+  touched?: Partial<Touched>;
 }

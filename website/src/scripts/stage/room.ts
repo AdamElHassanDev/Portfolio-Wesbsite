@@ -40,7 +40,9 @@ function wordsOf(panel: HTMLElement, { left, top }: Box): Box {
 }
 
 export class Room {
-  /** Size of the stage in pixels of the page. */
+  /** Place of the stage in the window, and its size, in pixels of the page. */
+  left = 0;
+  top = 0;
   width = 1;
   height = 1;
   private readonly chapters: Chapters;
@@ -64,7 +66,7 @@ export class Room {
     const shown = { ...whole, bottom: standing(this.control, box, small).top };
     const panels = sections.map((section) => section.querySelector<HTMLElement>(':scope > [data-panel]'));
 
-    [this.width, this.height] = [box.width, box.height];
+    [this.left, this.top, this.width, this.height] = [box.left, box.top, box.width, box.height];
     this.free = panels.map((panel) => {
       if (!panel) return toArea(shown, whole);
       const text = standing(panel, box, small);

@@ -1,0 +1,102 @@
+// From a finger or the mouse on the stage to the things of the scene that lie under it.
+import { RAD, add, lookAt, mul, transform, type Matrix, type Vec } from '../world/math.ts';
+import type { Camera } from '../world/render/frame.ts';
+import { viewOf } from '../world/render/renderer.ts';
+import { EAST, LIVING_SOUTH, NORTH, ROOF, SOUTH, TERRACE, WEST } from '../world/scene/plan.ts';
+
+export interface Point {
+  /** Pixels from the upper left corner of the stage. */
+  x: number;
+  y: number;
+  /** So many pixels around it still belong to it: a finger is larger than the tip of a mouse pointer. */
+  reach: number;
+}
+
+/** Everything between two corners, in metres. */
+export type Box = [low: Vec, high: Vec];
+
+/** What is smaller in the picture than so many pixels, along its longer side, is not seen, so nobody means it. */
+const LEAST = 9;
+
+/** The two floors of the house, a little smaller than they are, so that what hangs on their walls is not behind them. */
+const HOUSE: Box[] = [
+  [
+    [WEST + 0.1, 0, NORTH + 0.1],
+    [EAST - 0.1, TERRACE - 0.1, SOUTH - 0.1],
+  ],
+  [
+    [WEST + 0.1, TERRACE - 0.2, NORTH + 0.1],
+    [EAST - 0.1, ROOF - 0.1, LIVING_SOUTH - 0.1],
+  ],
+];
+
+/** Whether a box stands between two points. */
+function hides([low, high]: Box, from: Vec, to: Vec) {
+  let [enter, leave] = [0, 1];
+  for (let k = 0; k < 3; k++) {
+    const way = to[k] - from[k] || 1e-9;
+    const [a, b] = [(low[k] - from[k]) / way, (high[k] - from[k]) / way];
+    enter = Math.max(enter, Math.min(a, b));
+    leave = Math.min(leave, Math.max(a, b));
+  }
+  return enter < leave;
+}
+
+/** A look from the camera through one point of the stage. */
+export class Aim {
+  readonly eye: Vec;
+  readonly point: Point;
+  private readonly view: Matrix;
+  private readonly size: [width: number, height: number];
+  private readonly along: Vec;
+
+  constructor(camera: Camera, size: [width: number, height: number], point: Point) {
+    const [width, height] = size;
+    const aspect = width / height;
+    this.eye = camera.eye;
+    this.point = point;
+    this.size = size;
+    this.view = viewOf(camera, aspect);
+    const look = lookAt(camera.eye, camera.target);
+    const axis = (i: number) => [look[i], look[4 + i], look[8 + i]];
+    const wide = Math.tan((camera.fov * RAD) / 2);
+    const [right, up] = camera.shift ?? [0, 0];
+    const x = ((point.x / width) * 2 - 1 + right) * wide * aspect;
+    const y = (1 - (point.y / height) * 2 + up) * wide;
+    this.along = add(add(mul(axis(0), x), mul(axis(1), y)), mul(axis(2), -1));
+  }
+
+  /** Where a point of the scene stands on the stage, in pixels, and how many metres away. Nothing for what lies behind the camera. */
+  place(p: Vec): { x: number; y: number; away: number } | null {
+    const [x, y, , away] = transform(this.view, p);
+    return away > 0.1 ? { x: ((x + 1) / 2) * this.size[0], y: ((1 - y) / 2) * this.size[1], away } : null;
+  }
+
+  /**
+   * Pixels between the point and the picture of a box, or Infinity where the box is not meant. However small it is
+   * there, it gets the room of a finger.
+   */
+  to([low, high]: Box): number {
+    const places = Array.from({ length: 8 }, (_, i) => this.place(low.map((v, k) => (i & (1 << k) ? high[k] : v))));
+    if (!places.every((place) => place !== null)) return Infinity;
+    const { x, y, reach } = this.point;
+    const [xs, ys] = [places.map((place) => place.x), places.map((place) => place.y)];
+    const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    if (Math.max(right - left, bottom - top) < LEAST) return Infinity;
+    const beside = Math.max(left - x, x - right, 0);
+    const over = Math.max(top - y, y - bottom, 0);
+    const isNear = beside <= Math.max(0, reach - (right - left) / 2) && over <= Math.max(0, reach - (bottom - top) / 2);
+    return isNear ? Math.hypot(beside, over) : Infinity;
+  }
+
+  /** Where the look meets a plane across one axis: 0 is x, 1 is y, 2 is z. */
+  on(axis: 0 | 1 | 2, value: number): Vec | null {
+    const steps = (value - this.eye[axis]) / this.along[axis];
+    return steps > 0 && Number.isFinite(steps) ? add(this.eye, mul(this.along, steps)) : null;
+  }
+
+  /** Whether the house stands in front of a place. */
+  isHidden(place: Vec) {
+    return HOUSE.some((box) => hides(box, this.eye, place));
+  }
+}
