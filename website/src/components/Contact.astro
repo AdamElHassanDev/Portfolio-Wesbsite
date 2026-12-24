@@ -8,7 +8,8 @@ interface Props {
   language: Language;
 }
 const { contact } = messages(Astro.props.language);
-const [country, ...number] = BUSINESS.phoneShown.split(' ');
+/** Where the number needs two lines, they are those of the lit windows beside it. */
+const [country, network, ...number] = BUSINESS.phoneShown.split(' ');
 ---
 
 <section id="contact" data-chapter="contact" aria-labelledby="contact-title">
@@ -19,7 +20,10 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
       <div class="reach">
         <h2 id="contact-title">{contact.title}</h2>
         <a class="number" href={`tel:${BUSINESS.phone}`} dir="ltr">
-          <span>{country}</span> <span>{number.join(' ')}</span>
+          <span>
+            {country} {network}
+          </span>{' '}
+          <span>{number.join(' ')}</span>
         </a>
         <div class="ways">
           <WhatsApp language={Astro.props.language} place="picture" />
@@ -91,6 +95,10 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
     display: inline-block;
   }
 
+  :global([dir='rtl']) .number {
+    text-align: end;
+  }
+
   .ways {
     display: flex;
     flex-wrap: wrap;
@@ -134,6 +142,14 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
     margin-block-start: 0.25rem;
   }
 
+  /* Low phones: the number in the windows is the last picture of the day. It needs the room more than two lines that the
+     opening and the pages of the services have as well. */
+  @media (orientation: portrait) and (max-width: 39.99rem) and (max-height: 40.5rem) {
+    :global([data-mode='live']) li:not(:last-child) {
+      display: none;
+    }
+  }
+
   @media (orientation: landscape) and (min-width: 40rem) {
     .text {
       gap: calc(1.5 * var(--beat));
@@ -162,7 +178,7 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
   @container contact (max-width: 40rem) {
     @media (orientation: landscape) and (min-width: 40rem) and (min-height: 47rem) {
       .number {
-        font-size: max(1.25rem, min(22.5cqi, 12.5svh) - 5 * var(--grown));
+        font-size: max(1.25rem, min(27.3cqi, 12.5svh) - 5 * var(--grown));
       }
 
       .number span {
@@ -174,8 +190,8 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
   /* On a phone without the 3D scene nothing stands above it, and it has the room for two lines too. */
   @media (orientation: portrait) and (max-width: 47.5rem) and (min-height: 40rem) {
     :global(:root:not([data-mode='live'])) .number {
-      font-size: 19vw;
-      font-size: max(1.25rem, 22.5cqi - 5 * var(--grown));
+      font-size: 23vw;
+      font-size: max(1.25rem, 27.3cqi - 5 * var(--grown));
     }
 
     :global(:root:not([data-mode='live'])) .number span {

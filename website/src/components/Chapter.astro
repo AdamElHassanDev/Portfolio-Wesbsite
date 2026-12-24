@@ -95,6 +95,12 @@ const hasJobs = jobsOf(service).length > 0;
     grid-column: 1 / -1;
   }
 
+  /* These texts are short: no word stands alone on the last line. */
+  .what > p,
+  li {
+    text-wrap: balance;
+  }
+
   /* The two links need more height for a finger than for the eye. They borrow it from the gaps around them. */
   .more {
     display: flex;
