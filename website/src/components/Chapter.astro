@@ -89,7 +89,7 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
   }
 
   h2 {
-    font-size: clamp(1.75rem, 4.4svh, 2.375rem);
+    font-size: min(13vw, clamp(1.75rem, 4.4svh, 2.375rem));
     line-height: 1.1;
   }
 
@@ -236,6 +236,28 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
     h2 {
       margin-block-start: 0;
       font-size: min(14.5cqi, 3.25rem);
+    }
+  }
+
+  /* Very low, or low and narrow such as a tablet on its side with larger text: the icon stands beside the name. */
+  @media (orientation: landscape) and (min-width: 40rem) and (max-height: 36.99rem),
+    (orientation: landscape) and (min-width: 40rem) and (max-width: 75rem) and (max-height: 40rem) {
+    .text {
+      padding-block-start: calc(1.5 * var(--beat));
+      font-size: 1rem;
+    }
+
+    .what > :global(svg),
+    h2 {
+      grid-column: auto;
+    }
+
+    .what > p {
+      font-size: 1.0625rem;
+    }
+
+    h2 {
+      font-size: 2.25rem;
     }
   }
 </style>

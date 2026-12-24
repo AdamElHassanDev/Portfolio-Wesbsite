@@ -21,7 +21,7 @@ const home = page === '';
       aria-current={page === service ? 'page' : undefined}
     >
       <Icon name={service} small />
-      {services[service].name}
+      <span>{services[service].name}</span>
     </a>
   ))}
 </nav>
@@ -39,12 +39,19 @@ const home = page === '';
     flex-direction: column;
     justify-content: center;
     gap: 0.375rem;
-    min-inline-size: var(--touch);
     font-weight: var(--bold);
     line-height: 1.2;
     text-decoration: none;
     white-space: nowrap;
     --mark: var(--band-idle);
+  }
+
+  /* A short name still has room for a finger. The gaps between the names stay even. */
+  a::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: min(0px, (100% - var(--touch)) / 2);
   }
 
   /* The dot of the icon is the only sign for "you are here", as in the logo. */

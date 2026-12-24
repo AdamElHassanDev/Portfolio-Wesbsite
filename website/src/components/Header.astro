@@ -81,6 +81,7 @@ const { language, page } = Astro.props;
 
   .choices {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     margin-inline: clamp(0.75rem, 2.4vw - 0.5rem, 2rem) clamp(0.25rem, 1vw, 0.75rem);
   }
@@ -121,7 +122,16 @@ const { language, page } = Astro.props;
   /* Phones: the services and WhatsApp stand in the bar at the bottom, where the thumb is. */
   @media (max-width: 47.5rem) {
     header {
+      flex-wrap: wrap;
+      column-gap: 0.75rem;
+      block-size: auto;
+      min-block-size: var(--header);
       padding-inline-end: calc(var(--edge) - 0.75rem);
+    }
+
+    .home {
+      flex: none;
+      min-block-size: 3.5rem;
     }
 
     .services,
@@ -130,14 +140,15 @@ const { language, page } = Astro.props;
     }
 
     .choices {
-      margin-inline: 0;
+      margin-inline: -0.3125rem 0;
     }
   }
 
-  /* A phone on its side, or a page at 400 %: the text needs the height more than the logo. */
-  @media (max-width: 47.5rem) and (max-height: 30rem) {
+  /* A phone on its side, or very large text: the page needs the height more than the logo. */
+  @media (max-width: 18.99rem), (max-width: 47.5rem) and (max-height: 31.99rem) {
     header {
       position: relative;
+      box-shadow: 0 1px var(--band-rule);
     }
   }
 </style>

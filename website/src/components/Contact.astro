@@ -9,6 +9,8 @@ interface Props {
 }
 const { contact } = messages(Astro.props.language);
 const [country, ...number] = BUSINESS.phoneShown.split(' ');
+// In the narrowest windows a line may end before the @.
+const address = BUSINESS.email.replace('@', '<wbr>@');
 ---
 
 <section id="contact" data-chapter="contact" aria-labelledby="contact-title">
@@ -26,7 +28,7 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
           <Call language={Astro.props.language} />
         </div>
         <a class="mail" href={`mailto:${BUSINESS.email}`}>
-          <bdi>{BUSINESS.email}</bdi>
+          <bdi set:html={address} />
         </a>
       </div>
       <ul>
@@ -101,6 +103,9 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
     align-items: center;
     min-block-size: var(--touch);
     margin-block: -0.25rem;
+    font-size: min(1em, 8vw);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
   }
 
   ul {
@@ -124,6 +129,13 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
 
     h2 {
       font-size: min(8.2cqi, var(--title));
+    }
+  }
+
+  @media (orientation: landscape) and (min-width: 40rem) and (max-height: 40rem) {
+    .text {
+      padding-block: calc(1.5 * var(--beat));
+      font-size: 1rem;
     }
   }
 

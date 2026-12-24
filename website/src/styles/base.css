@@ -5,7 +5,7 @@
 }
 
 html {
-  scroll-padding-block: var(--header) var(--bar);
+  scroll-padding-block: var(--covered) var(--bar);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -74,9 +74,13 @@ canvas {
   max-inline-size: 100%;
 }
 
-/* Numbers and addresses keep their order inside Arabic text. */
+/* Numbers and addresses keep their order inside Arabic text, on its side of the page. */
 bdi {
   unicode-bidi: isolate;
+}
+
+[dir='rtl'] bdi {
+  text-align: end;
 }
 
 :focus-visible {
@@ -101,14 +105,15 @@ bdi {
   white-space: nowrap;
 }
 
-/* The line under the bar. The text panels of the home page stand above it, so bar and panel are one surface. */
+/* The line under the bar. The text panels of the home page stand above it, so bar and panel are one surface.
+   A bar that moves away with the page takes its own line along. */
 body::after {
   content: '';
   position: fixed;
   z-index: 1;
   inset-block-start: var(--header);
   inset-inline: 0;
-  block-size: 1px;
+  block-size: min(1px, var(--covered));
   background: var(--band-rule);
   pointer-events: none;
 }

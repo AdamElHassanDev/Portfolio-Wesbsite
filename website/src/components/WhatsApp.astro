@@ -115,6 +115,23 @@ const short = place === 'header' || place === 'bar';
     block-size: 1.75rem;
   }
 
+  /* Very large text in a small window. */
+  @media (max-width: 15rem) {
+    .whatsapp {
+      gap: 0.5rem;
+      padding-inline: 0.25rem;
+    }
+
+    .whatsapp :global(svg) {
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+    }
+
+    .label {
+      font-size: 1.125rem;
+    }
+  }
+
   @media (hover: hover) {
     .whatsapp:hover {
       background: var(--button-down);

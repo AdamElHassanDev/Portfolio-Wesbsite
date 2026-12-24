@@ -25,6 +25,19 @@
   align-self: end;
 }
 
+/* Large text or a very small window: the words have no room under the sign, so they stand below the picture. */
+@media (max-width: 18.99rem), (max-width: 26rem) and (max-height: 31.99rem) {
+  :where([data-chapter='open']) {
+    grid-template-rows: 40vh 1fr;
+    grid-template-rows: 40svh 1fr;
+  }
+
+  :where([data-chapter='open'] > [data-panel]) {
+    grid-row: 2;
+    align-self: start;
+  }
+}
+
 /* A service: on upright screens the picture and, below it, the text. Together they are about one screen high. */
 :where([data-chapter]:not([data-chapter='open'], [data-chapter='contact'])) {
   margin-block-start: 0.5rem;

@@ -41,6 +41,7 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
   /* 100vw counts the scroll bar, and the shade below must not make the page wider by it. */
   section {
     overflow-x: clip;
+    background: var(--night);
   }
 
   [data-panel] {
@@ -136,9 +137,16 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
   }
 
   /* The narrowest phones: both ways in one row are worth more than the number, which stands in the last chapter. */
-  @media (max-width: 21.5rem) {
+  @media (min-width: 19rem) and (max-width: 21.5rem) {
     .ways :global(.call bdi) {
       display: none;
+    }
+  }
+
+  /* The words stand below the picture: see styles/story.css. */
+  @media (max-width: 18.99rem), (max-width: 26rem) and (max-height: 31.99rem) {
+    [data-panel]::before {
+      content: none;
     }
   }
 </style>
