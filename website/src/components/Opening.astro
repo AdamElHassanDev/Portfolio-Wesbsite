@@ -143,6 +143,23 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     }
   }
 
+  /* Low windows, such as a phone on its side: the words stand beside the sign and never on it. */
+  @media (orientation: landscape) and (min-width: 26.01rem) and (max-height: 35rem) {
+    h1 {
+      font-size: clamp(1.25rem, min(4.4vw, 9.5svh), 4.5rem);
+    }
+
+    @media (max-width: 47.5rem) {
+      [data-panel] {
+        margin-block-start: var(--space-2);
+      }
+
+      p {
+        max-inline-size: 41vw;
+      }
+    }
+  }
+
   /* The words stand below the picture: see styles/story.css. */
   @media (max-width: 18.99rem), (max-width: 26rem) and (max-height: 31.99rem) {
     [data-panel]::before {
