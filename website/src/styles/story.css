@@ -51,6 +51,8 @@
 
 :where([data-chapter]:not([data-chapter='open']) > [data-still]) {
   inline-size: 100%;
+  /* Older browsers would make it narrower wherever its height ends. */
+  min-inline-size: 100%;
   max-block-size: 56vh;
   aspect-ratio: 1;
 }
@@ -129,6 +131,7 @@
     display: block;
     inset-block-start: var(--header);
     inline-size: auto;
+    min-inline-size: 0;
     block-size: var(--room);
     max-block-size: none;
     aspect-ratio: auto;

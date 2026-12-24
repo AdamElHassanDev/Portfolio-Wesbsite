@@ -85,10 +85,12 @@ const { missing } = messages(language);
     place-items: center;
     inline-size: 38%;
     block-size: calc(100% * 144 / 640);
+    padding: 0.25rem 0.5rem;
     padding: 1cqi 2cqi;
     background: var(--lamp);
     color: var(--lamp-ink);
     /* The window does not grow with the text size of the device. */
+    font-size: calc(clamp(1rem, 4.4vw, 1.5rem) - 0.5 * var(--grown));
     font-size: calc(clamp(1rem, 4.4cqi, 1.75rem) - 0.5 * var(--grown));
     font-weight: var(--bold);
     line-height: 1.15;
