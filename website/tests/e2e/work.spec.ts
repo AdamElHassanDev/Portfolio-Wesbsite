@@ -107,9 +107,10 @@ test.describe('on a laptop', () => {
     const pictures = new Set<string>();
     page.on('response', (response) => {
       const { pathname } = new URL(response.url());
-      const name = jobsOf().find((job) =>
-        pathname.startsWith(photoOf(job) ? `/_astro/${job}.` : `/_astro/${filmOf(job)}-`),
-      );
+      const name = jobsOf().find((job) => {
+        const files = photoOf(job) ? [job] : [`${filmOf(job)}-wide`, `${filmOf(job)}-tall`];
+        return files.some((file) => pathname.startsWith(`/_astro/${file}.`));
+      });
       // The previews of the whole row together are smaller than one picture.
       if (name && Number(response.headers()['content-length']) > 2000) pictures.add(name);
     });
