@@ -103,6 +103,7 @@ export const fr: Messages = {
   },
   jobs: {
     title: 'Nos chantiers',
+    close: 'Fermer',
     items: {
       roof: {
         caption: 'Panneaux au-dessus d’un toit plat',

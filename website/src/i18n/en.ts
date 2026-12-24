@@ -106,6 +106,7 @@ export const en: Messages = {
   },
   jobs: {
     title: 'Our work',
+    close: 'Close',
     items: {
       roof: {
         caption: 'Panels raised above a flat roof',

@@ -1,5 +1,4 @@
 ---
-import { CLOSE } from '../content/jobs.ts';
 import { messages, type Language } from '../i18n/index.ts';
 import WhatsApp from './WhatsAppButton.astro';
 
@@ -7,11 +6,12 @@ interface Props {
   language: Language;
 }
 const { language } = Astro.props;
+const { title, close } = messages(language).jobs;
 ---
 
 {/* One photo in the whole window. scripts/jobs.ts fills it and opens it. */}
-<dialog aria-label={messages(language).jobs.title}>
-  <button type="button" data-close aria-label={CLOSE[language]}>
+<dialog aria-label={title}>
+  <button type="button" data-close aria-label={close}>
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="m4 4 16 16M20 4 4 20"></path>
     </svg>
