@@ -53,8 +53,8 @@ void main() {
     if (face) {
       // Dark, the opal lets the sky behind it through. Lit, it is brightest in the middle of a stroke; the blurred picture of the name tells how far the edge is.
       vec3 behind = -v; behind.y = max(behind.y, .01); c = mix(c, skyLight(normalize(behind)) * vec3(.80, .79, .76), .7 * (1. - vLight.x));
-      float deep = smoothstep(.40, .74, texture(uHalo, (vQ.xy - uHaloBox.xy) / (uHaloBox.zw - uHaloBox.xy)).r);
-      c += vLight.x * mix(vec3(.86, .42, .15), vec3(2.35, 1.46, .68), deep) * (.94 + .5 * (fine - .5) + .2 * (wide - .5) + .12 * (hash(vec2(float(vK), 3.)) - .5));
+      float deep = smoothstep(.42, .94, texture(uHalo, (vQ.xy - uHaloBox.xy) / (uHaloBox.zw - uHaloBox.xy)).r);
+      c += vLight.x * mix(vec3(.92, .46, .17), vec3(2.25, 1.40, .66), deep) * (.94 + .5 * (fine - .5) + .2 * (wide - .5) + .12 * (hash(vec2(float(vK), 3.)) - .5));
     } else c += base * WARM * vLight.y * 1.6 + vLight.x * WARM * (front > .5 ? .36 : .03) + (front > .5 ? skyLight(normalize(vec3(-v.x, max(-v.y, .01) + .1, -v.z))) * .42 * (1. - vLight.x) : vec3(0.));
   }
   o = finish(haze(c, mix(uEye, vP, .5)), cover);
