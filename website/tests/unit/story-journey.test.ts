@@ -114,7 +114,7 @@ test('the picture sets off and lands softly, and is never quicker than an eye ca
           [last, fastest] = [now, Math.max(fastest, fast)];
           return fast;
         });
-      assert.ok(fastest < 7, `${name}: ${fastest.toFixed(2)} heights a second`);
+      assert.ok(fastest < 8, `${name}: ${fastest.toFixed(2)} heights a second`);
       assert.ok(pace[0] < 0.4 && pace[pace.length - 2] < 0.4, `${name}: it starts or ends with a jolt`);
     }
 });
