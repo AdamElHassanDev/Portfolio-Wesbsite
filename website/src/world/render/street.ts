@@ -1,6 +1,6 @@
 // What stands around the apartment block: shops and a street at its foot, cars, trees, small houses and the hill behind.
 import { mix, noise2, random, smooth, type Random, type Vec } from '../math.ts';
-import { ground } from '../scene/land.ts';
+import { ground, isRoad } from '../scene/land.ts';
 import { HOMES } from '../scene/neighbours.ts';
 import type { Shapes } from './shapes.ts';
 import { CELL, CONCRETE, FLATS, KIND, STEEL, TOWER } from './storey.ts';
@@ -70,6 +70,10 @@ export function createStreet(s: Shapes, [width, height]: [number, number], [atX,
     }
   }
 
+  /** Nothing grows on the roads and in the houses of the valley. */
+  const open = (x: number, z: number) =>
+    !HOMES.some((home) => Math.hypot(home.x - atX - x, home.z - atZ - z) < 12) &&
+    ![-2.5, 2.5].some((d) => isRoad(x + atX + d, z + atZ) || isRoad(x + atX, z + atZ + d));
   const taken: [number, number][] = [];
   const free = (x: number, z: number, room: number) => {
     if (taken.some(([a, b]) => Math.hypot(a - x, b - z) < room)) return false;
@@ -82,7 +86,7 @@ export function createStreet(s: Shapes, [width, height]: [number, number], [atX,
     // Nothing may hide the lowest windows: a tree in front of them stays below the street lamps.
     const beside = Math.abs(x) > half + TOWER + 2;
     const room = (beside ? 9 : STREET + 4.5) - y + z * 0.12;
-    if (room < 2.4 || !free(x, z, 4.4)) continue;
+    if (room < 2.4 || !open(x, z) || !free(x, z, 4.4)) continue;
     const pick = r();
     if (pick < 0.42) pine(s, leaves, r, [x, y, z], Math.min(room, r.between(6, 10)));
     else if (pick < 0.62) cypress(leaves, r, [x, y, z], Math.min(room, r.between(6, 11)));
@@ -92,9 +96,8 @@ export function createStreet(s: Shapes, [width, height]: [number, number], [atX,
   // Olive trees stand in rows on the meadow in front, between the houses of the valley.
   for (let z = 62; z < 126; z += 8.5)
     for (let x = -92; x < 52; x += 7.5) {
-      const at = [x + r.between(-1.5, 1.5), z + r.between(-1.5, 1.5)];
-      const near = HOMES.some((home) => Math.hypot(home.x - atX - at[0], home.z - atZ - at[1]) < 13);
-      if (!near && r() < 0.6) olive(leaves, r, [at[0], land(at[0], at[1]), at[1]], r.between(3, 4.4));
+      const [u, v] = [x + r.between(-1.5, 1.5), z + r.between(-1.5, 1.5)];
+      if (r() < 0.65 && open(u, v)) olive(leaves, r, [u, land(u, v), v], r.between(3, 4.4));
     }
 
   for (const [x, z, wide, deep, floors] of [
