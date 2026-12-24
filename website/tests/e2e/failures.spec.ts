@@ -43,24 +43,29 @@ test.describe('two workers build the scene, and it stands all the same', () => {
 
   /** The second worker is called helper. The first one has no name. */
   const ACCIDENTS = {
-    'when every helper breaks': { name: 'helper', tells: true, times: 9 },
-    'when every helper dies without a word': { name: 'helper', tells: false, times: 9 },
-    'when the first one breaks once': { name: undefined, tells: true, times: 1 },
+    'when every helper breaks': { name: 'helper', early: false, tells: true, times: 9 },
+    'when every helper dies without a word': { name: 'helper', early: false, tells: false, times: 9 },
+    'when the first one breaks once': { name: undefined, early: false, tells: true, times: 1 },
+    'when the first one breaks once before it gets its order': { name: undefined, early: true, tells: true, times: 1 },
   };
   for (const [when, accident] of Object.entries(ACCIDENTS))
     test(when, async ({ page }) => {
       await setCores(page, 8);
-      await page.addInitScript(({ name, tells, times }) => {
+      await page.addInitScript(({ name, early, tells, times }) => {
         const counts = Object.assign(window, { accidents: 0 });
         window.Worker = class extends Worker {
           private readonly isMeant: boolean;
           constructor(url: string | URL, options?: WorkerOptions) {
             super(url, options);
             this.isMeant = options?.name === name;
+            if (early) this.end();
           }
-          // It ends in the middle of its work.
           override postMessage(task: unknown) {
             super.postMessage(task);
+            if (!early) this.end();
+          }
+          /** In the middle of its work. */
+          private end() {
             if (!this.isMeant || counts.accidents === times) return;
             counts.accidents++;
             setTimeout(() => {

@@ -3,7 +3,9 @@ import { unfold } from './light.ts';
 import { random } from './math.ts';
 import { buffers, createBase, createRest, type CardArrays } from './parts.ts';
 import { createBlock } from './render/block.ts';
-import type { Built, Task } from './index.ts';
+import type { Frame } from './render/frame.ts';
+import type { Task } from './hire.ts';
+import type { Built } from './index.ts';
 
 const LIGHT = [
   new URL('../assets/world/light.webp', import.meta.url),
@@ -48,25 +50,28 @@ async function load(url: URL) {
   return answer.blob();
 }
 
-/** Asked for at once, while the page still prepares its order. The helper from hire.ts makes nothing with light. */
-const pictures = self.name !== 'helper' && canRead() && Promise.all(LIGHT.map(load));
-// Nobody listens to it before the order comes.
-if (pictures) pictures.catch(() => undefined);
-
-async function build({ language, block }: Task): Promise<Built> {
-  if (!pictures) throw new Error('the canvas cannot be read');
-  const parts = createBase(language);
+/** Made before the order comes, because only the block of flats depends on the screen. */
+async function prepare() {
+  if (!canRead()) throw new Error('the canvas cannot be read');
+  const pictures = Promise.all(LIGHT.map(load));
+  const parts = createBase();
   scatter(parts.leaves);
   const [soft, exact] = await pictures;
-  return {
-    parts,
-    light: await unfold(soft, exact, parts),
-    block: block && createBlock(block.columns, block.rows, block.at),
-  };
+  return { parts, light: await unfold(soft, exact, parts) };
+}
+
+// The first word, for hire.ts: the script is here.
+postMessage(null);
+const prepared = self.name === 'helper' ? null : prepare();
+// Nobody listens to it before the order comes.
+prepared?.catch(() => undefined);
+
+async function finish(block: Frame['block']): Promise<Built> {
+  return { ...(await prepared!), block: block && createBlock(block.columns, block.rows, block.at) };
 }
 
 async function answer(task: Task) {
-  const made = task.half === 'base' ? await build(task) : createRest(task.language);
+  const made = task.half === 'base' ? await finish(task.block) : createRest(task.language);
   postMessage(made, { transfer: buffers(made) });
 }
 

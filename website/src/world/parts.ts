@@ -62,38 +62,43 @@ export interface Parts {
 
 export const LIGHT_WIDTH = 768;
 
-/** What needs nothing of the base, so a second worker can make it at the same time. It is about half of the work. */
-export type Rest = Pick<Parts, 'cable' | 'sky' | 'noise' | 'leafPicture'>;
-/** The scene itself, with everything the light falls on. */
-export type Base = Omit<Parts, keyof Rest>;
+/**
+ * The scene itself, with everything the light falls on. It is the same for every page and every screen, so a worker can
+ * begin with it before anybody has asked.
+ */
+export type Base = Pick<Parts, 'solid' | 'panels' | 'glass' | 'leaves' | 'glows' | 'lightSize' | 'exactRows'>;
+/** Words, sky and small pictures. They need nothing of the base, so a second worker makes them at the same time. */
+export type Rest = Omit<Parts, keyof Base>;
 
-export const createParts = (language: Language): Parts => ({ ...createBase(language), ...createRest(language) });
+export const createParts = (language: Language): Parts => ({ ...createBase(), ...createRest(language) });
 
-export const createRest = (language: Language): Rest => ({
-  cable: createCable(WORDS[language].cable),
-  sky: createSky(),
-  noise: noisePicture(),
-  leafPicture: leafPicture(),
-});
-
-export function createBase(language: Language): Base {
-  const scene = createScene();
-  const b = scene.solid.pack(LIGHT_WIDTH);
+export function createRest(language: Language): Rest {
   const words = WORDS[language];
   const sign = createSign(language === 'ar' ? 'arabic' : 'latin');
   const haloBox: Box = [-6.4, -6, sign.width + 6.4, sign.height + 5];
+  return {
+    sign,
+    shadowWord: thinWord(spell(words.shadow, 120)),
+    dot: pebble(),
+    cable: createCable(words.cable),
+    rings: wordPicture(spell(words.rings, 92)),
+    sky: createSky(),
+    noise: noisePicture(),
+    leafPicture: leafPicture(),
+    halo: haloPicture(sign.outlines, haloBox),
+    haloBox,
+  };
+}
+
+export function createBase(): Base {
+  const scene = createScene();
+  const b = scene.solid.pack(LIGHT_WIDTH);
   return {
     solid: b.arrays(),
     panels: quads(scene, scene.panels),
     glass: quads(scene, scene.glass),
     leaves: cards(scene),
     glows: glows(scene.glows),
-    sign,
-    shadowWord: thinWord(spell(words.shadow, 120)),
-    dot: pebble(),
-    rings: wordPicture(spell(words.rings, 92)),
-    halo: haloPicture(sign.outlines, haloBox),
-    haloBox,
     lightSize: [b.width, b.height],
     exactRows: b.exactRows,
   };
