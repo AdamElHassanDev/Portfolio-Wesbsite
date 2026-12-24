@@ -95,7 +95,7 @@ export function software(t: number, place: Place, clock: Clock): Frame {
   const seen = (side: number): Vec => [side + clock.pointer[0] * 0.03, clock.pointer[1] * 0.012 - 0.06, 1];
   const from = seen(-0.1 - 0.13 * Math.min(t, 1));
   const whole = look(place, [-half - 6, -7, half + 6, high + 7], 0.04, 150, from);
-  const near = look(place, [-half - 4, 0, half + 4, high], 0.01, 150, from);
+  const near = look(place, [-half - 6, 0, half + 6, high], 0.01, 150, from);
   let there = fly(whole, near, ease(during(0.2, 0.55, t)));
   if (t > COMING[0]) {
     const [x0, y0, x1, y1] = setText(BUSINESS.phoneShown, columns, rows).box;
