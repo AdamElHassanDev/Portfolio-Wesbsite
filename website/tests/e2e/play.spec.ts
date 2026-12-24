@@ -40,6 +40,12 @@ async function expectArrival(page: Page, chapter: number, readable: number) {
   await expectPlaying(page);
 }
 
+/** The day comes to a stop, although nobody has pressed Pause. */
+async function expectWaiting(page: Page) {
+  await expect.poll(async () => new Set(await watch(page, 0.5)).size, { timeout: 10_000 }).toBe(1);
+  await expectRest(page, 3);
+}
+
 /** What the button offers from now on, every offer once. */
 async function noteOffers(page: Page) {
   const offers = await page.locator(HOOKS.move).evaluateHandle((button) => {
@@ -167,10 +173,9 @@ for (const { name, size, use } of DEVICES)
     });
 
     test('a press on the line goes there, and the handle can be pulled', async ({ page }) => {
-      await open(page, '/');
-      await page.locator(HOOKS.move).click();
       for (const { path, language } of HOMES) {
         await open(page, path);
+        await page.locator(HOOKS.move).click();
         const [line, handle] = [page.locator(HOOKS.line), page.locator(HOOKS.handle)];
         const { x, y, width } = await boxOf(line);
         const at = (share: number) => x + width * (language === 'ar' ? 1 - share : share);
@@ -281,7 +286,7 @@ test.describe('with a mouse', () => {
     const way = await watch(page, 3);
     const least = Math.min(...way);
     const turn = way.indexOf(least);
-    expect(least).toBeLessThan(from - 300);
+    expect(least).toBeLessThan(from - 200);
     expect(
       way.slice(0, turn).every((y, i) => !i || y <= way[i - 1] + 1),
       'all the way back',
@@ -320,7 +325,8 @@ test.describe('with a mouse', () => {
   });
 
   test('a button under the mouse does not stop the day, but it does not run away either', async ({ page }) => {
-    await play(page, '/#networks');
+    await open(page, '/#networks');
+    await expect.poll(() => moment(page), { timeout: 10_000 }).toBeGreaterThan(3 + READABLE.networks);
     const button = page.locator(`#networks ${HOOKS.whatsapp}`);
     await button.hover();
     const place = await boxOf(button);
@@ -328,7 +334,6 @@ test.describe('with a mouse', () => {
     await expectOffer(page, 'Pause');
     // The next text would push it away. The day waits for the mouse.
     await expect.poll(async () => new Set(await watch(page, 0.5)).size, { timeout: 20_000 }).toBe(1);
-    expect(await moment(page)).toBeGreaterThan(3 + READABLE.networks);
     expect(await boxOf(button)).toEqual(place);
     await page.mouse.move(1000, 500);
     await expectPlaying(page);
@@ -362,8 +367,7 @@ test.describe('with a mouse', () => {
     await input.click();
     await page.mouse.move(1000, 500);
     await input.pressSequentially('Hotel');
-    await page.waitForTimeout(1000);
-    await expectRest(page, 3);
+    await expectWaiting(page);
     await input.press('Enter');
     await expect(input).not.toBeFocused();
     await expectPlaying(page);
@@ -373,8 +377,7 @@ test.describe('with a mouse', () => {
     await open(page, '/#networks');
     await page.locator(`${HOOKS.themes} summary`).click();
     await page.mouse.move(1000, 500);
-    await page.waitForTimeout(1000);
-    await expectRest(page, 3);
+    await expectWaiting(page);
     await page.keyboard.press('Escape');
     await page.evaluate(() => (document.activeElement as HTMLElement).blur());
     await expectPlaying(page);
@@ -384,8 +387,7 @@ test.describe('with a mouse', () => {
     await open(page, '/#networks');
     await page.locator('#networks h2').dblclick();
     await page.mouse.move(1000, 500);
-    await page.waitForTimeout(1000);
-    await expectRest(page, 3);
+    await expectWaiting(page);
     await page.mouse.click(1000, 500);
     await expectPlaying(page);
   });

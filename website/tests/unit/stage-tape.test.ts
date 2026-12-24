@@ -51,6 +51,14 @@ test('it plays the whole day and stops at its end', () => {
   assert.equal(tape.speed, 0);
 });
 
+test('whoever comes to the end of the day finds it over', () => {
+  const tape = new Tape();
+  tape.start(momentAfter(LENGTH));
+  assert.equal(tape.isOver, true);
+  tape.start(momentAfter(LENGTH - 0.1));
+  assert.equal(tape.isOver, false);
+});
+
 test('whoever holds a side lets it run at one even speed, and then it plays on without a stop', () => {
   const tape = playing(2.2);
   const [before, ahead] = [at(tape), run(tape, 2, RUN)];

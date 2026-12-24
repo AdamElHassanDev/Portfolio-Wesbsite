@@ -1,5 +1,6 @@
 // Makes the icons in public/ from the approved logo: node tools/icons.ts
-//   favicon.svg, favicon.ico      the browser tab: there is no room for a name, so the dot stands alone
+//   favicon.svg, favicon.ico      the browser tab: there is no room for a name, so it is the house of the home page with
+//                                 its light on. The window is the dot of the logo
 //   apple-touch-icon.png, icon-*  the home screen of a phone: the Arabic name, which stays readable at the smallest size
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,10 +12,18 @@ const PUBLIC = join(ROOT, 'public');
 const tokens = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
 const name = readFileSync(join(ROOT, '../identity/logo/svg/logo-arabic-white.svg'), 'utf8');
 const RED = colour(tokens, 'red', 'light');
+/** Roof, wall and window. On a dark browser bar the wall is white, and the red of the roof a little lighter. */
+const DAY = { roof: RED, wall: colour(tokens, 'ink', 'light'), window: '#ffd8a1' };
+const NIGHT = { roof: '#c2583a', wall: '#fff', window: RED };
 
-/** The dot is 224 wide and 140 high. As 16 to 10 its edges fall on whole pixels at 16, 32 and 48. */
-const dot = (style = '') =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">${style}<rect y="3" width="16" height="10" rx="5" fill="${RED}"/></svg>`;
+/** All straight edges fall on whole pixels at 16, 32 and 48. */
+const house = (style = '') =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">${style}` +
+  `<path class="r" d="M4 1h8l4 6H0z" fill="${DAY.roof}"/>` +
+  `<path class="w" d="M1 8h14v7H1z" fill="${DAY.wall}"/>` +
+  `<rect class="l" x="5" y="9.7" width="6" height="3.6" rx="1.8" fill="${DAY.window}"/></svg>`;
+
+const AFTER_DARK = `<style>@media (prefers-color-scheme:dark){.r{fill:${NIGHT.roof}}.w{fill:${NIGHT.wall}}.l{fill:${NIGHT.window}}}</style>`;
 
 /** The name in white on the red, `width` percent wide. */
 function tile(width: number) {
@@ -55,10 +64,10 @@ async function draw(svg: string, size: number) {
 const save = (file: string, content: string | Buffer) => writeFileSync(join(PUBLIC, file), content);
 
 mkdirSync(PUBLIC, { recursive: true });
-// White on a dark browser bar. The colour stands on the shape too, for programs that skip the style.
-save('favicon.svg', dot('<style>@media (prefers-color-scheme:dark){rect{fill:#fff}}</style>'));
+// The colours stand on the shapes too, for programs that skip the style.
+save('favicon.svg', house(AFTER_DARK));
 const pictures = [];
-for (const size of [16, 32, 48, 96]) pictures.push({ size, png: await draw(dot(), size) });
+for (const size of [16, 32, 48, 96]) pictures.push({ size, png: await draw(house(), size) });
 save('favicon.ico', ico(pictures));
 save('apple-touch-icon.png', await draw(tile(76), 180));
 save('icon-192.png', await draw(tile(76), 192));
