@@ -35,12 +35,12 @@ questions:
   title: Common questions
   items:
     - question: How much does software or a website cost?
-      answer: The cost depends on what it has to do. Tell us how you work today, and we will prepare a quote. An ordinary computer or phone is usually enough to run it.
+      answer: That depends on what it has to do. Tell us how you work today, and we will prepare a quote. An ordinary computer or phone is usually enough to run it.
     - question: Why not use an existing program?
-      answer: If a ready-made program fits, use it. Custom software is for work that no existing program covers well.
+      answer: If one fits, use it. Custom software is for work that no existing program covers.
     - question: Do I need a finished plan?
-      answer: No. Show us the notebook or the lists you use today, and we will work out the requirements from them.
+      answer: No. Show us the notebook or list you use today, and we will draw up the plan.
     - question: Can the program handle dollars and lira?
-      answer: Yes. Every amount is stored with its currency and the exchange rate of that day.
+      answer: Yes. Every amount is stored with its currency and that day’s exchange rate.
     - question: What if the internet goes down?
       answer: If this is planned from the start, the counter keeps working and sends its data once the connection is back.

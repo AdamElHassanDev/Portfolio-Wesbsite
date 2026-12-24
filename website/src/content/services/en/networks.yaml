@@ -2,7 +2,7 @@ service: networks
 title: Fiber, DSL and Wi-Fi installation in Lebanon | ElHassan Services
 description: Fiber and DSL internet lines to your router, Wi-Fi coverage and network cabling for homes, offices and whole buildings across Lebanon.
 heading: Internet in every room
-intro: ElHassan Services installs fiber and DSL lines, network cabling and Wi-Fi for homes, offices and whole buildings across Lebanon. One contractor handles everything, from the incoming line to the last room.
+intro: ElHassan Services installs fiber and DSL lines, network cabling and Wi-Fi for homes, offices and whole buildings across Lebanon, from the incoming line to the last room.
 
 work:
   title: What we do
@@ -10,11 +10,11 @@ work:
     - title: Fiber and DSL lines
       text: 'We install the line up to your router: fiber over a thin glass cable, DSL over the telephone wire.'
     - title: Lines for whole buildings
-      text: For building owners, we install a line to every apartment.
+      text: We install a line to every apartment.
     - title: Wi-Fi coverage
       text: We install access points, small Wi-Fi transmitters, wherever the signal is weak.
     - title: Offices and shops
-      text: A wired connection at every desk, and separate Wi-Fi for visitors.
+      text: A cable to every desk and separate Wi-Fi for visitors.
     - title: Choice of equipment
       text: Mostly Cudy, or another brand where it suits you better, each with its manufacturer’s warranty.
 

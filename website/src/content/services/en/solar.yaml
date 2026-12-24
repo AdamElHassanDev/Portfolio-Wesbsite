@@ -2,21 +2,21 @@ service: solar
 title: Solar panels and batteries in Lebanon | ElHassan Services
 description: Solar panels, hybrid inverters and lithium batteries for homes and small businesses across Lebanon, sized for daily power cuts.
 heading: Power by day, stored for the night
-intro: ElHassan Services installs solar panels, hybrid inverters and lithium batteries for homes and small businesses across Lebanon. Each system is calculated from your actual electricity consumption.
+intro: ElHassan Services installs solar panels, inverters and lithium batteries for homes and small businesses across Lebanon. Each system is sized to the electricity you actually use.
 
 work:
   title: What we do
   items:
     - title: Complete solar systems
-      text: Designed and installed as a whole, from the panels on the roof to the distribution board (breaker box).
+      text: Panels, inverter, battery and breaker box, designed as one system.
     - title: Lithium batteries for existing panels
-      text: We first check that your inverter can charge a lithium battery, because not every model can.
+      text: We first check whether your inverter can charge one, as not every model can.
     - title: Lower generator costs
-      text: The system is set to use solar power first and the generator last.
+      text: The system uses solar power first and the generator last.
     - title: Peak shaving
-      text: When several large appliances run at once, the battery adds the power that your line cannot deliver.
+      text: When several large appliances run at once, the battery adds the missing power.
     - title: Choice of equipment
-      text: Usually Longi panels, Deye inverters and Dyness batteries, or another brand such as Growatt or Felicity where it suits you better.
+      text: Usually Longi panels, Deye inverters and Dyness batteries, or another brand where it suits you better.
 
 parts:
   title: How a solar system works
@@ -27,7 +27,7 @@ parts:
     - title: Hybrid inverter
       text: 'It converts power from the panels for use in the house and selects the source: sun, battery, state electricity or generator.'
     - title: Lithium battery
-      text: It stores the day’s surplus for the night and for power cuts. A larger capacity gives more hours.
+      text: It stores the day’s surplus for the night and for power cuts.
     - title: Distribution board (breaker box)
       text: It protects every circuit and supplies the rooms.
 
@@ -35,12 +35,12 @@ questions:
   title: Common questions
   items:
     - question: How much does a solar system cost?
-      answer: The cost depends on the number of panels and the capacity of the battery. Send us your latest electricity and generator bills, and we will prepare a quote.
+      answer: That depends on the number of panels and the size of the battery. Send us your latest electricity and generator bills, and we will prepare a quote.
     - question: Can I cancel my generator subscription?
-      answer: Yes, if the system is large enough. A small subscription remains useful for cloudy winter days, when the panels produce less.
+      answer: Yes, if the system is large enough. A small subscription remains useful on cloudy winter days.
     - question: Can the battery run the air conditioner at night?
-      answer: Yes, if the battery is sized for it. An air conditioner uses more power than the refrigerator, the lights and the television together.
+      answer: Yes, if the battery is sized for it. An air conditioner uses more power than the lights, refrigerator and television together.
     - question: What happens when the power goes out?
-      answer: The battery takes over automatically, in a fraction of a second. Most appliances keep running.
+      answer: The battery takes over in a fraction of a second. Most appliances keep running.
     - question: Is the equipment under warranty?
-      answer: Yes. Every component carries its manufacturer’s warranty and is replaced if it fails within that period.
+      answer: Yes. Every part carries its manufacturer’s warranty and is replaced if it fails within that period.

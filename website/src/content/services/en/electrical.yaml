@@ -2,7 +2,7 @@ service: electrical
 title: Electrician and house wiring in Lebanon | ElHassan Services
 description: Electrical installations for homes, businesses and industry across Lebanon, from house wiring and distribution boards to three-phase power and repairs.
 heading: Safe wiring, from home to industry
-intro: ElHassan Services installs electrical wiring, distribution boards and three-phase power for homes, businesses and industry across Lebanon. Every cable and breaker is sized for the load it carries.
+intro: ElHassan Services carries out electrical installations for homes, businesses and industry across Lebanon. Every cable and breaker is sized for its load.
 
 work:
   title: What we do
@@ -12,22 +12,22 @@ work:
     - title: Distribution boards
       text: We build new breaker boxes and make old ones safe.
     - title: Three-phase pumps
-      text: We connect and protect large water pumps, which run on three live wires instead of one.
+      text: We connect and protect pumps that run on three live wires instead of one.
     - title: Workshops and industry
       text: Cables and breakers sized for large motors and machines.
     - title: Fault finding and repair
-      text: We trace the cause of tripping breakers, flickering lights or a room without power, and repair it.
+      text: 'Flickering lights or a room without power: we find the cause and repair it.'
 
 parts:
-  title: How an electrical installation works
+  title: How a house is wired
   text: From the street to every socket.
   items:
     - title: Incoming supply
-      text: The line from the street. State electricity and generator power enter here.
+      text: State electricity and generator power enter here.
     - title: Distribution board (breaker box)
       text: Each breaker cuts off its circuit before the cable overheats. A safety switch (RCD) protects people from electric shock.
     - title: Cables in the walls
-      text: They supply the sockets and lights. The water heater and other large appliances each have a circuit of their own.
+      text: They supply the sockets and lights. Large appliances, such as the water heater, each have their own circuit.
     - title: Water pump
       text: Its motor draws the most current when it starts, so it has its own cable and breaker.
 
