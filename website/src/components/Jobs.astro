@@ -217,6 +217,11 @@ for (const name of service ? [service] : SERVICES) {
       padding-inline-end: var(--edge);
     }
 
+    /* One swipe leads to the next picture and never past it. */
+    li {
+      scroll-snap-stop: always;
+    }
+
     /* Under the photos, where the thumb is. */
     .ways {
       grid-row: 3;
