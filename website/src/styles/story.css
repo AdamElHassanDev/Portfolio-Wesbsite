@@ -1,6 +1,6 @@
-/* Where the pictures, films and texts of the home page stand. What they look like is up to their components.
-   From back to front: stills 0, stage and films 1, texts 2, bars 10. A section never makes a layer of its own,
-   otherwise the fixed stage could not lie between its picture and its text. */
+/* Where the pictures and texts of the home page stand. What they look like is up to their components.
+   From back to front: stills 0, stage 1, texts 2, bars 10. A section never makes a layer of its own, otherwise the
+   fixed stage could not lie between its picture and its text. */
 
 /* --- Still: ordinary flow, for every browser. ":where" keeps these rules weaker than those of the live layout. --- */
 
@@ -49,7 +49,7 @@
   margin-block-start: 0.5rem;
 }
 
-:where([data-chapter]:not([data-chapter='open']) > :not([data-panel])) {
+:where([data-chapter]:not([data-chapter='open']) > [data-still]) {
   inline-size: 100%;
   max-block-size: 56vh;
   aspect-ratio: 1;
@@ -62,20 +62,15 @@
     min-block-size: min(100vh - var(--header), 44rem);
   }
 
-  :where([data-chapter]:not([data-chapter='open'], [data-chapter='contact']) > :not([data-panel])) {
-    grid-column: 2;
-    max-block-size: none;
-    aspect-ratio: 16 / 9;
-  }
-
   /* As high as the text, however high that is. */
   :where([data-chapter]:not([data-chapter='open'], [data-chapter='contact']) > [data-still]) {
+    grid-area: 1 / 2;
+    max-block-size: none;
     aspect-ratio: auto;
   }
 
   :where([data-chapter]:not([data-chapter='open'], [data-chapter='contact']) > [data-panel]) {
-    grid-row: 1 / span 2;
-    grid-column: 1;
+    grid-area: 1 / 1;
   }
 }
 
@@ -121,7 +116,6 @@
   [data-mode='live'] [data-chapter] > * {
     grid-area: 1 / 1;
     position: sticky;
-    z-index: 1;
     display: block;
     inset-block-start: var(--header);
     inline-size: auto;
@@ -173,35 +167,6 @@
     inline-size: 100%;
     block-size: 100%;
   }
-
-  /* The film of a job covers the stage for a part of its chapter. scripts/stage.ts says when. */
-  [data-mode='live'] [data-chapter] > [data-film] {
-    position: fixed;
-    inset-inline: 0;
-    block-size: calc(100lvh - var(--header) - var(--bar));
-    visibility: hidden;
-    transition: visibility 0.5s;
-  }
-
-  [data-mode='live'] [data-film] > [data-window] {
-    opacity: 0;
-    transition: opacity 0.5s;
-  }
-
-  /* Its words are there or not, but never half. They stay in sight while the bars of the browser are shown. */
-  [data-mode='live'] [data-film] > figcaption {
-    inset-block-end: calc(100lvh - 100dvh);
-    visibility: hidden;
-  }
-
-  [data-mode='live'] [data-film][data-shown],
-  [data-mode='live'] [data-film][data-shown] > figcaption {
-    visibility: visible;
-  }
-
-  [data-mode='live'] [data-film][data-shown] > [data-window] {
-    opacity: 1;
-  }
 }
 
 /* Beside the pictures: a column from the bar to the bottom of the window. */
@@ -213,7 +178,7 @@
     block-size: var(--room);
   }
 
-  [data-mode='live'] [data-chapter]:not([data-chapter='open']) > :not([data-panel]) {
+  [data-mode='live'] [data-chapter]:not([data-chapter='open']) > [data-still] {
     margin-inline-start: var(--column);
   }
 }
