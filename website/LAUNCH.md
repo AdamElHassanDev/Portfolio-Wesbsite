@@ -1,6 +1,6 @@
 # Be found
 
-What to do once the site is online, so that search engines and assistants know it and name it. Start when everything in `README.md`, "Put it online", is done and `pnpm deploy --check` finds nothing wrong. Every step is free. Do them once, in this order; only step 5 comes back after every change of a text. The menus come from the official help pages, read on 24 December 2026. If one has moved, look for the name in quotes.
+What to do once the site is online, so that search engines and assistants know it and name it. Start when everything in `README.md`, "Put it online", is done and `pnpm deploy --check` finds nothing wrong. Every step is free. Do them once, in this order; only step 5 comes back after every change of a text. The menus come from the official help pages, read on 24 December 2026. If one has moved, look for the name in quotes. Commands are typed in the folder `website`.
 
 ## 1. Let every program read the site
 
@@ -47,7 +47,7 @@ node tools/announce.ts          shows what would be sent
 node tools/announce.ts --send   sends it
 ```
 
-Repeat this after every upload that changes a text. Commit first: the date of a page is the date of its last commit, and only pages with a new date are sent.
+Repeat this after every upload that changes a text. Commit before the upload: the date of a page is the date of its last commit, and only pages with a new date are sent.
 
 _Why: Bing and others hear of a change at once instead of finding it some day. Google does not take part and uses the sitemap._
 
