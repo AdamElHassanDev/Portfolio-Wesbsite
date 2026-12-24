@@ -1,0 +1,59 @@
+// Builds the scene and unpacks its light beside the page, so scrolling stays smooth while it happens.
+import { unfold } from './light.ts';
+import { random } from './math.ts';
+import { buffers, createParts, type CardArrays, type Language } from './parts.ts';
+import type { Built } from './index.ts';
+
+const LIGHT = [
+  new URL('../assets/world/light.webp', import.meta.url),
+  new URL('../assets/world/light-exact.webp', import.meta.url),
+];
+
+/** Some browsers refuse to read a canvas, or answer with noise against tracking. Letters and leaves would be wrong. */
+function canRead() {
+  const g = new OffscreenCanvas(2, 2).getContext('2d', { willReadFrequently: true });
+  if (!g) return false;
+  g.fillStyle = 'rgb(200 100 50)';
+  g.fillRect(0, 0, 2, 2);
+  const pixel = g.getImageData(1, 1, 1, 1).data;
+  return [200, 100, 50, 255].every((value, i) => Math.abs(pixel[i] - value) < 4);
+}
+
+/** Mixes the order of the leaves, so drawing only some of them makes every tree thinner instead of losing the last trees. */
+function scatter({ centre, right, up, normal, colour, light, casting }: CardArrays) {
+  const r = random(3);
+  const order = Array.from({ length: casting }, (_, i) => i);
+  for (let i = casting - 1; i > 0; i--) {
+    const other = Math.floor(r() * (i + 1));
+    [order[i], order[other]] = [order[other], order[i]];
+  }
+  for (const list of [centre, right, up, normal, colour, light]) {
+    const size = list.length / (centre.length / 4);
+    const before = list.slice(0, casting * size);
+    order.forEach((from, to) => {
+      for (let k = 0; k < size; k++) list[to * size + k] = before[from * size + k];
+    });
+  }
+}
+
+async function load(url: URL) {
+  const answer = await fetch(url, { priority: 'low' });
+  if (!answer.ok) throw new Error(`${answer.status} for the light`);
+  return answer.blob();
+}
+
+async function build(language: Language) {
+  if (!canRead()) throw new Error('the canvas cannot be read');
+  const pictures = Promise.all(LIGHT.map(load));
+  const parts = createParts(language);
+  scatter(parts.leaves);
+  const [soft, exact] = await pictures;
+  const built: Built = { parts, light: await unfold(soft, exact, parts) };
+  postMessage(built, { transfer: [...buffers(parts), ...built.light.map((layer) => layer.buffer)] });
+}
+
+addEventListener('message', ({ data }: MessageEvent<Language>) => void build(data));
+// The page hears about an error only when it is thrown outside of a promise.
+addEventListener('unhandledrejection', ({ reason }) => {
+  throw reason;
+});
