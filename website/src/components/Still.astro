@@ -59,6 +59,8 @@ const loading = head ? 'eager' : 'lazy';
     block-size: 100%;
     object-fit: cover;
     object-position: var(--cut, 50% 50%);
+    /* Firefox would write the description across a picture that still loads. */
+    color: transparent;
   }
 
   .preview img {
