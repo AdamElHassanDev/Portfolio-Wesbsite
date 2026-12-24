@@ -32,7 +32,7 @@ const after = SERVICES[SERVICES.indexOf(service) + 1];
           <Text text={text.sentence} />
         </p>
         <div class="more">
-          <a href={path(language, service)}>{text.more}</a>
+          <a href={path(language, service)}>{text.more}</a>{' '}
           {SHOWN.includes(service) && <a href={`#work-${service}`}>{actions.photos}</a>}
         </div>
         <slot name="panel" />
