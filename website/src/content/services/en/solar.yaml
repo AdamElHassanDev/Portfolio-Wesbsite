@@ -43,4 +43,4 @@ questions:
     - question: What happens when the power goes out?
       answer: The battery takes over by itself, in less than a second. Most devices do not notice.
     - question: What if a part fails?
-      answer: Every part comes with a factory warranty. If it fails while the warranty lasts, we replace it.
+      answer: Every part comes with a factory warranty. If it fails while the warranty lasts, it is replaced.
