@@ -23,9 +23,9 @@ parts:
   text: From the street to every socket.
   items:
     - title: The line from the street
-      text: State power and the generator come in here. These cables carry the whole house.
+      text: State power and the generator come in here. These cables carry power for the whole house.
     - title: Breaker box
-      text: Each breaker cuts its line before the cable gets too hot. A leakage switch cuts the power if it runs through a person.
+      text: Each breaker cuts its line before the cable gets too hot. A leakage switch cuts the power when it leaks, for example through a person.
     - title: Cables in the walls
       text: They feed the sockets and lights. The oven and other strong devices get a line of their own.
     - title: Water pump
