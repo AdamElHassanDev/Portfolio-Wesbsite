@@ -15,3 +15,6 @@ __pycache__/
 /private/
 *CV*.pdf
 *CV*.docx
+
+# Job photos and videos: many store the place where they were taken, and videos stay out of git
+/Solar/
