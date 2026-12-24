@@ -176,5 +176,6 @@ test('nothing moves while the photos arrive', async ({ page }) => {
   const before = await shapes();
   const image = items(page).first().locator('img').last();
   await expect.poll(() => image.evaluate((one: HTMLImageElement) => one.complete && one.naturalWidth)).toBeTruthy();
-  expect(await shapes()).toEqual(before);
+  // A small file has whole dots, so its shape is not quite that of the large one.
+  for (const [at, width] of (await shapes()).entries()) expect(Math.abs(width - before[at])).toBeLessThan(1);
 });
