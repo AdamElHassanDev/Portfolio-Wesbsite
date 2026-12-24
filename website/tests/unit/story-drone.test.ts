@@ -12,7 +12,7 @@ function windowOf({ width, height, free: [left, bottom, right, top] }: Place) {
   return { x, y, w: ((right - left) / 2) * width, h: ((top - bottom) / 2) * height };
 }
 
-/** Where a point of the scene appears when the film lies in the free part with object-fit: cover, in CSS pixels. */
+/** Where the film of the drone would show a point if it lay in the free part with object-fit: cover, in CSS pixels. */
 function inFilm(point: Vec, place: Place) {
   const { eye, target } = droneView(place);
   const ahead = norm(sub(target, eye));
@@ -36,7 +36,7 @@ const POINTS: Vec[] = [
   [-4.6, 6.1, 1.2],
 ];
 
-test('the drawing lies exactly under the film on every screen', () => {
+test('the drawing shows the roof just as the drone did, on every screen', () => {
   for (const place of PLACES) {
     const view = viewOf(droneView(place), place.width / place.height);
     for (const point of POINTS) {
@@ -49,12 +49,12 @@ test('the drawing lies exactly under the film on every screen', () => {
   }
 });
 
-test('both films are used on the screens of the test', () => {
+test('the screens of the test need the whole picture of the drone and its middle', () => {
   const shapes = PLACES.map(windowOf).map(({ w, h }) => w / h < TALL_BELOW);
   assert.deepEqual(new Set(shapes), new Set([true, false]));
 });
 
-test('a wide film that fills the whole screen keeps the lens of the drone', () => {
+test('a picture that fills a whole wide screen keeps the lens of the drone', () => {
   const { fov, shift } = droneView({ width: 1920, height: 1080, free: [-1, -1, 1, 1], language: 'en' });
   assert.ok(Math.abs(fov - 39.99) < 0.01);
   for (const side of shift ?? []) assert.ok(Math.abs(side) < 1e-12);

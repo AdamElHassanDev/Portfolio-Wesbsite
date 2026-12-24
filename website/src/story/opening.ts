@@ -22,7 +22,7 @@ import { blend, during, ease } from './blend.ts';
 import { calm } from './calm.ts';
 import { EVENING, evening } from './evening.ts';
 import { flight, pebble } from './flight.ts';
-import { night } from './handover.ts';
+import { beforeEnd, night } from './handover.ts';
 import { hillside } from './hillside.ts';
 import type { Clock, Place } from './place.ts';
 
@@ -76,8 +76,8 @@ function lifted(from: Frame, to: Frame, t: number): Pick<Frame, 'eye' | 'target'
 }
 
 export function opening(t: number, place: Place, clock: Clock): Frame {
-  const last = night(place, clock);
-  if (t >= 1) return last;
+  if (t >= 1) return night(place, clock);
+  const last = night(place, clock, beforeEnd('open', 0, t));
   const intro = Math.min(clock.intro, EVENING.end);
   // Who scrolls early sees the rest of the film on the way.
   const first = film(intro + (EVENING.end - intro) * ease(t / 0.35), place, clock, t > 0.4);
