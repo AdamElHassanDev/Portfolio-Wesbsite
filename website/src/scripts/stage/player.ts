@@ -1,6 +1,7 @@
 // Plays the day by moving the page, and gives way to everybody who moves it themselves: their hand is the jog dial.
 import { EVENING } from '../../story/evening.ts';
 import { Attention } from './attention.ts';
+import { Awake } from './awake.ts';
 import type { Chapters } from './chapters.ts';
 import type { Movement } from './clock.ts';
 import type { Control } from './control.ts';
@@ -15,6 +16,8 @@ const BREATH = 1;
 const TOP = 0.02;
 /** So close to the end, Play begins once more. */
 const LAST = 0.1;
+/** When the day has waited for so many seconds, the screen of a phone may go dark. */
+const PATIENCE = 10;
 /** These keys move the page, unless something else needs them. */
 const KEYS = /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/;
 
@@ -32,11 +35,14 @@ export class Player {
   private readonly control: Control;
   private readonly movement: Movement;
   private readonly attention: Attention;
+  private readonly awake: Awake;
   private readonly tape = new Tape();
   private readonly hand = new Hand();
   /** The visitor moves the page themselves. The last sign of it came at this second. */
   private isHeld = false;
   private turned = 0;
+  /** The day has last moved at this second. */
+  private moved = 0;
   /** What happens when the day has come to the chapter somebody has asked for. */
   private arrive: (() => void) | null = null;
 
@@ -45,6 +51,7 @@ export class Player {
     this.control = control;
     this.movement = movement;
     this.attention = new Attention(chapters, control.element, signal);
+    this.awake = new Awake(signal);
     const options = { passive: true, signal };
     window.addEventListener('wheel', ({ deltaY, ctrlKey }) => deltaY && !ctrlKey && this.take(), options);
     window.addEventListener('touchstart', ({ target }) => !control.has(target as Node) && this.take(), options);
@@ -86,21 +93,24 @@ export class Player {
     movement.begin();
   }
 
-  /** After a time without anybody looking, the day gets going softly. */
-  soften() {
+  /** Nobody looks. Afterwards the day gets going softly. */
+  sleep() {
     this.tape.soften();
+    this.awake.want(false);
   }
 
   /** Moves the page by so many seconds of the day, or leaves it alone. */
   advance(seconds: number) {
-    const { attention, chapters, control, movement, tape } = this;
+    const { attention, awake, chapters, control, movement, tape } = this;
     const time = now();
+    awake.want(control.state === 'playing' && time - this.moved < PATIENCE);
     if (this.isHeld) {
       if (attention.isPressed || time - this.turned < QUIET) return;
       this.isHeld = false;
       tape.letGo(chapters.moment, this.hand.speed(time));
     }
     const isFilm = movement.intro < EVENING.end + BREATH;
+    if (isFilm || tape.speed) this.moved = time;
     if (!isFilm) this.light();
     const wasWinding = tape.isWinding;
     if (control.state !== 'playing' && !wasWinding) return;

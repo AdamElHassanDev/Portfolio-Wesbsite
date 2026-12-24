@@ -90,7 +90,7 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
     if (isNow === isSeen) return;
     isSeen = isNow;
     clearTimeout(timer);
-    if (isSeen) player.soften();
+    if (!isSeen) player.sleep();
     if (isSeen && scene) wake();
     else if (isSeen) void open();
     else if (scene) {
