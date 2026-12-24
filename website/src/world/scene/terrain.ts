@@ -49,7 +49,7 @@ export const roadside = (x: number, z: number) =>
 export const isRoad = (x: number, z: number) => roadside(x, z) < 0;
 
 /** The land on the other side of the garden walls: both roads and what lies beyond them. */
-export const isBelow = (x: number, z: number) => (x > PLOT.x1 && z > PLOT.z0) || z > PLOT.z1 + southBend(x);
+const isBelow = (x: number, z: number) => (x > PLOT.x1 && z > PLOT.z0) || z > PLOT.z1 + southBend(x);
 
 export const inPlot = (x: number, z: number) => x > PLOT.x0 && x < PLOT.x1 && z > PLOT.z0 && z < PLOT.z1;
 
