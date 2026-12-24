@@ -121,7 +121,7 @@ export const en: Messages = {
       },
       house: {
         caption: 'The raised panels leave the roof free',
-        alt: 'Video: flight toward a house with red tiles. Solar panels stand on high frames above its flat roof.',
+        alt: 'Video: the camera goes from mountains and red roofs down to two roofs with solar panels. On the flat one they stand on high frames.',
       },
       terminals: {
         caption: 'Connecting an inverter',
@@ -133,11 +133,11 @@ export const en: Messages = {
       },
       battery: {
         caption: 'The battery has its own breaker',
-        alt: 'Video: a white Deye inverter, then the breaker boxes under it. A small box with one breaker links it to the white Dyness battery on the right.',
+        alt: 'Video: the camera moves back from a white Deye inverter. Below it are the breaker boxes, beside it a tall white Dyness battery. A small box with one breaker links the two.',
       },
       flight: {
         caption: 'Twenty panels on one roof',
-        alt: 'Video: flight close over three groups of dark blue solar panels on a flat roof, beside a roof with red tiles.',
+        alt: 'Video: slow flight over three groups of dark blue solar panels on a flat roof. Beside it is a roof with red tiles.',
       },
       corner: {
         caption: 'A flat battery on the wall',
@@ -145,7 +145,7 @@ export const en: Messages = {
       },
       sunset: {
         caption: 'Evening under the panels',
-        alt: 'Video: solar panels seen from below, dark against the yellow and red evening sky above a city.',
+        alt: 'Video: an orange evening sky over the city, seen from under dark solar panels.',
       },
     },
   },

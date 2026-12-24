@@ -118,7 +118,7 @@ export const fr: Messages = {
       },
       cupboard: {
         caption: 'Tableaux électriques cachés dans un placard',
-        alt: 'Vidéo : une main ouvre la porte d’un placard gris. Derrière, deux tableaux électriques blancs avec des chiffres rouges.',
+        alt: 'Vidéo : une main ouvre la porte d’un placard gris. Derrière, deux tableaux électriques blancs avec des chiffres rouges.',
       },
       hallway: {
         caption: 'Système complet sur un mur étroit',
@@ -126,7 +126,7 @@ export const fr: Messages = {
       },
       house: {
         caption: 'Les panneaux surélevés laissent le toit libre',
-        alt: 'Vidéo : vol vers une maison aux tuiles rouges. Des panneaux solaires sur de hautes structures au-dessus de son toit plat.',
+        alt: 'Vidéo : la caméra descend des montagnes et des toits rouges vers deux toits avec des panneaux solaires. Sur le toit plat, ils sont posés sur de hautes structures.',
       },
       terminals: {
         caption: 'Raccordement d’un onduleur',
@@ -138,11 +138,11 @@ export const fr: Messages = {
       },
       battery: {
         caption: 'La batterie a son propre disjoncteur',
-        alt: 'Vidéo : un onduleur Deye blanc, puis les tableaux électriques en dessous. Un petit coffret avec un disjoncteur le relie à la batterie Dyness blanche, à droite.',
+        alt: 'Vidéo : la caméra recule devant un onduleur Deye blanc. En dessous, les tableaux électriques ; à côté, une haute batterie Dyness blanche. Un petit coffret avec un disjoncteur relie les deux.',
       },
       flight: {
         caption: 'Vingt panneaux sur un seul toit',
-        alt: 'Vidéo : vol au ras de trois groupes de panneaux solaires bleu foncé sur un toit plat, à côté d’un toit de tuiles rouges.',
+        alt: 'Vidéo : vol lent au-dessus de trois groupes de panneaux solaires bleu foncé sur un toit plat, à côté d’un toit de tuiles rouges.',
       },
       corner: {
         caption: 'Une batterie plate au mur',
@@ -150,7 +150,7 @@ export const fr: Messages = {
       },
       sunset: {
         caption: 'Le soir sous les panneaux',
-        alt: 'Vidéo : des panneaux solaires vus d’en bas, sombres devant le ciel du soir jaune et rouge au-dessus d’une ville.',
+        alt: 'Vidéo : un ciel orange au coucher du soleil au-dessus de la ville, vu de dessous des panneaux solaires.',
       },
     },
   },
