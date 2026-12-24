@@ -32,7 +32,8 @@ vec3 film(vec3 c) {
 vec4 finish(vec3 c, float a) { return vec4(film(c) + (hash(gl_FragCoord.xy + fract(uTime)) - .5) / 255., a); }
 vec3 haze(vec3 c, vec3 p) {
   vec3 v = p - uEye; float d = length(v); vec3 dir = v / d; dir.y = abs(dir.y) * .3 + .05;
-  return mix(c, mix(skyLight(normalize(dir)) * .5, uHazeColour, .72), (1. - exp(-max(d - 45., 0.) * uHaze.x)) * uHaze.y);
+  vec3 sky = skyLight(normalize(dir)), air = mix(mix(sky * .5, uHazeColour, .72), sky * vec3(.50, .555, .645), daylight()); // by day the distance turns pale blue
+  return mix(c, air, (1. - exp(-max(d - 45., 0.) * uHaze.x)) * uHaze.y);
 }
 float fresnel(float facing) { return pow(1. - max(facing, 0.), 5.); }
 `;
