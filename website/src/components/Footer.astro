@@ -8,8 +8,6 @@ interface Props {
 }
 const { language } = Astro.props;
 const { footer } = messages(language);
-// In the narrowest windows a line may end before the @.
-const address = BUSINESS.email.replace('@', '<wbr>@');
 ---
 
 <footer>
@@ -19,7 +17,7 @@ const address = BUSINESS.email.replace('@', '<wbr>@');
       <bdi dir="ltr">{BUSINESS.phoneShown}</bdi>
     </a>
     <a href={`mailto:${BUSINESS.email}`}>
-      <bdi set:html={address} />
+      <bdi>{BUSINESS.email}</bdi>
     </a>
   </p>
   <p class="small">
@@ -62,12 +60,15 @@ const address = BUSINESS.email.replace('@', '<wbr>@');
     align-items: center;
     min-block-size: var(--touch);
     line-height: 1.3;
-    overflow-wrap: anywhere;
   }
 
-  /* In the smallest windows the address has one break, before the @. */
+  /* The address stays in one line, whatever the width. */
   .reach {
-    font-size: min(1em, 8vw);
+    container-type: inline-size;
+  }
+
+  .reach a {
+    font-size: min(1em, 6.8cqi);
   }
 
   .small {
