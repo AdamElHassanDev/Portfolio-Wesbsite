@@ -49,6 +49,16 @@ test('only a page with a new date is announced', async () => {
   assert.deepEqual(sent[0].urlList, [SOLAR]);
 });
 
+test('a page that was taken away is announced once, a page that is still there is not', async () => {
+  const old = `${HOME}old/`;
+  const { sent, lines, ...rest } = world({ [old]: new Response('', { status: 404 }) });
+  const before = { ...everything, [old]: '2026-12-01T10:00:00+02:00', [`${HOME}hidden/`]: undefined };
+  const after = await announce({ ...rest, announced: before });
+  assert.deepEqual(sent[0].urlList, [old]);
+  assert.equal(lines[0], `gone  ${old}`);
+  assert.deepEqual(after, { ...everything, [`${HOME}hidden/`]: undefined });
+});
+
 test('nothing is announced without --send', async () => {
   const { sent, lines, ...rest } = world();
   assert.deepEqual(await announce({ ...rest, send: false, announced: {} }), {});
