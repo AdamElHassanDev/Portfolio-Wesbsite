@@ -54,6 +54,7 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 - **Layers.** Each chapter holds a still picture and a text panel, both `position: sticky` in the same grid cell. The canvas lies fixed between them: above the stills, below the text. It fades in when the first 3D picture is ready, so nothing jumps.
 - **Two modes.** `<html data-mode="live">` has tall chapters that move the story. `data-mode="still"` has short chapters with one still each. `public/boot.js` chooses before the first paint: still for reduced motion, data saver, slow lines, old graphics, and whenever anything fails.
 - **The day.** `scripts/stage.ts` turns the scroll position into a chapter and its progress from 0 to 1. `story/` turns that into a `Frame`, and `world/` draws it.
+- **Playing.** The day plays by itself, because the script moves the page: `story/pace.ts` says at which second it reaches which picture. Links, the address and a reload work as on every page. Scrolling is a jog dial: down is quicker, up goes back, and then the day plays on. It waits while somebody aims at a link, writes, or reads with the keyboard. `components/Player.astro` has Back, Pause or Play, and Next.
 - **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen.
 - **Loading.** Text first, then a line drawing as a sketch of the picture, then the still, then the 3D scene. Each step is optional.
 
