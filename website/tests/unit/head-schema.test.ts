@@ -72,6 +72,10 @@ test('only the home page describes the business, with our photos once there are 
   for (const part of ['description', 'image', 'makesOffer']) assert.ok(!(part in other), part);
 });
 
+test('a service is described in the words of its own page', () => {
+  assert.equal(find(make('en', 'solar', { intro: 'We plan it.' }), 'Service')!.description, 'We plan it.');
+});
+
 test('a page tells when it changed, if that is known', () => {
   const date = '2026-12-24T17:03:43+02:00';
   assert.equal(find(make('ar', 'solar', { modified: date }), 'WebPage')!.dateModified, date);

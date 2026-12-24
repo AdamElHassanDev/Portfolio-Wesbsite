@@ -24,6 +24,8 @@ export interface PageFacts {
   image: string;
   /** When its texts last changed, if that is known. */
   modified?: string;
+  /** The first words of the page about a service. */
+  intro?: string;
   /** The full addresses of our photos on this page. */
   photos?: string[];
 }
@@ -78,13 +80,13 @@ const portrait = (language: Language, photos: string[]) => ({
   makesOffer: SERVICES.map((name): Thing => ({ '@type': 'Offer', itemOffered: service(language, name) })),
 });
 
-function service(language: Language, name: Service): Thing {
+function service(language: Language, name: Service, description?: string): Thing {
   const text = messages(language).services[name];
   return {
     '@type': 'Service',
     '@id': serviceId(language, name),
     name: text.name,
-    description: text.sentence,
+    description: description ?? text.sentence,
     url: address(language, name),
     provider: { '@id': BUSINESS_ID },
     // Software is made for customers anywhere, so it has no area.
@@ -115,7 +117,8 @@ function breadcrumbs(language: Language, name: Service): Thing {
 }
 
 /** Everything about one page in a single graph. Its parts point to each other by their identifiers. */
-export function graph({ language, page, title, description, image, modified, photos = [] }: PageFacts): Graph {
+export function graph(facts: PageFacts): Graph {
+  const { language, page, title, description, image, modified, intro, photos = [] } = facts;
   const url = address(language, page);
   const name = SERVICES.find((known) => known === page);
   const subject = page === '' ? BUSINESS_ID : name && serviceId(language, name);
@@ -138,7 +141,7 @@ export function graph({ language, page, title, description, image, modified, pho
       { ...business(language), ...(page === '' && portrait(language, photos)) },
       website,
       webpage,
-      ...(name ? [service(language, name), breadcrumbs(language, name)] : []),
+      ...(name ? [service(language, name, intro), breadcrumbs(language, name)] : []),
     ],
   };
 }

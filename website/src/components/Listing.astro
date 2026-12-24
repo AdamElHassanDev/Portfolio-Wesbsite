@@ -3,8 +3,9 @@
 import { getImage } from 'astro:assets';
 import { JOBS, SERVICES } from '../content/business.ts';
 import { modified } from '../content/dates.ts';
-import { graph, toScript } from '../content/schema.ts';
+import { graph, toScript, type PageFacts } from '../content/schema.ts';
 import { absolute, address, alternates, chatTitle, siteName, type PageName } from '../content/site.ts';
+import { serviceText } from '../content/texts.ts';
 import { messages, type Language } from '../i18n/index.ts';
 
 interface Props {
@@ -24,10 +25,20 @@ const picture = pictures[`../assets/share/${file}`]?.default;
 if (!picture) throw new Error(`src/assets/share/${file} is missing. Run node tools/share.ts`);
 const image = absolute(picture.src);
 
-/** The photos that the home page shows. A job without a file is left out. */
+/** The photos on the home page. A job without a file is left out. */
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/jobs/*.webp', { eager: true });
 const jobs = page === '' ? JOBS.flatMap((job) => files[`../assets/jobs/${job}.webp`]?.default ?? []) : [];
-const photos = await Promise.all(jobs.map(async (src) => absolute((await getImage({ src, width: 1200 })).src)));
+
+const facts: PageFacts = {
+  language,
+  page,
+  title,
+  description,
+  image,
+  modified: modified(language, page),
+  intro: service && (await serviceText(language, service)).intro,
+  photos: await Promise.all(jobs.map(async (src) => absolute((await getImage({ src, width: 1200 })).src))),
+};
 
 /** The names of the languages at Meta, which reads the card for WhatsApp, Facebook and Instagram. */
 const LOCALES: Record<Language, string> = { en: 'en_US', ar: 'ar_AR', fr: 'fr_FR' };
@@ -54,8 +65,4 @@ const card = {
   <meta property={property} content={String(content)} />
 ))}
 <meta name="twitter:card" content="summary_large_image" />
-<script
-  is:inline
-  type="application/ld+json"
-  set:html={toScript(graph({ language, page, title, description, image, modified: modified(language, page), photos }))}
-/>
+<script is:inline type="application/ld+json" set:html={toScript(graph(facts))} />
