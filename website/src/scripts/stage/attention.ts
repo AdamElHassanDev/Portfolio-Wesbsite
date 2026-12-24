@@ -46,6 +46,8 @@ export class Attention {
   release() {
     this.done = this.aim ?? this.done;
     this.aim = null;
+    // The browser inside another app may never say that the page has the focus.
+    this.isSearching = false;
     this.looked = -1;
   }
 

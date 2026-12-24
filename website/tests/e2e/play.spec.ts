@@ -263,6 +263,19 @@ test.describe('with a finger', () => {
     await touch('touchEnd');
     await expectPlaying(page);
   });
+
+  test('a touch wakes the day in an app that never gives the page the focus', async ({ page }) => {
+    await page.addInitScript(() => (document.hasFocus = () => false));
+    await open(page, '/#solar');
+    // As if the browser had found a word further down. Then the day waits for whoever searches.
+    await page.evaluate(() => scrollBy({ top: 300, behavior: 'instant' }));
+    await page.waitForTimeout(4000);
+    await expectRest(page, 1);
+    const touch = await takeFinger(page);
+    await touch('touchStart', 200);
+    await touch('touchEnd');
+    await expectPlaying(page);
+  });
 });
 
 test.describe('with the keyboard', () => {
