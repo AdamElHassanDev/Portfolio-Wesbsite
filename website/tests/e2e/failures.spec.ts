@@ -1,5 +1,5 @@
 // Files may get lost on a bad line. The page must stay complete, whichever they are.
-import type { Request } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 import { MODE, PHONE } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { SCENE, isFilm, isLight, isScene } from './site.ts';
@@ -30,6 +30,66 @@ for (const [what, { lost, still = false }] of Object.entries(LOST))
       expect(await visit(page)).toEqual([]);
     });
   });
+
+test.describe('two workers build the scene, and it stands all the same', () => {
+  test.use({ living: true });
+  test.skip(!SCENE.length, 'this build has no 3D scene');
+
+  const isReady = (page: Page) => expect(page.locator('html')).toHaveAttribute('data-ready', '', { timeout: 30_000 });
+  const setCores = (page: Page, cores: number) =>
+    page.addInitScript((cores) => {
+      Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => cores });
+    }, cores);
+
+  /** The second worker is called helper. The first one has no name. */
+  const ACCIDENTS = {
+    'when every helper breaks': { name: 'helper', tells: true, times: 9 },
+    'when every helper dies without a word': { name: 'helper', tells: false, times: 9 },
+    'when the first one breaks once': { name: undefined, tells: true, times: 1 },
+  };
+  for (const [when, accident] of Object.entries(ACCIDENTS))
+    test(when, async ({ page }) => {
+      await setCores(page, 8);
+      await page.addInitScript(({ name, tells, times }) => {
+        const counts = Object.assign(window, { accidents: 0 });
+        window.Worker = class extends Worker {
+          private readonly isMeant: boolean;
+          constructor(url: string | URL, options?: WorkerOptions) {
+            super(url, options);
+            this.isMeant = options?.name === name;
+          }
+          // It ends in the middle of its work.
+          override postMessage(task: unknown) {
+            super.postMessage(task);
+            if (!this.isMeant || counts.accidents === times) return;
+            counts.accidents++;
+            setTimeout(() => {
+              this.terminate();
+              if (tells) this.dispatchEvent(new Event('error'));
+            }, 20);
+          }
+        };
+      }, accident);
+      await page.goto('/');
+      await isReady(page);
+      expect(await page.evaluate(() => (window as unknown as { accidents: number }).accidents)).toBeGreaterThan(0);
+      expect(page.workers()).toEqual([]);
+    });
+
+  for (const [cores, workers] of [
+    [8, 2],
+    [2, 1],
+  ])
+    test(`with ${cores} cores there are ${workers}, and none afterwards`, async ({ page }) => {
+      let started = 0;
+      page.on('worker', () => started++);
+      await setCores(page, cores);
+      await page.goto('/');
+      await isReady(page);
+      expect(started).toBe(workers);
+      expect(page.workers()).toEqual([]);
+    });
+});
 
 test('the server has a bad day', async ({ page }) => {
   await page.route('**/*', (route) =>

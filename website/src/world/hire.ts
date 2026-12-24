@@ -1,5 +1,5 @@
-// Calls the worker that builds the scene. Its script comes from the server, as the script of the scene does, and asked
-// for one after the other each of them would cost a way there and back. So the page calls it together with the scene.
+// Calls the workers that build the scene. Their script comes from the server, as the script of the scene does, and asked
+// for one after the other each of them would cost a way there and back. So the page calls the first one with the scene.
 
 /** Called, and not at work yet. */
 let waiting: Worker | null = null;
@@ -20,3 +20,9 @@ export function getBuilder() {
   waiting = null;
   return builder;
 }
+
+/** A second worker, called when the work begins: the script is here by then. Two cores have no time for it. */
+export const getHelper = () =>
+  navigator.hardwareConcurrency > 2
+    ? new Worker(new URL('./parts.worker.ts', import.meta.url), { type: 'module', name: 'helper' })
+    : null;
