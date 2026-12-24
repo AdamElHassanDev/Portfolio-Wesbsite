@@ -1,5 +1,6 @@
 ---
 import { messages, type Language } from '../i18n/index.ts';
+import Arrow from './Arrow.astro';
 import WhatsApp from './WhatsApp.astro';
 
 interface Props {
@@ -9,7 +10,7 @@ const { language } = Astro.props;
 const { title, close } = messages(language).jobs;
 ---
 
-{/* One photo in the whole window. scripts/jobs.ts fills it and opens it. */}
+{/* One photo in the whole window. scripts/large.ts fills it and opens it. */}
 <dialog aria-label={title}>
   <button type="button" data-close aria-label={close}>
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -17,14 +18,10 @@ const { title, close } = messages(language).jobs;
     </svg>
   </button>
   <button type="button" data-step="-1">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="m15 3-9 9 9 9"></path>
-    </svg>
+    <Arrow back />
   </button>
   <button type="button" data-step="1">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="m9 3 9 9-9 9"></path>
-    </svg>
+    <Arrow />
   </button>
   <div data-track tabindex="-1"></div>
   <p aria-live="polite"></p>
@@ -34,7 +31,7 @@ const { title, close } = messages(language).jobs;
 </dialog>
 
 <script>
-  import '../scripts/jobs.ts';
+  import '../scripts/large.ts';
 </script>
 
 <style>
@@ -102,7 +99,7 @@ const { title, close } = messages(language).jobs;
     scroll-snap-stop: always;
   }
 
-  [data-track] :global([data-photo]) {
+  [data-track] :global([data-large]) {
     position: relative;
     inline-size: min(100vw, 64vh * var(--ratio));
     aspect-ratio: var(--ratio);
@@ -111,7 +108,7 @@ const { title, close } = messages(language).jobs;
 
   /* Browsers that can measure the room between the controls fill all of it. */
   @supports (inline-size: 1cqi) {
-    [data-track] :global([data-photo]) {
+    [data-track] :global([data-large]) {
       inline-size: min(100cqi, 100cqb * var(--ratio));
     }
   }
@@ -122,7 +119,6 @@ const { title, close } = messages(language).jobs;
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-    object-position: var(--from, 50% 50%);
   }
 
   [data-track] :global([data-blurred]) {
@@ -142,16 +138,12 @@ const { title, close } = messages(language).jobs;
     visibility: hidden;
   }
 
-  svg {
+  [data-close] svg {
     inline-size: 1.75rem;
     block-size: 1.75rem;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
-  }
-
-  :global([dir='rtl']) [data-step] svg {
-    transform: scaleX(-1);
   }
 
   [data-close] {

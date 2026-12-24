@@ -1,12 +1,14 @@
 ---
 // How a page stands elsewhere: in search results, in the answers of assistants and in chats.
 import { getImage } from 'astro:assets';
-import { JOBS, SERVICES } from '../content/business.ts';
+import { SERVICES } from '../content/business.ts';
 import { modified } from '../content/dates.ts';
+import { jobsOf, photoOf } from '../content/jobs.ts';
 import { graph, toScript, type PageFacts } from '../content/schema.ts';
 import { absolute, address, alternates, chatTitle, siteName, type PageName } from '../content/site.ts';
 import { serviceText } from '../content/texts.ts';
 import { messages, type Language } from '../i18n/index.ts';
+import { photo } from './photo.ts';
 
 interface Props {
   language: Language;
@@ -25,9 +27,8 @@ const picture = pictures[`../assets/share/${file}`]?.default;
 if (!picture) throw new Error(`src/assets/share/${file} is missing. Run node tools/share.ts`);
 const image = absolute(picture.src);
 
-/** The photos on the home page. A job without a file is left out. */
-const files = import.meta.glob<{ default: ImageMetadata }>('../assets/jobs/*.webp', { eager: true });
-const jobs = page === '' ? JOBS.flatMap((job) => files[`../assets/jobs/${job}.webp`]?.default ?? []) : [];
+/** The photos on the home page. */
+const jobs = page === '' ? jobsOf().filter(photoOf).map(photo) : [];
 
 const facts: PageFacts = {
   language,

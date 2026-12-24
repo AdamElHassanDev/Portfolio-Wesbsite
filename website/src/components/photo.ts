@@ -1,41 +1,48 @@
-// The files of a photo: two formats, several widths, and a tiny one to begin with.
+// The files of a photo: two formats in several widths, and a tiny one to begin with.
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
-import type { Job } from '../content/business.ts';
+import type { Job } from '../content/jobs.ts';
 
 const FILES = import.meta.glob<{ default: ImageMetadata }>('../assets/jobs/*.webp', { eager: true });
+
+/** Best format first, as the browser takes the first one it understands. Few need the second, so it has fewer widths. */
 const FORMATS = [
-  ['avif', 55],
-  ['webp', 78],
+  { format: 'avif', quality: 52, widths: [480, 720, 1080, 1440, 1920, 2560] },
+  { format: 'webp', quality: 76, widths: [720, 1600] },
 ] as const;
-const WIDTHS = [360, 540, 800, 1200, 1600];
 
-/** The upright version of the first photo, for phones. */
-type Photo = Job | 'roof-tall';
+/** Phones show an upright part of a wide photo. */
+type Name = Job | `${Job}-upright`;
 
-export function file(name: Photo) {
-  const found = FILES[`../assets/jobs/${name}.webp`];
-  if (!found) throw new Error(`There is no photo ${name}. Run: python tools/jobs.py ${name}`);
-  return found.default;
+const find = (name: Name) => FILES[`../assets/jobs/${name}.webp`]?.default;
+
+export function photo(job: Job) {
+  const found = find(job);
+  if (!found) throw new Error(`There is no photo "${job}" yet. Run: node tools/jobs.ts ${job}`);
+  return found;
 }
 
-/** Best format first, as the browser takes the first one it understands. */
-export function sources(name: Photo) {
-  const src = file(name);
-  const widths = [...WIDTHS.filter((width) => width < 0.85 * src.width), src.width];
-  return Promise.all(
-    FORMATS.map(async ([format, quality]) => {
-      const images = await Promise.all(widths.map((width) => getImage({ src, width, format, quality })));
+/** Only wide photos have it. */
+export const uprightPhoto = (job: Job) => find(`${job}-upright`);
+
+/** Every format with its widths, for a <source>. */
+export const sources = (src: ImageMetadata) =>
+  Promise.all(
+    FORMATS.map(async ({ format, quality, widths }) => {
+      const largest = Math.min(src.width, widths.at(-1)!);
+      // A width just below the largest would be a second file with nothing new in it.
+      const steps = [...widths.filter((width) => width < 0.85 * largest), largest];
+      const images = await Promise.all(steps.map((width) => getImage({ src, width, format, quality })));
       return {
         type: `image/${format}`,
-        srcset: images.map((image, i) => `${image.src} ${widths[i]}w`).join(', '),
+        srcset: images.map((image, i) => `${image.src} ${steps[i]}w`).join(', '),
         width: src.width,
         height: src.height,
         largest: images.at(-1)!.src,
       };
     }),
   );
-}
 
-/** A picture of 32 pixels, shown out of focus until the real one has arrived. */
-export const preview = (name: Photo) => getImage({ src: file(name), width: 32, format: 'webp', quality: 50 });
+/** A picture of 32 dots, shown out of focus until the real one has arrived. */
+export const preview = async (src: ImageMetadata) =>
+  (await getImage({ src, width: 32, format: 'webp', quality: 50 })).src;

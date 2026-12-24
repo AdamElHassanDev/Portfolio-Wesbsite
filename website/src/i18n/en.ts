@@ -84,14 +84,6 @@ export const en: Messages = {
     pause: 'Pause the video',
     again: 'Play it again',
     failed: 'The video did not load.',
-    roof: {
-      label: 'Video: three groups of solar panels above a flat roof, filmed from the air',
-      caption: 'Solar panels we installed',
-    },
-    cupboard: {
-      label: 'Video: a hand opens a cupboard with a breaker box inside',
-      caption: 'A breaker box we built',
-    },
   },
   naming: {
     label: 'Type the name of your business',
@@ -110,35 +102,50 @@ export const en: Messages = {
   },
   jobs: {
     title: 'Our work',
+    of: 'of',
+    previous: 'Previous picture',
+    next: 'Next picture',
     close: 'Close',
     items: {
       roof: {
         caption: 'Panels lined up edge to edge',
-        alt: 'Three groups of dark blue solar panels, seen from the air.',
+        alt: 'Three groups of dark blue solar panels on metal frames above a flat roof, seen from the air. Beside them is a roof with red tiles.',
       },
-      battery: {
-        caption: 'The battery has its own breaker',
-        alt: 'A white Deye inverter above two breaker boxes. A small box with one breaker links it to the white Dyness battery on the right.',
+      cupboard: {
+        caption: 'Breaker boxes hidden in a cupboard',
+        alt: 'Video: a hand opens the door of a gray cupboard. Behind it are two white breaker boxes with red digits.',
       },
       hallway: {
         caption: 'Everything on one narrow wall',
         alt: 'On a tiled wall, a Deye inverter at the top, breaker boxes in the middle and a Dyness battery at the bottom.',
       },
-      basement: {
-        caption: 'Cables gathered in one duct',
-        alt: 'A Growatt inverter with a small breaker box beside it, above a white Dyness battery. The cables run through a gray duct.',
+      house: {
+        caption: 'The raised panels leave the roof free',
+        alt: 'Video: the camera goes from mountains and red roofs down to two roofs with solar panels. On the flat one they stand on high frames.',
       },
-      breakers: {
-        caption: 'Breaker boxes hidden in a cupboard',
-        alt: 'Two white breaker boxes in a gray cupboard, one above the shelf and one below it. Red digits show the voltage.',
+      terminals: {
+        caption: 'Connecting an inverter',
+        alt: 'A hand holds a thick white cable in front of an open Deye inverter. On the right is a box with breakers.',
+      },
+      building: {
+        caption: 'Panels and water heaters share the roof',
+        alt: 'Three groups of solar panels and three solar water heaters on the flat roof of an apartment building, seen from the air.',
+      },
+      battery: {
+        caption: 'The battery has its own breaker',
+        alt: 'Video: the camera moves back from a white Deye inverter. Below it are the breaker boxes, beside it a tall white Dyness battery. A small box with one breaker links the two.',
+      },
+      flight: {
+        caption: 'Twenty panels on one roof',
+        alt: 'Video: slow flight over three groups of dark blue solar panels on a flat roof. Beside it is a roof with red tiles.',
       },
       corner: {
         caption: 'A flat battery on the wall',
         alt: 'A Growatt inverter between a breaker box and a large flat Felicity battery.',
       },
-      terminals: {
-        caption: 'Connecting an inverter',
-        alt: 'A hand holds a thick white cable in front of an open Deye inverter. On the right is a box with breakers.',
+      sunset: {
+        caption: 'Evening under the panels',
+        alt: 'Video: an orange evening sky over the city, seen from under dark solar panels.',
       },
     },
   },

@@ -1,0 +1,111 @@
+// Our work: photos and films of real jobs, in the order of the row. Neighbours show different things, also on the pages
+// of the services.
+//
+// A new photo: put the file into ../Solar and add an entry here. Then run "node tools/jobs.ts" and write its words
+// under jobs.items in src/i18n/en.ts, ar.ts and fr.ts.
+import { messages, type Language } from '../i18n/index.ts';
+import type { Service } from './business.ts';
+import { FILMS, type FilmName } from './films.ts';
+
+export interface JobPhoto {
+  /** Every page that shows it. The home page shows all. */
+  services: Service[];
+  /** The name of the original in ../Solar. */
+  photo: string;
+  /**
+   * What the picture shows of the original, in shares of its width and height: from the left, from the top, to the right,
+   * to the bottom. Without this it shows everything.
+   */
+  frame?: [left: number, top: number, right: number, bottom: number];
+  /**
+   * What phones show of a photo that is wider than high: from the left, from the top and how wide. It is always 4 wide
+   * and 5 high. Without this they show the middle of the picture.
+   */
+  upright?: [left: number, top: number, width: number];
+}
+
+export interface JobFilm {
+  services: Service[];
+  /** Its name in films.ts. The page leaves it out until tools/films.ts has made it. */
+  film: FilmName;
+}
+
+export const JOBS = {
+  roof: {
+    services: ['solar'],
+    photo: 'dji_fly_20261224_132354_773_1798111454914_photo_optimized.jpg',
+    frame: [0, 0, 0.895, 0.775],
+    upright: [0.15, 0, 0.35],
+  },
+  cupboard: {
+    services: ['electrical'],
+    film: 'cupboard',
+  },
+  hallway: {
+    services: ['solar', 'electrical'],
+    photo: '20260911_205913.jpg',
+    frame: [0.05, 0.02, 0.692, 0.8],
+  },
+  house: {
+    services: ['solar'],
+    film: 'house',
+  },
+  terminals: {
+    services: ['electrical', 'solar'],
+    photo: '20261031_131636.jpg',
+    frame: [0.085, 0.01, 0.985, 0.87],
+  },
+  building: {
+    services: ['solar'],
+    photo: 'dji_fly_20261224_131652_766_1798111243732_photo_optimized.jpg',
+    frame: [0.1, 0.13, 0.655, 0.765],
+    upright: [0.345, 0.165, 0.27],
+  },
+  battery: {
+    services: ['solar', 'electrical'],
+    film: 'battery',
+  },
+  flight: {
+    services: ['solar'],
+    film: 'roof',
+  },
+  corner: {
+    services: ['solar'],
+    photo: '20260405_151725.jpg',
+    frame: [0, 0, 1, 0.915],
+    upright: [0.185, 0, 0.6],
+  },
+  sunset: {
+    services: ['solar'],
+    film: 'sunset',
+  },
+} satisfies Record<string, JobPhoto | JobFilm>;
+
+export type Job = keyof typeof JOBS;
+
+export const photoOf = (job: Job) => {
+  const item: JobPhoto | JobFilm = JOBS[job];
+  return 'photo' in item ? item : undefined;
+};
+
+export const filmOf = (job: Job) => {
+  const item: JobPhoto | JobFilm = JOBS[job];
+  return 'film' in item ? item.film : undefined;
+};
+
+/** The jobs on a page, in their order. The home page asks without a service. */
+export const jobsOf = (service?: Service) =>
+  (Object.keys(JOBS) as Job[]).filter((job) => {
+    const { services }: JobPhoto | JobFilm = JOBS[job];
+    const film = filmOf(job);
+    const isMade = !film || Object.keys(FILMS[film]).length > 0;
+    return isMade && (!service || services.includes(service));
+  });
+
+/** What is written under a photo or a film, and what is read aloud to people who do not see it. */
+export function jobText(language: Language, job: Job) {
+  const text = messages(language).jobs.items[job];
+  if (!text?.caption || !text.alt)
+    throw new Error(`"${job}" in "Our work" needs a caption and an alt under jobs.items in src/i18n/${language}.ts`);
+  return text;
+}

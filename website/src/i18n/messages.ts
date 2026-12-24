@@ -1,4 +1,4 @@
-import type { Job, Service } from '../content/business.ts';
+import type { Service } from '../content/business.ts';
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -47,14 +47,24 @@ export interface Messages {
     /** Starts a film that has reached its end. */
     again: string;
     failed: string;
-    roof: { label: string; caption: string };
-    cupboard: { label: string; caption: string };
   };
   naming: { label: string; clear: string };
   /** `name` is the word after "Next". `phone` and `email` stand only in llms.txt. */
   contact: { name: string; title: string; text: string[]; photo: string; phone: string; email: string };
-  /** `close` leaves the large view of a photo. */
-  jobs: { title: string; close: string; items: Record<Job, { caption: string; alt: string }> };
+  jobs: {
+    title: string;
+    /** The word between the numbers of "3 of 8". */
+    of: string;
+    previous: string;
+    next: string;
+    /** Leaves the large view of a photo. */
+    close: string;
+    /**
+     * One for every name in content/jobs.ts, which tests/unit/jobs.test.ts makes sure of. The caption says what to
+     * notice, `alt` describes the whole photo or film to somebody who does not see it.
+     */
+    items: Partial<Record<string, { caption: string; alt: string }>>;
+  };
   footer: { privacy: string; rights: (year: number) => string };
   missing: { title: string; text: string; home: string };
 }
