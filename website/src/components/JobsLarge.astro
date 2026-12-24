@@ -1,0 +1,236 @@
+---
+import { CLOSE } from '../content/jobs.ts';
+import { messages, type Language } from '../i18n/index.ts';
+import WhatsApp from './WhatsAppButton.astro';
+
+interface Props {
+  language: Language;
+}
+const { language } = Astro.props;
+---
+
+{/* One photo in the whole window. scripts/jobs.ts fills it and opens it. */}
+<dialog aria-label={messages(language).jobs.title}>
+  <button type="button" data-close aria-label={CLOSE[language]}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m4 4 16 16M20 4 4 20"></path>
+    </svg>
+  </button>
+  <button type="button" data-step="-1">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m15 3-9 9 9 9"></path>
+    </svg>
+  </button>
+  <button type="button" data-step="1">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m9 3 9 9-9 9"></path>
+    </svg>
+  </button>
+  <div data-track tabindex="-1"></div>
+  <p aria-live="polite"></p>
+  <div class="write">
+    <WhatsApp {language} place="picture" />
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/jobs.ts';
+</script>
+
+<style>
+  /* The controls stand in the corners, above and below the photo. */
+  dialog {
+    --band: 4.5rem;
+    --focus: var(--on-picture);
+    --focus-gap: var(--night);
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+    max-block-size: none;
+    margin: 0;
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    border: 0;
+    overflow: hidden;
+    background: var(--night);
+    color: var(--on-picture);
+  }
+
+  dialog:not([open]) {
+    display: none;
+  }
+
+  dialog[open] {
+    display: grid;
+    grid-template: var(--band) minmax(0, 1fr) var(--band) / auto auto minmax(0, 1fr) auto;
+  }
+
+  /* The photo grows out of the page and goes back to its place. */
+  :global(::view-transition-group(moving)) {
+    animation-duration: 0.4s;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* The page behind stays where it is. */
+  :global(html:has([data-jobs] dialog[open])) {
+    overflow: hidden;
+  }
+
+  /* All photos in one line. A finger pulls the next one in. */
+  [data-track] {
+    grid-area: 1 / 1 / -1 / -1;
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    outline: none;
+  }
+
+  [data-track]::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-track] :global([data-place]) {
+    container-type: size;
+    display: grid;
+    flex: 0 0 100%;
+    place-items: center;
+    padding-block: var(--band);
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  [data-track] :global([data-photo]) {
+    position: relative;
+    inline-size: min(100vw, 64vh * var(--ratio));
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+  }
+
+  /* Browsers that can measure the room between the controls fill all of it. */
+  @supports (inline-size: 1cqi) {
+    [data-track] :global([data-photo]) {
+      inline-size: min(100cqi, 100cqb * var(--ratio));
+    }
+  }
+
+  [data-track] :global(img) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: var(--from, 50% 50%);
+  }
+
+  [data-track] :global([data-blurred]) {
+    transform: scale(1.08);
+    filter: blur(1rem);
+  }
+
+  button {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+  }
+
+  button:disabled {
+    visibility: hidden;
+  }
+
+  svg {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  :global([dir='rtl']) [data-step] svg {
+    transform: scaleX(-1);
+  }
+
+  [data-close] {
+    grid-area: 1 / 4;
+    place-self: center end;
+    margin-inline-end: calc(var(--edge) - 0.875rem);
+  }
+
+  [data-step] {
+    grid-row: 1;
+    align-self: center;
+  }
+
+  [data-step='-1'] {
+    grid-column: 1;
+    margin-inline-start: calc(var(--edge) - 0.875rem);
+  }
+
+  [data-step='1'] {
+    grid-column: 2;
+  }
+
+  p {
+    grid-area: 3 / 1 / auto / 4;
+    z-index: 1;
+    align-self: center;
+    padding-inline: var(--edge) 0.5rem;
+    font-size: var(--text-small);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .write {
+    grid-area: 3 / 4;
+    z-index: 1;
+    display: grid;
+  }
+
+  /* In the corner of the screen its frame has to stand inside. */
+  .write :global(a:focus-visible) {
+    outline-color: var(--night);
+    outline-offset: -0.5rem;
+    box-shadow: none;
+  }
+
+  /* On wide windows the arrows and the cross stand beside the photo, and nothing is above it. */
+  @media (min-width: 60rem), (min-width: 40rem) and (orientation: landscape) {
+    [data-close],
+    [data-step] {
+      margin-inline: 0.25rem;
+    }
+
+    [data-step] {
+      grid-row: 1 / -1;
+    }
+
+    [data-step='1'] {
+      grid-column: 4;
+      justify-self: end;
+    }
+
+    [data-track] :global([data-place]) {
+      padding-block-start: 0;
+      padding-inline: 4rem;
+    }
+
+    p {
+      font-size: var(--text);
+    }
+  }
+
+  /* A tall photo leaves the corners free, so it can be as high as the window. */
+  @media (min-width: 48rem) and (min-aspect-ratio: 8/5) {
+    [data-track] :global([data-place]:has([data-tall])) {
+      padding-block-end: 0;
+    }
+
+    p {
+      max-inline-size: calc(50vw - 42vh);
+    }
+  }
+</style>
