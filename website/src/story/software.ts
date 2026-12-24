@@ -115,7 +115,7 @@ export function software(t: number, place: Place, clock: Clock): Frame {
   const camera = fly(start, there, ease(during(0, 0.17, t)), ease(during(0.01, 0.24, t)));
   const [dot = cursor.dot] = start.dots;
   const [flare = cursor.flare] = start.flares;
-  const red = carry({ dot, flare }, start.eye, cursor, camera.eye, ease(during(FLYING[0], FLYING[1], t)) ** 1.4);
+  const red = carry({ dot, flare }, start.eye, cursor, camera.eye, ease(during(FLYING[0], FLYING[1], t)) ** 1.9);
   const shines = t < TYPING[1] || clock.writing.since % 1.05 < 0.6;
   return {
     ...blend(

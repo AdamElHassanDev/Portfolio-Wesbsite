@@ -8,7 +8,7 @@ export interface Light {
 }
 
 /** How high the way rises, as a share of its length. */
-const RISE = 0.07;
+const RISE = 0.05;
 
 const placeOf = ({ matrix }: Dot): Vec => matrix.slice(12, 15);
 const sizeOf = ({ matrix }: Dot) => Math.hypot(matrix[0], matrix[1], matrix[2]);
@@ -20,7 +20,7 @@ const sizeOf = ({ matrix }: Dot) => Math.hypot(matrix[0], matrix[1], matrix[2]);
 export function carry(from: Light, before: Vec, to: Light, eye: Vec, k: number): Light {
   const [a, b] = [placeOf(from.dot), placeOf(to.dot)];
   const [small, large] = [sizeOf(from.dot), sizeOf(to.dot)];
-  const at = add(lerp(a, b, k), [0, RISE * len(sub(b, a)) * Math.sin(Math.PI * Math.sqrt(k)), 0]);
+  const at = add(lerp(a, b, k), [0, RISE * len(sub(b, a)) * Math.sin(Math.PI * Math.cbrt(k)), 0]);
   const size = len(sub(at, eye)) * mix(small / len(sub(a, before)), large / len(sub(b, eye)), k);
   const axes = from.dot.matrix.slice(0, 12).map((v, i) => size * mix(v / small, to.dot.matrix[i] / large, k));
   const ahead = lerp(mul(sub(from.flare.at, a), 1 / small), mul(sub(to.flare.at, b), 1 / large), k);
