@@ -125,7 +125,7 @@ void main() {
     c = mix(c, mirror * clamp(dot(light, vec3(.33)) * 1.4 / max(dot(uAmbient, vec3(.33)), 1e-4), .1, 1.), clamp(f, 0., .8));
     c += uSunColour * pow(max(dot(n, normalize(uSunDir + v)), 0.), 90. / (rough * 8.)) * shine * .5 * step(1e-5, d);
   }
-  o = finish(haze(c + signal(vP, .55 + .45 * max(n.y, 0.)), vP), 1.);
+  o = finish(haze(c + signal(vP, .55 + .45 * max(n.y, 0.), base), vP), 1.);
 }`,
 };
 
