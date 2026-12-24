@@ -38,6 +38,12 @@
   }
 }
 
+/* The end of the story is a surface of its own, also where little text stands on it. */
+:where([data-chapter='contact']) {
+  min-block-size: 60vh;
+  min-block-size: 60svh;
+}
+
 /* A service: on upright screens the picture and, below it, the text. Together they are about one screen high. */
 :where([data-chapter]:not([data-chapter='open'], [data-chapter='contact'])) {
   margin-block-start: 0.5rem;
@@ -243,15 +249,12 @@
       view-timeline: --chapter block;
     }
 
-    [data-mode='live'] [data-chapter]:not([data-chapter='contact']) > [data-panel]:not(:focus-within) {
+    [data-mode='live'] [data-chapter='open'] > [data-panel]:not(:focus-within) {
+      animation-name: words-away;
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: --chapter;
-      animation-range: contain calc(100% - 36svh) contain 100%;
-    }
-
-    [data-mode='live'] [data-chapter='open'] > [data-panel]:not(:focus-within) {
-      animation-name: words-away;
+      animation-range: contain 54% contain 72%;
     }
   }
 
@@ -260,6 +263,10 @@
       [data-chapter]:not([data-chapter='open'], [data-chapter='contact'])
       > [data-panel]:not(:focus-within) {
       animation-name: sheet-down;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --chapter;
+      animation-range: contain calc(100% - 36svh) contain 100%;
     }
   }
 }

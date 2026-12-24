@@ -154,6 +154,17 @@ const [country, ...number] = BUSINESS.phoneShown.split(' ');
     }
   }
 
+  /* On a phone without the 3D scene nothing stands above it, and it has the room for two lines too. */
+  @media (orientation: portrait) and (max-width: 47.5rem) and (min-height: 40rem) {
+    :global(:root:not([data-mode='live'])) .number {
+      font-size: 22.5cqi;
+    }
+
+    :global(:root:not([data-mode='live'])) .number span {
+      display: block;
+    }
+  }
+
   /* Across the whole page it is the largest thing of all. */
   @container contact (min-width: 40rem) {
     .ways {
