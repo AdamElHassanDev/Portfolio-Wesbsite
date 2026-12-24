@@ -251,7 +251,7 @@ function arrange(runs: Run[], back: boolean, { latin }: Face): Piece[] {
 }
 
 /** The direction of a text is that of its first letter. */
-const runsBack = (characters: string[]) => isBack(characters.find((c) => /\p{L}/u.test(c)) ?? '');
+export const runsBack = (text: string) => isBack(/\p{L}/u.exec(text)?.[0] ?? '');
 
 /** A whole word drawn as one picture. The numbers in it say which letter a window belongs to. */
 export function pictured(picture: string, below: number, back: boolean): Line {
@@ -271,9 +271,9 @@ export function pictured(picture: string, below: number, back: boolean): Line {
   return line;
 }
 
-export function writeLine(text: string, face: Face): Line {
+/** `back`: the whole text, of which this may be a part, runs from right to left. */
+export function writeLine(text: string, face: Face, back = runsBack(text)): Line {
   const characters = [...text];
-  const back = runsBack(characters);
   const pieces = arrange(split(characters, face), back, face);
   const line = new Line();
   const starts = pieces.map((piece, i) => {

@@ -1,6 +1,6 @@
 // Text made of lit windows: sets it as large as the building allows, and switches the windows on and off.
 import { ARABIC_LARGE, ARABIC_SMALL, BOLD, LARGE, PICTURES, SMALL, SMALLEST, condensed } from './dots.ts';
-import { SPACE, doubled, isBack, pictured, writeLine, type Face, type Line } from './line.ts';
+import { SPACE, doubled, isBack, pictured, runsBack, writeLine, type Face, type Line } from './line.ts';
 
 export interface WindowText {
   /** For every window 0, or the number of its letter counted from 1. Row by row, from the ground up. */
@@ -12,6 +12,8 @@ export interface WindowText {
   ends: { x: number; y: number }[];
   /** Width of the cursor, in windows. */
   cursor: number;
+  /** Edges of the text with its cursor, in windows: left, bottom, right, top. */
+  box: [number, number, number, number];
   /** 1 where somebody else is still awake. They live far enough from the letters. */
   awake: Uint8Array;
 }
@@ -44,8 +46,8 @@ const LAST = SIZES[SIZES.length - 1];
 /** Columns that stay dark at both ends of the building. */
 const MARGIN = 1;
 
-const write = (text: string, { face, double }: Size) => {
-  const line = writeLine(text, face);
+const write = (text: string, { face, double }: Size, back: boolean) => {
+  const line = writeLine(text, face, back);
   return double ? doubled(line) : line;
 };
 
@@ -78,77 +80,103 @@ function even(widths: number[], space: number, room: number) {
 }
 
 /** Cuts a text that is wider than the building, wherever it has to be cut. */
-function cut(text: string, size: Size, room: number): string[] {
+function cut(text: string, size: Size, back: boolean, room: number): string[] {
   const letters = [...text.trim()];
   for (let n = letters.length; n > 0; n--) {
     const part = letters.slice(0, n).join('');
-    if (n === 1 || write(part, size).width <= room) return [part, ...cut(letters.slice(n).join(''), size, room)];
+    if (n > 1 && write(part, size, back).width > room) continue;
+    return [part, ...cut(letters.slice(n).join(''), size, back, room)];
   }
   return [];
 }
 
-/** Heights of the writing lines, the last one at 0: as close as the letters allow, and even if there is room. */
-function stack(lines: Line[], { face, double }: Size, rows: number): number[] {
-  const steps = lines.slice(1).map((lower, i) => {
-    const upper = lines[i];
-    const [u, l] = [upper, lower].map((d) => -Math.round(d.width / 2));
-    const top = new Map<number, number>();
-    for (const [x, y] of lower) top.set(x + l, Math.max(top.get(x + l) ?? -99, y));
-    let step = face.capital * (double ? 2 : 1) + 1;
-    for (const [x, y] of upper)
-      for (const near of [-1, 0, 1]) step = Math.max(step, (top.get(x + u + near) ?? -99) - y + 2);
-    return step;
-  });
-  const heights = (list: number[]) => list.reduceRight((sum, step) => [sum[0] + step, ...sum], [0]);
-  const same = heights(steps.map(() => Math.max(...steps)));
-  return tall(lines, same) <= rows ? same : heights(steps);
+/** Where a line stands: its height above the last one, and how far it has moved away from the middle. */
+interface Spot {
+  y: number;
+  shift: number;
 }
 
-const tall = (lines: Line[], heights: number[]) => heights[0] + lines[0].high - lines[lines.length - 1].low + 1;
+/** To both sides, the shortest way first. */
+const SHIFTS = [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6];
+
+/** Lines as close as their letters allow, and even if there is room. Where a tail hangs down, the next line goes out of its way. */
+function stack(lines: Line[], { face, double }: Size, rows: number, room: number): Spot[] {
+  const least = face.capital * (double ? 2 : 1) + 1;
+  const shifts = [0];
+  const steps = lines.slice(1).map((lower, i) => {
+    const start = shifts[i] - Math.round(lines[i].width / 2);
+    const tails = [...lines[i]].filter(([, y]) => y < 2).map(([x, y]) => [x + start, y]);
+    const needed = (shift: number) => {
+      if (shift && Math.abs(shift) > (room - lower.width) / 2) return Infinity;
+      const first = shift - Math.round(lower.width / 2);
+      const top = new Map<number, number>();
+      for (const [x, y] of lower) top.set(x + first, Math.max(top.get(x + first) ?? -99, y));
+      return tails.reduce((step, [x, y]) => {
+        for (const near of [-3, -2, -1, 0, 1, 2, 3]) step = Math.max(step, (top.get(x + near) ?? -99) - y + 2);
+        return step;
+      }, least);
+    };
+    let [step, best] = [needed(0), 0];
+    for (const shift of step > least ? SHIFTS : []) {
+      const next = needed(shift);
+      if (next < step - 1) [step, best] = [next, shift];
+    }
+    shifts.push(best);
+    return step;
+  });
+  const spots = (list: number[]) =>
+    list.reduceRight((sum, step) => [sum[0] + step, ...sum], [0]).map((y, i): Spot => ({ y, shift: shifts[i] }));
+  const same = spots(steps.map(() => Math.max(...steps)));
+  return tall(lines, same) <= rows ? same : spots(steps);
+}
+
+const tall = (lines: Line[], spots: Spot[]) => spots[0].y + lines[0].high - lines[lines.length - 1].low + 1;
+const MIDDLE: Spot = { y: 0, shift: 0 };
 
 function arrange(text: string, columns: number, rows: number): WindowText {
   const words = text.normalize('NFC').split(/\s+/u).filter(Boolean);
   const room = columns - 2 * MARGIN;
   if (!words.length) return lay([], [], columns, rows, SIZES[0]);
 
+  const back = runsBack(text);
   const known = PICTURES[words.join(' ')];
-  const picture = known && pictured(known.picture, known.below, isBack(text));
-  if (picture && picture.width <= room && tall([picture], [0]) <= rows)
-    return lay([picture], [0], columns, rows, { ...SIZES[3], face: { ...bold, capital: picture.high + 1 } });
+  const picture = known && pictured(known.picture, known.below, back);
+  if (picture && picture.width <= room && tall([picture], [MIDDLE]) <= rows)
+    return lay([picture], [MIDDLE], columns, rows, { ...SIZES[3], face: { ...bold, capital: picture.high + 1 } });
 
   for (const size of SIZES) {
     if (!size.face.arabic && isBack(text)) continue;
-    const parts = size === LAST ? words.flatMap((word) => cut(word, size, room)) : words;
-    const widths = parts.map((word) => write(word, size).width);
+    const parts = size === LAST ? words.flatMap((word) => cut(word, size, back, room)) : words;
+    const widths = parts.map((word) => write(word, size, back).width);
     const lines = even(widths, SPACE * (size.double ? 2 : 1), room)?.map((line) =>
-      write(line.map((i) => parts[i]).join(' '), size),
+      write(line.map((i) => parts[i]).join(' '), size, back),
     );
     if (!lines) continue;
-    const heights = stack(lines, size, rows);
-    if (tall(lines, heights) <= rows) return lay(lines, heights, columns, rows, size);
+    const spots = stack(lines, size, rows, room);
+    if (tall(lines, spots) <= rows) return lay(lines, spots, columns, rows, size);
   }
   // Longer than any name: the lines are filled to the end, and only the last ones stay.
-  const lines = cut(words.join(' '), LAST, room).map((part) => write(part, LAST));
-  while (lines.length > 1 && tall(lines, stack(lines, LAST, rows)) > rows) lines.shift();
-  return lay(lines, stack(lines, LAST, rows), columns, rows, LAST);
+  const lines = cut(words.join(' '), LAST, back, room).map((part) => write(part, LAST, back));
+  while (lines.length > 1 && tall(lines, stack(lines, LAST, rows, room)) > rows) lines.shift();
+  return lay(lines, stack(lines, LAST, rows, room), columns, rows, LAST);
 }
 
 /** Puts the lines in the middle of the building. */
-function lay(lines: Line[], heights: number[], columns: number, rows: number, size: Size): WindowText {
+function lay(lines: Line[], spots: Spot[], columns: number, rows: number, size: Size): WindowText {
   const { face, double, cursor } = size;
   const cells = new Uint8Array(columns * rows);
   const ends: WindowText['ends'] = [];
   let letters = 0;
   lines.forEach((line, i) => {
     // The capitals stand in the middle; what hangs below them only counts where the room is short.
-    const middle = Math.round((rows - heights[0] - face.capital * (double ? 2 : 1)) / 2);
-    const ground = Math.min(Math.max(middle, -lines[lines.length - 1].low), rows - 1 - heights[0] - lines[0].high);
+    const middle = Math.round((rows - spots[0].y - face.capital * (double ? 2 : 1)) / 2);
+    const ground = Math.min(Math.max(middle, -lines[lines.length - 1].low), rows - 1 - spots[0].y - lines[0].high);
     const { back } = line.ends[0];
     // In the middle, but the cursor needs its place too: 1 window of air, then itself.
     const spare = columns - line.width;
     const lean = Math.max(0, Math.min(Math.floor(spare / 2), Math.ceil(1 + cursor - 0.8 - spare / 2)));
-    const left = Math.round(spare / 2) + (back ? lean : -lean);
-    const y = ground + heights[i];
+    const left = Math.round(spare / 2) + (spots[i].shift || (back ? lean : -lean));
+    const y = ground + spots[i].y;
     for (const [dx, dy, letter] of line) {
       const [column, row] = [left + dx, y + dy];
       if (column >= 0 && column < columns && row >= 0 && row < rows)
@@ -163,8 +191,13 @@ function lay(lines: Line[], heights: number[], columns: number, rows: number, si
     letters += line.ends.length;
   });
   if (!ends.length) ends.push({ x: columns / 2, y: rows / 2 });
+  const last = ends[ends.length - 1];
+  const lit = [...cells.keys()].filter((i) => cells[i]);
+  const across = [last.x - cursor / 2, last.x + cursor / 2, ...lit.flatMap((i) => [i % columns, (i % columns) + 1])];
+  const up = [last.y, ...lit.flatMap((i) => [Math.floor(i / columns), Math.floor(i / columns) + 1])];
   const awake = cells.map((_, i) => (chance(i * 3 + 7) < 0.05 && alone(cells, i, columns, rows) ? 1 : 0));
-  return { cells, columns, rows, letters, ends, cursor, awake };
+  const box: WindowText['box'] = [Math.min(...across), Math.min(...up), Math.max(...across), Math.max(...up)];
+  return { cells, columns, rows, letters, ends, cursor, box, awake };
 }
 
 /** No letter within two windows. */

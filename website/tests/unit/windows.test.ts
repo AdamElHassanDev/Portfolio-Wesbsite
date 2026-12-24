@@ -91,6 +91,24 @@ test('Arabic runs from the right, numbers in it from the left', () => {
   assert.ok(text.ends[text.letters].x < middle(5));
 });
 
+test('a line without letters keeps the direction of the text', () => {
+  const text = setText('صيدلية الأرز 24', 48, 24);
+  const [last, digit] = [text.ends[text.letters], windowsOf(text, text.letters)];
+  assert.ok(last.x < Math.min(...digit.map((w) => w.column)));
+  assert.equal(lineCount(setText('صيدلية ( 24 )', 48, 24)), 2);
+});
+
+test('letters of two lines never touch, whatever hangs down', () => {
+  for (const [columns, rows] of GRIDS)
+    for (const name of [...NAMES, 'Garage 24', 'Gym Beirut', 'Oggi Pizzeria', 'Hajj Group Shop', 'مطعم الأرز والجبل']) {
+      const text = setText(name, columns, rows);
+      const line = (i: number) => (text.cells[i] ? text.ends[text.cells[i]].y : 0);
+      for (const i of text.cells.keys())
+        for (const near of [i + 1, i + columns - 1, i + columns, i + columns + 1])
+          if (line(i) && line(near)) assert.equal(line(i), line(near), name);
+    }
+});
+
 test('Arabic letters take the shape that their neighbours ask for', () => {
   const shapes = (word: string) =>
     join([...word], 0, sheets.ARABIC_LARGE).map(({ glyph }) =>
