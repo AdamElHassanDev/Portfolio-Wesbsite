@@ -53,7 +53,8 @@ function place(): Place {
 const start = performance.now();
 const parts = createParts(language);
 const made = performance.now();
-const renderer = await Renderer.create(canvas, parts, { keep: true, shadowSize: shadow });
+const shadowSize = Number(query.get('shadow') ?? shadow);
+const renderer = await Renderer.create(canvas, parts, { keep: true, shadowSize });
 if (!renderer) throw new Error('WebGL2 is missing');
 const pictures = await Promise.all(
   ['light', 'light-exact'].map((name) => fetch(`/src/assets/world/${name}.webp`).then((r) => (r.ok ? r.blob() : null))),
