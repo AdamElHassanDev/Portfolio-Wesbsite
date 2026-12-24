@@ -15,9 +15,12 @@ export function blend(a: Frame, b: Frame, k: number): Frame {
   if (k <= 0) return a;
   if (k >= 1) return b;
   const [near, other] = k < 0.5 ? [a, b] : [b, a];
+  return { ...other, ...near, ...between(a, b, k) };
+}
+
+/** Camera and light between those of two pictures. */
+export function between(a: Frame, b: Frame, k: number) {
   return {
-    ...other,
-    ...near,
     eye: lerp(a.eye, b.eye, k),
     target: lerp(a.target, b.target, k),
     fov: mix(a.fov, b.fov, k),

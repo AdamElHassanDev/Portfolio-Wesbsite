@@ -3,9 +3,10 @@
 import { BUSINESS } from '../content/business.ts';
 import type { Language } from '../i18n/languages.ts';
 import { setText, switchWindows, typeWindows, type WindowText } from '../world/lettering/windows.ts';
-import { RAD, add, lerp, mix, placed, sub, type Vec } from '../world/math.ts';
+import { RAD, add, lerp, mix, placed, type Vec } from '../world/math.ts';
 import type { Camera, Frame } from '../world/render/frame.ts';
 import { CELL } from '../world/render/storey.ts';
+import { ahead, aimOf } from './aim.ts';
 import { AT, lit, windows, written, type Grid } from './apartments.ts';
 import { blend, during, ease } from './blend.ts';
 import { calm } from './calm.ts';
@@ -34,18 +35,13 @@ function look(place: Place, [x0, y0, x1, y1]: number[], margin: number, distance
   return fit({ points, from, fov, margin }, place);
 }
 
-const angles = ({ eye, target }: Camera) => {
-  const [x, y, z] = sub(target, eye);
-  return [Math.atan2(x, -z), Math.atan2(y, Math.hypot(x, z))];
-};
-
 /** From one camera to another. The look goes ahead of the movement. */
 function fly(a: Camera, b: Camera, looking: number, moving = looking): Camera {
-  const [turn, rise] = lerp(angles(a), angles(b), looking);
+  const [turn, rise] = lerp(aimOf(a), aimOf(b), looking);
   const eye = lerp(a.eye, b.eye, moving);
   return {
     eye,
-    target: add(eye, [Math.sin(turn) * Math.cos(rise), Math.sin(rise), -Math.cos(turn) * Math.cos(rise)]),
+    target: ahead(eye, turn, rise),
     fov: mix(a.fov, b.fov, looking),
     shift: lerp(a.shift ?? [0, 0], b.shift ?? [0, 0], looking),
   };
