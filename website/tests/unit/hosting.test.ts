@@ -1,25 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { after, test } from 'node:test';
+import { test } from 'node:test';
 import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import { host } from '../../tools/lib/host.ts';
 import { openPages } from '../../tools/lib/pages.ts';
+import { folderWith } from './folder.ts';
 
 const LONG = 'A text that is long enough to be worth compressing. '.repeat(40);
 
-function build(files: Record<string, string>) {
-  const folder = mkdtempSync(join(tmpdir(), 'site-'));
-  after(() => rmSync(folder, { recursive: true }));
-  for (const [name, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(folder, name)), { recursive: true });
-    writeFileSync(join(folder, name), text);
-  }
-  return folder;
-}
-
-const folder = build({
+const folder = folderWith({
   'index.html': `home ${LONG}`,
   'ar/index.html': 'arabic home',
   'ar/solar/index.html': 'arabic solar',
@@ -65,7 +53,7 @@ test('a missing page is answered by the closest 404.html and never kept', () => 
     assert.deepEqual([answer.status, answer.body, answer.header('cache-control')], [404, body, 'no-store'], path);
   }
   assert.equal(ask('/_astro/old.js').header('cache-control'), 'no-store', 'also where files are kept for a year');
-  const app = openPages(build({ 'index.html': 'the only page' }));
+  const app = openPages(folderWith({ 'index.html': 'the only page' }));
   assert.equal(app(new URL('https://x.y/a/b')).status, 200, 'without a 404.html every address shows the home page');
 });
 

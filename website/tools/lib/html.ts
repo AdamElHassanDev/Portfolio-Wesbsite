@@ -33,9 +33,10 @@ export function readTags(html: string): Tag[] {
       attributes[key.toLowerCase()] ??= decode(double ?? single ?? bare ?? '');
     let code = '';
     if (name === 'script' || name === 'style') {
-      const end = html.indexOf(`</${found[1]}`, TAG.lastIndex);
-      code = html.slice(TAG.lastIndex, end);
-      TAG.lastIndex = end;
+      const start = TAG.lastIndex;
+      const end = html.indexOf(`</${found[1]}`, start);
+      code = html.slice(start, end < 0 ? undefined : end);
+      TAG.lastIndex = start + code.length;
     }
     tags.push({ name, attributes, code });
   }
