@@ -37,6 +37,13 @@ export const isQuickScene = (size: object, { language }: Address) => language ==
 export const settle = (page: Page) =>
   page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
 
+/** Waits until the words of a chapter have come up. After a jump over several chapters they do that softly. */
+const arrive = (page: Page) =>
+  page.evaluate(async () => {
+    const isOwn = ({ constructor }: Animation) => constructor === Animation;
+    await Promise.allSettled(document.getAnimations().flatMap((one) => (isOwn(one) ? one.finished : [])));
+  });
+
 /** The same with scripts switched off, where nothing in the page can wait: a photo, however small, needs a new drawing. */
 const settleWithoutScripts = (page: Page) => page.screenshot({ clip: { x: 0, y: 0, width: 1, height: 1 } });
 
@@ -44,7 +51,7 @@ const settleWithoutScripts = (page: Page) => page.screenshot({ clip: { x: 0, y: 
 export async function down(page: Page, look: (place: string) => Promise<void>, scripts = true) {
   for (let share = 0, isEnd = false; !isEnd; share += STEP) {
     await page.evaluate((part) => scrollTo({ top: part * innerHeight, behavior: 'instant' }), share);
-    await (scripts ? settle(page) : settleWithoutScripts(page));
+    await (scripts ? settle(page).then(() => arrive(page)) : settleWithoutScripts(page));
     const { place, rest } = await page.evaluate(() => ({
       place: Math.round(scrollY),
       rest: document.documentElement.scrollHeight - innerHeight - scrollY,

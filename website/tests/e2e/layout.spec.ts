@@ -69,9 +69,11 @@ for (const size of SIZES) {
 const WIDE = `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
   p { margin-block-end: 2em !important; }`;
 
-for (const [path, size] of [
-  ['/', { width: 1280, height: 720 }],
-  ['/fr/', { width: 1024, height: 768 }],
+for (const [path, size, mode] of [
+  ['/', { width: 1280, height: 720 }, 'live'],
+  // Beside the moving pictures the texts have no room any more.
+  ['/fr/', { width: 1024, height: 768 }, 'still'],
+  ['/ar/', PHONE, 'live'],
   ['/solar/', PHONE],
 ] as const)
   test(`with wide letters nothing is lost on ${path} at ${size.width} x ${size.height}`, async ({ page }) => {
@@ -82,7 +84,6 @@ for (const [path, size] of [
       sheet.replaceSync(css);
       document.adoptedStyleSheets.push(sheet);
     }, WIDE);
-    // Beside the moving pictures the texts have no room any more.
-    if (path !== '/solar/') await expect(page.locator('html')).toHaveAttribute(MODE, 'still');
+    if (mode) await expect(page.locator('html')).toHaveAttribute(MODE, mode);
     expect(await visit(page)).toEqual([]);
   });
