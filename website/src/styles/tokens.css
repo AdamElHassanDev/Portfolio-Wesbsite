@@ -28,6 +28,7 @@
   --on-picture: #fff;
   --picture-dot: #e8623a;
   --picture-shade: 23 25 26;
+  --picture-line: #747b7f;
 
   /* The house without power on the page for wrong addresses. One window has light. */
   --night-wall: #2a2e30;
@@ -49,6 +50,10 @@
   --white-button: #fff;
   --white-button-ink: #15120f;
   --white-button-down: #f3dcd3;
+
+  /* Pause and Play. In the dark a white button would be louder than the ones for WhatsApp. */
+  --play: #15120f;
+  --play-ink: #fff;
 
   --focus: #15120f;
   --focus-gap: #fff;
@@ -85,8 +90,8 @@
   /* The frame of every page: the bar at the top, the bar at the bottom, the text column beside the pictures. */
   --header: 5rem;
   --bar: 0rem;
-  /* The control of the 3D scene: a strip above the bottom bar on upright screens, a corner of the picture on wide ones. */
-  --player: 3.5rem;
+  /* The control of the 3D scene: a strip above the bottom bar, or below the picture on wide screens. */
+  --player: 4.25rem;
   /* How much of the window the bar at the top hides while the page moves. */
   --covered: var(--header);
   --column: clamp(20rem, 34%, 34rem);
@@ -127,6 +132,13 @@
   }
 }
 
+/* Small phones: the picture needs the height more than the control. */
+@media (max-height: 40rem) {
+  :root {
+    --player: 3.5rem;
+  }
+}
+
 /* Here the bar at the top moves away with the page: see components/Header.astro. */
 @media (max-width: 18.99rem), (max-width: 47.5rem) and (max-height: 31.99rem) {
   :root {
@@ -151,6 +163,7 @@
     --band-button: #fff;
     --band-button-ink: #15120f;
     --band-button-down: #f3dcd3;
+    --play: #464c50;
     --focus: #fff;
     --focus-gap: #15120f;
   }
@@ -173,6 +186,7 @@
   --band-button: #fff;
   --band-button-ink: #15120f;
   --band-button-down: #f3dcd3;
+  --play: #464c50;
   --focus: #fff;
   --focus-gap: #15120f;
 }

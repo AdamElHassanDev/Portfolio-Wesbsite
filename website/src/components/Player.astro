@@ -5,7 +5,7 @@ import { messages, type Language } from '../i18n/index.ts';
 interface Props {
   language: Language;
 }
-const { actions, player, services, contact, jobs } = messages(Astro.props.language);
+const { actions, player, services, contact } = messages(Astro.props.language);
 /** The chapters of the day, as `data-chapter` names them. */
 const chapters = [
   { chapter: 'open', name: player.start },
@@ -13,57 +13,72 @@ const chapters = [
   { chapter: 'contact', name: contact.name },
 ];
 /** What comes after each of them. */
-const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
+const ahead = [...chapters.slice(1).map(({ name }) => name), actions.photos];
+/** Stands in a line of its own above the name, as on the buttons for WhatsApp. */
+const [next] = actions.next('').split(/\s?:/);
 ---
 
-{/* The page starts in the opening. scripts/stage/control.ts changes everything here with the day. */}
-<div data-player role="group" aria-label={player.label}>
-  {/* A press goes to the nearest mark. A keyboard and a screen reader have the links of the navigation for that. */}
+{/* The page starts in the opening. scripts/stage/control.ts changes everything here with the day. All the words of the
+    buttons stand here at once and in front of the headline, so search engines are asked not to quote them. */}
+<div data-player data-nosnippet role="group" aria-label={player.label}>
+  {/* A finger pulls the handle to any place. A keyboard and a screen reader have the links of the navigation for that. */}
   <div class="line" data-line aria-hidden="true">
     {chapters.map(() => (
-      <span class="mark"></span>
+      <span class="part"></span>
     ))}
-    <span class="way" data-dot></span>
+    <span class="way">
+      <span class="handle" data-dot></span>
+    </span>
   </div>
-  <p data-hint>{player.hint}</p>
+  <p data-hint>
+    <span class="mouse">{player.hint.mouse}</span>
+    <span class="touch">{player.hint.touch}</span>
+  </p>
   <a class="back" data-back href="#top" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 21V4m-7 7 7-7 7 7"></path>
+      <path d="M21 12H4m7-7-7 7 7 7"></path>
     </svg>
     <span class="word" aria-hidden="true">
       {player.back}
-    </span>
+    </span>{' '}
     {chapters.slice(1).map(({ chapter }, i) => (
       <span class="unseen" data-from={chapter}>
-        {player.backTo(chapters[i].name)}
+        {`${player.backTo(chapters[i].name)} `}
       </span>
     ))}
   </a>{' '}
+  {/* Both words share one place, so the button keeps its size. */}
   <button type="button" data-move="on">
     <span data-when="on">
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 5h4v14H6zM14 5h4v14h-4z"></path>
+        <path d="M5 4h5v16H5zM14 4h5v16h-5z"></path>
       </svg>
-      <span class="unseen">{player.pause}</span>
-    </span>
+      {player.pause}
+    </span>{' '}
     <span data-when="off">
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="m7 4.5 13 7.5-13 7.5z"></path>
+        <path d="m6 3.5 15 8.5-15 8.5z"></path>
       </svg>
-      <span class="unseen">{player.play}</span>
+      {player.play}
     </span>
   </button>{' '}
   <a class="ahead" data-ahead href="#solar">
-    {/* All of them share one place, so nothing moves when the name changes. */}
-    <span class="names">
+    {/* All names share one place, so nothing moves when they change. */}
+    <span class="names" aria-hidden="true">
+      <span class="next">{next} </span>
       {ahead.map((name, i) => (
         <span data-from={chapters[i].chapter} data-now={i === 0}>
-          {actions.next(name)}
+          {`${name} `}
         </span>
       ))}
     </span>
+    {ahead.map((name, i) => (
+      <span class="unseen" data-from={chapters[i].chapter} data-now={i === 0}>
+        {`${actions.next(name)} `}
+      </span>
+    ))}
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 3v17m-7-7 7 7 7-7"></path>
+      <path d="M3 12h17m-7-7 7 7-7 7"></path>
     </svg>
   </a>
   <span class="unseen" role="status" data-status></span>
@@ -74,8 +89,8 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
   [data-player] {
     container: player / inline-size;
     /* The row is never higher than the strip, whatever the words need: the bar below would hide the buttons. */
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto minmax(max-content, 1fr);
-    align-items: end;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto minmax(max-content, 1fr);
+    row-gap: 0.125rem;
     background: var(--paper);
     font-size: calc(var(--text-small) - 0.5 * var(--grown));
     line-height: 1.2;
@@ -96,12 +111,15 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
 
   a,
   button {
+    grid-row: 2;
     display: flex;
     align-items: center;
+    text-decoration: none;
+  }
+
+  a {
     gap: 0.5rem;
     min-inline-size: 3rem;
-    block-size: 3rem;
-    text-decoration: none;
   }
 
   a:focus-visible,
@@ -119,64 +137,78 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
     stroke-width: 2;
   }
 
-  /* --- The line, and on it the dot of the logo --- */
+  /* --- The line. What has passed is dark, and between two chapters there is a gap --- */
 
   .line {
-    position: absolute;
-    inset-block-start: 0.4375rem;
-    /* At both ends the dot stands exactly above the words. */
-    inset-inline: calc(var(--inset) + 0.3125rem * var(--pebble));
-    display: flex;
-    justify-content: space-between;
-    block-size: 1px;
-    background: var(--line);
+    grid-area: 1 / 1 / 2 / -1;
+    position: relative;
+    display: grid;
+    block-size: 0.5rem;
+    margin-inline: var(--inset);
+    background: linear-gradient(to right, var(--ink) calc(100% * (var(--at, 0) + var(--behind, 0))), var(--line) 0);
     cursor: pointer;
+    /* It is pulled sideways. The page must not take the finger away from it. */
+    touch-action: none;
   }
 
-  /* Thin to look at, but 24 px high for a finger. It reaches up, away from the buttons. */
+  :global([dir='rtl']) .line {
+    background: linear-gradient(to left, var(--ink) calc(100% * (var(--at, 0) + var(--behind, 0))), var(--line) 0);
+  }
+
+  /* Higher than it looks, and as long as the strip. It reaches up, away from the buttons. */
   .line::after {
     content: '';
     position: absolute;
-    inset-block: -1.3125rem -0.125rem;
-    inset-inline: -1rem;
+    inset: -0.75rem calc(-1 * var(--inset)) -0.25rem;
   }
 
-  .mark {
-    inline-size: 1px;
-    block-size: 0.4375rem;
-    margin-block-start: -0.1875rem;
-    background: var(--line);
+  .part + .part {
+    border-inline-start: 0.125rem solid var(--paper);
   }
 
-  /* As long as the line, so its own length is the way. */
+  /* As long as the line without the handle, so its own length is the way, and the handle never leaves the window. */
   .way {
     position: absolute;
-    inset: 0;
-    translate: calc(100% * var(--at, 0));
+    z-index: 1;
+    inset-block: 0;
+    inset-inline: 0 calc(1.125rem * var(--pebble));
+    translate: calc(100% * (var(--at, 0) + var(--behind, 0)));
     pointer-events: none;
     will-change: translate;
   }
 
   :global([dir='rtl']) .way {
-    translate: calc(-100% * var(--at, 0));
+    translate: calc(-100% * (var(--at, 0) + var(--behind, 0)));
   }
 
-  .way::before {
-    content: '';
+  /* The dot of the logo. */
+  .handle {
     position: absolute;
     inset-block-start: -0.3125rem;
-    inset-inline-start: calc(-0.3125rem * var(--pebble));
-    inline-size: calc(0.625rem * var(--pebble));
-    block-size: 0.625rem;
-    border-radius: 0.625rem;
+    inset-inline-start: 0;
+    inline-size: calc(1.125rem * var(--pebble));
+    block-size: 1.125rem;
+  }
+
+  .handle::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 0.5625rem;
     background: var(--dot);
+    outline: 0.125rem solid var(--paper);
+    transition: transform 0.15s;
+  }
+
+  .line[data-pulled] .handle::before {
+    transform: scale(1.3);
   }
 
   /* --- Back, or a word of help where nothing lies behind --- */
 
   .back,
   [data-hint] {
-    grid-area: 1 / 1;
+    grid-area: 2 / 1;
     padding-inline-start: var(--inset);
   }
 
@@ -185,13 +217,28 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
     padding-inline-end: 0.75rem;
   }
 
-  /* The buttons end at the lower edge and leave 0.5rem above them. The hint has the same middle. */
   [data-hint] {
     align-self: center;
-    margin-block-start: 0.5rem;
+    max-block-size: 100%;
+    padding-inline-end: 0.75rem;
+    overflow: clip;
     color: var(--soft);
     font-size: max(0rem, 0.875rem - 99 * var(--grown));
-    text-wrap: balance;
+    white-space: pre-line;
+  }
+
+  .touch {
+    display: none;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .touch {
+      display: inline;
+    }
+
+    .mouse {
+      display: none;
+    }
   }
 
   /* Where a device enlarges the letters there is no room for this word and for the hint. The arrow says it too. */
@@ -201,15 +248,51 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
 
   .back[hidden],
   [data-hint][hidden],
-  .back [data-from]:not([data-now]) {
+  .unseen[data-from]:not([data-now]) {
     display: none;
   }
 
   /* --- Pause or Play --- */
 
   button {
-    grid-area: 1 / 2;
+    grid-column: 2;
+    position: relative;
+    display: grid;
+    padding-inline: 1rem;
+    background: var(--play);
+    color: var(--play-ink);
+    font-size: 1.1875em;
+    font-weight: var(--bold);
+    --focus: var(--play-ink);
+  }
+
+  /* While the day only rests, the button fills up: then the day goes on by itself. */
+  button[data-rests]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0.24;
+    transform-origin: 0 0;
+    animation: fill var(--rests) linear both;
+  }
+
+  :global([dir='rtl']) button[data-rests]::before {
+    transform-origin: 100% 0;
+  }
+
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  [data-when] {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
     justify-content: center;
+    gap: 0.5rem;
   }
 
   button svg {
@@ -221,13 +304,19 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
 
   [data-move='on'] [data-when='off'],
   [data-move='off'] [data-when='on'] {
-    display: none;
+    visibility: hidden;
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: color-mix(in srgb, var(--play), var(--play-ink) 18%);
+    }
   }
 
   /* --- Next --- */
 
   .ahead {
-    grid-area: 1 / 3;
+    grid-column: 3;
     justify-content: end;
     padding-inline: 0.75rem var(--inset);
     font-weight: var(--bold);
@@ -236,19 +325,30 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
   .names {
     display: grid;
     justify-items: end;
+    font-size: 1.0625em;
     white-space: nowrap;
   }
 
-  .names > span {
-    grid-area: 1 / 1;
+  .names > .next {
+    color: var(--soft);
+    font-size: 0.875rem;
+    font-weight: 400;
   }
 
-  .names > span:not([data-now]) {
+  .names > [data-from] {
+    grid-area: 2 / 1;
+  }
+
+  .names > [data-from]:not([data-now]) {
     visibility: hidden;
   }
 
+  :global([dir='rtl']) a svg {
+    transform: scaleX(-1);
+  }
+
   @media (hover: hover) {
-    .ahead:hover .names,
+    .ahead:hover .names > [data-from],
     .back:hover .word {
       text-decoration: underline;
       text-decoration-thickness: 0.0625em;
@@ -256,14 +356,83 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), jobs.title];
     }
   }
 
-  @media (orientation: landscape) {
+  /* Beside the pictures the strip lies on the picture. What it says has a ground, and the rest of it shows the day. */
+  @media (orientation: landscape) and (min-width: 64rem) {
     [data-player] {
-      --inset: 1.25rem;
+      background: none;
+      pointer-events: none;
+    }
+
+    [data-player] > * {
+      pointer-events: auto;
+    }
+
+    .back,
+    .ahead {
+      background: var(--paper);
+    }
+
+    /* It is only there in the opening, where the picture is dark. */
+    [data-hint] {
+      color: var(--on-picture);
+    }
+
+    .line {
+      --ink: var(--on-picture);
+      --line: var(--picture-line);
+      --paper: var(--night);
+      outline: 0.125rem solid var(--night);
+    }
+
+    .handle {
+      --paper: var(--on-picture);
+    }
+  }
+
+  /* The three buttons stay together, however long the line is. */
+  @container player (min-width: 34rem) {
+    .line {
+      margin-inline: 0;
+    }
+
+    .line::after {
+      inset-inline: 0;
+    }
+
+    .back,
+    [data-hint] {
+      justify-self: end;
+      padding-inline: 1rem;
+    }
+
+    .ahead {
+      justify-self: start;
+      padding-inline: 1rem;
+    }
+
+    button {
+      padding-inline: 1.75rem;
+    }
+  }
+
+  @container player (max-width: 24.2rem) {
+    [data-hint] {
+      display: none;
     }
   }
 
   @container player (max-width: 22.4rem) {
-    .word,
+    .word {
+      display: none;
+    }
+
+    button {
+      padding-inline: 0.75rem;
+    }
+  }
+
+  /* The strip is lower here, see styles/tokens.css. Three lines have no room. */
+  @media (max-width: 40rem) and (max-height: 40rem) {
     [data-hint] {
       display: none;
     }
