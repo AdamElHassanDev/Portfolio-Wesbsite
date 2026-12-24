@@ -261,7 +261,10 @@ export class Builder {
   }
 
   private faceChart(origin: Vec, u: Vec, v: Vec, n: Vec, style: Style) {
-    const at: Surface = (a, b) => [add(add(origin, mul(u, mix(0.015, 0.985, a))), mul(v, mix(0.015, 0.985, b))), n];
+    // Light is measured up to a centimetre from the edge: on the edge itself the next wall could be in the way.
+    const inside = (length: number) => Math.min(0.015, 0.01 / length);
+    const [iu, iv] = [inside(len(u)), inside(len(v))];
+    const at: Surface = (a, b) => [add(add(origin, mul(u, mix(iu, 1 - iu, a))), mul(v, mix(iv, 1 - iv, b))), n];
     const mode = style.light ?? LIGHT.map;
     if (mode === LIGHT.one) return this.addChart(1, 1, () => at(0.5, 0.5));
     if (mode === LIGHT.few) {
