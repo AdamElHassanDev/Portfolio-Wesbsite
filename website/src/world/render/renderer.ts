@@ -206,7 +206,6 @@ export class Renderer {
     this.parts = parts;
     this.programs = programs;
     this.meshes = createMeshes(gl, parts, later);
-    createTextures(gl, parts);
     this.setLight(null);
   }
 
@@ -235,9 +234,13 @@ export class Renderer {
         await breathe();
         programs[name as Name] = compile(gl, shader);
       }
+      const made = await coming;
       const later: (() => void)[] = [];
-      const renderer = new Renderer(gl, await coming, programs, later);
-      renderer.setShadowSize(options.shadowSize ?? 2048);
+      const renderer = new Renderer(gl, made, programs, later);
+      later.push(
+        () => createTextures(gl, made),
+        () => renderer.setShadowSize(options.shadowSize ?? 2048),
+      );
       for (const send of later) {
         await breathe();
         send();

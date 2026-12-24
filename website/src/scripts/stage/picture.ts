@@ -2,7 +2,7 @@
 import type { Language } from '../../i18n/languages.ts';
 import { CHAPTERS, type Clock, type Place } from '../../story/index.ts';
 import { clamp } from '../../world/math.ts';
-import { openWorld, settled, type Renderer } from '../../world/index.ts';
+import { breathe, openWorld, settled, type Renderer } from '../../world/index.ts';
 import type { Name } from './chapters.ts';
 import { split } from './day.ts';
 import type { Box } from './place.ts';
@@ -42,6 +42,7 @@ export class Picture {
     now: { moment: number; clock: Clock },
     signal: AbortSignal,
   ) {
+    await breathe();
     // Early in its chapter the block writes only one text, so asking for it is quick.
     const { block } = CHAPTERS.software(0.3, placeAt(room, now.moment), now.clock);
     const renderer = await openWorld(canvas, { language, block }, signal);

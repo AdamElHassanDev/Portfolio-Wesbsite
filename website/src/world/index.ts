@@ -5,7 +5,7 @@ import type { Frame } from './render/frame.ts';
 import { breathe } from './render/gl.ts';
 import { Renderer } from './render/renderer.ts';
 
-export { settled } from './render/gl.ts';
+export { breathe, settled } from './render/gl.ts';
 export type { Renderer };
 
 /** What the worker is asked for. How many windows the apartment block has depends on the screen. */
@@ -42,6 +42,7 @@ async function build(order: Order, signal: AbortSignal) {
 export async function openWorld(canvas: HTMLCanvasElement, order: Order, signal: AbortSignal) {
   let built: Promise<Built> | undefined;
   await breathe();
+  signal.throwIfAborted();
   const renderer = await Renderer.create(canvas, () => {
     built = build(order, signal);
     const parts = built.then(({ parts }) => parts);
