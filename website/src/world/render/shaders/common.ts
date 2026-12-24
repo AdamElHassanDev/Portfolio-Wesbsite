@@ -56,7 +56,7 @@ float lit(vec3 p, vec3 n) {
   vec3 s = (uShadowView * vec4(p + n * .012, 1.)).xyz * .5 + .5; vec2 edge = abs(s.xy - .5); float rim = smoothstep(.44, .497, max(edge.x, edge.y)); if (rim >= 1. || s.z > .999) return 1.;
   mat3 m = mat3(uShadowView); vec3 a = m * n, wide = vec3(m[0].x, m[1].x, m[2].x), deep = vec3(m[0].z, m[1].z, m[2].z);
   vec2 slope = a.xy * dot(deep, deep) / (dot(wide, wide) * max(-a.z, .12 * length(deep))); s.z -= .00012;
-  float turn = 6.2832 * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))); vec2 d = vec2(cos(turn), sin(turn)) * max(uShadowSoft, 2. / float(textureSize(uShadow, 0).x)), e = vec2(-d.y, d.x);
+  float turn = 6.2832 * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))); vec2 d = vec2(cos(turn), sin(turn)) * uShadowSoft, e = vec2(-d.y, d.x);
   float sum = look(s, slope, vec2(0.)) + look(s, slope, d) + look(s, slope, -d) + look(s, slope, e) + look(s, slope, -e);
   if (sum < .001 || sum > 4.999 || n == vec3(0.)) return mix(sum * .2, 1., rim);
   for (float i = .5; i < 12.; i++) { d = mat2(-.7374, .6755, -.6755, -.7374) * d; sum += look(s, slope, d * sqrt(i / 12.)); }

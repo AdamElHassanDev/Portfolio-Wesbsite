@@ -130,7 +130,7 @@ export interface Mesh {
 }
 
 /** More bytes than this in one go are felt on a phone. */
-const SLICE = 1 << 18;
+export const SLICE = 1 << 18;
 
 /** Sends everything at once. With a list for `later`, big data goes there instead: one task for every slice of it. */
 export function mesh(gl: GL, attributes: Attribute[], index?: Uint32Array<ArrayBuffer>, later?: (() => void)[]): Mesh {
@@ -215,6 +215,13 @@ export function texture(gl: GL, unit: number, o: TextureOptions) {
     gl.texParameteri(target, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
     gl.texParameteri(target, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
   }
+  if (repeat) lengthen(gl, target);
   if (mip) gl.generateMipmap(target);
   return t;
+}
+
+/** Keeps a pattern clear on ground that is seen from the side, where a pixel covers a long and narrow piece of it. */
+export function lengthen(gl: GL, target: number) {
+  const card = gl.getExtension('EXT_texture_filter_anisotropic');
+  if (card) gl.texParameteri(target, card.TEXTURE_MAX_ANISOTROPY_EXT, 8);
 }

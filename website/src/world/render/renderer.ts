@@ -34,6 +34,7 @@ import {
   texture,
   type Mesh,
   type Program,
+  type Shader,
   type Value,
 } from './gl.ts';
 import { FLARE, GLOW, SKYDOME } from './shaders/air.ts';
@@ -41,12 +42,12 @@ import { BLOCK, BLOCK_CARDS, BLOCK_GLOW } from './shaders/block.ts';
 import { CABLE, CABLE_DEPTH, CABLE_SHADE } from './shaders/cable.ts';
 import { DEPTH, LEAVES, LEAVES_DEPTH } from './shaders/leaves.ts';
 import { DOT, HALO, LETTERS } from './shaders/sign.ts';
-import { GLASS, PANEL, SOLID } from './shaders/surfaces.ts';
+import { GLASS, PANEL, solid } from './shaders/surfaces.ts';
 import type { Shape } from './shapes.ts';
 import { CELL } from './storey.ts';
 
 const SHADERS = {
-  solid: SOLID,
+  solid: solid(),
   panel: PANEL,
   glass: GLASS,
   leaves: LEAVES,
@@ -186,6 +187,10 @@ export class Renderer {
   window: [number, number, number, number] | null = null;
   /** Share of the leaves that is drawn. The grass stands at the end of the list, so it goes first. */
   leaves = 1;
+  /** The least softness of the edge of a shadow, as a share of the shadow map. It is never less than two of its pixels. */
+  softest = 0;
+  /** Values for programs that have come later. */
+  more: Record<string, Value> = {};
   private readonly programs: Record<Name, Program>;
   private readonly meshes: Record<string, Mesh>;
   private shadowSize = 0;
@@ -301,6 +306,15 @@ export class Renderer {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.shadowMap, 0);
     gl.drawBuffers([gl.NONE]);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  /** Draws with another program from now on. The one before stays until the graphics card has made it. */
+  async replace(name: Name, shader: Shader) {
+    const { gl, programs } = this;
+    const program = compile(gl, shader);
+    await ready(gl, [program]);
+    gl.deleteProgram(programs[name].program);
+    programs[name] = program;
   }
 
   private use(name: Name, values: Record<string, Value>) {
@@ -445,7 +459,6 @@ export class Renderer {
     if (sunPower > 0 || moon) this.drawShadow(lightDir, f);
 
     const look = lookAt(f.eye, f.target);
-    const blur = Math.max(f.shadow.blur / (2 * f.shadow.reach), 1.2 / this.shadowSize);
     return {
       ...UNIT,
       uView: multiply(projection(f, aspect), look),
@@ -475,13 +488,14 @@ export class Renderer {
         smooth(26, 38, height),
       ],
       uShadowView: this.shadowView,
-      uShadowSoft: blur,
+      uShadowSoft: Math.max(f.shadow.blur / (2 * f.shadow.reach), this.softest, 2 / this.shadowSize),
       uLightSize: this.parts.lightSize,
       uTown: [f.village[0], f.village[1], 0, 0],
       uBoard: f.board,
       ...this.signal(f),
       uWind: 1,
       uPixel: (2 * Math.tan((f.fov * RAD) / 2)) / this.gl.drawingBufferHeight,
+      ...this.more,
     };
   }
 

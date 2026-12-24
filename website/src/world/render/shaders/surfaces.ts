@@ -17,15 +17,17 @@ float close(vec2 p) { return smoothstep(.014, .004, fwidth(p.x) + fwidth(p.y)); 
 /**
  * Everything solid. The number in vM is a material from scene/materials.ts; vE is its extra number.
  * Every pattern is measured in metres and has the same brightness on average as the paint it stands on.
+ * `more` is what arrives after the first picture: functions, and the lines that call them before and after the paint.
  */
-export const SOLID: Shader = {
+export const solid = (more = { functions: '', before: '', after: '' }): Shader => ({
   attributes: ['aPosition', 'aNormal', 'aColour', 'aLight'],
   vertex: `
 in vec3 aPosition; in vec4 aNormal, aColour; in vec2 aLight; uniform mat4 uView; out vec3 vP, vN, vC; out vec2 vL; flat out int vM; out float vE;
 void main() { vP = aPosition; vN = aNormal.xyz / 127.; vM = int(aNormal.w + .5); vC = pow(aColour.rgb, vec3(2.2)); vE = aColour.a * 255.; vL = aLight; gl_Position = uView * vec4(aPosition, 1.); }`,
   fragment: `${COMMON}${LIGHTING}${LINE}${SHADE}${CLOSE}
 in vec3 vP, vN, vC; in vec2 vL; flat in int vM; in float vE; out vec4 o; uniform float uBoard; uniform vec4 uTown;
-
+float soft = 1.; // how much the noise stands for things that are smaller than itself, like blades of grass
+${more.functions}
 void plaster(vec2 q, vec4 fine, vec4 wide, bool upright, inout vec3 base, inout vec3 n) {
   // Put on by hand, so it is never quite even. Rain leaves marks below every edge, and splashes earth against the foot of the wall.
   vec4 rough = mix(vec4(.5), texture(uNoise, q * 3.1), close(q));
@@ -87,7 +89,7 @@ void stone(vec2 q, vec4 fine, vec4 wide, bool upright, inout vec3 base, inout ve
 /** Winter grass with bare earth between the tufts. Turned layers of different size hide that the pattern repeats. */
 void meadow(vec4 fine, vec4 wide, inout vec3 base, inout vec3 n) {
   vec2 p = mat2(.8, .6, -.6, .8) * vP.xz;
-  vec4 g = texture(uNoise, p * .31), tuft = mix(fine, texture(uNoise, p * 1.7 + g.xy * .12), .5), blade = mix(vec4(.5), texture(uNoise, vP.xz * 5.3), close(p));
+  vec4 g = texture(uNoise, p * .31), tuft = mix(vec4(.5), mix(fine, texture(uNoise, p * 1.7 + g.xy * .12), .5), soft), blade = mix(vec4(.5), texture(uNoise, vP.xz * 5.3), close(p) * soft);
   float grown = smoothstep(.30, .62, g.g * .5 + wide.b * .5);
   base *= (.42 + .27 * g.r + .17 * wide.g + .60 * tuft.g + .29 * blade.r) * mix(vec3(1.08, 1.01, .93), vec3(.96, 1., 1.), grown);
   base *= mix(vec3(1.), vec3(.89, .96, .84), daylight()); // the green is only seen by day
@@ -95,9 +97,10 @@ void meadow(vec4 fine, vec4 wide, inout vec3 base, inout vec3 n) {
 }
 
 void main() {
-  vec3 face = normalize(vN), n = face, v = normalize(uEye - vP), a = abs(n), base = vC, c;
+  vec3 face = normalize(vN), n = face, v = normalize(uEye - vP), a = abs(n), base = vC, relief = vec3(0.), c;
   bool upright = a.y < .7; vec2 q = !upright ? vP.xz : a.x > a.z ? vP.zy : vP.xy;
   vec4 fine = texture(uNoise, q * .55), wide = texture(uNoise, q * .061 + .3); float shine = 0., rough = .4;
+  ${more.before}
   if (vM == 1) plaster(q, fine, wide, upright, base, n);
   else if (vM == 2) concrete(q, fine, wide, upright, base, n);
   else if (vM == 3) tiles(q, fine, wide, base, n, shine, rough);
@@ -107,12 +110,14 @@ void main() {
   else if (vM == 7) meadow(fine, wide, base, n);
   else if (vM == 8) base *= .72 + .5 * texture(uNoise, vec2(q.x * 3., q.y * .25)).r; // wood
   else if (vM == 13) base *= .8 + .3 * fine.r + .1 * wide.g; // asphalt
+  ${more.after}
   if (vM == 10 || vM == 14) { // lamps
     int g = int(vE + .5); float on = g == 0 ? uLamps.x : g == 1 ? uLamps.y : g == 2 ? uLamps.z : uLamps.w;
     o = finish(base * (uAmbient * .5 + uSunColour * .2 * daylight() + uLampColour * on * (vM == 14 ? 3.2 : 1.9)), 1.); return;
   }
   if (vM == 15) { o = finish(base * uAmbient * .4 + base * uBoard * vec3(2.6, 2.2, 2.2), 1.); return; } // signal lamps in the board
-  vec3 light = gathered(vL) * shade(); float d = max(dot(n, uSunDir), 0.);
+  // What leans up sees more of the sky. A flat sun does not reach the far side of the smallest hill, so there relief counts less.
+  vec3 light = gathered(vL) * shade() * (1. + .6 * relief.y); float d = max(dot(n, uSunDir), 0.); d = max(d + dot(relief, uSunDir) * d / (d + .25), 0.);
   if (d > 0. && sunny()) light += uSunColour * d * lit(vP, face);
   c = base * light;
   if (vM == 11) { // a neighbour's window: dark glass, or somebody is home
@@ -127,7 +132,7 @@ void main() {
   }
   o = finish(haze(c + signal(vP, .55 + .45 * max(n.y, 0.), base), vP), 1.);
 }`,
-};
+});
 
 /** A solar panel, 1.134 by 2.278 m with half-cut cells: six columns, two halves of twelve rows. */
 export const PANEL: Shader = {
