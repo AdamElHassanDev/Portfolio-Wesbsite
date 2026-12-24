@@ -6,11 +6,15 @@ import { MOMENTS, calculate, laid, type Loose, type Moments } from './slack.ts';
 import { MESS } from './tangle.ts';
 
 export interface Cable {
-  /** Every vertex knows its ring, its angle and its cable. */
+  /** Every vertex knows its ring, its angle and its cable. The round ends of the bands add 8 for each corner, see CORNER. */
   vertices: Float32Array<ArrayBuffer>;
+  /** First the round cables, then the flat bands on the wall behind them, and how many numbers belong to each. */
   index: Uint32Array<ArrayBuffer>;
-  /** Radius of a cable in metres. */
+  round: number;
+  flat: number;
+  /** Radius of a cable and length of the live one in metres. */
   radius: number;
+  length: number;
   /** How many metres along the cable every ring is. */
   along: Float32Array<ArrayBuffer>;
   /** The finished word, as rows of the table. */
@@ -19,14 +23,16 @@ export interface Cable {
   moments: Moments;
 }
 
-const RINGS = 1024;
-const SIDES = 8;
+const RINGS = 960;
+const SIDES = 14;
 /** Metres of cable between two points of the calculation. */
 const STEP = 0.15;
 
 /**
- * What the graphics card reads, one column for each ring. Three rows for each cable: the place of the ring and how loose
- * the cable is there, the direction away from the wall and the place along the cable, and the direction across.
+ * What the graphics card reads, one column for each ring. Three rows for each cable: the place of the ring with its bend
+ * (one through the radius, positive to the left of the way it runs on the wall), the direction away from the wall with
+ * the metres along the live cable beside this ring, and the direction across with a number: 0 where the cable is loose,
+ * 1 where it is laid on the wall, 2 where it runs inside the wall from one stroke to the next.
  */
 export const TABLE = { width: RINGS, height: 9 };
 const places = new Float32Array(RINGS * 3);
@@ -45,42 +51,73 @@ const WALL = {
 };
 
 export function createCable(text: string): Cable {
-  const { lanes, radius, fixed, ends } = route(text);
+  const { lanes, radius, fixed, ends: from } = route(text);
   const nodes = Math.round(lanes[1].used[lanes[1].used.length - 1] / STEP);
   const loose = lanes.map((lane, l): Loose => {
     const step = lane.used[lane.used.length - 1] / nodes;
     const goal = Array.from({ length: nodes + 1 }, (_, i) => reach(lane, i * step));
-    return { goal, step, hangs: MESS[ends[0] === 'roof' ? 'roof' : 'board'][l], fixed, time: TIMES[l] };
+    return { goal, step, hangs: MESS[from[0] === 'roof' ? 'roof' : 'board'][l], fixed, time: TIMES[l] };
   });
   const along = new Float32Array(RINGS * 3);
   const word = new Float32Array(TABLE.width * TABLE.height * 4);
-  lanes.forEach((lane, l) => {
+  const live = lanes[1].used;
+  const ends = lanes.map((lane, l) => {
     along.set(rings(lane), l * RINGS);
-    for (let i = 0; i < RINGS; i++) places.set(reach(lane, along[l * RINGS + i]), i * 3);
-    turn(word, along, l, 0);
+    for (let i = 0; i < RINGS; i++) {
+      const [low, k] = find(lane, along[l * RINGS + i]);
+      places.set(between(lane, low, k), i * 3);
+      word[((l * 3 + 1) * RINGS + i) * 4 + 3] = mix(live[low], live[low + 1], k);
+      word[((l * 3 + 2) * RINGS + i) * 4 + 3] = 1;
+    }
+    turn(word, l, 0);
+    const found = strokeEnds(word, l, radius * 0.01);
+    found.forEach(([ring, way], e) => {
+      if (way < 0) return;
+      const next = found[e + 1]?.[0] ?? RINGS;
+      for (let i = ring + 1; i < next; i++) word[((l * 3 + 2) * RINGS + i) * 4 + 3] = 2;
+    });
+    return found;
   });
-  return { ...tubes(), radius, along, word, loose, moments: calculate(loose, WALL, radius, 5) };
+  return {
+    ...tubes(ends),
+    radius,
+    length: live[live.length - 1],
+    along,
+    word,
+    loose,
+    moments: calculate(loose, WALL, radius, 5),
+  };
 }
 
-/** The place some metres along a cable. */
-function reach({ points, used }: Lane, metres: number): Vec {
+/** The point of a lane before the given metre, and how far the way to the next point is done there. */
+function find({ used }: Lane, metres: number): [low: number, k: number] {
   let [low, high] = [0, used.length - 1];
   while (high - low > 1) {
     const middle = (low + high) >> 1;
     if (used[middle] < metres) low = middle;
     else high = middle;
   }
-  const k = clamp((metres - used[low]) / (used[high] - used[low] || 1));
-  return [0, 1, 2].map((c) => mix(points[low][c], points[high][c], k));
+  return [low, clamp((metres - used[low]) / (used[high] - used[low] || 1))];
 }
 
-/** Where along the cable its rings are: many where it bends in the word, fewer where it is straight. */
+const between = ({ points }: Lane, low: number, k: number): Vec =>
+  [0, 1, 2].map((c) => mix(points[low][c], points[low + 1][c], k));
+
+/** The place some metres along a cable. */
+const reach = (lane: Lane, metres: number) => between(lane, ...find(lane, metres));
+
+/**
+ * Where along the cable its rings are: many where it bends in the word, most of all near the board, where the camera
+ * comes close, fewer where it is straight or in the wall.
+ */
 function rings({ points, used }: Lane) {
   const weight = [0];
   for (let i = 1; i < points.length; i++) {
-    const [a, b, c] = [points[i - 1], points[i], points[Math.min(i + 1, points.length - 1)]];
-    const bend = Math.acos(clamp(dot(norm(sub(b, a)), norm(sub(c, b))), -1, 1)) || 0;
-    weight.push(weight[i - 1] + Math.max((used[i] - used[i - 1]) / 0.11, bend / 0.14));
+    const [a, b, c] = [points[i - 1], points[i], points[i + 1]];
+    const seen = c && b[0] < WEST + 0.06;
+    const bend = seen ? Math.acos(clamp(dot(norm(sub(b, a)), norm(sub(c, b))), -1, 1)) : 0;
+    const fine = mix(0.14, 0.08, smooth(-1, 5, b[2]));
+    weight.push(weight[i - 1] + Math.max((used[i] - used[i - 1]) / 0.08, bend / fine));
   }
   let j = 0;
   return Array.from({ length: RINGS }, (_, i) => {
@@ -89,6 +126,9 @@ function rings({ points, used }: Lane) {
     return mix(used[j], used[j + 1], clamp((w - weight[j]) / (weight[j + 1] - weight[j] || 1)));
   });
 }
+
+/** So far behind the plaster nothing of a cable can be seen. */
+const DEEP = 0.06;
 
 const [before, after, shift] = [new Float64Array(3), new Float64Array(3), new Float64Array(3)];
 
@@ -140,22 +180,24 @@ export function pose({ along, word, loose, moments }: Cable, pull: number, table
         continue;
       }
       first = Math.min(first, i);
+      table[((l * 3 + 2) * RINGS + i) * 4 + 3] = 0;
       const near = 1 - smooth(0, 3, metres - front);
       const hold = 1 - smooth(0, 1, metres - front);
       curve(moments, one, count, (metres - back * near) / step, before);
       curve(moments, two, count, (metres + ahead * near) / step, after);
       for (let c = 0; c < 3; c++) places[i * 3 + c] = mix(before[c], after[c], later) + shift[c] * hold;
     }
-    turn(table, along, l, Math.max(0, first - 1));
+    turn(table, l, Math.max(0, first - 1));
   });
   return table;
 }
 
 /**
  * Writes the places of one cable into the table from ring `first` on, with the two directions around every ring: `out`
- * turns as little as possible from ring to ring and leans away from the wall, the other stands across.
+ * leans away from the wall and turns as little as possible from ring to ring, the other stands across. Deep in the wall,
+ * where nothing of the cable is seen, `out` starts afresh, so no cable is twisted when it comes out again.
  */
-function turn(table: Float32Array, along: Float32Array, l: number, first: number) {
+function turn(table: Float32Array, l: number, first: number) {
   const place = l * 3 * RINGS * 4;
   const [away, across] = [place + RINGS * 4, place + RINGS * 8];
   let [ox, oy, oz] = first ? table.subarray(away + first * 4 - 4, away + first * 4) : [-1, 0, 0];
@@ -174,6 +216,7 @@ function turn(table: Float32Array, along: Float32Array, l: number, first: number
     dx /= ld;
     dy /= ld;
     dz /= ld;
+    if (places[p] > WEST + DEEP && dx * dx < 0.98) [ox, oy, oz] = [-1, 0, 0];
     ox -= 0.15;
     const d = ox * dx + oy * dy + oz * dz;
     ox -= dx * d;
@@ -187,29 +230,69 @@ function turn(table: Float32Array, along: Float32Array, l: number, first: number
     table[place + n] = places[p];
     table[place + n + 1] = places[p + 1];
     table[place + n + 2] = places[p + 2];
+    table[place + n + 3] = (2 * (dy * (bz / lb - az / la) - dz * (by / lb - ay / la))) / (la + lb);
     table[away + n] = ox;
     table[away + n + 1] = oy;
     table[away + n + 2] = oz;
-    table[away + n + 3] = along[l * RINGS + i] / along[l * RINGS + RINGS - 1];
     table[across + n] = dy * oz - dz * oy;
     table[across + n + 1] = dz * ox - dx * oz;
     table[across + n + 2] = dx * oy - dy * ox;
   }
 }
 
-function tubes() {
-  const vertices = new Float32Array(3 * RINGS * (SIDES + 1) * 3);
-  const index = new Uint32Array(3 * (RINGS - 1) * SIDES * 6);
-  let [v, n] = [0, 0];
-  for (let lane = 0; lane < 3; lane++)
+/** The last ring of every stroke before the cable dives into the wall, and whether the stroke lies before it (1) or behind it (-1). */
+function strokeEnds(word: Float32Array, l: number, flat: number) {
+  const x = (i: number) => word[(l * 3 * RINGS + i) * 4];
+  const found: [ring: number, way: 1 | -1][] = [];
+  let first = 0;
+  while (x(first) > WEST) first++; // coming from the roof, the cable passes the edge of the house once before the word begins
+  for (let i = first; i < RINGS - 1; i++) {
+    if (x(i) > WEST === x(i + 1) > WEST) continue;
+    const way = x(i + 1) > WEST ? 1 : -1;
+    let ring = way > 0 ? i : i + 1;
+    while (x(ring - way) < x(ring) - flat) ring -= way;
+    found.push([ring, way]);
+  }
+  return found;
+}
+
+/** Which corner of a round end a vertex is: beside the last ring, ahead of it, or behind it. */
+const CORNER = { beside: 1, ahead: 2, behind: 3 };
+
+/** The shapes: round tubes, and flat bands on the wall that end in half a circle where a stroke ends. */
+function tubes(ends: [ring: number, way: 1 | -1][][]) {
+  const vertices: number[] = [];
+  const round: number[] = [];
+  const flat: number[] = [];
+  /** Two triangles from vertex `at` to `far` around the ring, and to the row that begins `next` later. */
+  const strip = (at: number, far: number, next: number) => [
+    at,
+    at + far,
+    at + next + far,
+    at,
+    at + next + far,
+    at + next,
+  ];
+  for (let lane = 0; lane < 3; lane++) {
     for (let i = 0; i < RINGS; i++)
       for (let k = 0; k <= SIDES; k++) {
-        const at = v / 3;
-        vertices.set([i, (k / SIDES) * TAU, lane], v);
-        v += 3;
+        const at = vertices.length / 3;
+        vertices.push(i, (k / SIDES) * TAU, lane);
         if (i === RINGS - 1 || k === SIDES) continue;
-        index.set([at, at + 1, at + SIDES + 2, at, at + SIDES + 2, at + SIDES + 1], n);
-        n += 6;
+        round.push(...strip(at, 1, SIDES + 1));
+        if (k % (SIDES / 2) === 0) flat.push(...strip(at, SIDES / 2, SIDES + 1));
       }
-  return { vertices, index };
+    for (const [ring, way] of ends[lane]) {
+      const at = vertices.length / 3;
+      for (const corner of [CORNER.beside, way > 0 ? CORNER.ahead : CORNER.behind])
+        for (const angle of [0, TAU / 2, TAU]) vertices.push(ring, angle + corner * 8, lane);
+      flat.push(...strip(at, 1, 3), ...strip(at + 1, 1, 3));
+    }
+  }
+  return {
+    vertices: new Float32Array(vertices),
+    index: new Uint32Array([...round, ...flat]),
+    round: round.length,
+    flat: flat.length,
+  };
 }

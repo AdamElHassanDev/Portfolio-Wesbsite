@@ -25,7 +25,7 @@ import type { Camera, Frame } from './frame.ts';
 import { compile, mesh, ready, set, texture, type Mesh, type Program, type Value } from './gl.ts';
 import { FLARE, GLOW, SKYDOME } from './shaders/air.ts';
 import { BLOCK, BLOCK_GLOW } from './shaders/block.ts';
-import { CABLE, CABLE_DEPTH } from './shaders/cable.ts';
+import { CABLE, CABLE_DEPTH, CABLE_SHADE } from './shaders/cable.ts';
 import { DEPTH, LEAVES, LEAVES_DEPTH } from './shaders/leaves.ts';
 import { DOT, HALO, LETTERS } from './shaders/sign.ts';
 import { GLASS, PANEL, SOLID } from './shaders/surfaces.ts';
@@ -47,6 +47,7 @@ const SHADERS = {
   depth: DEPTH,
   leavesDepth: LEAVES_DEPTH,
   cableDepth: CABLE_DEPTH,
+  cableShade: CABLE_SHADE,
 };
 type Name = keyof typeof SHADERS;
 
@@ -274,12 +275,22 @@ export class Renderer {
     }
     if (f.cable) {
       this.use('cableDepth', { ...UNIT, uView, uRadius: this.parts.cable.radius });
-      this.triangles(meshes.cable);
+      this.cables(this.parts.cable.round);
+      for (const { matrix } of f.dots) {
+        this.use('depth', { uPlace: matrix });
+        this.triangles(meshes.dot);
+      }
     }
     this.use('leavesDepth', { ...UNIT, uView });
     this.cards(meshes.leaves, this.parts.leaves.casting);
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  /** The round cables, or from the end of those on the flat bands behind them. */
+  private cables(count: number, from = 0) {
+    this.gl.bindVertexArray(this.meshes.cable.vao);
+    this.gl.drawElements(this.gl.TRIANGLES, count, this.gl.UNSIGNED_INT, from * 4);
   }
 
   /** Moves the cables, when the work on them has gone on since the last picture. */
@@ -431,9 +442,11 @@ export class Renderer {
       use('block', { uBlock: f.block.at });
       this.triangles(block.mesh);
     }
-    if (f.cable) {
-      use('cable', { uRadius: parts.cable.radius, uCurrent: f.cable.current });
-      this.triangles(meshes.cable);
+    const [place, ...light] = f.cable?.current ?? [];
+    const cable = f.cable && { uRadius: parts.cable.radius, uCurrent: [place * parts.cable.length, ...light] };
+    if (cable) {
+      use('cable', cable);
+      this.cables(parts.cable.round);
     }
     for (const dot of f.dots) {
       use('dot', { uPlace: dot.matrix, uDotColour: dot.colour, uPaint: dot.paint, uHorizon: dot.horizon });
@@ -461,6 +474,12 @@ export class Renderer {
     gl.depthMask(false);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (cable) {
+      gl.blendFunc(gl.DST_COLOR, gl.ONE_MINUS_SRC_ALPHA); // factors for the wall that is already in the picture
+      use('cableShade', cable);
+      this.cables(parts.cable.flat, parts.cable.round);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    }
     use('glass');
     this.triangles(meshes.glass);
     use('glow');
