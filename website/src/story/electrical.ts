@@ -70,7 +70,7 @@ function wall(place: Place, clock: Clock, k: number, arrived: number): Frame {
       place,
     ),
     sun: between(SUN[0], SUN[1], k),
-    clouds: [0.3, 1],
+    clouds: [0.6, 1], // a clear sky
     shadow: { middle: [-9, 2.5, 1.5], reach: 13, blur: 0.03 },
   };
 }
