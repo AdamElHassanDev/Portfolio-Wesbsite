@@ -17,6 +17,11 @@ export const INNER = -1.6;
 export const TERRACE = 3.2;
 export const ROOF = 6.4;
 
+/** So many courses of stone reach from the ground to the ridge, see masonry.ts. */
+export const COURSES = 34;
+/** The sides of the house that have a plan of their stones. */
+export const SIDES = 8;
+
 /** The garden inside its stone wall. */
 export const PLOT = { x0: -15, x1: 13.4, z0: -13, z1: 18 };
 

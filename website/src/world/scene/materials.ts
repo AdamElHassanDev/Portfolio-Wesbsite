@@ -18,6 +18,10 @@ export const MATERIAL = {
   road: 13,
   bulb: 14,
   signal: 15,
+  /** The walls of the house, whose stones are laid in masonry.ts. The extra number is the side of the house. */
+  ashlar: 16,
+  /** A single smooth stone: a sill, or the side of an opening. */
+  dressed: 18,
 } as const;
 
 const M = MATERIAL;
@@ -32,6 +36,10 @@ export const PAVING: Style = { colour: '#a19b8c', material: M.tiles, light: LIGH
 export const PAINT: Style = { colour: '#8f594a', material: M.plaster };
 export const ROOF: Style = { colour: '#a4644a', material: M.roof };
 export const ASPHALT: Style = { colour: '#696763', material: M.road };
+/** The limestone of the house: rough stones, the large ones at the corners, and the paler ones that are dressed smooth. */
+export const ASHLAR = { colour: '#d6cbb6', material: M.ashlar } satisfies Style;
+export const CORNER_STONE = { ...ASHLAR, colour: '#d2c3a6' } satisfies Style;
+export const DRESSED = { colour: '#ebe3d2', material: M.dressed } satisfies Style;
 export const STONE: Style = { colour: '#c2b496', material: M.stone };
 export const STEEL: Style = { colour: '#9da2a3', material: M.metal, light: LIGHT.one };
 export const IRON: Style = { colour: '#1d2023', material: M.metal, light: LIGHT.one };
