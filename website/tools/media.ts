@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { cp, readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import type { AstroIntegration } from 'astro';
-import { FILMS } from '../src/content/films.ts';
+import { foldersOfFilms } from '../src/content/films.ts';
 
 const MEDIA = new URL('../media/', import.meta.url);
 
@@ -17,7 +17,7 @@ const TYPES: Record<string, string> = {
 };
 
 export function media(): AstroIntegration {
-  const wanted = Object.values(FILMS).flatMap((shapes) => Object.values(shapes).map(({ folder }) => folder));
+  const wanted = foldersOfFilms();
   const here = wanted.filter((folder) => existsSync(new URL(`${folder}/master.m3u8`, MEDIA)));
   return {
     name: 'media',
@@ -27,7 +27,7 @@ export function media(): AstroIntegration {
         if (missing.length)
           logger.warn(
             `These films are not on this computer, so the site shows only their first picture: ${missing.join(', ')}. ` +
-              'To make them, run: node tools/films.ts',
+              'To fetch them, run: node tools/store.ts',
           );
         // src/components/Film.astro asks for this.
         updateConfig({ vite: { define: { 'import.meta.env.MEDIA': JSON.stringify(here) } } });

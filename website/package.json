@@ -11,7 +11,7 @@
   "packageManager": "pnpm@12.30.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node tools/store.ts && astro build",
     "preview": "node tools/preview.ts",
     "format": "prettier --write .",
     "lint": "prettier --check . && eslint .",
