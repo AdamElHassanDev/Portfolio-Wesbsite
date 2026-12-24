@@ -37,4 +37,4 @@ export const INSIDE: Style = { colour: '#efe4d0', material: M.inside, density: 0
 export const WOOD: Style = { colour: '#74563f', material: M.wood };
 export const PLASTIC: Style = { colour: '#d3d6d4', material: M.plain };
 export const CLAY: Style = { colour: '#8e4a35', material: M.plain, light: LIGHT.one };
-export const BARK: Style = { colour: '#6b5a4c', material: M.wood };
+export const BARK: Style = { colour: '#63574b', material: M.wood };

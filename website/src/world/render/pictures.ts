@@ -1,6 +1,7 @@
 // Small textures drawn in code: noise for surfaces, leaves and grass, and pictures of words.
-import { TAU, random } from '../math.ts';
+import { random } from '../math.ts';
 import type { Word } from '../lettering/alphabet.ts';
+import { SHEET, drawLeaves } from './leafSheet.ts';
 
 export interface Picture {
   data: Uint8Array<ArrayBuffer>;
@@ -116,74 +117,19 @@ export function wordPicture({ outlines, width }: Word): Picture & { wide: number
   return { data, width: w, height: h, wide: 1 - (2 * room) / w, tall: 1 - (2 * room) / h };
 }
 
-/** Four sprites side by side: pine needles, leaves, cypress scales and a tuft of grass. */
+/** The leaf sheet, its lower row first as WebGL reads it. */
 export function leafPicture(): Picture {
-  const size = 256;
-  const g = board(size * 4, size);
-  const r = random(11);
-  const tone = (v: number) => `rgb(${v} ${v} ${v})`;
-  g.lineCap = 'round';
-  // Thick in some places, thin in others, so no card looks like a disc.
-  const lumps = Array.from({ length: 3 }, () => Array.from({ length: 7 }, () => [r() * TAU, 20 + r() * 52]));
-  const spot = (sprite: number) => {
-    const [b, m] = r.pick(lumps[sprite]);
-    const a = r() * TAU;
-    const k = r() ** 0.8 * 46;
-    return [sprite * size + size / 2 + Math.cos(b) * m + Math.cos(a) * k, size / 2 + Math.sin(b) * m + Math.sin(a) * k];
-  };
-  const stroke = (x: number, y: number, angle: number, length: number, width: number, shade: number) => {
-    g.strokeStyle = tone(shade);
-    g.lineWidth = width;
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
-    g.stroke();
-  };
-
-  for (let i = 0; i < 150; i++) {
-    const [x, y] = spot(0);
-    const shade = 66 + i * 0.7 + r() * 45;
-    for (let k = 0; k < 11; k++)
-      stroke(x, y, -Math.PI / 2 + (r() - 0.5) * 4.4, 8 + r() * 13, 1.6 + r() * 1.4, shade + r() * 30);
-  }
-  for (let i = 0; i < 125; i++) {
-    const [x, y] = spot(1);
-    const length = 9 + r() * 9;
-    g.save();
-    g.translate(x, y);
-    g.rotate(r() * TAU);
-    g.fillStyle = tone(70 + i * 0.75 + r() * 55);
-    g.beginPath();
-    g.ellipse(0, 0, length, length * 0.34, 0, 0, TAU);
-    g.fill();
-    stroke(-length, 0, 0, length * 2, 0.8, 60 + i * 0.5);
-    g.restore();
-  }
-  for (let i = 0; i < 300; i++) {
-    const [x, y] = spot(2);
-    stroke(x, y, -Math.PI / 2 + (r() - 0.5) * 1.5, 8 + r() * 16, 3 + r() * 3, 64 + i * 0.35 + r() * 50);
-  }
-  const middle = size * 3.5;
-  for (let i = 0; i < 95; i++) {
-    // Blades: broad at the foot, dark near the ground.
-    const x = middle + (r() + r() - 1) * 96;
-    const foot = size - Math.abs(x - middle) * 0.35 - r() * 34;
-    const lean = (x - middle) * 0.35 + (r() - 0.5) * 70;
-    const h = 50 + r() * r() * 190;
-    const w = 2 + r() * 2.2;
-    const shade = g.createLinearGradient(0, foot, 0, foot - h);
-    shade.addColorStop(0, tone(62));
-    shade.addColorStop(1, tone(98 + r() * 62));
-    g.fillStyle = shade;
-    g.beginPath();
-    g.moveTo(x - w, foot);
-    g.quadraticCurveTo(x + lean * 0.25 - w * 0.6, foot - h * 0.6, x + lean, foot - h);
-    g.quadraticCurveTo(x + lean * 0.25 + w * 0.6, foot - h * 0.55, x + w, foot);
-    g.fill();
-  }
-
-  const { data } = g.getImageData(0, 0, size * 4, size);
-  // Empty places keep a middle grey, so the edges of leaves do not turn black when the picture is made smaller.
-  for (let i = 0; i < data.length; i += 4) if (data[i + 3] < 8) data.fill(120, i, i + 3);
-  return { data: new Uint8Array(data.buffer), width: size * 4, height: size };
+  const width = SHEET.columns * SHEET.cell;
+  const height = SHEET.rows * SHEET.cell;
+  const g = board(width, height);
+  drawLeaves(g);
+  const pixels = new Uint32Array(g.getImageData(0, 0, width, height).data.buffer);
+  const data = new Uint32Array(width * height);
+  // Empty places keep the grey of a leaf in the shade, so edges do not turn black when the picture is made smaller.
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const pixel = pixels[(height - 1 - y) * width + x];
+      data[y * width + x] = pixel >>> 24 < 8 ? 0x005c5c5c : pixel;
+    }
+  return { data: new Uint8Array(data.buffer), width, height };
 }

@@ -4,8 +4,17 @@ import { random, type Vec } from '../math.ts';
 /** Lamps that are switched on together. */
 export const GROUP = { living: 0, upstairs: 1, ground: 2, garden: 3, village: 5 } as const;
 
-/** Pictures on the leaf sheet. */
-export const SPRITE = { needles: 0, leaves: 1, scales: 2, grass: 3 } as const;
+/** Places on the leaf sheet, see render/leafSheet.ts. */
+export const SPRITE = {
+  needles: 0,
+  star: 1,
+  olive: 2,
+  scales: 3,
+  broad: 4,
+  blossom: 5,
+  grass: 6,
+  rosette: 7,
+} as const;
 
 export interface Quad {
   origin: Vec;

@@ -2,7 +2,7 @@ import { LIGHT, type Style } from '../builder.ts';
 import { add, mix, mul, type Vec } from '../math.ts';
 import { CLAY, IRON, MATERIAL } from './materials.ts';
 import { EAST, SOUTH, TERRACE, WEST } from './plan.ts';
-import { bush } from './plants.ts';
+import { GREENS, shrub } from './plants/shrubs.ts';
 import { GROUP, type Scene } from './scene.ts';
 
 /** Table, chairs, pots, and bulbs on strings: where the family sits in the evening. */
@@ -78,7 +78,14 @@ function pots(scene: Scene) {
       12,
       CLAY,
     );
-    bush(scene, [x, y + 0.62 * s, z], 0.36 * s, scene.random.pick(['#5f6c4c', '#6c7a55', '#52614a']), 26);
+    shrub(scene, scene.random, {
+      at: [x, y + 0.36 * s, z],
+      radius: 0.36 * s,
+      high: 0.62 * s,
+      count: 30,
+      tones: scene.random.pick([GREENS.laurel, GREENS.geranium, GREENS.rosemary]),
+      size: 0.1 * s + 0.02,
+    });
   }
 }
 

@@ -2,7 +2,7 @@
 //
 // Every surface owns a small rectangle (a "chart") in one shared light texture. Large surfaces get many
 // texels, small parts share a single one. The light itself is calculated beforehand by tools/bake.
-import { add, cross, len, mix, mul, norm, sub, type Vec } from './math.ts';
+import { add, cross, dot, len, mix, mul, norm, sub, type Vec } from './math.ts';
 
 /** How finely a surface stores its light: a full map, a few texels, or one. */
 export const LIGHT = { map: 0, few: 1, one: 2 } as const;
@@ -140,6 +140,14 @@ export class Builder {
       }
   }
 
+  /** A flat piece with any number of corners, cut out of the rectangle u × v. Corners are shares of its two edges, in order. */
+  plate(origin: Vec, u: Vec, v: Vec, corners: [number, number][], style: Style) {
+    const n = norm(cross(u, v));
+    const chart = style.chart ?? this.faceChart(origin, u, v, n, style);
+    const at = corners.map(([s, t]) => this.vertex(add(add(origin, mul(u, s)), mul(v, t)), n, style, chart, s, t));
+    for (let i = 1; i < at.length - 1; i++) this.triangle(at[0], at[i], at[i + 1]);
+  }
+
   private faceChart(origin: Vec, u: Vec, v: Vec, n: Vec, style: Style) {
     const at: Surface = (a, b) => [add(add(origin, mul(u, mix(0.015, 0.985, a))), mul(v, mix(0.015, 0.985, b))), n];
     const mode = style.light ?? LIGHT.map;
@@ -189,16 +197,29 @@ export class Builder {
 
   /** A round bar or cable along a list of points. */
   tube(points: Vec[], radius: number, style: Style, sides = 5) {
-    const middle = points[points.length >> 1];
-    const chart = style.chart ?? this.single(add(middle, style.probe ?? [0, radius + 0.03, 0]));
+    this.limb(
+      points,
+      points.map(() => radius),
+      style,
+      sides,
+    );
+  }
+
+  /** The same with a radius for every point, for trunks and branches. */
+  limb(points: Vec[], radii: number[], style: Style, sides = 5) {
+    const half = points.length >> 1;
+    const chart = style.chart ?? this.single(add(points[half], style.probe ?? [0, radii[half] + 0.03, 0]));
+    let side: Vec = [0, 0, 0];
     const rings = points.map((p, i) => {
       const ahead = norm(sub(points[Math.min(i + 1, points.length - 1)], points[Math.max(i - 1, 0)]));
-      const side = norm(cross(ahead, Math.abs(ahead[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]));
+      // Every ring starts from the side of the ring before it, so the skin never twists in a bend.
+      const before = i ? side : cross(ahead, Math.abs(ahead[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]);
+      side = norm(sub(before, mul(ahead, dot(before, ahead))));
       const up = cross(side, ahead);
       return Array.from({ length: sides + 1 }, (_, k) => {
         const a = (k / sides) * Math.PI * 2;
         const n = add(mul(side, Math.cos(a)), mul(up, Math.sin(a)));
-        return this.vertex(add(p, mul(n, radius)), n, style, chart, 0, 0);
+        return this.vertex(add(p, mul(n, radii[i])), n, style, chart, 0, 0);
       });
     });
     for (let i = 0; i < rings.length - 1; i++)

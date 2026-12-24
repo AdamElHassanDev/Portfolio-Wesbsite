@@ -2,7 +2,7 @@ import { garden } from './garden.ts';
 import { house } from './house.ts';
 import { land } from './land.ts';
 import { neighbours } from './neighbours.ts';
-import { plants } from './plants.ts';
+import { plants } from './plants/index.ts';
 import { roofGear } from './roofGear.ts';
 import { Scene } from './scene.ts';
 import { solar } from './solar.ts';
