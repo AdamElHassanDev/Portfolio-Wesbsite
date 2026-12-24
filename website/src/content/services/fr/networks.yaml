@@ -1,0 +1,41 @@
+service: networks
+title: Fibre, Wi-Fi et réseaux au Liban | ElHassan Services
+description: Fibre et DSL jusqu’au routeur, puis Wi-Fi et câbles dans toutes les pièces, pour maisons, immeubles et entreprises. Partout au Liban.
+heading: Internet dans toutes les pièces
+intro: 'Maison, immeuble ou entreprise : nous regardons les murs et les étages avant de choisir le matériel.'
+work:
+  title: Ce que nous faisons
+  items:
+    - title: Fibre et DSL
+      text: La ligne tirée de la rue jusqu’à votre routeur, puis testée.
+    - title: Câblage d’immeuble
+      text: Une ligne pour chaque appartement.
+    - title: Wi-Fi dans toute la maison
+      text: Des bornes placées là où le signal faiblit.
+    - title: Bureaux et commerces
+      text: Un câble pour chaque poste, caisse ou imprimante.
+    - title: Choix du matériel
+      text: Souvent Cudy, ou une autre marque si elle vous convient mieux.
+parts:
+  title: Le chemin d’internet
+  text: De la rue jusqu’à vos appareils.
+  items:
+    - title: La ligne de la rue
+      text: La fibre ou le DSL arrive jusqu’à la maison.
+    - title: Le routeur
+      text: Il partage internet entre tous vos appareils.
+    - title: Les bornes Wi-Fi
+      text: Une par étage, pour un bon signal partout.
+    - title: Les câbles
+      text: Pour la télévision, le bureau et les caméras. Un câble est plus stable que le Wi-Fi.
+questions:
+  title: Vos questions
+  items:
+    - question: Pourquoi le Wi-Fi est-il faible dans certaines pièces ?
+      answer: Le béton et la distance affaiblissent le signal. Une borne bien placée aide plus qu’un routeur plus cher.
+    - question: Un répéteur suffit-il ?
+      answer: Pour une seule pièce, parfois. Pour toute une maison, mieux vaut des bornes reliées par câble.
+    - question: Fibre ou DSL, quelle différence ?
+      answer: Le DSL passe par le fil du téléphone. La fibre est bien plus rapide, là où elle est disponible.
+    - question: Comment garder internet pendant une coupure ?
+      answer: 'Le routeur consomme très peu : une petite batterie suffit, tant que la ligne de votre fournisseur reste en marche.'
