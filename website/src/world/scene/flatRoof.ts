@@ -18,7 +18,7 @@ export function flatRoof(scene: Scene) {
   columns(scene);
 }
 
-/** Only the inner side and the cap: the outer side belongs to the wall below. */
+/** Only the inner side and the cap: the outer sides belong to the walls below. */
 function parapets(scene: Scene) {
   const rail = (x0: number, z0: number, x1: number, z1: number, outer: string) => {
     scene.solid.box(x0, ROOF, z0, x1, ROOF + RAIL, z1, { ...CREAM, light: LIGHT.map }, `y+y-${outer}`);
@@ -28,7 +28,7 @@ function parapets(scene: Scene) {
   rail(NOTCH, UPPER_SOUTH - THICK, EAST, UPPER_SOUTH, 'z+');
   rail(EAST - THICK, NORTH, EAST, UPPER_SOUTH - THICK, 'x+');
   rail(NOTCH, INNER - THICK, NOTCH + THICK, UPPER_SOUTH - THICK, 'x-');
-  rail(WEST, INNER - THICK, NOTCH, INNER, 'z+');
+  rail(WEST, INNER - THICK, NOTCH, INNER, 'z+x-');
   rail(WEST, NORTH, WEST + THICK, INNER - THICK, 'x-');
   rail(WEST + THICK, NORTH, EAST - THICK, NORTH + THICK, 'z-');
 }
