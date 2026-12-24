@@ -33,7 +33,7 @@ const [country, network, ...number] = BUSINESS.phoneShown.split(' ');
           <bdi>{BUSINESS.email}</bdi>
         </a>
       </div>
-      <ul>
+      <ul role="list">
         {[...contact.text, contact.photo].map((line) => (
           <li>{line}</li>
         ))}

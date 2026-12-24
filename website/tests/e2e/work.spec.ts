@@ -2,6 +2,7 @@
 // view.
 import type { Page } from '@playwright/test';
 import { filmOf, jobsOf, photoOf } from '../../src/content/jobs.ts';
+import { messages } from '../../src/i18n/index.ts';
 import { LAPTOP, PHONE, SIZES } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { hasFilms } from './site.ts';
@@ -102,6 +103,20 @@ for (const size of [PHONE, LAPTOP])
           )
           .toBe(true);
       }
+    });
+
+    test('the arrows of the large view say where they lead, and keep the focus at the end', async ({ page }) => {
+      const { previous, next } = messages('en').jobs;
+      await open(page);
+      await items(page).first().locator('a[data-photo]').press('Enter');
+      const arrow = (name: string) => large(page).getByRole('button', { name, exact: true });
+      await expect(arrow(previous)).toBeHidden();
+      for (let at = 1; at < PHOTOS.length; at++) {
+        await arrow(next).press('Enter');
+        await expect(large(page).locator('[data-large]').nth(at)).toBeInViewport({ ratio: 1 });
+      }
+      await expect(arrow(next)).toBeHidden();
+      await expect(arrow(previous)).toBeFocused();
     });
   });
 

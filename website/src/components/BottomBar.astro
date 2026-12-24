@@ -69,6 +69,11 @@ const { language, page } = Astro.props;
       inline-size: clamp(5.5rem, 50vw - 4.5rem, 31%);
       min-inline-size: max-content;
     }
+
+    /* Room that the names can have when a reader sets wider letters. */
+    .write :global(.whatsapp) {
+      padding-inline: 0.25rem;
+    }
   }
 
   /* Larger text than the names have room for: the icons stand alone, and the names are only read aloud. Measured on the

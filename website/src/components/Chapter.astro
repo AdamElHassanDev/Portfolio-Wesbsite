@@ -40,7 +40,7 @@ const hasJobs = jobsOf(service).length > 0;
       <div class="how">
         <div>
           <p class="write">{needs}</p>
-          <ul>
+          <ul role="list">
             {text.needs.map((need) => (
               <li>
                 <span>
@@ -120,6 +120,8 @@ const hasJobs = jobsOf(service).length > 0;
   h2 {
     font-size: calc(min(13vw, clamp(1.75rem, 4.4svh, 2.375rem)) - 0.6 * var(--grown));
     line-height: 1.1;
+    /* With wider letters a name would run into the picture. */
+    overflow-wrap: break-word;
   }
 
   .how {

@@ -92,6 +92,17 @@ test('Escape closes the choice of the theme and goes back to its button', async 
   await expect(button).toBeFocused();
 });
 
+test('the choice of the theme closes behind the keyboard', async ({ page }) => {
+  await page.goto('/');
+  await page.locator(`${HOOKS.themes} summary`).press('Enter');
+  for (const choice of await page.locator(HOOKS.choice).all()) {
+    await page.keyboard.press('Tab');
+    await expect(choice).toBeFocused();
+  }
+  await page.keyboard.press('Tab');
+  await expect(page.locator(HOOKS.themes)).not.toHaveAttribute('open');
+});
+
 for (const [locale, home] of [
   ['ar-LB', '/ar/'],
   ['fr-FR', '/fr/'],

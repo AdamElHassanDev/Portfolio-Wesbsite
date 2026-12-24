@@ -29,7 +29,7 @@ for (const name of service ? [service] : SERVICES) {
   <section id="work" data-jobs aria-labelledby="work-title">
     <h2 id="work-title">{title}</h2>
     <div class="ways">
-      <p aria-live="polite">
+      <p aria-live="polite" aria-atomic="true">
         <span data-count>1</span>
         {` ${of} ${jobs.length}`}
       </p>

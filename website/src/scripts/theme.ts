@@ -45,6 +45,10 @@ for (const button of buttons)
 document.addEventListener('click', (event) => {
   if (!menu?.contains(event.target as Node)) close();
 });
+// Whoever walks on with the keyboard has not chosen anything. The open choice would hide a part of the page.
+menu?.addEventListener('focusout', ({ relatedTarget }) => {
+  if (relatedTarget && !menu.contains(relatedTarget as Node)) close();
+});
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') close(true);
 });
