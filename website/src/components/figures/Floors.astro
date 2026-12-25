@@ -1,0 +1,149 @@
+---
+// The same house twice: with a router alone, and with a cable from it to a Wi-Fi point on each floor above.
+import file from '../../assets/drawings/guides/floors.svg?url';
+import { direction, type Language } from '../../i18n/index.ts';
+import Text from '../Text.astro';
+
+interface Props {
+  language: Language;
+  /** Describes the figure to somebody who cannot see it. */
+  alt: string;
+  words: Record<'alone' | 'reaches' | 'router' | 'cable' | 'point', string>;
+}
+const { language, alt, words } = Astro.props;
+
+const [WIDE, HIGH] = [900, 1010];
+/** The words of a house and where they stand on the drawing, for English. */
+const HOUSES = [
+  { name: 'before', title: words.alone, labels: [{ word: words.router, x: 618, y: 943 }] },
+  {
+    name: 'after',
+    title: words.reaches,
+    labels: [
+      { word: words.cable, x: 208, y: 672 },
+      { word: words.point, x: 495, y: 505 },
+    ],
+  },
+];
+/** Seen from the other side in Arabic, except the words. */
+const mirrored = direction(language) === 'rtl';
+const share = (part: number) => `${Number((part * 100).toFixed(1))}%`;
+---
+
+<div role="img" aria-label={alt}>
+  {HOUSES.map(({ name, title, labels }) => (
+    <div class="house">
+      <p>
+        <Text text={title} />
+      </p>
+      <div class="frame">
+        <svg viewBox={`0 0 ${WIDE} ${HIGH}`}>
+          <g transform={mirrored ? `translate(${WIDE} 0)scale(-1 1)` : undefined}>
+            <use href={`${file}#${name}`} />
+            <use class="fine" href={`${file}#${name}-fine`} />
+            <use href={`${file}#${name}-way`} />
+          </g>
+        </svg>
+        <svg class="words">
+          {labels.map(({ word, x, y }) => (
+            <text x={share(mirrored ? 1 - x / WIDE : x / WIDE)} y={share(y / HIGH)}>
+              {word}
+            </text>
+          ))}
+        </svg>
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  [role='img'] {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    /* A browser that darkens light pages by itself leaves the lines black. So the paper has to stay light too. */
+    color-scheme: only light;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .house {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+  }
+
+  p {
+    padding-inline: 6.8% 4%;
+    padding-block-end: 0.25rem;
+    font-size: var(--text-small);
+    font-weight: var(--bold);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  :global([lang='ar']) p {
+    line-height: 1.5;
+  }
+
+  /* On a phone the trees beside the houses stay out of the picture. */
+  .frame {
+    display: grid;
+    overflow: hidden;
+  }
+
+  svg {
+    grid-area: 1 / 1;
+    inline-size: 122%;
+    max-inline-size: none;
+    margin-inline: -11.5% -10.5%;
+  }
+
+  .words {
+    display: none;
+    block-size: 100%;
+  }
+
+  .fine {
+    display: none;
+  }
+
+  /* The paper around the letters keeps lines away from them. */
+  text {
+    fill: currentColor;
+    stroke: var(--paper);
+    stroke-width: 0.35em;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    font-size: var(--text-small);
+    text-anchor: middle;
+  }
+
+  @container (min-width: 36rem) {
+    p {
+      padding-inline: 15% 10%;
+      font-size: var(--text);
+    }
+
+    svg {
+      inline-size: 100%;
+      margin-inline: 0;
+    }
+
+    .fine {
+      display: inline;
+    }
+  }
+
+  @container (min-width: 44rem) {
+    .words {
+      display: inline;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [role='img'] {
+      --paper: Canvas;
+    }
+  }
+</style>
