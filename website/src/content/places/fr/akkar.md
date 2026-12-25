@@ -39,11 +39,11 @@ En décembre 2026, la première pierre de la première centrale solaire de 15 MW
 
 : En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre ni neige [2].
 
-Lors d’une année typique, il fait jusqu’à 40 °C à Halba, et de −4 à 41 °C à Kobayat [2]. L’onduleur et la batterie se placent donc à l’intérieur, dans une pièce à l’ombre, aérée et à l’abri du gel. Pour en savoir plus : [le solaire](/fr/solar/).
+Dans une année type, il fait jusqu’à 40 °C à Halba, et de −4 à 41 °C à Kobayat [2]. L’onduleur et la batterie se placent donc à l’intérieur, dans une pièce à l’ombre, aérée et à l’abri du gel. Pour en savoir plus : [le solaire](/fr/solar/).
 
 ## Les pompes de la plaine
 
-L’eau des rivières n’arrive guère jusqu’aux agriculteurs de la plaine : ils pompent celle du sous-sol, selon une étude [3]. EDL a un abonnement à part pour les terres irriguées, aussi en triphasé. Il faut une pièce d’identité, une facture de l’abonné le plus proche, et le titre de propriété ou le bail [4].
+Selon une étude, l’eau des rivières n’arrive guère jusqu’aux agriculteurs de la plaine : ils pompent celle du sous-sol [3]. EDL propose un abonnement à part pour les terres irriguées, y compris en triphasé. Il faut une pièce d’identité, une facture de l’abonné le plus proche, et le titre de propriété ou le bail [4].
 
 Une pompe triphasée peut aussi [fonctionner au soleil, sans batterie](/fr/guides/water-pump-three-phase-solar/). À la station d’eau de Kobayat, 195 panneaux aident à alimenter plus de 20 localités [5]. Nous faisons [les travaux électriques](/fr/electrical/) du compteur au moteur, et ceux de la maison.
 

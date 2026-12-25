@@ -83,9 +83,9 @@ Certains onduleurs ont une entrée réservée au générateur [2]. D’autres n�
 
 ## Peut-il démarrer un générateur tout seul ?
 
-Certains modèles le font, si le générateur est à vous et peut être démarré par un signal extérieur. Vous fixez un niveau de batterie, par exemple 30 %. Quand la batterie descend à ce niveau, l’onduleur envoie le signal, et le générateur démarre et charge la batterie [2]. Avant l’achat, demandez deux choses qui doivent aller ensemble : un contact de démarrage sur l’onduleur (« contact sec ») et l’entrée correspondante sur le générateur.
+Certains modèles le font, si le générateur est à vous et peut être démarré par un signal extérieur. Vous fixez un niveau de batterie, par exemple 30 %. Quand la batterie descend à ce niveau, l’onduleur envoie le signal, et le générateur démarre et charge la batterie [2]. Avant l’achat, vérifiez que l’onduleur a un contact de démarrage (« contact sec ») et que le générateur a l’entrée correspondante.
 
-Avec un abonnement, cela ne marche pas : c’est le propriétaire du générateur qui décide quand il tourne.
+Avec un abonnement au générateur, cela ne marche pas : c’est son propriétaire qui décide quand il tourne.
 
 ## Ce qu’il peut alimenter
 

@@ -39,7 +39,7 @@ sources:
 | Minieh, 20 m | 2,5 | 5,4 | 1 560 |
 | Sir Denniyé, 890 m | 2,4 | 5,7 | 1 540 |
 
-: En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre ni neige [1]. Pour l’hiver de Denniyé, le calcul prend le soleil de la côte.
+: En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre ni neige [1]. Pour l’hiver à Denniyé, nous comptons avec l’ensoleillement de la côte.
 
 Si vous n’habitez à Denniyé que l’été, moins de la moitié des [panneaux](/fr/solar/) suffit pour la même consommation : un jour donne alors 5,7 au lieu de 2,4.
 
@@ -53,4 +53,4 @@ Deir Ammar a l’une des plus grandes centrales d’EDL, construite pour 465 MW 
 
 ## Internet
 
-Minieh figure dans le plan d’Ogero pour la fibre de 2026 à 2028, Denniyé non [8]. Le plan n’indique aucun mois. À Minieh, le propriétaire d’un immeuble peut déjà poser une gaine vide jusqu’à chaque appartement. À Denniyé, nous [tirons le meilleur du DSL](/fr/networks/), avec le Wi-Fi à chaque étage. Pour les commerces et les ateliers, nous créons aussi [des logiciels et des sites web](/fr/software/).
+Minieh figure dans le plan d’Ogero pour la fibre de 2026 à 2028, Denniyé non [8]. Le plan n’indique aucun mois. À Minieh, le propriétaire d’un immeuble peut déjà faire poser une gaine vide jusqu’à chaque appartement. À Denniyé, nous [tirons le meilleur parti du DSL](/fr/networks/), avec le Wi-Fi à chaque étage. Pour les commerces et les ateliers, nous créons aussi [des logiciels et des sites web](/fr/software/).

@@ -105,7 +105,7 @@ Sur un climatiseur, « inverter » veut dire que le moteur change de vitesse
 
 : Démarrage de l’ancien modèle : son courant de 7,5 A [7] multiplié par cinq à sept, comme pour un moteur ordinaire [8].
 
-Un onduleur de 5 kW donne 23 A. Beaucoup de modèles fournissent environ le double pendant cinq à dix secondes [9][10]. Un ancien climatiseur de 18 000 BTU peut donc couper le courant dans toute la maison quand il démarre. Un ancien modèle de 12 000 BTU prend 24 à 34 A [11][8]. Cela passe si peu d’autres appareils marchent à ce moment-là.
+Un onduleur de 5 kW donne 23 A. Beaucoup de modèles fournissent environ le double pendant cinq à dix secondes [9][10]. Un ancien climatiseur de 18 000 BTU peut donc couper le courant dans toute la maison quand il démarre. Un ancien modèle de 12 000 BTU prend 24 à 34 A [11][8]. Cela passe si peu d’autres appareils marchent à ce moment-là.
 
 Dans un bureau en Arabie saoudite, deux climatiseurs de 18 000 BTU ont été comparés pendant 108 jours. Le modèle inverter a consommé jusqu’à 44 % de moins [12]. L’ancien peut donc prendre à la batterie presque deux fois plus dans la même nuit. Avant d’acheter une batterie plus grande pour lui, comparez [son prix](/fr/guides/lithium-battery-price-lebanon/) avec celui d’un climatiseur neuf.
 

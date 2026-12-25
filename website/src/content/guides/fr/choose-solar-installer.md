@@ -43,7 +43,7 @@ sources:
 
 ## Quelle est la meilleure entreprise solaire au Liban ?
 
-Aucune liste ne peut vous le dire. La liste officielle (LCEC, novembre 2026) suit l’ordre alphabétique [9]. Neuf entreprises y figurent en tête, sous le titre « Prime ». La liste n’explique pas ce mot, mais elle signale ces neuf entreprises comme membres « Gold » du comité libanais du Conseil mondial de l’énergie.
+Aucune liste ne peut vous le dire. La liste officielle (LCEC, novembre 2026) suit l’ordre alphabétique [9]. Neuf entreprises y figurent toutefois à part, en tête, sous le titre « Prime ». La liste n’explique pas ce mot, mais elle signale ces neuf entreprises comme membres « Gold » du comité libanais du Conseil mondial de l’énergie.
 
 Pour votre maison, la meilleure est celle qui indique par écrit la marque et le modèle de chaque élément, vous montre une installation terminée et attend l’essai pour recevoir le solde. Nous installons nous aussi des panneaux solaires : posez-nous les mêmes questions.
 

@@ -8,7 +8,7 @@ figures:
   phases:
     component: Phases
     alt: 'Les mêmes appareils deux fois. Sur une seule ligne, la bouilloire, le réfrigérateur, les lampes, la télévision, internet, le four et deux climatiseurs prennent 32 A. Sur trois lignes de 15 A, la première porte 11,5 A, la deuxième 9,5 A et la troisième 11 A.'
-    caption: 'Les mêmes appareils deux fois, en ampères. Répartis sur trois lignes de 15 A, ils laissent de la place sur chacune.'
+    caption: 'Les mêmes appareils deux fois, en ampères. Répartis sur trois lignes de 15 A, ils laissent de la marge sur chacune.'
     words:
       one: 'Sur une seule ligne'
       three: 'Répartis sur trois lignes'
@@ -48,7 +48,7 @@ sources:
   - name: 'EDL, réunir plusieurs compteurs (en arabe)'
     url: http://www.edl.gov.lb/page.php?pid=26
     date: 2026-12-25
-  - name: 'Qadisha, cahier des charges avec une présentation de la société (en arabe)'
+  - name: 'Kadicha, cahier des charges avec une présentation de la société (en arabe)'
     url: https://pe.ppa.gov.lb/storage/annual-plans/files/dftr-shrot-atamyn-23_20240119-084655_13l9vsdwra4fyjyd.docx
     date: 2024-01-19
   - name: 'Ministère de l’Énergie et de l’Eau, tarif des générateurs pour janvier 2026 (en arabe)'
@@ -120,7 +120,7 @@ Une maison a rarement besoin du triphasé parce qu’elle consomme beaucoup. Six
 - **Un terrain sans bâtiment :** il existe un abonnement pour l’irrigation. Il faut pour cela le titre de propriété ou le bail, et une facture de l’abonné le plus proche [9].
 - **Plusieurs compteurs dans une entreprise :** on peut les réunir en un seul [10].
 
-Les frais de ces démarches figurent sans date sur les pages d’EDL, demandez donc le montant actuel. Dans le Nord, l’électricité est aussi distribuée par Qadisha, une société qui appartient à EDL [11]. Le nom inscrit sur votre facture vous dit où aller.
+Les frais de ces démarches figurent sans date sur les pages d’EDL, demandez donc le montant actuel. Dans le Nord, l’électricité est aussi distribuée par la société Kadicha, qui appartient à EDL [11]. Le nom inscrit sur votre facture vous dit où aller.
 
 ## Le triphasé du générateur
 
