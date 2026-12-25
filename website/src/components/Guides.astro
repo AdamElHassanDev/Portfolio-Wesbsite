@@ -65,6 +65,11 @@ const texts = await Promise.all(guides.map((guide) => guideText(language, guide)
     list-style: none;
   }
 
+  /* As wide as the text above it. */
+  .small ul {
+    max-inline-size: 48rem;
+  }
+
   li > :first-child {
     text-wrap: balance;
   }
