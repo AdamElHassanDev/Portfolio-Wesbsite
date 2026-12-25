@@ -30,6 +30,8 @@ export interface JobFilm {
   services: Service[];
   /** Its name in films.ts, or one for every language. The page leaves it out until tools/films.ts has made it. */
   film: FilmName | Record<Language, FilmName>;
+  /** There are words to read in it: see scripts/work/compose.ts. */
+  hasWords?: true;
 }
 
 export const JOBS = {
@@ -94,6 +96,11 @@ export const filmOf = (job: Job, language: Language = 'en') => {
   const item: JobPhoto | JobFilm = JOBS[job];
   if (!('film' in item)) return undefined;
   return typeof item.film === 'string' ? item.film : item.film[language];
+};
+
+export const hasWords = (job: Job) => {
+  const item: JobPhoto | JobFilm = JOBS[job];
+  return 'film' in item ? item.hasWords : undefined;
 };
 
 /** The jobs on a page, in their order. The home page asks without a service. */

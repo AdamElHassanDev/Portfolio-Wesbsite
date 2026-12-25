@@ -28,6 +28,8 @@ export class Row {
   private readonly element: HTMLElement;
   private readonly items: HTMLElement[];
   private readonly shapes: number[][];
+  /** Which of them have words to read. */
+  private readonly words: boolean[];
   /** What slides along with the first window. */
   private readonly title: HTMLElement;
   private groups: Group[] = [];
@@ -44,6 +46,7 @@ export class Row {
   constructor(element: HTMLElement, items: HTMLElement[], signal: AbortSignal) {
     [this.element, this.items] = [element, items];
     this.shapes = items.map((item) => picturesOf(item).map(shapeOf));
+    this.words = items.map((item) => 'text' in item.dataset);
     this.title = element.querySelector<HTMLElement>('[data-title]')!;
     element.addEventListener('scroll', () => this.turn(), { passive: true, signal });
     // A finger takes over at once.
@@ -90,7 +93,7 @@ export class Row {
     this.width = width;
     if (!this.shape || distance(width / height, this.shape) > ALIKE) {
       this.shape = width / height;
-      this.groups = compose(this.shapes, this.shape);
+      this.groups = compose(this.shapes, this.shape, this.words);
       this.element.style.setProperty('--windows', String(this.groups.length));
     }
     this.groups.forEach(({ first, places }, window) =>
