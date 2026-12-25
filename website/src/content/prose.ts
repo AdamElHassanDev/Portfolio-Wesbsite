@@ -80,13 +80,17 @@ export function finish(html: string, language: Language, source: (number: string
     .join('');
 }
 
+/** Arabic writes "and", "in" or "for" as the first letter of the next word. A link begins with the whole word. */
+const FIRST_LETTER = /(?<=^|[\s(«>])([وفبكل])(<a [^>]*>)/g;
+
 /**
  * Links to our own pages stay in their language and lead somewhere. Only a guide may be named before it is there: until
  * then its name stands in the text without a link.
  */
 export function followLinks(html: string, language: Language, pages: readonly string[]) {
   const others = LANGUAGES.filter((other) => other !== language && other !== DEFAULT).map((other) => path(other));
-  return html.replace(/<a href="(\/[^"#]*)[^"]*">(.*?)<\/a>/gs, (link: string, to: string, words: string) => {
+  const whole = html.replace(FIRST_LETTER, '$2$1');
+  return whole.replace(/<a href="(\/[^"#]*)[^"]*">(.*?)<\/a>/gs, (link: string, to: string, words: string) => {
     const home = path(language);
     if (!to.startsWith(home) || !to.endsWith('/') || others.some((other) => to.startsWith(other)))
       throw new Error(`The link to ${to} has to begin with ${home} and to end with a slash`);

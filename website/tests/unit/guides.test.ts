@@ -170,6 +170,11 @@ test('a link stays in its language, and a guide may be named before it is there'
   for (const to of ['/', '/solar/', '/guides/one/#why', 'https://example.com/ar/']) assert.equal(follow(to), link(to));
   assert.equal(follow('/ar/solar/', 'ar'), link('/ar/solar/'));
   assert.equal(follow('/guides/two/'), '<p>it</p>');
+  // In Arabic "and" is a part of the word after it.
+  assert.equal(
+    followLinks('<p>هذا و<a href="/ar/solar/">ذاك</a></p>', 'ar', pages),
+    '<p>هذا <a href="/ar/solar/">وذاك</a></p>',
+  );
   assert.throws(() => follow('/solar/', 'ar'), /begin with \/ar\//);
   assert.throws(() => follow('/ar/solar/'), /begin with \//);
   assert.throws(() => follow('/solar'), /end with a slash/);

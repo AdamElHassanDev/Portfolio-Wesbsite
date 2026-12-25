@@ -74,7 +74,7 @@ const { id, title, blocks } = section;
     content: '';
     position: absolute;
     inset-inline-start: 0;
-    inset-block-start: calc(0.5lh - 0.2em);
+    inset-block-start: calc(var(--leading) * 0.5em - 0.2em);
     inline-size: calc(0.4em * var(--pebble));
     block-size: 0.4em;
     border-radius: 1em;
