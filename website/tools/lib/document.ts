@@ -49,20 +49,22 @@ export function parse(html: string): Element {
     open.at(-1)!.children.push(element);
     if (RAW.test(element.name)) {
       const close = html.indexOf(`</${start}`, at);
-      element.children.push(html.slice(at, close));
-      TOKEN.lastIndex = at = html.indexOf('>', close) + 1;
+      // Without an end, the rest of the page is code.
+      TOKEN.lastIndex = close < 0 ? html.length : close;
+      element.children.push(html.slice(at, TOKEN.lastIndex));
+      at = TOKEN.lastIndex;
     } else if (!SINGLE.test(element.name) && !rest.endsWith('/')) open.push(element);
   }
   until(html.length);
   return root;
 }
 
+/** Everything inside an element, in reading order. */
+export const elements = (element: Element): Element[] =>
+  element.children.flatMap((child) => (typeof child === 'string' ? [] : [child, ...elements(child)]));
+
 /** All elements with this name inside another one, in reading order. */
-export function find(element: Element, name: string): Element[] {
-  return element.children.flatMap((child) =>
-    typeof child === 'string' ? [] : [...(child.name === name ? [child] : []), ...find(child, name)],
-  );
-}
+export const find = (element: Element, name: string) => elements(element).filter((inner) => inner.name === name);
 
 const BLOCK =
   /^(address|article|aside|blockquote|body|d[dlt]|details|div|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|summary|table|tr|ul)$/;

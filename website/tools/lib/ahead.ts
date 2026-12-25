@@ -3,14 +3,14 @@
 // files itself.
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import type { AstroIntegration } from 'astro';
-import { readTags } from './html.ts';
+import { find, parse } from './document.ts';
 
 const IMPORT = /(?:^|[;}\n])\s*import\b[^'"`()]*["'`]([^"'`]+\.js)["'`]/g;
 
 /** The page with a line for every script that its own scripts cannot start without. `read` answers with a file. */
 export async function nameAhead(html: string, read: (path: string) => Promise<string>) {
-  const scripts = readTags(html).flatMap(({ name, attributes: { type, src } }) =>
-    name === 'script' && type === 'module' && src ? [src] : [],
+  const scripts = find(parse(html), 'script').flatMap(({ attributes: { type, src } }) =>
+    type === 'module' && src ? [src] : [],
   );
   // A set also visits what is added while it is being read.
   const all = new Set(scripts);

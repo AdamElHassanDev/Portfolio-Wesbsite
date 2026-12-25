@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
-import { readTags } from './html.ts';
+import { find, parse } from './document.ts';
 import { applyHeaders, findRedirect, parseHeaders, parseRedirects } from './rules.ts';
 
 const TYPES: Record<string, string> = {
@@ -53,10 +53,10 @@ const brotli = (body: Buffer) => brotliCompressSync(body, { params: { [constants
 
 /** Cloudflare also sends the preloads of a page as a header, but only those with no other attributes. */
 const preloads = (html: string) =>
-  readTags(html)
-    .filter(({ name, attributes }) => {
+  find(parse(html), 'link')
+    .filter(({ attributes }) => {
       const plain = Object.keys(attributes).every((key) => ['rel', 'href', 'as'].includes(key));
-      return name === 'link' && plain && attributes.href && /preload|preconnect/.test(attributes.rel);
+      return plain && attributes.href && /preload|preconnect/.test(attributes.rel);
     })
     .map(({ attributes: { rel, href, as } }) => `<${href}>; rel="${rel}"${as ? `; as=${as}` : ''}`)
     .join(', ');

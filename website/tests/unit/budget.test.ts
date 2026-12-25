@@ -5,7 +5,7 @@ import { findFaults } from '../../tools/budget/faults.ts';
 import { applies, phoneFile, pixels } from '../../tools/budget/phone.ts';
 import { openSite } from '../../tools/budget/site.ts';
 import { openWeights } from '../../tools/budget/weight.ts';
-import { readTags } from '../../tools/lib/html.ts';
+import { elements, parse } from '../../tools/lib/document.ts';
 import { folderWith } from './folder.ts';
 
 /** A page in every language, with the pages for wrong addresses. */
@@ -30,17 +30,6 @@ test('a clean page has no faults', () => {
     <a href="mailto:a@b.c">Mail</a><p id="here">Text</p><img src="/a.png" alt=""></body></html>`;
   const files = { '_astro/a.css': 'p{background:url(b.png)}', '_astro/b.png': '', 'a.png': '' };
   assert.deepEqual(findFaults(openSite(folderWith({ ...everywhere(page), ...files }))), []);
-});
-
-test('tags are read as a browser reads them', () => {
-  const names = (html: string) => readTags(html).map(({ name }) => name);
-  assert.deepEqual(names('<!-- <p> --><IMG alt="a > b"><br/>'), ['img', 'br']);
-  assert.deepEqual(names('<script>"<p>"</script><p>'), ['script', 'p']);
-  assert.deepEqual(names('<script>"<p>"'), ['script'], 'without an end, the rest of the page is code');
-  assert.deepEqual(readTags('<a href="/?a=1&amp;b" HREF="/c" download>')[0].attributes, {
-    href: '/?a=1&b',
-    download: '',
-  });
 });
 
 test('everything the security policy would block is found', () => {
@@ -114,7 +103,7 @@ test('lengths and media queries on a phone of 390 by 844', () => {
 
 test('the phone loads the smallest file that is sharp enough', () => {
   const file = (html: string) => {
-    const tags = readTags(html);
+    const tags = elements(parse(html));
     return phoneFile(tags.at(-1)!, tags.slice(0, -1));
   };
   const widths = (sizes: string) => `<img src="a" srcset="480.webp 480w, 720.webp 720w, 1440.webp 1440w" ${sizes}>`;

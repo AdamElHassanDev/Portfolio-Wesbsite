@@ -1,7 +1,7 @@
 // Mistakes that a browser would hide from us: a dead link, a blocked style, a page that exists in only two languages.
 import { BUSINESS } from '../../src/content/business.ts';
 import { DEFAULT, LANGUAGES } from '../../src/i18n/languages.ts';
-import type { Tag } from '../lib/html.ts';
+import type { Element } from '../lib/document.ts';
 import type { Page, Site } from './site.ts';
 
 /** Scripts of these types hold facts for search engines. The browser never runs them. */
@@ -9,19 +9,20 @@ const DATA = /^application\/(ld\+)?json$/;
 const LOADED = /stylesheet|preload|prefetch|preconnect|icon|manifest/;
 
 /** The addresses a tag makes the browser load. */
-function loads({ name, attributes: { src, srcset, imagesrcset, poster, href, rel = '', data } }: Tag) {
+function loads({ name, attributes: { src, srcset, imagesrcset, poster, href, rel = '', data } }: Element) {
   const sets = [srcset, imagesrcset].flatMap((set) => set?.split(/,\s+/).map((entry) => entry.trim().split(/\s/)[0]));
   const link = (name === 'link' && LOADED.test(rel)) || name === 'use' || name === 'image' ? href : undefined;
   return [src, poster, link, name === 'object' ? data : undefined, ...sets].filter((address) => address !== undefined);
 }
 
 /** What the security policy would block, because it stands inside the page. */
-function inside({ name, attributes, code }: Tag) {
+function inside({ name, attributes, children }: Element) {
   const faults = Object.keys(attributes)
     .filter((attribute) => attribute === 'style' || attribute.startsWith('on'))
     .map((attribute) => `<${name}> has a ${attribute} attribute`);
   if (name === 'style') faults.push('a <style> inside the page');
-  if (name === 'script' && code.trim() && !DATA.test(attributes.type)) faults.push('a script inside the page');
+  if (name === 'script' && children.join('').trim() && !DATA.test(attributes.type))
+    faults.push('a script inside the page');
   if (/^javascript:/i.test(attributes.href ?? '')) faults.push('a link that runs code');
   return faults;
 }

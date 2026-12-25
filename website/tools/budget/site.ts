@@ -1,13 +1,13 @@
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { BUSINESS } from '../../src/content/business.ts';
-import { readTags, type Tag } from '../lib/html.ts';
+import { elements, parse, type Element } from '../lib/document.ts';
 import { openPages } from '../lib/pages.ts';
 
 export interface Page {
   /** As in the address bar, for example /ar/solar/. */
   path: string;
-  tags: Tag[];
+  tags: Element[];
 }
 
 export interface Reply {
@@ -47,7 +47,7 @@ export function openSite(folder: string) {
     .sort()
     // The pages for wrong addresses are never asked for by their own name.
     .map((name) => (name.endsWith('/404.html') ? name.replace('.html', '') : name.replace(/index\.html$/, '')))
-    .map((path) => ({ path, tags: readTags(get(path).text) }));
+    .map((path) => ({ path, tags: elements(parse(get(path).text)) }));
 
   return { files, pages, get };
 }
