@@ -312,23 +312,29 @@ const isSaid = ahead ? 'true' : undefined;
     }
   }
 
-  /* The day on upright phones: the line, room for the names of the navigation, and the buttons beside the one for
-     WhatsApp. */
+  /* Upright phones: the line lies below the picture, then there is room for what it is about, and then come the buttons.
+     The day has the names of the navigation in this room and its buttons beside the one for WhatsApp. */
   @media (orientation: portrait) and (max-width: 47.5rem) {
-    .named {
-      grid-template:
-        auto minmax(0, 1fr) calc(var(--bar) - env(safe-area-inset-bottom))
-        / minmax(0, 1fr) auto minmax(0, 1fr) var(--write);
-      padding-block-end: env(safe-area-inset-bottom);
+    .strip {
+      grid-template: auto minmax(0, 1fr) var(--player) / minmax(0, 1fr) auto minmax(0, 1fr) var(--write);
     }
 
-    .named > .line {
+    .line {
       margin-block-start: 0.3125rem;
     }
 
-    .named > .step,
-    .named > .move {
+    .strip:not(.named) > .line::after {
+      inset-block-end: -0.75rem;
+    }
+
+    .step,
+    .move {
       grid-row: 3;
+    }
+
+    .named {
+      grid-template-rows: auto minmax(0, 1fr) calc(var(--bar) - env(safe-area-inset-bottom));
+      padding-block-end: env(safe-area-inset-bottom);
     }
 
     .named > .step,
