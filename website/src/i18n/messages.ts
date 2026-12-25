@@ -55,24 +55,16 @@ export interface Messages {
   /** Comes before the three needs of a service. */
   needs: string;
   services: Record<Service, ServiceMessages>;
-  films: {
-    play: string;
-    pause: string;
-    /** Starts a film that has reached its end. */
-    again: string;
-    failed: string;
-  };
   naming: { label: string; clear: string };
   /** `name` is the word after "Next". `phone` and `email` stand only in llms.txt. */
   contact: { name: string; title: string; text: string[]; photo: string; phone: string; email: string };
   jobs: {
     title: string;
-    /** The word between the numbers of "3 of 8". */
-    of: string;
-    previous: string;
-    next: string;
-    /** Leaves the large view of a photo. */
-    close: string;
+    /** The button that asks about a single work. `on` is only read aloud: the sign of WhatsApp stands beside it. */
+    ask: string;
+    on: string;
+    /** Its first message. */
+    message: (caption: string) => string;
     /**
      * One for every name in content/jobs.ts, which tests/unit/jobs.test.ts makes sure of. The caption says what to
      * notice, `alt` describes the whole photo or film to somebody who does not see it, and `still` the picture that

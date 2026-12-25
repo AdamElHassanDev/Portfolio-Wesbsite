@@ -92,12 +92,6 @@ export const fr: Messages = {
       picture: 'Un grand immeuble, la nuit. Ses fenêtres allumées forment le mot Logiciels.',
     },
   },
-  films: {
-    play: 'Lire',
-    pause: 'Pause',
-    again: 'Revoir',
-    failed: 'La vidéo ne s’est pas chargée.',
-  },
   naming: {
     label: 'Écrivez votre nom en lumières',
     clear: 'Effacer',
@@ -115,10 +109,9 @@ export const fr: Messages = {
   },
   jobs: {
     title: 'Nos chantiers',
-    of: 'sur',
-    previous: 'Image précédente',
-    next: 'Image suivante',
-    close: 'Fermer',
+    ask: 'En parler',
+    on: 'sur WhatsApp',
+    message: (caption) => `Bonjour, j’ai une question sur ce chantier\u00A0: ${caption}`,
     items: {
       roof: {
         caption: 'Panneaux alignés bord à bord',

@@ -77,12 +77,6 @@ export const ar: Messages = {
       picture: 'بناية سكنية كبيرة في الليل. شبابيكها المضاءة تكتب كلمة برمجيات.',
     },
   },
-  films: {
-    play: 'تشغيل',
-    pause: 'إيقاف مؤقّت',
-    again: 'إعادة',
-    failed: 'لم يعمل الفيديو.',
-  },
   naming: {
     label: 'اكتبوا اسم محلّكم بالأضواء',
     clear: 'مسح',
@@ -97,10 +91,9 @@ export const ar: Messages = {
   },
   jobs: {
     title: 'أعمالنا',
-    of: 'من',
-    previous: 'الصورة السابقة',
-    next: 'الصورة التالية',
-    close: 'إغلاق',
+    ask: 'اسألونا عن هذا',
+    on: 'على واتساب',
+    message: (caption) => `مرحبا، عندي سؤال عن هذا العمل: ${caption}`,
     items: {
       roof: {
         caption: 'ألواح مصطفّة على خطّ واحد',

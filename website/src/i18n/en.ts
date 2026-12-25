@@ -87,12 +87,6 @@ export const en: Messages = {
       picture: 'A large apartment building at night. Its lit windows spell the word Software.',
     },
   },
-  films: {
-    play: 'Play',
-    pause: 'Pause',
-    again: 'Play again',
-    failed: 'The video did not load.',
-  },
   naming: {
     label: 'Write your business name in lights',
     clear: 'Clear',
@@ -110,10 +104,9 @@ export const en: Messages = {
   },
   jobs: {
     title: 'Our work',
-    of: 'of',
-    previous: 'Previous picture',
-    next: 'Next picture',
-    close: 'Close',
+    ask: 'Ask about this',
+    on: 'on WhatsApp',
+    message: (caption) => `Hello, I have a question about this work: ${caption}`,
     items: {
       roof: {
         caption: 'Panels lined up edge to edge',

@@ -1,5 +1,7 @@
-// Our work: photos and films of real jobs, in the order of the row. Neighbours show different things, also on the pages
-// of the services.
+// Our work: photos and films of real jobs, in the order in which they are shown. It begins with a film, and the evening
+// comes last. Neighbours show different things, also on the pages of the services, and they fill the window together:
+// two or three upright ones stand side by side on a laptop, and two wide ones lie above each other on a phone. After a
+// change "pnpm test" tells whether they still do.
 //
 // A new photo: put the file into ../Solar and add an entry here. Then run "node tools/jobs.ts" and write its words
 // under jobs.items in src/i18n/en.ts, ar.ts and fr.ts.
@@ -18,10 +20,10 @@ export interface JobPhoto {
    */
   frame?: [left: number, top: number, right: number, bottom: number];
   /**
-   * What phones show of a photo that is wider than high: from the left, from the top and how wide. It is always 4 wide
-   * and 5 high. Without this they show the middle of the picture.
+   * Where a photo that is larger than its place shows the work best. There it begins to pass by. Without this it begins
+   * at the top, on the side where the reading begins.
    */
-  upright?: [left: number, top: number, width: number];
+  begins?: 'bottom right';
 }
 
 export interface JobFilm {
@@ -31,21 +33,6 @@ export interface JobFilm {
 }
 
 export const JOBS = {
-  roof: {
-    services: ['solar'],
-    photo: 'dji_fly_20261224_132354_773_1798111454914_photo_optimized.jpg',
-    frame: [0, 0, 0.895, 0.775],
-    upright: [0.15, 0, 0.35],
-  },
-  cupboard: {
-    services: ['electrical'],
-    film: 'cupboard',
-  },
-  hallway: {
-    services: ['solar', 'electrical'],
-    photo: '20260911_205913.jpg',
-    frame: [0.05, 0.02, 0.692, 0.8],
-  },
   house: {
     services: ['solar'],
     film: 'house',
@@ -54,12 +41,27 @@ export const JOBS = {
     services: ['electrical', 'solar'],
     photo: '20261031_131636.jpg',
     frame: [0.085, 0.01, 0.985, 0.87],
+    begins: 'bottom right',
+  },
+  hallway: {
+    services: ['solar', 'electrical'],
+    photo: '20260911_205913.jpg',
+    frame: [0.05, 0.02, 0.692, 0.8],
+  },
+  roof: {
+    services: ['solar'],
+    photo: 'dji_fly_20261224_132354_773_1798111454914_photo_optimized.jpg',
+    frame: [0, 0, 0.895, 0.775],
   },
   building: {
     services: ['solar'],
     photo: 'dji_fly_20261224_131652_766_1798111243732_photo_optimized.jpg',
     frame: [0.1, 0.13, 0.655, 0.765],
-    upright: [0.345, 0.165, 0.27],
+    begins: 'bottom right',
+  },
+  cupboard: {
+    services: ['electrical'],
+    film: 'cupboard',
   },
   battery: {
     services: ['solar', 'electrical'],
@@ -73,7 +75,6 @@ export const JOBS = {
     services: ['solar'],
     photo: '20260405_151725.jpg',
     frame: [0, 0, 1, 0.915],
-    upright: [0.185, 0, 0.6],
   },
   sunset: {
     services: ['solar'],

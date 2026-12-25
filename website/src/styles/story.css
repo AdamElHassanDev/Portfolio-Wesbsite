@@ -77,11 +77,10 @@
   }
 }
 
-/* What follows the last chapter, such as the photos, goes over the stage and its control. */
+/* What follows the last chapter goes over the stage and its control. Our work has a ground of its own. */
 [data-chapter] ~ :not([data-chapter]) {
   position: relative;
   z-index: 3;
-  background: var(--paper);
 }
 
 /* Only the 3D scene needs these. */
