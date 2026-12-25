@@ -95,8 +95,13 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
     font-weight: var(--bold);
   }
 
+  /* Ones below ones, tens below tens. Numbers run from left to right in Arabic too, so there they end at the start. */
   .number {
     text-align: end;
+  }
+
+  :global([lang='ar']) .number {
+    text-align: start;
   }
 
   .number + :not(.number) {
