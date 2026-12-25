@@ -1,0 +1,47 @@
+---
+import AskAgain from '../../../components/AskAgain.astro';
+import Guides from '../../../components/Guides.astro';
+import { SERVICES } from '../../../content/business.ts';
+import { guidesOf } from '../../../content/guides.ts';
+import { siteName } from '../../../content/site.ts';
+import { languagePaths, messages, type Language } from '../../../i18n/index.ts';
+import Page from '../../../layouts/Page.astro';
+
+export const getStaticPaths = languagePaths;
+
+interface Props {
+  language: Language;
+}
+const { language } = Astro.props;
+const { guides, services } = messages(language);
+---
+
+<Page {language} page="guides" title={`${guides.title} | ${siteName(language)}`} description={guides.description}>
+  <main>
+    <div class="title">
+      <h1>{guides.name}</h1>
+      <p>{guides.intro}</p>
+    </div>
+    {SERVICES.map((service) => (
+      <Guides {language} title={services[service].name} guides={guidesOf(service)} />
+    ))}
+    <AskAgain {language} />
+  </main>
+</Page>
+
+<style>
+  .title {
+    padding: var(--space-6) var(--edge) 0;
+  }
+
+  h1 {
+    font-size: var(--title-large);
+  }
+
+  p {
+    max-inline-size: 34em;
+    margin-block-start: var(--space-3);
+    font-size: var(--text-large);
+    text-wrap: balance;
+  }
+</style>

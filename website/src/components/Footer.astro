@@ -7,7 +7,7 @@ interface Props {
   language: Language;
 }
 const { language } = Astro.props;
-const { footer } = messages(language);
+const { footer, guides } = messages(language);
 ---
 
 <footer>
@@ -21,7 +21,8 @@ const { footer } = messages(language);
     </a>
   </p>
   <p class="small">
-    <a href={path(language, 'privacy')}>{footer.privacy}</a> <span>{footer.rights(new Date().getFullYear())}</span>
+    <a href={path(language, 'guides')}>{guides.name}</a> <a href={path(language, 'privacy')}>{footer.privacy}</a>{' '}
+    <span>{footer.rights(new Date().getFullYear())}</span>
   </p>
 </footer>
 

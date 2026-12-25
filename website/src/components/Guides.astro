@@ -1,0 +1,22 @@
+---
+// Some of the guides, each with its question and what it says in one line. Without guides nothing appears.
+import { guidePage, type Guide } from '../content/guides.ts';
+import { guideText } from '../content/texts.ts';
+import { path, type Language } from '../i18n/index.ts';
+import Rows from './Rows.astro';
+
+interface Props {
+  language: Language;
+  title: string;
+  guides: Guide[];
+}
+const { language, title, guides } = Astro.props;
+const rows = await Promise.all(
+  guides.map(async (guide) => {
+    const { heading, description } = await guideText(language, guide);
+    return { title: heading, text: description, href: path(language, guidePage(guide)) };
+  }),
+);
+---
+
+{rows.length > 0 && <Rows {title} {rows} />}

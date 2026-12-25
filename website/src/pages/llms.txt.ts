@@ -1,13 +1,18 @@
 // The site on one page of plain text, in the notation of llmstxt.org. Nothing shows that the big assistants read it, but
 // it costs nothing, and some programs ask for it.
-import { BUSINESS } from '../content/business.ts';
+import { BUSINESS, SERVICES } from '../content/business.ts';
+import { guideOn } from '../content/guides.ts';
 import { address, chatTitle, PAGES, type PageName } from '../content/site.ts';
-import { pageText, serviceText } from '../content/texts.ts';
+import { guideText, pageText, serviceText } from '../content/texts.ts';
 import { DEFAULT, LANGUAGES, messages, NAMES, type Language } from '../i18n/index.ts';
 
 async function text(language: Language, page: PageName) {
-  if (page === '') return messages(language).meta;
-  return page === 'privacy' ? (await pageText(language, page)).data : serviceText(language, page);
+  const service = SERVICES.find((name) => name === page);
+  const guide = guideOn(page);
+  if (service) return serviceText(language, service);
+  if (guide) return guideText(language, guide);
+  if (page === 'privacy') return (await pageText(language, page)).data;
+  return page === 'guides' ? messages(language).guides : messages(language).meta;
 }
 
 async function line(language: Language, page: PageName) {

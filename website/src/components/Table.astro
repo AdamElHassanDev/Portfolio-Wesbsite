@@ -1,0 +1,150 @@
+---
+// A table in a guide. Where there is no room for its columns, every row becomes a small block: what the row is about, and
+// below it each value with the name of its column.
+import type { Table } from '../content/prose.ts';
+
+interface Props {
+  table: Table;
+}
+const { columns, rows, numbers, caption, wide } = Astro.props.table;
+/** The names stand in front of the values as plain text. */
+const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll('&amp;', '&'));
+---
+
+{/* With another display the browser would no longer call these elements a table, so they say it themselves. */}
+<div class:list={['table', { wide }]}>
+  <table role="table">
+    {caption && <caption set:html={caption} />}
+    <thead role="rowgroup">
+      <tr role="row">
+        {columns.map((column, i) => (
+          <th scope="col" role="columnheader" class:list={{ number: numbers[i] }} set:html={column} />
+        ))}
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {rows.map(([first, ...cells]) => (
+        <tr role="row">
+          <th scope="row" role="rowheader" set:html={first} />
+          {cells.map((cell, i) => (
+            <td role="cell" class:list={{ number: numbers[i + 1] }} data-name={names[i + 1]} set:html={cell} />
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .table {
+    container-type: inline-size;
+    margin-block: var(--space-5);
+    font-size: var(--text);
+  }
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    line-height: 1.4;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  caption {
+    caption-side: bottom;
+    padding-block-start: var(--space-2);
+    color: var(--soft);
+    font-size: var(--text-small);
+    text-align: start;
+  }
+
+  th,
+  td {
+    padding-block: 0.7em;
+    padding-inline: 0 var(--space-3);
+    border-block-end: 1px solid var(--line);
+    font-weight: 400;
+    text-align: start;
+    vertical-align: baseline;
+  }
+
+  tr > :last-child {
+    padding-inline-end: 0;
+  }
+
+  thead th {
+    border-block-end: 2px solid var(--ink);
+    font-size: var(--text-small);
+    font-weight: var(--bold);
+    line-height: 1.25;
+    vertical-align: bottom;
+  }
+
+  tbody th {
+    font-weight: var(--bold);
+  }
+
+  .number {
+    text-align: end;
+  }
+
+  .number + :not(.number) {
+    padding-inline-start: var(--space-3);
+  }
+
+  :global([lang='ar']) table {
+    line-height: 1.65;
+  }
+
+  @container (max-width: 35.99rem) {
+    .wide table {
+      display: grid;
+    }
+
+    .wide caption {
+      order: 1;
+    }
+
+    .wide :is(caption, tbody, tbody tr, tbody th) {
+      display: block;
+    }
+
+    /* Only read aloud. */
+    .wide thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .wide tbody tr {
+      padding-block: var(--space-2);
+      border-block-end: 1px solid var(--line);
+    }
+
+    .wide tbody tr:first-child {
+      border-block-start: 2px solid var(--ink);
+    }
+
+    .wide tbody :is(th, td) {
+      padding: 0;
+      border: 0;
+      text-align: start;
+    }
+
+    .wide tbody td {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      align-items: baseline;
+      column-gap: var(--space-3);
+      margin-block-start: 0.4em;
+    }
+
+    .wide td::before {
+      content: attr(data-name);
+      color: var(--soft);
+      font-size: var(--text-small);
+      line-height: 1.3;
+    }
+  }
+</style>

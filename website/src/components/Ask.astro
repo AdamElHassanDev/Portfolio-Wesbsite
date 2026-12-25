@@ -1,23 +1,20 @@
 ---
-// Asks about one of our works on WhatsApp. Its sign stands for the name of the app, which is only read aloud.
+// A quiet way to WhatsApp, for a question about one thing: a work of ours, or a guide. Its words stand in the slot.
 import type { HTMLAttributes } from 'astro/types';
 import Glyph from '../assets/icons/whatsapp.svg';
 import { whatsapp } from '../content/business.ts';
-import { messages, type Language } from '../i18n/index.ts';
 
 interface Props extends HTMLAttributes<'a'> {
-  language: Language;
-  /** The first message names the work with it. */
-  caption: string;
+  /** The first message, which names the thing. */
+  message: string;
 }
-const { language, caption, ...rest } = Astro.props;
-const { ask, on, message } = messages(language).jobs;
+const { message, ...rest } = Astro.props;
 ---
 
-<a {...rest} href={whatsapp(message(caption))}>
+<a {...rest} href={whatsapp(message)}>
   <Glyph aria-hidden="true" />
   <span>
-    {ask} <span class="unseen">{on}</span>
+    <slot />
   </span>
 </a>
 

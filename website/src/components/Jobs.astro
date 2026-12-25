@@ -19,7 +19,7 @@ interface Props {
   service?: Service;
 }
 const { language, service } = Astro.props;
-const { title } = messages(language).jobs;
+const { title, ask, on, message } = messages(language).jobs;
 const works = jobsOf(service).map((job) => {
   const { caption, detail, alt, still = alt } = jobText(language, job);
   return { job, film: filmOf(job), begins: photoOf(job)?.begins, caption, detail, alt, still };
@@ -51,7 +51,9 @@ const sizes = '(min-width: 78rem) 31vw, (min-width: 52rem) 46vw, 100vw';
                   <strong>{caption}</strong> <span>{detail}</span>
                 </figcaption>
               </figure>
-              <Ask {language} {caption} />
+              <Ask message={message(caption)}>
+                {ask} <span class="unseen">{on}</span>
+              </Ask>
             </li>
           ))}
         </ul>
@@ -65,7 +67,9 @@ const sizes = '(min-width: 78rem) 31vw, (min-width: 52rem) 46vw, 100vw';
         ))}
       </div>
       <Strip {language} data-control label={title} parts={works.map(() => ({}))}>
-        <Ask {language} caption={works[0].caption} data-ask />
+        <Ask message={message(works[0].caption)} data-ask>
+          {ask} <span class="unseen">{on}</span>
+        </Ask>
       </Strip>
       <Answer />
     </div>
