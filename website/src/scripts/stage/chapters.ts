@@ -1,4 +1,5 @@
 // The chapters of the page: where they stand, which moment of the day the page shows, and the mark in the navigation.
+import { SHEET, WORDS } from '../../story/leaving.ts';
 import { momentAfter, secondOf } from '../../story/pace.ts';
 import { EARLIER, READABLE } from '../../story/readable.ts';
 import { heightOf, momentAt, split } from './day.ts';
@@ -11,8 +12,8 @@ const root = document.documentElement;
 const ROUNDING = 1.5;
 /** So many pictures later a browser may still tell an old place. */
 const LATE = 3;
-/** The day needs this way to come to a stop, as a part of the stage. */
-const BRAKE = 0.08;
+/** The day needs this way to come to a stop, as a part of the stage, also on a slow device. */
+const BRAKE = 0.12;
 
 /** Height of the window while the bars of the browser are shown, and while they are hidden. */
 function windowHeights() {
@@ -53,6 +54,8 @@ export class Chapters {
   private aim: number | null = null;
   /** The heights on the page at which the texts have come half of their way, and the end of the day. */
   private arrivals: number[] = [];
+  /** The heights on the page at which the texts begin to go. */
+  private departures: number[] = [];
   /** How far below the upper edge of the window a chapter begins to be the present one: at the edge of the stage. */
   private line = 0;
   /** The last places where this script has put the page, and the exact moment it meant. Some browsers tell them late. */
@@ -129,11 +132,11 @@ export class Chapters {
     return this.past !== null;
   }
 
-  /** The next text is about to push this one away. Whoever stops the day now still sees it standing. */
+  /** The text is about to go. Whoever stops the day now still sees it standing. The last one stays. */
   get isLeaving() {
     const { chapter } = split(this.moment, this.names.length);
-    const way = this.tops[chapter + 1] - this.y;
-    return chapter < this.names.length - 1 && way <= this.stage.clientHeight * (1 + BRAKE);
+    const way = this.departures[chapter] - this.y;
+    return chapter < this.names.length - 1 && way <= this.stage.clientHeight * BRAKE;
   }
 
   /** Where a link to what follows the day leads, as a height on the page. */
@@ -188,6 +191,7 @@ export class Chapters {
       root.style.overflowAnchor = this.live ? 'none' : '';
     }
     this.arrivals = tops.map((top, i) => top - (this.live ? this.early(this.sections[i]) : 0));
+    this.departures = this.sections.map((section, i) => tops[i + 1] - this.late(section, tops[i + 1] - tops[i]));
     return moved;
   }
 
@@ -201,6 +205,17 @@ export class Chapters {
     const { top, bottom } = getComputedStyle(panel);
     const half = panel.offsetHeight / 2;
     return top === 'auto' ? Math.max(0, this.windows.small - parseFloat(bottom) - half - this.line) : half;
+  }
+
+  /**
+   * So far before the end of its chapter a text begins to go: the words of the opening fade, a sheet goes down by itself,
+   * and a column is pushed up by the next one.
+   */
+  private late(section: HTMLElement, length: number) {
+    const room = this.stage.clientHeight;
+    if (section.dataset.chapter === 'open') return length - WORDS[0] * (length - room);
+    const panel = panelOf(section);
+    return room + (panel && getComputedStyle(panel).top === 'auto' ? SHEET * this.windows.small : 0);
   }
 
   /** The last moment at which nothing of what follows has come into the window. */

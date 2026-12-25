@@ -607,6 +607,28 @@ test.describe('with a mouse', () => {
     await expectOffer(page, 'Pause');
   });
 
+  for (const { chapter, path, size } of [
+    { chapter: 'open', path: '/', size: LAPTOP },
+    { chapter: 'solar', path: '/#solar', size: { width: 820, height: 1180 } },
+  ])
+    test(`a text that goes by itself does not go from under the mouse either: ${chapter}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await open(page, path);
+      const text = page.locator(`[data-chapter="${chapter}"] ${HOOKS.panel}`);
+      const button = text.locator(HOOKS.whatsapp);
+      await button.hover();
+      const place = await boxOf(button);
+      // The film of the opening plays first.
+      const from = await page.evaluate(() => scrollY);
+      await expect.poll(() => page.evaluate(() => scrollY), { timeout: 20_000 }).toBeGreaterThan(from + 100);
+      await expect.poll(async () => new Set(await watch(page, 0.5)).size, { timeout: 20_000 }).toBe(1);
+      await expect(text).toHaveCSS('opacity', '1');
+      expect(await boxOf(button)).toEqual(place);
+      await page.mouse.move(size.width - 60, 300);
+      await expectPlaying(page);
+      await expectOffer(page, 'Pause');
+    });
+
   test('a click on the picture stops the day, and the next one lets it go on', async ({ page }) => {
     // Here nothing answers a click itself: see tricks.spec.ts.
     await play(page, '/#electrical');
