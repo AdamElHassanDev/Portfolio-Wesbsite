@@ -37,7 +37,11 @@ async function walk(page: Page) {
         const { left, right, top, bottom } = here.getBoundingClientRect();
         const front = look.openly(() => look.hides(here, (left + right) / 2, (top + bottom) / 2));
         if (front && !here.matches(skip)) wrong.push(`${name} has the focus behind ${look.describe(front)}`);
-        const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(here);
+        // The row of our work marks the picture in the light.
+        const picture = here.querySelector('[data-lit] figure');
+        const { outlineStyle, outlineWidth, boxShadow } = picture
+          ? getComputedStyle(picture, '::before')
+          : getComputedStyle(here);
         if ((outlineStyle === 'none' || parseFloat(outlineWidth) < 2) && boxShadow === 'none')
           wrong.push(`${name} does not show that it has the focus`);
         return wrong;

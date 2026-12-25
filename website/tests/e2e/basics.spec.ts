@@ -1,6 +1,7 @@
 // What a screen reader, a search engine and a visitor in another language find on every page.
 import type { Page } from '@playwright/test';
 import { BUSINESS, SERVICES, whatsapp } from '../../src/content/business.ts';
+import { jobsOf, jobText } from '../../src/content/jobs.ts';
 import { LANGUAGES, NAMES as LANGUAGE_NAMES, direction, messages, path as pathOf } from '../../src/i18n/index.ts';
 import { LAPTOP, NAMES, PHONE, WHATSAPP_ADDRESS } from './contract.ts';
 import { expect, test } from './fixtures.ts';
@@ -81,8 +82,12 @@ for (const size of [PHONE, LAPTOP])
 
         await test.step('contact links', async () => {
           const links = await page.locator('a[href]').evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
-          const { message, services } = messages(language);
-          const first = [message, ...SERVICES.map((service) => services[service].message)].map(whatsapp);
+          const { message, services, jobs } = messages(language);
+          const first = [
+            message,
+            ...SERVICES.map((service) => services[service].message),
+            ...jobsOf().map((job) => jobs.message(jobText(language, job).caption)),
+          ].map(whatsapp);
           const contact = links.filter((href) =>
             /^(https?:\/\/(wa\.me|\w+\.whatsapp\.com\/send)|whatsapp:|tel:|mailto:)/.test(href),
           );

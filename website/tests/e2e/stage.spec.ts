@@ -1,6 +1,7 @@
 // The moving day behind the home page: it starts late, follows the page, and goes away without a trace when it must.
 import { expect, test, type Page } from '@playwright/test';
 import { READABLE } from '../../src/story/readable.ts';
+import { HOOKS } from './contract.ts';
 import { expectPlaying, moment } from './day.ts';
 import { arrive, pause, settle } from './visit.ts';
 
@@ -143,7 +144,7 @@ for (const [name, { device, others }] of Object.entries(DEVICES))
         await expect.poll(() => moment(page)).toBeCloseTo(i + 1 + READABLE[chapter], 2);
         await expect(page.locator('[aria-current="true"]:visible')).toHaveAttribute('data-to', chapter);
       }
-      await page.locator('[data-ahead][href="#contact"]').click();
+      await page.locator(`${HOOKS.ahead}[href="#contact"]`).click();
       await expect.poll(() => moment(page)).toBeCloseTo(6, 2);
       await expect(page.locator('[data-to][aria-current]')).toHaveCount(0);
     });
@@ -151,7 +152,7 @@ for (const [name, { device, others }] of Object.entries(DEVICES))
     test('as soon as a text stands still, the navigation and the control name its chapter', async ({ page }) => {
       await open(page);
       const here = page.locator('[aria-current="true"]:visible');
-      const next = page.locator('[data-ahead]');
+      const next = page.locator(HOOKS.ahead);
       for (const [before, chapter, after] of [
         ['solar', 'electrical', 'networks'],
         ['networks', 'software', 'contact'],
@@ -386,7 +387,7 @@ test('nothing is drawn for a tab that nobody sees', async ({ page }) => {
 test('nothing is drawn while everything stands still, but scrolling still moves the picture', async ({ page }) => {
   const pictures = await countPictures(page);
   await openPlaying(page);
-  await page.locator('[data-move]').click();
+  await page.locator(HOOKS.move).click();
   await page.waitForTimeout(400);
   const before = await pictures();
   await page.waitForTimeout(600);
