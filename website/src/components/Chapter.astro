@@ -294,13 +294,14 @@ const door = doors[service];
       grid-template-rows: 1fr;
     }
 
-    .alone li {
+    /* scripts/stage.ts tells where a reader has set letters that are too wide for that. */
+    [data-panel]:not([data-tight]) > .alone li {
       margin-block-start: calc(0.7 * var(--beat));
       font-size: clamp(1.125rem, min(4.9cqi, 2.9svh), 2.25rem);
       line-height: 1.25;
     }
 
-    .alone li::before {
+    [data-panel]:not([data-tight]) > .alone li::before {
       margin-block-start: calc(0.625em - 0.25rem);
     }
   }

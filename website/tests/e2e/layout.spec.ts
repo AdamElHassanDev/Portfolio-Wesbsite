@@ -69,12 +69,13 @@ for (const size of SIZES) {
 const WIDE = `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
   p { margin-block-end: 2em !important; }`;
 
-for (const [path, size, mode] of [
-  ['/', { width: 1280, height: 720 }, 'live'],
+for (const [path, size, decision] of [
+  // Words that are set large to fill their column give way, and the day goes on beside them.
+  ['/', { width: 1280, height: 720 }, `[${MODE}="live"] #software > [data-tight]`],
   // Beside the moving pictures the texts have no room any more.
-  ['/fr/', { width: 1024, height: 768 }, 'still'],
-  ['/ar/', PHONE, 'live'],
-  ['/solar/', PHONE],
+  ['/fr/', { width: 1024, height: 768 }, `[${MODE}="still"]`],
+  ['/ar/', PHONE, `[${MODE}="live"]`],
+  ['/solar/', PHONE, 'html'],
 ] as const)
   test(`with wide letters nothing is lost on ${path} at ${size.width} x ${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
@@ -84,6 +85,8 @@ for (const [path, size, mode] of [
       sheet.replaceSync(css);
       document.adoptedStyleSheets.push(sheet);
     }, WIDE);
-    if (mode) await expect(page.locator('html')).toHaveAttribute(MODE, mode);
+    // The page looks for texts that are too high as soon as the browser has time, and does not change its mind.
+    await expect(page.locator(decision)).toBeAttached();
     expect(await visit(page)).toEqual([]);
+    await expect(page.locator(decision)).toBeAttached();
   });
