@@ -48,6 +48,8 @@ export interface Messages {
     play: string;
     /** Switches the sounds of the day on and off. */
     sound: string;
+    /** What its button says at the beginning of a visit. */
+    invite: string;
     /** Name of the opening. */
     start: string;
   };

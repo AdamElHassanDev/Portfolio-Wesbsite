@@ -272,6 +272,19 @@
     pointer-events: auto;
   }
 
+  /* At the beginning of a visit the button for the sounds has this row for itself: see scripts/stage/invite.ts. */
+  [data-mode='live']:not([data-past]) .bar nav {
+    transition: opacity 0.4s;
+  }
+
+  [data-mode='live'][data-inviting]:not([data-past]) .bar nav {
+    opacity: 0;
+  }
+
+  [data-mode='live'][data-inviting]:not([data-past]) .bar nav > a {
+    pointer-events: none;
+  }
+
   /* The first part is the opening. */
   [data-mode='live']:not([data-past]) .bar nav > a:first-child {
     grid-column: 2;

@@ -4,7 +4,13 @@ import { isScene } from './site.ts';
 
 export { expect };
 
-export const test = base.extend<{ allowed: RegExp; living: boolean; quiet: undefined; line: undefined }>({
+export const test = base.extend<{
+  allowed: RegExp;
+  living: boolean;
+  invited: boolean;
+  quiet: undefined;
+  line: undefined;
+}>({
   // The server chooses a free port. playwright.config.ts reads it from its first line.
   baseURL: async ({}, use) => use(`http://127.0.0.1:${process.env.SITE_PORT}`),
 
@@ -14,14 +20,18 @@ export const test = base.extend<{ allowed: RegExp; living: boolean; quiet: undef
   /** Whether the 3D scene arrives. Most tests do not wait for it: on a slow line it is not there for a while either. */
   living: [false, { option: true }],
 
+  /** Whether the visitor has already seen what the button for the sounds says at first, in place of the names below the line. */
+  invited: [true, { option: true }],
+
   line: [
-    async ({ page, living }, use) => {
+    async ({ page, living, invited }, use) => {
       // Chrome finds out by itself how good a line is, and on a busy computer it takes ours for a very slow one. A test about
       // a poor line says so.
       await page.addInitScript(() => {
         const { connection } = navigator as Navigator & { connection: object };
         Object.defineProperty(connection, 'effectiveType', { get: () => '4g' });
       });
+      if (invited) await page.addInitScript(() => sessionStorage.setItem('sound-invited', 'yes'));
       // The files stay on their way until the end of the test.
       if (!living)
         await page.route(

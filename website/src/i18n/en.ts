@@ -27,6 +27,7 @@ export const en: Messages = {
     pause: 'Pause',
     play: 'Play',
     sound: 'Sound',
+    invite: 'Best with sound',
     start: 'Start',
   },
   message: 'Hello, I have a question.',

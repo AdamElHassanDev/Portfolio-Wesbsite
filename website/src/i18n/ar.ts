@@ -27,6 +27,7 @@ export const ar: Messages = {
     pause: 'إيقاف',
     play: 'تشغيل',
     sound: 'الصوت',
+    invite: 'أجمل مع الصوت',
     start: 'البداية',
   },
   message: 'مرحبا، عندي سؤال.',

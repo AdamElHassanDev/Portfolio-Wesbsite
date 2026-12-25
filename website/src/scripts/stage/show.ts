@@ -4,6 +4,7 @@ import { Answer } from './answer.ts';
 import type { Chapters } from './chapters.ts';
 import { Movement } from './clock.ts';
 import type { Control } from './control.ts';
+import { invite } from './invite.ts';
 import { Loop } from './loop.ts';
 import { Picture } from './picture.ts';
 import { Player } from './player.ts';
@@ -43,6 +44,7 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
   const touch = new Touch(chapters, room, wake, signal);
   const player = new Player({ chapters, control, movement, room, answer, touch, wake }, signal);
   listen({ chapters, movement, player, touch }, signal);
+  invite(signal);
 
   async function open() {
     const mine = (life = new AbortController());
