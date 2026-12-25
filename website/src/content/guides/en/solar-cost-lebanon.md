@@ -3,7 +3,7 @@ service: solar
 title: 'Solar system cost in Lebanon: 5, 10 and 15 A, December 2026'
 description: 'A house with 10 A: 2,800 to 4,800 dollars installed, in public offers of other companies. With prices of the parts, and when it has paid for itself.'
 heading: 'How much does a solar system cost in Lebanon?'
-answer: 'A complete solar system for a house with a generator subscription of 10 amperes costs about 2,800 to 4,800 dollars in Lebanon, installed. Eight public offers of other companies, seen in December 2026, ask this for six to eight panels and mostly lithium batteries of 10 to 16 kWh. A flat with 5 amperes comes to 1,700 to 1,900, a large house with 15 amperes, calculated from such prices, to about 6,000 to 7,500.'
+answer: 'Eight public offers of other companies in Lebanon, seen in December 2026, ask about 2,800 to 4,800 dollars, installed, for the solar system of a house with a 10-ampere generator subscription: six to eight panels and mostly a lithium battery of 10 to 16 kWh. A flat with 5 amperes comes to 1,700 to 1,900, a large house with 15 amperes, calculated from such prices, to about 6,000 to 7,500. These are not our prices.'
 sources:
   - name: 'Compuline Technology, Beirut, complete solar systems with prices'
     url: https://compuline-lb.com/en/solar
