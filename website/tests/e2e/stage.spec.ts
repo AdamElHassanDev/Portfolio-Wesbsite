@@ -277,6 +277,24 @@ test.describe('a phone', () => {
     await expect(page.locator('[data-stage] canvas')).toBeVisible();
   });
 
+  test('that is turned keeps its chapter, also when the browser moves the page first', async ({ page }) => {
+    // Safari does. It goes to some other place, and only then it tells the new size.
+    await page.addInitScript(() => {
+      let width = 0;
+      addEventListener('resize', () => {
+        if (innerWidth === width) return;
+        width = innerWidth;
+        scrollTo({ top: 600, behavior: 'instant' });
+        dispatchEvent(new Event('scroll'));
+      });
+    });
+    await open(page, '/#electrical');
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(page.locator('#electrical h2')).toBeInViewport();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => moment(page)).toBeCloseTo(2 + READABLE.electrical, 2);
+  });
+
   test('that is turned and turned back goes on with the day', async ({ page }) => {
     await openPlaying(page, '/#electrical');
     await page.setViewportSize({ width: 844, height: 390 });

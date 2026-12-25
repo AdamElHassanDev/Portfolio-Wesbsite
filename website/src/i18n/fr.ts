@@ -157,8 +157,8 @@ export const fr: Messages = {
       },
       building: {
         caption: 'Installation solaire sur un immeuble',
-        detail: 'Des panneaux surélevés, avec de la place pour les chauffe-eau.',
-        alt: 'Trois groupes de panneaux solaires et trois chauffe-eau solaires sur le toit plat d’un immeuble, vus du ciel.',
+        detail: 'Seize panneaux en trois groupes, sur des structures surélevées.',
+        alt: 'Trois groupes de panneaux solaires sur le toit plat d’un immeuble, vus du ciel. Derrière, des arbres et des maisons blanches.',
       },
       battery: {
         caption: 'Onduleur Deye, batterie Dyness',
