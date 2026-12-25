@@ -24,7 +24,7 @@ export const GUIDES = {
   },
   'solar-or-generator': {
     service: 'solar',
-    related: ['how-many-solar-panels', 'solar-cost-lebanon', 'hybrid-inverter'],
+    related: ['how-many-solar-panels', 'electricity-bill-lebanon', 'solar-cost-lebanon'],
   },
   'air-conditioner-on-solar': {
     service: 'solar',
@@ -71,7 +71,11 @@ export const GUIDES = {
   },
   'how-many-amps': {
     service: 'electrical',
-    related: ['breaker-keeps-tripping', 'how-many-solar-panels', 'solar-or-generator'],
+    related: ['electricity-bill-lebanon', 'breaker-keeps-tripping', 'how-many-solar-panels'],
+  },
+  'electricity-bill-lebanon': {
+    service: 'electrical',
+    related: ['how-many-amps', 'solar-or-generator', 'how-many-solar-panels'],
   },
   'breaker-keeps-tripping': {
     service: 'electrical',
