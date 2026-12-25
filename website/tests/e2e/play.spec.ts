@@ -915,24 +915,38 @@ test('Back and Forward of the browser lead to the chapter in the address', async
 });
 
 // Safari has moved the page by then, and now and then it still says so.
-test('a late word of the browser about the old place does not take the day back', async ({ page }) => {
-  await play(page, '/');
-  const told = page.evaluate(
-    () =>
-      new Promise((done) => {
-        const { get } = Object.getOwnPropertyDescriptor(window, 'scrollY')!;
-        const tell = () => {
-          Object.defineProperty(window, 'scrollY', { get: () => 0, configurable: true });
-          dispatchEvent(new Event('scroll'));
-          Object.defineProperty(window, 'scrollY', { get, configurable: true });
-          requestAnimationFrame(() => requestAnimationFrame(done));
-        };
-        addEventListener('hashchange', () => requestAnimationFrame(tell), { once: true });
-      }),
-  );
-  await page.locator('[data-to="software"]:visible').click();
-  await told;
-  await expectArrival(page, 4, READABLE.software);
+test.describe('on a phone', () => {
+  test.use(DEVICES[0].use);
+
+  test('late words of the browser about the old place do not take the day back', async ({ page }) => {
+    await play(page, '/');
+    const told = page.evaluate(
+      () =>
+        new Promise((done) => {
+          const { get } = Object.getOwnPropertyDescriptor(window, 'scrollY')!;
+          /** Where the page was in the last pictures before the jump. */
+          let before: number[] = [];
+          const look = () => {
+            if (location.hash) return;
+            before = [scrollY, ...before].slice(0, 3);
+            requestAnimationFrame(look);
+          };
+          look();
+          const tell = () => {
+            const place = before.shift();
+            if (place === undefined) return done(undefined);
+            Object.defineProperty(window, 'scrollY', { get: () => place, configurable: true });
+            dispatchEvent(new Event('scroll'));
+            Object.defineProperty(window, 'scrollY', { get, configurable: true });
+            requestAnimationFrame(tell);
+          };
+          addEventListener('hashchange', tell, { once: true });
+        }),
+    );
+    await page.locator('[data-to="software"]:visible').tap();
+    await told;
+    await expectArrival(page, 4, READABLE.software);
+  });
 });
 
 test('Pause stops the day in every language until somebody presses Play', async ({ page }) => {
