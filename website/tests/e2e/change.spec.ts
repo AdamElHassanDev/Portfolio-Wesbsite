@@ -70,3 +70,24 @@ test('nothing moves for somebody who wants less movement', async ({ page }) => {
   await go(page);
   expect(await seen(page)).toEqual({ isSoft: false, parts: [], isAsked: false });
 });
+
+// Safari ends the change with which a page was left only when the page is back: in the middle of the next change.
+test('the late end of an old change leaves the next one alone', async ({ page }) => {
+  await page.goto('/privacy/');
+  const isMarked = await page.evaluate(async () => {
+    const begin = (name: 'pageswap' | 'pagereveal') => {
+      let end = () => {};
+      const over = new Promise<void>((done) => (end = done));
+      const viewTransition = { ready: over, finished: over, skipTransition: end };
+      dispatchEvent(Object.assign(new Event(name), { viewTransition }));
+      return async () => {
+        end();
+        await over;
+        return 'change' in document.documentElement.dataset;
+      };
+    };
+    const [endOld, endNew] = [begin('pageswap'), begin('pagereveal')];
+    return [await endOld(), await endNew()];
+  });
+  expect(isMarked).toEqual([true, false]);
+});

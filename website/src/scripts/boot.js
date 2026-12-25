@@ -79,23 +79,28 @@
   });
 
   // While this page turns into another one, or the other way round: see styles/change.css.
+  var present;
+  // The browser shows nothing but pictures of the two pages meanwhile, and nobody can press a picture. WhatsApp has to
+  // answer at every moment, and in the bars it stands still.
+  var press = function (event) {
+    present.skipTransition();
+    var there = document.elementFromPoint(event.clientX, event.clientY);
+    var ask = there && there.closest('body > :is(header, .bar) a[href^="https://wa.me/"]');
+    if (ask) ask.click();
+  };
   var change = function (event) {
     var turn = event.viewTransition;
-    var press = function (event) {
-      turn.skipTransition();
-      var there = document.elementFromPoint(event.clientX, event.clientY);
-      var ask = there && there.closest('body > :is(header, .bar) a[href^="https://wa.me/"]');
-      if (ask) ask.click();
-    };
     var leave = function () {
+      // A page can come back from the memory of the browser. Safari only then ends the change with which it was left,
+      // in the middle of the one that brings it back.
+      if (turn !== present) return;
       delete data.change;
       removeEventListener('click', press);
     };
+    present = turn;
     leave();
     if (!turn) return;
     data.change = '';
-    // The browser shows nothing but pictures of the two pages meanwhile, and nobody can press a picture. WhatsApp has to
-    // answer at every moment, and in the bars it stands still.
     addEventListener('click', press);
     turn.ready.then(
       function () {
