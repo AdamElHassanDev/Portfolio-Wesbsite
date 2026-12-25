@@ -11,18 +11,45 @@ interface Entry {
 }
 
 export const GUIDES = {
-  'how-many-solar-panels': { service: 'solar' },
-  'solar-or-generator': { service: 'solar' },
-  'hybrid-inverter': { service: 'solar' },
-  'lithium-or-lead-acid': { service: 'solar' },
-  'choose-solar-installer': { service: 'solar' },
-  'solar-roof-rules-lebanon': { service: 'solar' },
-  'sun-snow-salt-north-lebanon': { service: 'solar' },
-  'how-many-amps': { service: 'electrical' },
-  'breaker-keeps-tripping': { service: 'electrical' },
-  'water-pump-three-phase-solar': { service: 'electrical' },
-  'wifi-stone-house': { service: 'networks' },
-  'shop-software-lebanon': { service: 'software' },
+  'how-many-solar-panels': { service: 'solar', related: ['lithium-or-lead-acid', 'hybrid-inverter', 'how-many-amps'] },
+  'solar-or-generator': { service: 'solar', related: ['how-many-solar-panels', 'hybrid-inverter', 'how-many-amps'] },
+  'hybrid-inverter': {
+    service: 'solar',
+    related: ['lithium-or-lead-acid', 'solar-or-generator', 'breaker-keeps-tripping'],
+  },
+  'lithium-or-lead-acid': {
+    service: 'solar',
+    related: ['hybrid-inverter', 'how-many-solar-panels', 'choose-solar-installer'],
+  },
+  'choose-solar-installer': {
+    service: 'solar',
+    related: ['solar-roof-rules-lebanon', 'how-many-solar-panels', 'lithium-or-lead-acid'],
+  },
+  'solar-roof-rules-lebanon': {
+    service: 'solar',
+    related: ['choose-solar-installer', 'sun-snow-salt-north-lebanon', 'how-many-solar-panels'],
+  },
+  'sun-snow-salt-north-lebanon': {
+    service: 'solar',
+    related: ['how-many-solar-panels', 'solar-roof-rules-lebanon', 'choose-solar-installer'],
+  },
+  'how-many-amps': {
+    service: 'electrical',
+    related: ['breaker-keeps-tripping', 'how-many-solar-panels', 'solar-or-generator'],
+  },
+  'breaker-keeps-tripping': {
+    service: 'electrical',
+    related: ['how-many-amps', 'hybrid-inverter', 'lithium-or-lead-acid'],
+  },
+  'water-pump-three-phase-solar': {
+    service: 'electrical',
+    related: ['how-many-solar-panels', 'hybrid-inverter', 'how-many-amps'],
+  },
+  'wifi-stone-house': { service: 'networks', related: ['hybrid-inverter', 'shop-software-lebanon', 'how-many-amps'] },
+  'shop-software-lebanon': {
+    service: 'software',
+    related: ['wifi-stone-house', 'hybrid-inverter', 'solar-or-generator'],
+  },
 } satisfies Record<string, Entry>;
 
 export type Guide = keyof typeof GUIDES;
