@@ -1,6 +1,6 @@
 // What animals and people are made of: round limbs, and joints that turn them. Every figure looks along its x axis and
 // stands on its origin.
-import { TAU, cross, multiply, norm, sub, type Matrix, type Vec } from '../math.ts';
+import { TAU, cross, norm, sub, type Matrix, type Vec } from '../math.ts';
 import type { Paint, Shapes } from '../render/shapes.ts';
 
 /** One ring of a limb: its middle as seen from the side, and how far it reaches from there along that side and across. */
@@ -57,29 +57,29 @@ export function limb(
  * it, `turn` goes to the left, `roll` tips to the right.
  */
 export function joint(parent: Matrix, [x, y, z]: Vec, bend: number, turn = 0, roll = 0): Matrix {
-  const [cb, sb, ct, st, cr, sr] = [
-    Math.cos(bend),
-    Math.sin(bend),
-    Math.cos(turn),
-    Math.sin(turn),
-    Math.cos(roll),
-    Math.sin(roll),
-  ];
+  const [cb, sb] = [Math.cos(bend), Math.sin(bend)];
+  const [ct, st] = [Math.cos(turn), Math.sin(turn)];
+  const [cr, sr] = [Math.cos(roll), Math.sin(roll)];
   // Around the upright axis, then around the axis across, then around the one along the figure.
   const m = [
     ct * cb,
     sb,
     -st * cb,
-    0,
     st * sr - ct * sb * cr,
     cb * cr,
     st * sb * cr + ct * sr,
-    0,
     st * cr + ct * sb * sr,
     -cb * sr,
     ct * cr - st * sb * sr,
-    0,
   ];
-  const move = (row: number) => [x, y, z][row] - (m[row] * x + m[4 + row] * y + m[8 + row] * z);
-  return multiply(parent, [...m, move(0), move(1), move(2), 1]);
+  const out = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
+  for (let row = 0; row < 3; row++) {
+    const a = parent[row];
+    const b = parent[4 + row];
+    const c = parent[8 + row];
+    for (let k = 0; k < 3; k++) out[k * 4 + row] = a * m[k * 3] + b * m[k * 3 + 1] + c * m[k * 3 + 2];
+    // The pivot stays where the parent has it.
+    out[12 + row] = parent[12 + row] + (a - out[row]) * x + (b - out[4 + row]) * y + (c - out[8 + row]) * z;
+  }
+  return out;
 }

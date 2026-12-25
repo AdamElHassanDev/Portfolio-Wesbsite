@@ -11,7 +11,7 @@
 //
 // This file is a script of its own together with its shaders. Load it with import() when the scene stands, so that the
 // first picture does not wait for it.
-import { add, mul, sub, type Matrix, type Vec } from '../math.ts';
+import type { Matrix, Vec } from '../math.ts';
 import { breathe, compile, mesh, ready, set, texture, type Mesh, type Program, type Value } from './gl.ts';
 import type { Renderer } from './renderer.ts';
 import { BODY, BODY_DEPTH, JOINTS } from './shaders/bodies.ts';
@@ -76,17 +76,23 @@ export function shows(view: Matrix, [x, y, z]: Vec, radius: number) {
 }
 
 /** The light of lamps at a point: the direction where most of it comes from, as long as it is strong, and all of it. */
-export function lampsAt(point: Vec, lamps: ArrayLike<number>) {
-  let from: Vec = [0, 0, 0];
-  let all = 0;
+export function lampsAt([x, y, z]: Vec, lamps: ArrayLike<number>) {
+  const sum = [0, 0, 0, 0];
+  // Every lamp for every body in every picture: written out, because lists for each of them would take most of the time.
   for (let i = 0; i < lamps.length; i += 4) {
-    const way = sub([lamps[i], lamps[i + 1], lamps[i + 2]], point);
-    const far = Math.max(0.1, Math.hypot(...way));
-    const light = lamps[i + 3] / (Math.PI * far * far);
-    from = add(from, mul(way, light / far));
-    all += light;
+    const power = lamps[i + 3];
+    if (!power) continue;
+    const dx = lamps[i] - x;
+    const dy = lamps[i + 1] - y;
+    const dz = lamps[i + 2] - z;
+    const far = Math.max(0.1, Math.sqrt(dx * dx + dy * dy + dz * dz));
+    const light = power / (Math.PI * far * far);
+    sum[0] += (dx * light) / far;
+    sum[1] += (dy * light) / far;
+    sum[2] += (dz * light) / far;
+    sum[3] += light;
   }
-  return [...from, all];
+  return sum;
 }
 
 const placeOf = ({ joints: [m] }: Body): Vec => [m[12], m[13], m[14]];
