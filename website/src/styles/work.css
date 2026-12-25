@@ -344,6 +344,11 @@
       --focus: var(--white-button-ink);
     }
 
+    /* At its very edge the ring would be dark on dark. */
+    [data-films='play'] [data-ask]:focus-visible {
+      outline-offset: -0.375rem;
+    }
+
     [data-films='play'] [data-ask]:active {
       background: var(--white-button-down);
     }
