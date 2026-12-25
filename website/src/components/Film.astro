@@ -80,4 +80,12 @@ const plays = pictures.every(({ shape }) => media.includes(FILMS[name][shape]!.f
   .film[data-state='moving'] video {
     opacity: 1;
   }
+
+  /* Browsers round the edges of a film in their own way, and a line of the picture would look out from below it. */
+  @media screen {
+    .film[data-state='moving'] :global(img) {
+      opacity: 0;
+      transition: opacity 0s 0.6s;
+    }
+  }
 </style>

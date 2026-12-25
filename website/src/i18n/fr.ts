@@ -167,6 +167,20 @@ export const fr: Messages = {
         still:
           'Un onduleur Deye blanc. En dessous, les tableaux électriques ; à côté, une haute batterie Dyness blanche. Un petit coffret avec un disjoncteur relie les deux.',
       },
+      village: {
+        caption: 'Ce site web',
+        detail: 'Un village en 3D, dessiné par du code dans votre navigateur.',
+        alt: 'Vidéo : vol lent au-dessus d’un village dessiné en fines lignes blanches. Puis les couleurs se répandent depuis la terrasse d’une maison en pierre sur le village, les collines et la mer, et les lampes s’allument.',
+        still:
+          'Un village en 3D au crépuscule, vu du ciel. Au premier plan, une maison en pierre avec des lampes sur sa terrasse et des panneaux solaires sur son toit. Derrière elle, des collines pleines de lumières, puis la mer.',
+      },
+      office: {
+        caption: 'Une application de gestion',
+        detail: 'Chantiers, matériel et factures, avec ou sans internet.',
+        alt: 'Vidéo : une application sur un téléphone. Un appui ouvre un chantier, avec son client, sa date et son équipe. Trois autres appuis indiquent que le matériel est prêt.',
+        still:
+          'Une application sur un téléphone. Elle montre les chantiers de cette semaine et de la semaine prochaine, chacun avec sa date, son client et son lieu.',
+      },
       flight: {
         caption: 'Fixation des panneaux',
         detail: 'Des panneaux fixés côte à côte sur des rails métalliques.',
