@@ -73,7 +73,7 @@ export async function announce({ all, send, announced, fetch, log }: Task): Prom
 
   const shutOut = await findShutOut(fetch);
   if (shutOut.length)
-    log(`Programs like ${shutOut.join(', ')} are refused. LAUNCH.md, step 1, tells where to change that.`);
+    log(`Programs like ${shutOut.join(', ')} are refused. README.md, "Set the switches", says where to change that.`);
 
   const changed = Object.keys(pages).filter((address) => all || pages[address] !== announced[address]);
   const gone = await findGone(pages, announced, fetch);
