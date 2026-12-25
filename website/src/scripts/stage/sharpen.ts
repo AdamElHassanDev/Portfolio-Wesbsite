@@ -15,7 +15,10 @@ const TELLING = 30_000;
  * first seconds most visitors decide where to go, and what they choose must not queue behind this.
  */
 const CALM = 6;
-/** Seconds that a graphics card has to reach its finest level. One that was asleep or busy at first needs a few. */
+/**
+ * A graphics card that was asleep or busy at first needs some seconds to reach its finest level. After so many the tests
+ * and tools do not wait for more.
+ */
 const PATIENCE = 10;
 
 /** What some browsers tell about the line. */
@@ -52,13 +55,13 @@ function leaves(target: EventTarget | null) {
   return !!link && link.href.split('#')[0] !== location.href.split('#')[0];
 }
 
-/** Whether the graphics card does everything it is asked for already. Then nothing is added. */
-async function isStrong(picture: Picture, signal: AbortSignal) {
-  for (let i = 0; i < PATIENCE && !picture.isFinest; i++) {
+/** Resolves when the graphics card does everything it is asked for already. Until then nothing is added. */
+async function strong(picture: Picture, signal: AbortSignal, late: () => void) {
+  for (let i = 0; !picture.isFinest; i++) {
+    if (i === PATIENCE) late();
     await new Promise((done) => setTimeout(done, 1000));
     signal.throwIfAborted();
   }
-  return picture.isFinest;
 }
 
 /** Resolves when somebody looks at the page and the browser has nothing better to do. */
@@ -111,7 +114,8 @@ export async function sharpen({ picture, room, wake, arrange, signal }: Scene) {
   try {
     if (size) await new Promise((done) => setTimeout(done, (CALM / speed) * 1000));
     work.signal.throwIfAborted();
-    if (size && (await isStrong(picture, work.signal))) {
+    if (size) {
+      await strong(picture, work.signal, () => (dataset.sharp = '0'));
       // The plain programs of a weak card know no surfaces.
       if (!picture.renderer.isPlain) {
         const { refine } = await import('../../world/finer.ts');

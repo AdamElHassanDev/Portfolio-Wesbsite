@@ -68,6 +68,38 @@ test('a laptop with time left draws the finished scene with more pixels than its
   expect(pixels).toBe(width * 2);
 });
 
+test('a graphics card without a clock that was only busy at the start ends with the finest picture', async ({
+  page,
+}) => {
+  test.slow();
+  await page.setViewportSize(LAPTOP);
+  await pretend(page, SLOW);
+  await page.addInitScript((ready) => {
+    // Safari does not show the clock of the card.
+    const { getExtension } = WebGL2RenderingContext.prototype;
+    WebGL2RenderingContext.prototype.getExtension = function (this: WebGL2RenderingContext, name: string) {
+      return name === 'EXT_disjoint_timer_query_webgl2' ? null : (getExtension.call(this, name as never) as unknown);
+    } as typeof getExtension;
+    // In the first two seconds every picture misses a turn of the screen, later none, whatever this computer does.
+    const ask = window.requestAnimationFrame.bind(window);
+    let [turn, last, begun] = [0, 0, Infinity];
+    window.requestAnimationFrame = (paint) =>
+      ask((now) => {
+        if (begun === Infinity && document.documentElement.hasAttribute(ready)) begun = now;
+        if (now !== last) turn += (1000 / 60) * (now >= begun && now < begun + 2000 ? 2 : 1);
+        last = now;
+        paint(turn);
+      });
+  }, READY);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute(SHARP, String(SURFACES.length), { timeout: 100_000 });
+  const [pixels, width] = await page
+    .locator('[data-stage] canvas')
+    .evaluate((canvas: HTMLCanvasElement) => [canvas.width, canvas.clientWidth]);
+  // More than the screen has, when this computer has time for them.
+  expect(pixels).toBeGreaterThanOrEqual(width);
+});
+
 const GOOD = { saveData: false, effectiveType: '4g', downlink: 10 };
 for (const [who, { line = GOOD, time = QUICK }] of Object.entries({
   'who saves data': { line: { ...GOOD, saveData: true } },

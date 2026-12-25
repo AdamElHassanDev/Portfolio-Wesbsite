@@ -52,9 +52,11 @@ export class Picture {
   /** Milliseconds that this screen shows one picture. */
   private readonly beat: number;
   private list: Quality[] = [];
+  /** The pixels of every level. */
+  private counts: number[] = [];
   private pace: Pace = new StrongPace(0, 0);
   private present: Quality = { ratio: 1, shadow: 2048, leaves: 1 };
-  /** Pixels this graphics card draws in time. */
+  /** Pixels this graphics card draws in time, as far as it has shown. */
   private budget = Infinity;
   /** Pixels it draws with much time left. It is asked when everything is loaded. */
   private plenty = 0;
@@ -214,9 +216,10 @@ export class Picture {
     const size = [width, height, devicePixelRatio, this.plenty].join();
     if (size === this.measured) return;
     this.measured = size;
+    this.budget = Math.max(this.budget, this.plenty, this.counts[this.pace.level] ?? 0);
     this.list = this.levelsWith(this.plenty);
-    const { beat } = this;
-    const counts = this.list.map(({ ratio }) => ratio ** 2 * width * height);
+    this.counts = this.list.map(({ ratio }) => ratio ** 2 * width * height);
+    const { counts, beat } = this;
     const last = counts.length - 1;
     const level = counts.findIndex((count) => count <= this.budget);
     const first = level < 0 ? last : level;
@@ -239,9 +242,11 @@ export class Picture {
     const { width, height } = this.room;
     const [best] = this.levelsWith(Infinity);
     const hasMore = best.ratio > ratio || best.shadow > shadow;
-    if (!this.isFinest || !hasMore || Math.min(this.taken, this.watch.taken) > PLENTY) return;
-    let taken = Infinity;
-    for (let i = 0; i < 3; i++) taken = Math.min(taken, await this.time(this.repeat, signal));
+    const { taken: known } = this.watch;
+    // Without a clock only the first measurement speaks against it, and that may have met a busy device.
+    if (!this.isFinest || !hasMore || (known < Infinity && Math.min(this.taken, known) > PLENTY)) return;
+    let taken = await this.time(this.repeat, signal);
+    for (let i = 0; i < 2 && taken < PLENTY * 2; i++) taken = Math.min(taken, await this.time(this.repeat, signal));
     this.plenty = (ratio ** 2 * width * height * PLENTY) / taken;
   }
 

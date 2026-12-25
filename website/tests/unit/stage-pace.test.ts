@@ -27,8 +27,8 @@ function play(
 
 test('nothing changes while pictures come in time', () => {
   assert.deepEqual(
-    play(new StrongPace(1, 6), 5000, () => 9),
-    [1],
+    play(new StrongPace(0, 6), 5000, () => 9),
+    [0],
   );
 });
 
@@ -53,12 +53,32 @@ test('a phone that shows 30 pictures a second keeps its quality', () => {
   );
 });
 
-test('after the heat is over the quality comes back, but only to where it began', () => {
+test('after the heat is over the quality comes back', () => {
   const pace = new StrongPace(1, 6);
   play(pace, 200, (level) => 30 * 0.75 ** level);
   assert.ok(pace.level > 1);
   play(pace, 6000, () => 6);
+  assert.equal(pace.level, 0);
+});
+
+test('a phone that was only busy when it was measured gets the finest level, also without a clock of its card', () => {
+  const pace = new StrongPace(4, 6);
+  play(pace, 120, () => 30);
+  play(pace, 60 * 25, () => 4);
+  assert.equal(pace.level, 0);
+});
+
+test('a finer level that is only a little too slow is given up at the first late pictures', () => {
+  const pace = new StrongPace(1, 6);
+  let late = 0;
+  const { note } = pace;
+  pace.note = (interval, ...rest) => {
+    if (interval > 17) late++;
+    note.call(pace, interval, ...rest);
+  };
+  play(pace, 60 * 60, (level) => (level ? 12 : 19));
   assert.equal(pace.level, 1);
+  assert.ok(late < 40, `${late} late pictures in a minute`);
 });
 
 test('a finer level that fails is tried less and less often', () => {

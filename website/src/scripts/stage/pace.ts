@@ -17,7 +17,7 @@ const SETTLE = 4;
 /** So many pictures of a group have missed their turn on the screen: more than a hiccup, and enough to feel it. */
 const LATE = 8;
 const NOTICED = 3;
-/** Pictures in time before a finer level is tried: about ten seconds of scrolling. */
+/** Pictures in time before a finer level is tried: about ten seconds of scrolling. The first time a third of them is enough. */
 const PATIENCE = 600;
 
 /** So many turns of the screen every picture stays at least. */
@@ -103,8 +103,6 @@ export abstract class Pace {
  * back, and what has failed is tried less and less often, so nothing flickers.
  */
 export class StrongPace extends Pace {
-  /** The first level. A finer one is tried only with a graphics card that tells its own time. */
-  private readonly first: number;
   private wasSlow = false;
   private inTime = 0;
   /** A finer level is being tried, and how often that has failed. */
@@ -113,15 +111,10 @@ export class StrongPace extends Pace {
   /** Where the present steps towards quicker levels began, and how late the pictures were there. */
   private began: { level: number; lateness: number } | null = null;
 
-  constructor(first: number, quickest: number, beat?: number) {
-    super(first, quickest, beat);
-    this.first = first;
-  }
-
   protected judge(group: Group) {
     const isSlow = this.isSlow(group);
-    // A slow graphics card is late all the time, a busy device only for a moment.
-    if (isSlow && this.wasSlow) this.slower(group.lateness);
+    // A slow graphics card is late all the time, a busy device only for a moment. But a finer level has to prove itself.
+    if (isSlow && (this.wasSlow || this.isTrying)) this.slower(group.lateness);
     else if (!isSlow && group.late < LATE) this.steady(group.work);
     this.wasSlow = isSlow;
   }
@@ -132,7 +125,7 @@ export class StrongPace extends Pace {
     if (work < Infinity) return late >= NOTICED && work > (late < LATE ? this.good : this.good / 2);
     // Every second turn from the start: a phone that saves its battery shows 30 pictures a second, whatever is drawn.
     const isHalf = late === GROUP && lateness < 2.2 && !this.began;
-    return late >= LATE && !isHalf;
+    return late >= (this.isTrying ? NOTICED : LATE) && !isHalf;
   }
 
   private get good() {
@@ -145,7 +138,7 @@ export class StrongPace extends Pace {
   }
 
   private get patience() {
-    return PATIENCE * 2 ** Math.min(this.failures, 5);
+    return this.failures ? PATIENCE * 2 ** Math.min(this.failures, 5) : PATIENCE / 3;
   }
 
   private slower(lateness: number) {
@@ -166,8 +159,8 @@ export class StrongPace extends Pace {
     this.began = null;
     this.inTime += GROUP;
     if (this.inTime > PATIENCE / 2) this.isTrying = false;
+    if (this.level === 0) return;
     const isKnown = work < Infinity;
-    if (this.level <= (isKnown ? 0 : this.first)) return;
     // Who knows the time of the card does not have to guess, only to be careful after a failure.
     if (isKnown && work * STEP > this.good * 0.8) return;
     if (this.inTime < (isKnown && !this.failures ? GROUP * 2 : this.patience)) return;
