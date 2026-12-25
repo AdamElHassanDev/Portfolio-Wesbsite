@@ -21,6 +21,26 @@ async function goBack(page: Page, path: string) {
   expect(await page.evaluate(() => 'wasHere' in window), 'the page comes out of the memory').toBe(true);
 }
 
+test('the home page still knows its place when the browser has forgotten it', async ({ page }) => {
+  const place = () => page.evaluate(() => Math.round(scrollY));
+  // As Safari does it with a page that was left by its own buttons, and not by a link.
+  await page.addInitScript(() => {
+    addEventListener('pageshow', ({ persisted }) => {
+      if (persisted) scrollTo({ top: 0, behavior: 'instant' });
+    });
+  });
+  await page.goto('/');
+  await page.evaluate(() => {
+    Object.assign(window, { wasHere: true });
+    scrollTo({ top: 2.5 * innerHeight, behavior: 'instant' });
+  });
+  const before = await place();
+  expect(before).toBeGreaterThan(1000);
+  await page.goto('/privacy/');
+  await goBack(page, '/');
+  await expect.poll(place).toBe(before);
+});
+
 test('a theme chosen on the next page is also there after "Back"', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/solar/');

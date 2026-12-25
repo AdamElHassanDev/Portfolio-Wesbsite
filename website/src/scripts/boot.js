@@ -146,6 +146,15 @@
     // In Safari every chapter in the address begins anew with the habit of the browser.
     addEventListener('hashchange', stay);
     document.addEventListener('visibilitychange', stay);
+    // A page that comes out of the memory of the browser knows its place itself. Safari forgets it after Back, Forward and
+    // Back, and otherwise shows the opening for a moment first.
+    var place = 0;
+    addEventListener('pagehide', function () {
+      place = scrollY;
+    });
+    addEventListener('pageshow', function (event) {
+      if (event.persisted) scrollTo({ top: place, behavior: 'instant' });
+    });
     addEventListener(
       'click',
       function (event) {
