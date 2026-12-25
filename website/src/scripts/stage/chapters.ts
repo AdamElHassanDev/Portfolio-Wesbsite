@@ -152,9 +152,10 @@ export class Chapters {
     this.line = this.live ? this.stage.offsetTop : innerHeight * 0.4;
     this.windows = windowHeights();
     this.bar = parseFloat(getComputedStyle(root).scrollPaddingBlockStart) || 0;
-    const boxes = this.sections.map((section) => section.getBoundingClientRect());
-    this.bottom = boxes[boxes.length - 1].bottom + scrollY;
-    const tops = [...boxes.map(({ top }) => top + scrollY), this.live ? this.end() : this.bottom];
+    // Not measured from the window: while a browser looks for a quoted sentence, every look moves the page a little.
+    const { offsetTop, offsetHeight } = this.sections[this.sections.length - 1];
+    this.bottom = offsetTop + offsetHeight;
+    const tops = [...this.sections.map((section) => section.offsetTop), this.live ? this.end() : this.bottom];
     const moved = tops.some((top, i) => !(Math.abs(top - this.tops[i]) < 0.5));
     if (moved) {
       this.tops = tops;
