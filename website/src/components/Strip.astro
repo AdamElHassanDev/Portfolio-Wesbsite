@@ -89,8 +89,9 @@ const isSaid = ahead ? 'true' : undefined;
     font-size: calc(0.9375rem - 0.25 * var(--grown));
     font-weight: var(--bold);
     line-height: 1.2;
-    /* Two quick presses are two wishes, not a selection. */
+    /* Two quick presses are two wishes, not a selection. A long one does not ask an iPhone to show where Next leads. */
     user-select: none;
+    -webkit-touch-callout: none;
     --inset: var(--edge);
   }
 
