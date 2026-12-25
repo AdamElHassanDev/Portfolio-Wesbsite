@@ -41,10 +41,14 @@ export const isQuickScene = (size: object, { language }: Address) => language ==
 export const settle = (page: Page) =>
   page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
 
-/** Waits until the words of a chapter have come up. After a jump over several chapters they do that softly. */
+/**
+ * Waits until the words of a chapter have come up. After a jump over several chapters they do that softly. A photo of our
+ * work that passes by takes its time, and nobody waits for it.
+ */
 export const arrive = (page: Page) =>
   page.evaluate(async () => {
-    const isOwn = ({ constructor }: Animation) => constructor === Animation;
+    const isShort = ({ effect }: Animation) => Number(effect?.getComputedTiming().endTime) < 2000;
+    const isOwn = (one: Animation) => one.constructor === Animation && isShort(one);
     await Promise.allSettled(document.getAnimations().flatMap((one) => (isOwn(one) ? one.finished : [])));
   });
 

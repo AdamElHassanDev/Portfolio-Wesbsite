@@ -66,7 +66,7 @@ const DEVICES: Device[] = [
 
 /** The scene as this page shows it, to look up where something is. */
 async function sceneOf(page: Page, language: Language, chapter: keyof typeof CHAPTERS, t: number) {
-  // Here the text stands still. For the whole chapter the story uses the part of the picture that text and control leave free.
+  // Here the text stands still, and the story uses the part of the picture that text and control leave free.
   await scrollToMoment(page, chapter, 0.5);
   const boxOf = async (selector: string): Promise<Box> => {
     // After a jump of the page there are two canvases for a moment: the old picture fades away over the new one.

@@ -167,7 +167,7 @@ export function balconies({ frame: { block }, place, time, lively }: Now): Life 
   const bodies: Body[] = [];
   for (const { at, rooms, act, own } of known.homes) {
     const bright = rooms.map((i) => block.light[i] / 255);
-    const seen = smooth(1.2, 2, bright[0] + bright[1] + bright[2]);
+    const seen = (block.seen ?? 1) * smooth(1.2, 2, bright[0] + bright[1] + bright[2]);
     if (seen <= 0) continue;
     // The lamps of the rooms behind them.
     const lamps = rooms.flatMap((_, i) => [...add(add(AT, at), [(i - 1) * CELL[0], 2.1, -1.4]), 6 * bright[i] ** 2]);

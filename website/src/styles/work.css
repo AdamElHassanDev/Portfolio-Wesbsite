@@ -1,0 +1,344 @@
+/* The show of our work: pictures fill the window, one of them has the light, and the others wait at half of it.
+   What the list looks like that everybody else gets is up to components/Jobs.astro. */
+
+[data-work] :is([data-words], [data-control], [data-answer]) {
+  display: none;
+}
+
+/* A smaller window, such as the one of a phone on its side, shows the list. scripts/work.ts says the same. */
+@media screen and (min-width: 20rem) and (min-height: 20rem) {
+  /* The frame is as high as the window between the bars. For a part of a screen it stays there while the page goes on,
+     so a turn of the wheel that is a little too long does not carry anybody past it. */
+  [data-films='play'] [data-work] {
+    /* So much light is missing on a picture that waits. */
+    --shade: 0.5;
+    min-block-size: calc(140svh - var(--header) - var(--bar));
+  }
+
+  [data-films='play'] [data-frame] {
+    position: sticky;
+    inset-block-start: var(--header);
+    display: grid;
+    /* The pictures, below them a band for the words, and then the control. */
+    grid-template: minmax(0, 1fr) auto var(--player) / minmax(0, 1fr);
+    block-size: calc(100svh - var(--header) - var(--bar));
+    block-size: calc(100dvh - var(--header) - var(--bar));
+    /* The handle moves with a piece as long as its line, which would make the page wider. */
+    contain: paint;
+  }
+
+  /* --- The pictures. A finger moves the row sideways, to the next window and never past it --- */
+
+  [data-films='play'] [data-row] {
+    grid-area: 1 / 1;
+    position: relative;
+    isolation: isolate;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  [data-films='play'] [data-row]::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Two fingers have enlarged the page. Now one of them looks around in it: it must not bring another picture, and the
+     row must not keep it to itself. */
+  [data-films='play'] [data-work][data-enlarged] [data-row] {
+    overflow: hidden;
+    overscroll-behavior-x: auto;
+  }
+
+  /* Until the script has come, every picture has a window for itself. */
+  [data-films='play'] [data-work] ul {
+    display: flex;
+    block-size: 100%;
+    padding: 0;
+  }
+
+  [data-films='play'] [data-work] li {
+    flex: 0 0 100%;
+    block-size: 100%;
+    padding: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    /* A press stops the show or lets it go on. Two quick ones are two wishes. */
+    touch-action: manipulation;
+    user-select: none;
+    cursor: pointer;
+  }
+
+  /* As long as all windows together. The browser rounds the end of the last picture, and in Arabic a point was missing. */
+  [data-films='play'] [data-work][data-works] ul {
+    inline-size: calc(100% * var(--windows));
+  }
+
+  /* Its place in the row, in shares of the window: scripts/work/row.ts. */
+  [data-films='play'] [data-work][data-works] li {
+    position: absolute;
+    inset-block-start: calc(100% * var(--y));
+    inset-inline-start: calc(100% * var(--x));
+    inline-size: calc(100% * var(--width));
+    block-size: calc(100% * var(--height));
+  }
+
+  /* The second and all others in a window. Between two pictures there is a thin line of night. */
+  [data-films='play'] [data-work] li:is([data-place='beside'], [data-place='below']) {
+    scroll-snap-align: none;
+  }
+
+  [data-films='play'] [data-work] [data-place='beside'] {
+    padding-inline-start: 0.125rem;
+  }
+
+  [data-films='play'] [data-work] [data-place='below'] {
+    padding-block-start: 0.125rem;
+  }
+
+  [data-films='play'] [data-work] figure {
+    position: relative;
+    block-size: 100%;
+  }
+
+  [data-films='play'] [data-work] :is([data-film], [data-picture], [data-picture] img) {
+    block-size: 100%;
+  }
+
+  /* A photo that is larger than its place begins at a corner and passes by. */
+  [data-films='play'] [data-works] figure > [data-picture] > picture > img {
+    inline-size: calc(100% * var(--wide));
+    max-inline-size: none;
+    block-size: calc(100% * var(--high));
+    transform: var(--pass, none);
+  }
+
+  [data-films='play'] [data-work] li > a {
+    display: none;
+  }
+
+  /* A screen reader finds the words of every picture in the row. For everybody else they stand outside of it. */
+  [data-films='play'] [data-work] figcaption {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* --- The light --- */
+
+  [data-films='play'] [data-work] figure::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    opacity: var(--shade);
+    transition: opacity 0.5s;
+  }
+
+  /* Whoever stops wants to look. */
+  [data-films='play'] [data-work] [data-lit] figure::after,
+  [data-films='play'] [data-work][data-paused] figure::after {
+    opacity: 0;
+  }
+
+  /* --- The title stands large on the dark pictures. Then the light goes on in the first of them, and it goes --- */
+
+  [data-films='play'] [data-title] {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    padding: var(--space-4) var(--edge);
+    font-size: var(--title-large);
+    pointer-events: none;
+    transition: opacity 0.5s;
+  }
+
+  [data-films='play'] [data-works]:not([data-titled]) [data-title] {
+    opacity: 0;
+  }
+
+  [data-films='play'] [data-work]:is([data-titled], :not([data-works])) {
+    --shade: 0.68;
+  }
+
+  /* --- The words. Those of all works share one place, so it has room for the longest ones, and no picture changes its
+     size with them --- */
+
+  [data-films='play'] [data-words] {
+    grid-area: 2 / 1;
+    display: grid;
+  }
+
+  [data-films='play'] [data-word] {
+    grid-area: 1 / 1;
+    padding: 0.625rem var(--edge) 0.875rem;
+    line-height: 1.25;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  [data-films='play'] [data-word][data-lit] {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  [data-films='play'] [data-word] > * {
+    display: block;
+    text-wrap: pretty;
+  }
+
+  [data-films='play'] [data-word] > strong {
+    font-size: clamp(1rem, 4.6vw, var(--text-large));
+  }
+
+  [data-films='play'] [data-word] > span {
+    font-size: clamp(0.875rem, 3.85vw, var(--text));
+  }
+
+  /* --- The control, and at its end the question about the work --- */
+
+  [data-films='play'] [data-control] {
+    grid-area: 3 / 1;
+    position: relative;
+    display: grid;
+    row-gap: 0.25rem;
+  }
+
+  /* Small phones, too: a sign and a word need this height. */
+  @media (orientation: portrait) and (max-width: 47.5rem) {
+    [data-films='play'] [data-work] {
+      --player: 4.25rem;
+    }
+  }
+
+  [data-films='play'] [data-ask] {
+    grid-area: 2 / 4;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1875rem;
+    /* As wide as the button for WhatsApp in the bar below. */
+    min-inline-size: var(--write, 0);
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+
+  [data-films='play'] [data-ask]:focus-visible {
+    outline-offset: -0.1875rem;
+    box-shadow: none;
+  }
+
+  [data-films='play'] [data-ask] > svg {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+
+  [data-films='play'] [data-work] [data-answer]:not([data-answer='']) {
+    position: absolute;
+    display: block;
+    inset-block-start: 0;
+  }
+
+  /* The keyboard brings the light, and there stands its mark. While the title is there it is the first picture. */
+  [data-films='play'] [data-row]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  [data-films='play'] [data-row]:focus-visible [data-lit] figure::before,
+  [data-films='play'] [data-titled] [data-row]:focus-visible li:first-child figure::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0.375rem;
+    outline: 0.1875rem solid var(--focus);
+    box-shadow:
+      0 0 0 0.3125rem var(--focus-gap),
+      inset 0 0 0 0.125rem var(--focus-gap);
+  }
+
+  /* Wide windows: the words lie on the picture in the light, and the question is as strong as the buttons for WhatsApp. */
+  @media (orientation: landscape) {
+    [data-films='play'] [data-frame] {
+      grid-template-rows: minmax(0, 1fr) var(--player);
+    }
+
+    [data-films='play'] [data-words] {
+      grid-area: 1 / 1;
+      position: relative;
+      /* A press there is a press on the picture. */
+      pointer-events: none;
+    }
+
+    [data-films='play'] [data-word] {
+      /* A narrow picture has less room than the words need. */
+      --least: 24rem;
+      position: absolute;
+      inset-block-end: calc(100% * var(--below, 0));
+      inset-inline-start: max(0px, min(100% * var(--from, 0), 100% - var(--least)));
+      max-inline-size: min(100%, max(100% * var(--across, 1), var(--least)));
+      padding: 0.625rem 1.25rem 0.75rem;
+      background: var(--paper);
+    }
+
+    [data-films='play'] [data-word] > strong {
+      font-size: var(--text-large);
+    }
+
+    [data-films='play'] [data-word] > span {
+      font-size: var(--text);
+    }
+
+    [data-films='play'] [data-control] {
+      grid-area: 2 / 1;
+    }
+
+    [data-films='play'] [data-ask] {
+      padding-inline: 1.25rem;
+      background: var(--white-button);
+      color: var(--white-button-ink);
+      --focus: var(--white-button-ink);
+    }
+
+    [data-films='play'] [data-ask]:active {
+      background: var(--white-button-down);
+    }
+
+    @media (hover: hover) {
+      [data-films='play'] [data-ask]:hover {
+        background: var(--white-button-down);
+      }
+    }
+  }
+
+  /* A phone on its side: the strip is low, and the sign stands beside the words, as in components/Strip.astro. */
+  @media (orientation: landscape) and (max-width: 62.49rem) {
+    [data-films='play'] [data-ask] {
+      flex-direction: row;
+      gap: 0.625rem;
+    }
+
+    [data-films='play'] [data-word] {
+      padding: 0.375rem 1rem 0.5rem;
+    }
+
+    [data-films='play'] [data-word] > strong {
+      font-size: var(--text);
+    }
+
+    [data-films='play'] [data-word] > span {
+      font-size: var(--text-small);
+    }
+  }
+
+  /* The line stands beside the buttons: see components/Strip.astro. */
+  @media (orientation: portrait) and (min-width: 47.51rem), (orientation: landscape) and (min-width: 62.5rem) {
+    [data-films='play'] [data-ask] {
+      grid-area: 1 / 5;
+    }
+  }
+}

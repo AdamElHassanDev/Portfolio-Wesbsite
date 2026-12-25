@@ -1,5 +1,5 @@
 // Films are large, so they are not in git: this shows them in "pnpm dev" and copies them into every build.
-// Without them the site is still complete. It then shows the first picture of each film.
+// Without them the site is still complete. It then shows the last picture of each film.
 import { existsSync } from 'node:fs';
 import { cp, readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
@@ -26,7 +26,7 @@ export function media(): AstroIntegration {
         const missing = wanted.filter((folder) => !here.includes(folder));
         if (missing.length)
           logger.warn(
-            `These films are not on this computer, so the site shows only their first picture: ${missing.join(', ')}. ` +
+            `These films are not on this computer, so the site shows only their last picture: ${missing.join(', ')}. ` +
               'To fetch them, run: node tools/store.ts',
           );
         // src/components/Film.astro asks for this.

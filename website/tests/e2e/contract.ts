@@ -10,21 +10,22 @@ export const HOOKS = {
   canvas: '[data-stage] canvas',
   /** Leads to the next chapter: with still pictures at the end of every chapter, otherwise in the control of the scene. */
   next: '[data-next]',
+  /** The control of the day. That of our work has the same parts: see work.spec.ts. */
   player: '[data-player]',
-  /** The line of the control, and the handle on it. */
-  line: '[data-line]',
-  handle: '[data-dot]',
-  ahead: '[data-ahead]',
-  back: '[data-back]',
+  /** Its line, and the handle on it. */
+  line: '[data-player] [data-line]',
+  handle: '[data-player] [data-dot]',
+  ahead: '[data-player] [data-ahead]',
+  back: '[data-player] [data-back]',
   /** Leads from the bar to a chapter: data-to="solar". */
   tab: '[data-to]',
   themes: '[data-themes]',
   /** system, light or dark */
   choice: '[data-choice]',
   /** Pause and Play: "on" while the day goes on, and "off" while it stands still. */
-  move: '[data-move]',
+  move: '[data-player] [data-move]',
   /** The sign that answers a tap on the picture: pause, play or run. */
-  answer: '[data-answer]',
+  answer: '[data-answer]:not([data-work] *)',
   naming: '[data-naming] input',
   whatsapp: 'a[href^="https://wa.me/"]',
   /** Waits above the screen until somebody comes to it with the keyboard. */

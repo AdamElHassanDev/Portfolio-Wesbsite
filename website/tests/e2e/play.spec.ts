@@ -403,6 +403,35 @@ test.describe('with a mouse', () => {
     expect(speed(2.5)).toBeGreaterThan(20);
   });
 
+  test('the page waits for a script before it moves with the wheel only while the day plays', async ({ page }) => {
+    await play(page, '/#solar');
+    /** Chrome says with the first turn after a rest whether the page waits for an answer. */
+    const waits = async () => {
+      await page.mouse.move(1000, 500);
+      await page.waitForTimeout(1000);
+      const answer = page.evaluate(
+        () =>
+          new Promise<boolean>((done) =>
+            addEventListener('wheel', ({ cancelable }) => done(cancelable), { passive: true, once: true }),
+          ),
+      );
+      // When this one is back, the page listens.
+      await page.evaluate(() => undefined);
+      await page.mouse.wheel(0, 40);
+      return answer;
+    };
+    expect(await waits(), 'while it plays').toBe(true);
+    await page.locator(HOOKS.move).click();
+    await expectState(page, 'paused');
+    expect(await waits(), 'while it is stopped').toBe(false);
+    await page.locator(HOOKS.move).click();
+    await expectState(page, 'playing');
+    expect(await waits(), 'when it plays again').toBe(true);
+    await page.locator(HOOKS.work).evaluate((work) => work.scrollIntoView({ behavior: 'instant' }));
+    await expectState(page, 'ended');
+    expect(await waits(), 'below the day').toBe(false);
+  });
+
   test('a click beside the words of the opening stops the day, and one on the words does not', async ({ page }) => {
     await open(page, '/');
     await expectOffer(page, 'Pause');

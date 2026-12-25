@@ -153,9 +153,10 @@ test('what the structured data says also stands in the text of the page', () => 
 
 test('picture search finds our photos under the same addresses in the data and on the page', () => {
   for (const { place, document, data } of pages) {
-    const shown = find(document, 'a')
-      .filter(({ attributes }) => 'data-photo' in attributes)
-      .map((link) => find(link, 'img').find(({ attributes }) => attributes.alt)?.attributes.src)
+    const shown = find(document, 'li')
+      .filter(({ attributes }) => 'data-job' in attributes)
+      .filter((job) => !find(job, 'div').some(({ attributes }) => 'data-film' in attributes))
+      .map((job) => find(job, 'img').find(({ attributes }) => attributes.alt)?.attributes.src)
       .map((src) => src && new URL(src, BUSINESS.site).href);
     const named = data[0]['@graph'].flatMap(({ image }) => image ?? []);
     assert.deepEqual(named, shown, place);

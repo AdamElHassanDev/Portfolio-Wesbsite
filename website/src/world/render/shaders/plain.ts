@@ -8,6 +8,7 @@ import { LEVER, MOVED } from './moved.ts';
 import { SIGNAL } from './signal.ts';
 import { FULL, LEAST } from '../thicket.ts';
 import { ASHLAR_PLAIN } from './stonePlain.ts';
+import { SLANT } from './surfaces.ts';
 
 // The same scene for weak graphics cards, most of them in phones. The light, the colours and the shapes are those of the
 // other programs, for a small part of the work: what changes slowly is calculated for the corners only, a surface reads
@@ -224,10 +225,10 @@ export const PLAIN_PANEL: Shader = {
   attributes: ['aPosition', 'aNormal', 'aPlace', 'aLight'],
   vertex: `${CORNERS}${AIR}
 uniform sampler2DShadow uShadow; ${SHADED}
-in vec3 aPosition, aNormal; in vec2 aPlace, aLight; uniform mat4 uView; uniform vec2 uLightSize; out vec3 vP, vN, vS; out vec2 vU, vL; out vec4 vAir;
-void main() { vP = aPosition; vN = aNormal; vU = aPlace; vL = aLight / uLightSize; vS = shaded(aPosition, aNormal); vAir = air(aPosition); gl_Position = uView * vec4(aPosition, 1.); }`,
+in vec3 aPosition, aNormal; in vec2 aPlace, aLight; uniform mat4 uView; uniform vec2 uLightSize; out vec3 vP, vN, vS; out vec2 vU, vL; out vec4 vAir; flat out int vI;
+void main() { vP = aPosition; vN = aNormal; vU = aPlace; vI = gl_VertexID / 4; vL = aLight / uLightSize; vS = shaded(aPosition, aNormal); vAir = air(aPosition); gl_Position = uView * vec4(aPosition, 1.); }`,
   fragment: `${COMMON}${LIGHT}${SIGNAL}
-in vec3 vP, vN, vS; in vec2 vU, vL; in vec4 vAir; out vec4 o;
+in vec3 vP, vN, vS; in vec2 vU, vL; in vec4 vAir; flat in int vI; out vec4 o; uniform vec2 uWiped; uniform vec3 uGleam;
 float line(float x, float r, float w) { return clamp((min(x + w * .5, r) - max(x - w * .5, -r)) / w, 0., 1.); }
 void main() {
   const vec2 OUTSIDE = vec2(1.134, 2.278), CELL = vec2(.1817, .092);
@@ -241,6 +242,7 @@ void main() {
   vec3 r = reflect(-v, n); r.y = max(r.y, .02); float glass = .03 + .97 * fresnel(dot(n, v));
   vec3 c = base * light + (1. - frame) * vec3(.0028, .0026, .0023) * light; c = mix(c, skyLight(normalize(r)), glass * (1. - frame * .7) * .92);
   c += uSunColour * pow(max(dot(n, normalize(uSunDir + v)), 0.), 60.) * .12;
+  if (float(vI) >= uWiped.x && float(vI) < uWiped.y) { float far = abs(vP.x + ${SLANT.toFixed(2)} * vP.z - uGleam.x) - uGleam.y; c += (uSunColour * .16 + uAmbient * .5) * uGleam.z * exp(far * far * -12.) * (1. - frame); } // wiped by a finger
   c = c * vAir.a + vAir.rgb; if (uWave.x > 0.) c += signal(vP, 1.);
   o = finish(c, 1.);
 }`,

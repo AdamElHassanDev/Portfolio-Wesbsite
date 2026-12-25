@@ -1,0 +1,404 @@
+---
+// The control of whatever plays by itself: a line to pull, Back, a large Pause or Play, and Next. The day has one, see
+// Player.astro, and so has our work. Their scripts bring it to life. Whatever else it needs stands behind these.
+import type { HTMLAttributes } from 'astro/types';
+import { messages, type Language } from '../i18n/index.ts';
+
+interface Props extends HTMLAttributes<'div'> {
+  language: Language;
+  /** What it controls, for a screen reader. */
+  label: string;
+  /** The pieces of the line. The chapters of the day have names. */
+  parts: { chapter?: string; name?: string }[];
+  /** Where Next leads to when the page has just come. Nothing lies behind yet. Without it both are buttons. */
+  ahead?: string;
+}
+const { language, label, parts, ahead, class: className, ...rest } = Astro.props;
+const { actions, player } = messages(language);
+const isNamed = parts.some(({ name }) => name);
+/** The word that is seen. Which chapter it is, the line shows. */
+const [next] = actions.next('').split(/\s?:/);
+const Step = ahead ? 'a' : 'button';
+const type = ahead ? undefined : 'button';
+/** The day says in whole sentences where its buttons lead. */
+const isSaid = ahead ? 'true' : undefined;
+---
+
+<div {...rest} class:list={['strip', { named: isNamed }, className]} data-nosnippet role="group" aria-label={label}>
+  {/* A finger pulls the handle to any place. For a keyboard and a screen reader there are the buttons, and in the day
+      the links of the navigation. */}
+  <div class="line" data-line aria-hidden="true">
+    {parts.map(({ chapter, name }, i) => (
+      <span class="part">
+        {name && (
+          <span class="name" data-from={chapter} data-now={i === 0}>
+            {name}
+          </span>
+        )}
+      </span>
+    ))}
+    <span class="way">
+      <span class="handle" data-dot></span>
+    </span>
+  </div>
+  {/* Without an address while nothing lies behind. */}
+  <Step class="step back" data-back {type}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 12H4m7-7-7 7 7 7"></path>
+    </svg>
+    <span class="word" aria-hidden={isSaid}>
+      {player.back}
+    </span>{' '}
+    <slot name="back" />
+  </Step>{' '}
+  {/* Both words share one place, so the button keeps its size. */}
+  <button class="move" type="button" data-move="on">
+    <span data-when="on">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 4h5v16H5zM14 4h5v16h-5z"></path>
+      </svg>
+      {player.pause}
+    </span>{' '}
+    <span data-when="off">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m6 3.5 15 8.5-15 8.5z"></path>
+      </svg>
+      {player.play}
+    </span>
+  </button>{' '}
+  <Step class="step ahead" data-ahead href={ahead} {type}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 12h17m-7-7 7 7-7 7"></path>
+    </svg>
+    <span class="word" aria-hidden={isSaid}>
+      {next}
+    </span>{' '}
+    <slot name="ahead" />
+  </Step>{' '}
+  <slot />
+  <span class="unseen" role="status" data-status></span>
+</div>
+
+<style>
+  /* Flush with the edge of the window, as the bars are. Every button is built like the one for WhatsApp: a sign, and
+     below it the word. */
+  .strip {
+    /* The row is never higher than the strip, whatever the words need: the bar below would hide the buttons. */
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    background: var(--paper);
+    font-size: calc(0.9375rem - 0.25 * var(--grown));
+    font-weight: var(--bold);
+    line-height: 1.2;
+    /* Two quick presses are two wishes, not a selection. */
+    user-select: none;
+    --inset: var(--edge);
+  }
+
+  /* Its place is there from the beginning, the buttons only when the script that they need has arrived. */
+  .strip:not([data-works]) > :global(*) {
+    visibility: hidden;
+  }
+
+  .step,
+  .move {
+    grid-row: 2;
+    min-inline-size: 3rem;
+    text-decoration: none;
+  }
+
+  .step,
+  [data-when] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1875rem;
+  }
+
+  .step:focus-visible,
+  .move:focus-visible {
+    outline-offset: -0.1875rem;
+    box-shadow: none;
+  }
+
+  svg {
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+  }
+
+  /* --- The line. What has passed is dark, and between two pieces there is a gap --- */
+
+  .line {
+    grid-area: 1 / 1 / 2 / -1;
+    position: relative;
+    display: grid;
+    /* The day has them from the beginning, our work gets them from its script. */
+    grid-template-columns: var(--parts, none);
+    block-size: 0.5rem;
+    margin-inline: var(--inset);
+    cursor: pointer;
+    /* It is pulled sideways. The page must not take the finger away from it. */
+    touch-action: none;
+  }
+
+  /* The names stand above it, so it is not their ground. */
+  .line::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, var(--ink) calc(100% * (var(--at, 0) + var(--behind, 0))), var(--line) 0);
+  }
+
+  :global([dir='rtl']) .line::before {
+    background: linear-gradient(to left, var(--ink) calc(100% * (var(--at, 0) + var(--behind, 0))), var(--line) 0);
+  }
+
+  /* Higher than it looks, and as long as the strip. It reaches up, away from the buttons. */
+  .line::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem calc(-1 * var(--inset)) -0.25rem;
+  }
+
+  .part {
+    position: relative;
+  }
+
+  .part + .part {
+    border-inline-start: 0.125rem solid var(--paper);
+  }
+
+  /* On upright phones the names of the navigation stand below the line, see styles/story.css. */
+  .name {
+    display: none;
+    position: absolute;
+    inset-block-end: calc(100% + 0.4375rem);
+    inset-inline-start: 0;
+    color: var(--soft);
+    font-size: calc(clamp(0.8125rem, 1.05vw, 1rem) - 0.5 * var(--grown));
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .name[data-now] {
+    color: var(--ink);
+    font-weight: var(--bold);
+  }
+
+  /* As long as the line without the handle, so its own length is the way, and the handle never leaves the window. */
+  .way {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline: 0 calc(1.125rem * var(--pebble));
+    translate: calc(100% * (var(--at, 0) + var(--behind, 0)));
+    pointer-events: none;
+    will-change: translate;
+  }
+
+  :global([dir='rtl']) .way {
+    translate: calc(-100% * (var(--at, 0) + var(--behind, 0)));
+  }
+
+  /* The dot of the logo. */
+  .handle {
+    position: absolute;
+    inset-block-start: -0.3125rem;
+    inset-inline-start: 0;
+    inline-size: calc(1.125rem * var(--pebble));
+    block-size: 1.125rem;
+  }
+
+  .handle::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 0.5625rem;
+    background: var(--dot);
+    outline: 0.125rem solid var(--paper);
+    transition: transform 0.15s;
+  }
+
+  .line[data-pulled] .handle::before {
+    transform: scale(1.3);
+  }
+
+  /* --- Back, Pause or Play, Next --- */
+
+  .back {
+    grid-column: 1;
+  }
+
+  /* Its word stays easy to read. */
+  a.back:not([href]) {
+    color: var(--soft);
+  }
+
+  a.back:not([href]) > svg {
+    color: var(--idle);
+  }
+
+  .move {
+    grid-column: 2;
+    display: grid;
+    /* Many versions of Chrome put what is in a button at its upper edge. */
+    align-items: stretch;
+    padding-inline: 1.375rem;
+    background: var(--play);
+    color: var(--play-ink);
+    font-size: 1.0625em;
+    font-weight: inherit;
+    --focus: var(--play-ink);
+  }
+
+  [data-when] {
+    grid-area: 1 / 1;
+  }
+
+  .move svg {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    fill: currentColor;
+    stroke: none;
+  }
+
+  [data-move='on'] [data-when='off'],
+  [data-move='off'] [data-when='on'] {
+    visibility: hidden;
+  }
+
+  .ahead {
+    grid-column: 3;
+  }
+
+  :global([dir='rtl']) .step svg {
+    transform: scaleX(-1);
+  }
+
+  @media (hover: hover) {
+    .move:hover {
+      background: color-mix(in srgb, var(--play), var(--play-ink) 18%);
+    }
+
+    .step:is([href], button):hover .word {
+      text-decoration: underline;
+      text-decoration-thickness: 0.0625em;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  /* Low and narrow windows, such as a phone on its side: every sign stands beside its word, and Back and Next close to
+     Pause. */
+  @media (orientation: landscape) and (max-width: 62.49rem) {
+    .step,
+    [data-when] {
+      flex-direction: row;
+      gap: 0.625rem;
+    }
+
+    .back {
+      justify-content: end;
+      padding-inline-end: 1.25rem;
+    }
+
+    .ahead {
+      flex-direction: row-reverse;
+      justify-content: start;
+      padding-inline-start: 1.25rem;
+    }
+  }
+
+  /* The day on upright phones: the line, room for the names of the navigation, and the buttons beside the one for
+     WhatsApp. */
+  @media (orientation: portrait) and (max-width: 47.5rem) {
+    .named {
+      grid-template:
+        auto minmax(0, 1fr) calc(var(--bar) - env(safe-area-inset-bottom))
+        / minmax(0, 1fr) auto minmax(0, 1fr) var(--write);
+      padding-block-end: env(safe-area-inset-bottom);
+    }
+
+    .named > .line {
+      margin-block-start: 0.3125rem;
+    }
+
+    .named > .step,
+    .named > .move {
+      grid-row: 3;
+    }
+
+    .named > .step,
+    .named [data-when] {
+      gap: 0.25rem;
+    }
+
+    .named > .step svg {
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+      stroke-width: 2;
+    }
+  }
+
+  /* A strip with more room: the line stands beside the buttons. */
+  @media (orientation: portrait) and (min-width: 47.51rem), (orientation: landscape) and (min-width: 62.5rem) {
+    .strip {
+      grid-template: minmax(0, 1fr) / auto auto auto minmax(0, 1fr) auto;
+    }
+
+    .step,
+    .move {
+      grid-row: 1;
+    }
+
+    .step {
+      min-inline-size: 4.75rem;
+      padding-inline: 0.75rem;
+    }
+
+    .line {
+      grid-area: 1 / 4;
+      align-self: center;
+      margin-inline: 1.25rem 1.5rem;
+    }
+
+    .line::after {
+      inset: -1.5rem -1.25rem;
+    }
+
+    /* Above it stand the names. */
+    .named > .line {
+      margin-block-start: 1.5625rem;
+    }
+
+    .named > .line::after {
+      inset: -2.25rem -1.25rem -0.75rem;
+    }
+
+    .name {
+      display: block;
+    }
+
+    /* The opening and the contact are the shortest parts. */
+    .part:is(:first-child, :nth-child(6)) > .name {
+      display: none;
+    }
+  }
+
+  @media (orientation: landscape) and (min-width: 80rem) {
+    .move {
+      padding-inline: 2.25rem;
+    }
+
+    .part:is(:first-child, :nth-child(6)) > .name {
+      display: block;
+    }
+
+    .part:nth-child(6) > .name {
+      inset-inline: auto 0;
+    }
+  }
+</style>

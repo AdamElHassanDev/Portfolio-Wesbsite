@@ -52,8 +52,10 @@ const TALKING: Posture = {
 
 export function people({ frame, time, lively }: Now): Life {
   const { height, azimuth } = frame.sun;
-  // They come when the sun is low. The night passes in a few seconds, and in it they go to bed.
-  const seen = azimuth < 180 ? 0 : smooth(14, 11, height) * smooth(-13.4, -11.6, height);
+  // They come when the sun is low in the west. The night passes in a few seconds, and in it they go to bed: a flight into
+  // the next morning finds nobody there.
+  const evening = smooth(180, 200, azimuth) * smooth(360, 340, azimuth);
+  const seen = evening * smooth(14, 11, height) * smooth(-13.4, -11.6, height);
   if (seen <= 0) return { bodies: [] };
   const [a, b] = [since(time, 0, 13), since(time, 4, 17)];
   const breath = 0.012 * Math.sin(time * 1.6) * lively;
