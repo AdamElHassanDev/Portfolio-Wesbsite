@@ -1,8 +1,8 @@
 // What the opening looks like on every screen: the sign above the house, the sunset beside it, and the words of the page at the lower start.
 import { PLATES, type Script } from '../world/lettering/sign.ts';
-import { RAD, clamp, mix, smooth } from '../world/math.ts';
+import { RAD, clamp, lerp, mix, smooth } from '../world/math.ts';
 import { HALF, compose, type Composition, type Setting } from './composition.ts';
-import type { Way } from './glide.ts';
+import { wayLeft, type Way } from './glide.ts';
 import type { Place } from './place.ts';
 
 /** Width of the title of the page with its margin, in pixels. On large screens it grows, but there it has room enough. */
@@ -34,14 +34,23 @@ const [ABOVE, SEA] = [0.055, 0.1];
 const OVER: Record<Script, number> = { latin: 0.075, arabic: 0.11 };
 
 /**
+ * Height above the words in the still picture of the sunset, in widths of the screen. It is that of the smallest phones,
+ * where the house is as small as it gets: so on the way it only grows. See tools/draw/moments.ts.
+ */
+const STILL = 0.68;
+
+/** Height above the words on this screen. */
+function roomOf({ width, height, free }: Place) {
+  const [top, words] = free[1] > -0.9 ? [free[3], free[1]] : [1, -0.1];
+  return ((top - words) / 2) * (height / width);
+}
+
+/**
  * Upright screens: the words stand below the picture. Everything is measured in widths of the screen. The name comes
  * first, the sun has its place between the name and the sea, and the house fills what is left above the words. Sky and
- * sea are the same on all of them: there is one still picture for all, and the scene goes on from it.
+ * sea are the same on all of them.
  */
-function upright({ width, height, free }: Place, script: Script): Composition {
-  const aspect = width / height;
-  const [top, words] = free[1] > -0.9 ? [free[3], free[1]] : [1, -0.1];
-  const room = (top - words) / 2 / aspect;
+function upright(room: number, aspect: number, script: Script): Composition {
   const airy = smooth(0.66, 1.06, room);
   const name = NAME[script].upright;
   const plate = PLATES[script];
@@ -88,6 +97,16 @@ function wide({ width, height }: Place, script: Script): Composition {
   };
 }
 
+/** The sign and the direction of the evening are the same in both. */
+const between = (a: Composition, b: Composition, t: number): Composition => ({
+  ...a,
+  fov: mix(a.fov, b.fov, t),
+  house: { x: mix(a.house.x, b.house.x, t), width: mix(a.house.width, b.house.width, t) },
+  sun: { x: a.sun.x, high: mix(a.sun.high, b.sun.high, t), wide: mix(a.sun.wide, b.sun.wide, t) },
+  way: lerp(a.way, b.way, t) as Way,
+  gaps: lerp(a.gaps, b.gaps, t) as Composition['gaps'],
+});
+
 /** Arabic is read from the right: the same picture in a mirror. */
 const mirrored = (c: Composition): Composition => ({
   ...c,
@@ -101,16 +120,21 @@ let last: { key: string; size: string; setting: Setting } | undefined;
 /**
  * Where camera, sign and sunset stand on this screen. When the chapter `leaves`, the free area already turns into that
  * of the next one. The landscape must not follow it.
+ *
+ * There is one still picture for all upright screens, and the film goes on from it at `second` 0. The house has the size
+ * that it has there. On the way it takes the one for which this screen has room.
  */
-export function hillside(place: Place, leaves = false): Setting {
+export function hillside(place: Place, second: number, leaves = false): Setting {
   const { width, height, free, language } = place;
-  const size = [width, height, language].join();
-  const key = [size, ...free].join();
-  if (last && (last.key === key || (leaves && last.size === size))) return last.setting;
-  const script: Script = language === 'ar' ? 'arabic' : 'latin';
   const aspect = width / height;
   const isWide = aspect > 1.2;
-  const shape = (isWide ? wide : upright)(place, script);
+  const left = isWide ? 0 : wayLeft(second) ** 1.5;
+  const size = [width, height, language].join();
+  const key = [size, ...free, left].join();
+  if (last && (last.key === key || (leaves && last.size === size))) return last.setting;
+  const script: Script = language === 'ar' ? 'arabic' : 'latin';
+  const own = isWide ? wide(place, script) : upright(roomOf(place), aspect, script);
+  const shape = left ? between(own, upright(STILL, aspect, script), left) : own;
   const top = isWide || free[1] > -0.9 ? free[3] : 1;
   last = { key, size, setting: compose(script === 'arabic' ? mirrored(shape) : shape, PLATES[script], aspect, top) };
   return last.setting;

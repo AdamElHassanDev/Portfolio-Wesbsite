@@ -11,6 +11,7 @@ import { RAD, dot, len, sub, transform, type Vec } from '../../src/world/math.ts
 import type { Frame } from '../../src/world/render/frame.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
 import { EAST, SOUTH, TERRACE, WEST } from '../../src/world/scene/plan.ts';
+import { motif } from '../../tools/draw/moments.ts';
 import { STAGES, type Stage } from './opening-screens.ts';
 
 const CLOCK: Clock = { time: 5, intro: 99, pointer: [0, 0], writing: { text: '', since: 99 } };
@@ -142,7 +143,7 @@ test('the sun stays in the picture until it has sunk', () => {
 
 test('the sun comes to rest where the logo has its dot', () => {
   for (const place of STAGES) {
-    const { sign } = hillside(place);
+    const { sign } = hillside(place, EVENING.end);
     const frame = film(EVENING.end, place);
     assert.equal(frame.dots.length, place.language === 'ar' ? 4 : 1);
     assert.ok(len(sub(placeOf(frame), sign.dots[0])) < 1e-6);
@@ -182,6 +183,21 @@ test('the camera comes down and closer from the first picture on, and still move
     assert.ok(last.right - last.left > 1.04 * (first.right - first.left), `${place.name}: hardly any way`);
     const end = place.language === 'ar' ? 'left' : 'right';
     assert.ok(Math.abs(last[end] - first[end]) < 0.01 * place.width, `${place.name}: the end of the name moves`);
+  }
+});
+
+test('on every upright screen the film begins with the house where the still picture has it', () => {
+  // In widths of the window: the page puts the still picture at its upper edge and makes it as wide as the window.
+  const corners = (frame: Frame, { width, height }: { width: number; height: number }) =>
+    FRONT.map((point) => transform(viewOf(frame, width / height), point)).flatMap(([x, y]) => [
+      (x + 1) / 2,
+      (((1 - y) / 2) * height) / width,
+    ]);
+  for (const place of STAGES.filter(({ width, height }) => width < height)) {
+    const { frame, sheet } = motif('sunset', 'tall', place.language);
+    const still = corners(frame, sheet);
+    const away = corners(film(0, place), place).map((v, i) => Math.abs(v - still[i]));
+    assert.ok(Math.max(...away) < 0.015, `${place.name}: ${Math.max(...away)}`);
   }
 });
 
