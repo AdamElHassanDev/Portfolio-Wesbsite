@@ -179,10 +179,8 @@ test('a guide says to programs what its reader sees: the question, the answer, t
     const [heading, answer] = [find(document, 'h1')[0], find(document, 'article')[0]].map(words);
     assert.equal(String(article.headline).replace(/\s+/g, ' '), heading, place);
     assert.deepEqual([article.inLanguage, meta('og:type')], [language, ['article']], place);
-    // The answer is the first thing below the question, and it is short enough to be quoted.
+    // The answer is the first thing below the question. How long it may be is the matter of src/content.config.ts.
     const [short] = find(document, 'p');
-    const length = words(short).split(' ').length;
-    assert.ok(length >= 30 && length <= 75, `${place} answers in ${length} words`);
     assert.ok(answer.indexOf(words(short)) < heading.length + 150, `${place}: the answer comes too late`);
 
     const cited = (article.citation as Thing[]).map(({ url }) => url);
