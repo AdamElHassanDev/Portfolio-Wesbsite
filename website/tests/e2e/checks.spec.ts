@@ -40,6 +40,10 @@ const RIGHT: Record<string, string> = {
     '<p class="unseen">Not drawn</p>',
     '.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }',
   ),
+  'a part of a drawing that is switched off': page(
+    '<svg width="200" height="40"><g class="off"><text x="100" y="20">Not drawn</text></g></svg>',
+    '.off { display: none }',
+  ),
   'closed details': page('<details><summary class="button">More</summary><p>Hidden</p></details>'),
   'something invisible in front': page('<p>Text</p><div class="cover">Not there</div>', '.cover { opacity: 0 }'),
   'a list that moves sideways': page(
