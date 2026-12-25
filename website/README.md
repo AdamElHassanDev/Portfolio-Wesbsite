@@ -26,6 +26,7 @@ The tests need Google Chrome. Of the tools, the films need ffmpeg, the pictures 
 | Privacy page               | `src/content/pages/<language>/privacy.md`                        |
 | Colours, type, spacing     | `src/styles/tokens.css`                                          |
 | Photos and films of jobs   | `src/content/jobs.ts`, see below                                 |
+| Goods of the shop to try   | `src/content/shop.ts`, see "How the shop to try works"           |
 
 A text that is missing in one language stops the build. There is no silent fallback to English.
 
@@ -93,6 +94,14 @@ The house is clad in limestone. `world/scene/masonry.ts` lays its stones as a ma
 - **The light.** One work after the other has the light, and all others wait in half of it. A film plays once or twice, and a photo that is larger than its place passes by slowly. After the last work the first one comes again.
 - **Taking over.** A swipe, Back, Next, the arrow keys, the line, a link such as `/#work-solar`, a caption that a search engine quotes or a press on a waiting picture bring the light to a work, and it goes on from there. Only Pause stops it, or a press on the picture in the light, and then every picture has its full light. It waits while a finger lies on it, while somebody looks at an enlarged photo, and while the mouse or the keyboard is on the question about this work.
 - **One control.** `components/Strip.astro` with `scripts/stage/line.ts` is the same strip that leads through the day.
+
+## How the shop to try works
+
+`components/Shop.astro` stands on the page about software. Visitors send an order from the phone of a customer, make its invoice at the counter and see the shelves in the storeroom get emptier. Nothing is sent or kept anywhere. Without scripts, on paper and when its script gets lost, it is a picture of an order that has been through, with a sentence at each of the three places.
+
+- **The books.** `scripts/shop/stock.ts` says what an order, an invoice and a delivery change: pure functions, no page.
+- **The page.** `scripts/shop.ts` loads `scripts/shop/open.ts` as soon as somebody comes near. It shows what the books say, and lets the dot carry the order. The dot measures its way on the page, so it finds it in every window. Whoever is faster finds everything done.
+- **The goods.** `content/shop.ts` has their prices and how many stand on the shelf. Their names stand under `shop` in `src/i18n`, and `tools/draw/pieces.ts` draws them: run `node tools/draw.ts shop` after a change. How wide a new one is stands in the styles of `Shop.astro`.
 
 ## Rules of the code
 
