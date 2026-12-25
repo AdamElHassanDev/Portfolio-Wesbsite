@@ -5,7 +5,8 @@ import { clamp, mix, smooth, type Vec } from '../math.ts';
 import { SKY, type Sky } from '../sky.ts';
 
 const { width, height, depth } = SKY;
-const SIZE = width * height * 4;
+const ROW = width * 4;
+const SIZE = ROW * height;
 
 /** What the full programs know of the light, by the same names. */
 export interface Moment {
@@ -31,8 +32,9 @@ export class Dome {
           const column = Math.min(width - 2, Math.floor(x));
           const from = ((slice * height + row) * width + column) * 4;
           for (let k = 0; k < 3; k++) {
-            const [a, b] = [from + k, from + k + width * 4].map((at) => mix(data[at], data[at + 4], x - column));
-            this.skies[o + k] = mix(a, b, y - row);
+            const lower = mix(data[from + k], data[from + k + 4], x - column);
+            const upper = mix(data[from + ROW + k], data[from + ROW + k + 4], x - column);
+            this.skies[o + k] = mix(lower, upper, y - row);
           }
         }
       }
