@@ -132,11 +132,16 @@ export const GUIDES = {
   },
   'shop-software-lebanon': {
     service: 'software',
-    related: ['website-cost-lebanon', 'wifi-stone-house', 'hybrid-inverter'],
+    related: ['custom-software-cost-lebanon', 'website-cost-lebanon', 'wifi-stone-house'],
+  },
+  'custom-software-cost-lebanon': {
+    service: 'software',
+    related: ['shop-software-lebanon', 'website-cost-lebanon', 'fiber-internet-lebanon'],
+    othersPrices: true,
   },
   'website-cost-lebanon': {
     service: 'software',
-    related: ['shop-software-lebanon', 'fiber-internet-lebanon', 'wifi-stone-house'],
+    related: ['custom-software-cost-lebanon', 'shop-software-lebanon', 'fiber-internet-lebanon'],
     othersPrices: true,
   },
 } satisfies Record<string, Entry>;

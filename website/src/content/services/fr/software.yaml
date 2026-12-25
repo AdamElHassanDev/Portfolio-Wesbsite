@@ -45,6 +45,7 @@ questions:
       answer: Oui. Nous créons tout logiciel dont votre entreprise a besoin, adapté à votre façon de travailler.
     - question: Pourquoi ne pas prendre un logiciel existant ?
       answer: S’il vous convient, prenez-le. Le sur-mesure répond aux besoins qu’aucun logiciel existant ne couvre.
+      guide: custom-software-cost-lebanon
     - question: Faut-il arriver avec un plan précis ?
       answer: Non. Montrez-nous le cahier ou la liste que vous utilisez aujourd’hui, et nous établirons le plan.
     - question: Le logiciel peut-il gérer les dollars et les livres ?

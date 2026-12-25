@@ -45,6 +45,7 @@ questions:
       answer: Yes. We build any software your business needs, around the way you already work.
     - question: Why not use an existing program?
       answer: If one fits, use it. Custom software is for work that no existing program covers.
+      guide: custom-software-cost-lebanon
     - question: Do I need a finished plan?
       answer: No. Show us the notebook or list you use today, and we will draw up the plan.
     - question: Can the program handle dollars and lira?
