@@ -24,6 +24,7 @@ The tests need Google Chrome. Of the tools, the films need ffmpeg, the pictures 
 | Short texts and buttons    | `src/i18n/en.ts`, `ar.ts`, `fr.ts`                               |
 | Pages about a service      | `src/content/services/<language>/<service>.yaml`                 |
 | Guides                     | `src/content/guides/<language>/<guide>.md`, see below            |
+| Pages about a district     | `src/content/places/<language>/<district>.md`, see below         |
 | Where we work, privacy     | `src/content/pages/<language>/area.md` and `privacy.md`          |
 | Colours, type, spacing     | `src/styles/tokens.css`                                          |
 | Photos and films of jobs   | `src/content/jobs.ts`, see below                                 |
@@ -41,6 +42,10 @@ A guide answers one question that people really ask: first in a few sentences, t
 4. Run `pnpm check`. It stops when something is missing or does not fit, and says what.
 
 In the text, `[1]` leads to the first source. A line that begins with `: ` directly below a table is its caption. `{{name}}` on a line of its own is the place of a figure, which is described under `figures`: one of our photos by its name in `src/content/jobs.ts`, or a component from `src/components/figures`. Everything else happens by itself: the list at `/guides/`, the links from the service and from other guides, the first message on WhatsApp, the sitemap and what search engines read. The date on the page is that of the last commit of the text, so commit a text only when it has changed.
+
+### Change or add a district
+
+The pages such as `/area/akkar/` are written like guides, with `place: akkar` instead of a service. The list in `src/content/places.ts` names them, and beside each the districts nearby, to which its page leads. For a new one, add it there, write its three files, its name under `places.names` in `src/i18n`, and its line in the table of the three files `area.md`. `pnpm check` says what is missing.
 
 ### Add a photo of our work
 
@@ -60,7 +65,7 @@ A film stands in the same list, with `film` instead of `photo`, and needs the sa
 public/           files that are copied as they are: headers, icons and robots.txt
 media/            films as HLS and DASH, made by tools/films.ts, kept outside of git by tools/store.ts
 src/
-  content/        facts about the business, the longer pages and the guides
+  content/        facts about the business, the longer pages, the guides and the districts
   i18n/           every short text, one file per language, all of the same type
   styles/         tokens.css (all colours and sizes), base.css, fonts.css, change.css, print.css, repainted.css, and story.css for the home page
   layouts/        the frame around every page
