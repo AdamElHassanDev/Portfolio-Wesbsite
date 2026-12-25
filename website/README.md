@@ -34,7 +34,7 @@ A text that is missing in one language stops the build. There is no silent fallb
 1. Put the photo into the folder `Solar` beside `website`, as it comes from the camera.
 2. Write its entry into `src/content/jobs.ts`, at the place it should have in the row: a name, its services and its file. `frame` leaves out what stands at the edge, and `upright` chooses the part that phones show. Both can be left away.
 3. Run `node tools/jobs.ts`. It makes the files for the site, without the place and the time that the camera wrote into the photo, and says which words are missing.
-4. Write these words under `jobs.items` in `src/i18n/en.ts`, `ar.ts` and `fr.ts`: a caption that says what to notice, and a description for people who do not see the photo.
+4. Write these words under `jobs.items` in `src/i18n/en.ts`, `ar.ts` and `fr.ts`: a caption that names the work, a short line of detail that says what was installed, and a description for people who do not see the photo.
 5. Run `pnpm check`. It stops when something is missing.
 
 To take a photo away, delete its entry and its words, then run `node tools/jobs.ts`.

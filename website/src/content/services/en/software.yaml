@@ -1,46 +1,46 @@
 service: software
 title: Custom software and websites in Lebanon | ElHassan Services
-description: Custom software for orders, stock, invoices and bookings, plus websites and apps. Based in Lebanon, for businesses anywhere.
-heading: Write the order once. The rest follows.
-intro: ElHassan Services builds custom software and websites for businesses in Lebanon and abroad, made to fit the way you work.
+description: Custom software for orders, invoices, stock and bookings, as well as websites and mobile apps. Developed in Lebanon for businesses in any country.
+heading: Orders and stock in one system
+intro: ElHassan Services develops custom software, websites and apps for businesses in Lebanon and abroad. You work directly with the software engineer who builds your system.
 
 work:
-  title: What we can build
+  title: What we build
   items:
     - title: Orders and invoices
-      text: Orders taken by phone, at the counter or on the road go into one list, each with its invoice.
+      text: Orders from the phone, the counter and the road in one list, each with its invoice.
     - title: Stock control
-      text: One count for the shop, the storeroom and the van.
-    - title: What customers owe
-      text: Every account up to date, without the notebook.
+      text: One up-to-date count for the shop, the storeroom and the van.
+    - title: Customer accounts
+      text: What each customer has bought, paid and still owes.
     - title: Online bookings
-      text: Customers choose a time that is free, and nothing is booked twice.
-    - title: A website
-      text: One place online where people see what you do and how to reach you.
-    - title: An app
-      text: For your staff on the road, on the phones they already have.
+      text: Customers choose an available time, and no time is booked twice.
+    - title: Websites
+      text: Your services and your contact details, clear on every phone and computer.
+    - title: Mobile apps
+      text: For staff on the road, on the phones they already have.
 
 parts:
-  title: One order, three places
-  text: You can follow it from anywhere.
+  title: How an order is processed
+  text: From the customer to the storeroom.
   items:
-    - title: Your customer’s phone
-      text: The customer chooses and sends the order.
-    - title: The counter
-      text: The order arrives complete, and one tap makes the invoice.
-    - title: The storeroom
-      text: The stock updates by itself. You see what is running low before it runs out.
+    - title: Customer’s phone
+      text: The customer selects the goods and sends the order.
+    - title: Counter
+      text: The order arrives complete, and one tap creates the invoice.
+    - title: Storeroom
+      text: The stock is updated automatically. You see what is running low before it runs out.
 
 questions:
-  title: Questions
+  title: Common questions
   items:
     - question: How much does software or a website cost?
-      answer: That depends on what it has to do. Tell us how you work today, and we will calculate the price. An ordinary computer or phone is usually enough.
+      answer: That depends on what it has to do. Tell us how you work today, and we will prepare a quote. An ordinary computer or phone is usually enough to run it.
     - question: Why not use an existing program?
-      answer: If one fits, use it. If none does, we build yours.
-    - question: Do I need to know exactly what I want?
-      answer: No. Show us the notebook or the list you use today, and we will start from there.
+      answer: If one fits, use it. Custom software is for work that no existing program covers.
+    - question: Do I need a finished plan?
+      answer: No. Show us the notebook or list you use today, and we will draw up the plan.
     - question: Can the program handle dollars and lira?
-      answer: Yes. Every amount keeps its currency and that day’s rate.
+      answer: Yes. Every amount is stored with its currency and that day’s exchange rate.
     - question: What if the internet goes down?
-      answer: If we plan for it, the counter keeps working and sends everything once the internet is back.
+      answer: If this is planned from the start, the counter keeps working and sends its data once the connection is back.

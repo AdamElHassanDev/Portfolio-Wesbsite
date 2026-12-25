@@ -73,13 +73,13 @@ Then search Google for the name and the town, with the same account. The entry c
 - **"Edit profile", description:** the text below, in both languages. Google allows 750 letters and no links.
 - **"Edit profile", opening hours:** only if they are really kept. Who comes by appointment should leave them out.
 - **"Edit profile", chat:** WhatsApp, with `https://wa.me/9613601360`. Not every country has it.
-- **"Edit services" > "Add custom service":** Solar panels and batteries. House wiring. Three-phase pumps. Fiber, DSL and Wi-Fi. Custom software and websites.
+- **"Edit services" > "Add custom service":** Solar panels and batteries. House wiring. Distribution boards. Three-phase pumps. Fiber, DSL and Wi-Fi. Custom software and websites.
 - **"Photos" > "Add photos":** Google takes JPG and PNG, ours are WebP. The command below puts copies into the folder Pictures. Never upload an original: it says where the house stands.
 
 ```
-نركّب أنظمة طاقة شمسية مع بطاريات ليثيوم للبيوت والشركات الصغيرة. ننفّذ تمديدات الكهرباء ولوحاتها ومضخّات 3 فاز. نمدّ خطوط إنترنت فايبر وDSL ونركّب الواي فاي. ونبني برامج ومواقع إلكترونية حسب طريقة عملكم. تتعاملون مباشرةً مع من ينفّذ العمل. نحن في شمال لبنان ونأتي إليكم في كل المناطق، ومعنا فريق عند الحاجة.
+ندرس أنظمة الطاقة الشمسية مع بطاريات الليثيوم ونركّبها. ننفّذ الأعمال الكهربائية، من تمديدات البيت إلى 3 فاز. نمدّ خطوط الفايبر وDSL ونركّب الواي فاي. نطوّر برامج ومواقع إلكترونية وتطبيقات. نحن في شمال لبنان ونأتي إليكم في كل المناطق.
 
-We install solar systems with lithium batteries for homes and small businesses. We do house wiring, breaker boxes and three-phase pumps. We bring fiber and DSL lines and Wi-Fi to homes, offices and whole buildings. We build custom software and websites. You deal directly with the owner. We are based in North Lebanon and come to you, with a team if the job needs one.
+We design and install solar systems with lithium batteries for homes and small businesses. We carry out electrical installations for homes, businesses and industry: house wiring, breaker boxes and three-phase power. We install fiber and DSL lines, network cabling and Wi-Fi for homes, offices and whole buildings. We develop custom software, websites and apps. The owner is your direct contact from start to finish. Based in North Lebanon, we work on site across the country, with a team for larger projects.
 ```
 
 ```
