@@ -46,4 +46,4 @@ questions:
       answer: Yes, with an automatic transfer switch. It changes to the generator when state electricity fails, and back when it returns.
     - question: Do I need three-phase power?
       answer: Most homes do not. It is meant for large machines, such as well pumps, elevators and bakery ovens.
-      guide: water-pump-three-phase-solar
+      guide: three-phase-electricity-lebanon

@@ -75,7 +75,7 @@ export const GUIDES = {
   },
   'how-many-amps': {
     service: 'electrical',
-    related: ['electricity-bill-lebanon', 'breaker-keeps-tripping', 'how-many-solar-panels'],
+    related: ['electricity-bill-lebanon', 'three-phase-electricity-lebanon', 'breaker-keeps-tripping'],
   },
   'electricity-bill-lebanon': {
     service: 'electrical',
@@ -89,9 +89,13 @@ export const GUIDES = {
     service: 'electrical',
     related: ['breaker-keeps-tripping', 'hybrid-inverter', 'choose-solar-installer'],
   },
+  'three-phase-electricity-lebanon': {
+    service: 'electrical',
+    related: ['how-many-amps', 'water-pump-three-phase-solar', 'hybrid-inverter'],
+  },
   'water-pump-three-phase-solar': {
     service: 'electrical',
-    related: ['how-many-solar-panels', 'hybrid-inverter', 'how-many-amps'],
+    related: ['three-phase-electricity-lebanon', 'how-many-solar-panels', 'hybrid-inverter'],
   },
   'wifi-stone-house': { service: 'networks', related: ['fiber-internet-lebanon', 'hybrid-inverter', 'how-many-amps'] },
   'fiber-internet-lebanon': {
