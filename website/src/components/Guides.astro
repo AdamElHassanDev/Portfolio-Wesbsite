@@ -65,43 +65,37 @@ const texts = await Promise.all(guides.map((guide) => guideText(language, guide)
     list-style: none;
   }
 
-  li {
-    position: relative;
-    padding-block: 0.7rem;
-  }
-
   li > :first-child {
     text-wrap: balance;
   }
 
-  li:has(h3) {
-    padding-block: 1.25rem;
+  .lines li {
+    padding-block: 0.55rem 1.25rem;
   }
 
   h3 + p {
     max-inline-size: 38em;
-    margin-block-start: var(--space-1);
   }
 
+  /* High enough for a finger, also when the question has one line. */
   a {
+    display: block;
+    padding-block: 0.7rem;
     font-size: var(--text-large);
     line-height: 1.35;
     text-decoration-color: var(--line);
+  }
+
+  h3 a {
+    padding-block-end: 0.5rem;
   }
 
   :global([lang='ar']) a {
     line-height: 1.6;
   }
 
-  /* The whole row can be pressed. */
-  a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-
   @media (hover: hover) {
-    li:hover a {
+    a:hover {
       text-decoration-color: currentColor;
     }
   }
@@ -125,15 +119,11 @@ const texts = await Promise.all(guides.map((guide) => guideText(language, guide)
       margin: 0;
     }
 
-    li:has(h3) {
+    .lines li {
       display: grid;
       grid-template-columns: 3fr 5fr;
       align-items: baseline;
       column-gap: var(--space-5);
-    }
-
-    h3 + p {
-      margin: 0;
     }
   }
 </style>

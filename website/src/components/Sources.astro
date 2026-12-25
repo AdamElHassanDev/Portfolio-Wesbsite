@@ -32,7 +32,7 @@ const [before, after] = guides.reviewed('|').split('|');
               {name}
             </bdi>
           </a>{' '}
-          <time datetime={date.toISOString().slice(0, 10)}>{day(date)}</time>
+          {day(date).replaceAll(' ', '\u00A0')}
         </li>
       ))}
     </ol>
@@ -101,10 +101,6 @@ const [before, after] = guides.reviewed('|').split('|');
     a:hover {
       text-decoration-color: currentColor;
     }
-  }
-
-  time {
-    white-space: nowrap;
   }
 
   p {
