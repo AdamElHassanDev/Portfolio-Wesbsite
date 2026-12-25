@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { SERVICES } from '../../src/content/business.ts';
-import { GUIDES, guideOn, guidePage, guidesOf, relatedTo, type Guide } from '../../src/content/guides.ts';
+import { GUIDES, guideOn, guidePage, guidesOf, relatedTo, subjectOf, type Guide } from '../../src/content/guides.ts';
 import {
   cited,
   finish,
@@ -42,6 +42,11 @@ test('an address is made of plain words, and a page knows its guide', () => {
     guidesOf().toSorted(),
     'every guide belongs to one service',
   );
+});
+
+test('in the data every guide leads to its service, except the one with the prices of other companies', () => {
+  for (const name of guidesOf())
+    assert.equal(subjectOf(name), name === 'solar-cost-lebanon' ? undefined : GUIDES[name].service, name);
 });
 
 test('a guide leads to three others: first the chosen ones, then its own service, never to itself', () => {

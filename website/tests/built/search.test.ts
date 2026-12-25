@@ -144,6 +144,7 @@ test('what the structured data says also stands in the text of the page', () => 
       BUSINESS.phoneShown,
       business.email,
       business.description,
+      ...(business.knowsAbout as string[]),
       ...all.filter((thing) => thing['@type'] === 'Service').flatMap(({ name, description }) => [name, description]),
     ];
     // French has spaces of its own before ":" and "?". The text has plain ones only.
@@ -257,12 +258,35 @@ test('a question leads to the guide that says more, and to the same one in every
   }
 });
 
-test('every page says where we are and where we work', () => {
-  for (const { place, data, text } of pages)
-    for (const { '@type': type, addressRegion, name } of things(data[0]['@graph'])) {
+test('every page says where we are, and leads to the page that names every place we work in', () => {
+  for (const { place, language, document, data, text } of pages) {
+    const area = pages.find((page) => page.place === path(language, 'area'))!;
+    assert.ok(
+      find(document, 'a').some(({ attributes }) => attributes.href === area.place),
+      place,
+    );
+    for (const { '@type': type, addressRegion, name, areaServed } of things(data[0]['@graph'])) {
       if (type === 'PostalAddress') assert.ok(text.includes(String(addressRegion)), `${place}: ${addressRegion}`);
-      if (type === 'Country' || type === 'AdministrativeArea')
-        assert.ok(text.includes(String(name)), `${place}: ${name}`);
+      if (type === 'Country') assert.ok(text.includes(String(name)), `${place}: ${name}`);
+      for (const served of (areaServed ?? []) as (Thing | string)[]) {
+        const words = String(typeof served === 'string' ? served : served.name);
+        assert.ok(area.text.includes(words), `${area.place} does not name ${words}`);
+      }
+    }
+  }
+});
+
+test('the only price in the data is that of other companies, and it says so and stands beside no offer of ours', () => {
+  const others: Record<Language, string> = { en: 'other companies', ar: 'شركات أخرى', fr: 'autres entreprises' };
+  const priced = pages.filter(({ data }) => /\d\s*(dollars|USD|دولار)|[$€]\s?\d|"price/i.test(JSON.stringify(data)));
+  assert.deepEqual(
+    priced.map(({ place }) => place).toSorted(),
+    LANGUAGES.map((language) => path(language, guidePage('solar-cost-lebanon'))).toSorted(),
+  );
+  for (const { place, language, data } of priced)
+    for (const { '@type': type, about, description } of things(data[0]['@graph'])) {
+      assert.ok(type !== 'Service' && type !== 'Offer' && !about, `${place}: ${type}`);
+      if (description) assert.ok(String(description).includes(others[language]), `${place}: ${description}`);
     }
 });
 

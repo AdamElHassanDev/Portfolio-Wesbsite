@@ -2,7 +2,7 @@
 // How a page stands elsewhere: in search results, in the answers of assistants and in chats.
 import { SERVICES } from '../content/business.ts';
 import { modified, published } from '../content/dates.ts';
-import { guideOn } from '../content/guides.ts';
+import { guideOn, subjectOf } from '../content/guides.ts';
 import { jobsOf, photoOf } from '../content/jobs.ts';
 import { graph, toScript, type PageFacts } from '../content/schema.ts';
 import { absolute, address, alternates, chatTitle, siteName, type PageName } from '../content/site.ts';
@@ -49,7 +49,7 @@ const facts: PageFacts = {
   intro: about?.intro,
   work: about?.work,
   photos: files.map((formats) => absolute(formats.at(-1)!.largest)),
-  article: article && { ...article, published: published(language, page) },
+  article: guide && article && { ...article, service: subjectOf(guide), published: published(language, page) },
 };
 
 /** The names of the languages at Meta, which reads the card for WhatsApp, Facebook and Instagram. */

@@ -8,6 +8,8 @@ interface Entry {
   service: Service;
   /** Where a reader may want to go on, best first. Without this its neighbours in the list are offered. */
   related?: readonly string[];
+  /** It names the prices of other companies. */
+  othersPrices?: true;
 }
 
 export const GUIDES = {
@@ -18,6 +20,7 @@ export const GUIDES = {
   'solar-cost-lebanon': {
     service: 'solar',
     related: ['how-many-solar-panels', 'choose-solar-installer', 'solar-or-generator'],
+    othersPrices: true,
   },
   'solar-or-generator': {
     service: 'solar',
@@ -75,6 +78,15 @@ export const guidePage = (guide: Guide) => `guides/${guide}` as const;
 
 /** The guide that stands on a page, if there is one. */
 export const guideOn = (page: string) => guidesOf().find((name) => guidePage(name) === page);
+
+/**
+ * The service that a guide leads to in the structured data. It is none where the guide names the prices of other
+ * companies: beside our own service a program could take them for ours.
+ */
+export function subjectOf(guide: Guide): Service | undefined {
+  const { service, othersPrices } = entries.find(({ name }) => name === guide)!;
+  return othersPrices ? undefined : service;
+}
 
 /** What the end of a guide offers, at most this many. */
 const OFFERED = 3;
