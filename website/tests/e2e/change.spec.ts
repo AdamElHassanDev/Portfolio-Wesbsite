@@ -1,8 +1,9 @@
 // One page turns softly into the next one, above all the home page into that of a service. See src/styles/change.css.
 import type { Page } from '@playwright/test';
+import { host } from '../../tools/lib/host.ts';
 import { HOOKS, LAPTOP, PHONE } from './contract.ts';
 import { expect, test } from './fixtures.ts';
-import { SCENE } from './site.ts';
+import { FOLDER, SCENE } from './site.ts';
 import { openLiving } from './visit.ts';
 
 /** What the next page does while it comes. That is over before a test could ask, so the page keeps it. */
@@ -60,6 +61,36 @@ for (const size of [PHONE, LAPTOP])
         expect(parts).toEqual(
           expect.arrayContaining([`::view-transition-old(${part})`, `::view-transition-new(${part})`]),
         );
+    });
+  });
+
+// The end of a page comes last: on a slow line the browser would show the next one without its bar, which has WhatsApp,
+// and at its beginning instead of the chapter.
+for (const { name, size, column } of [
+  { name: 'phone', size: PHONE, column: 'column' },
+  { name: 'laptop', size: LAPTOP, column: 'column-right' },
+])
+  test.describe(name, () => {
+    test.use({ viewport: size, isMobile: !!size.touch, hasTouch: !!size.touch });
+
+    test('the other language comes whole and at the same chapter', async ({ page }) => {
+      const slow = await host({ folder: FOLDER, rate: 120 });
+      try {
+        await look(page);
+        await page.goto(`${slow.origin}/#solar`, { waitUntil: 'commit' });
+        await expect(page.locator('#solar')).toHaveAttribute('data-present');
+        await page.locator('body > header a[data-language="ar"]').click();
+        await page.waitForURL('**/ar/#solar');
+        await expect(page.locator('html')).not.toHaveAttribute('data-change');
+        const { parts, ...rest } = await seen(page);
+        expect(rest).toEqual({ isSoft: true, isAsked: true });
+        const names = ['old(column)', `new(${column})`, 'old(top)', 'new(top)', 'new(picture)'];
+        if (size === PHONE) names.push('old(write)', 'new(write)');
+        expect(parts).toEqual(expect.arrayContaining(names.map((one) => `::view-transition-${one}`)));
+        expect(parts).not.toContain('::view-transition-new(opening)');
+      } finally {
+        slow.close();
+      }
     });
   });
 
