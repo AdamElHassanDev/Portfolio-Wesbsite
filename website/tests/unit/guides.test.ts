@@ -156,6 +156,10 @@ test('ranges and sums stay together, in the text and in what is shown without on
     { text: 'IEC 61215-1', kind: 'whole' },
     { text: '، 2021' },
   ]);
+  assert.deepEqual(pieces('IEC 62619:2022، متطلّبات'), [
+    { text: 'IEC 62619:2022', kind: 'whole' },
+    { text: '، متطلّبات' },
+  ]);
 });
 
 test('a table stays a table on a phone when it is narrow enough', () => {
