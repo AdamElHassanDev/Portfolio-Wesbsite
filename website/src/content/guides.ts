@@ -101,11 +101,15 @@ export const GUIDES = {
   },
   'three-phase-electricity-lebanon': {
     service: 'electrical',
-    related: ['how-many-amps', 'water-pump-three-phase-solar', 'hybrid-inverter'],
+    related: ['how-many-amps', 'water-pump-three-phase-solar', 'electric-car-charging-lebanon'],
   },
   'water-pump-three-phase-solar': {
     service: 'electrical',
     related: ['three-phase-electricity-lebanon', 'solar-for-business-lebanon', 'how-many-solar-panels'],
+  },
+  'electric-car-charging-lebanon': {
+    service: 'electrical',
+    related: ['how-many-amps', 'solar-or-generator', 'electricity-bill-lebanon'],
   },
   'wifi-stone-house': { service: 'networks', related: ['fiber-internet-lebanon', 'hybrid-inverter', 'how-many-amps'] },
   'fiber-internet-lebanon': {
