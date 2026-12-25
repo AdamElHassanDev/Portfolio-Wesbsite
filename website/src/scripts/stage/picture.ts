@@ -192,7 +192,8 @@ export class Picture {
     renderer.softest = Math.max(renderer.softest - 1.5e-5, 2 / present.shadow);
     renderer.window = seen ? this.pixels(seen) : null;
     this.touch?.show(frame);
-    renderer.draw(frame);
+    if (this.isSharp) renderer.drawStill(frame);
+    else renderer.draw(frame);
   }
 
   /** Shortest time from one picture to the next. Half a turn less than wanted, because the clocks of screens are not exact. */

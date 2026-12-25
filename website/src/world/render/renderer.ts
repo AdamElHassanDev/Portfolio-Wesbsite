@@ -409,15 +409,19 @@ export class Renderer {
     if (size === this.shadowSize) return;
     this.shadowSize = size;
     this.shadowLight = [];
-    for (const old of [this.shadow, this.nextShadow]) {
-      gl.deleteTexture(old?.picture ?? null);
-      gl.deleteFramebuffer(old?.frame ?? null);
-    }
+    this.dropShadows();
     // 16 bits are steps of two millimetres here, and a weak card reads them quicker.
     const depth = this.isPlain ? gl.DEPTH_COMPONENT16 : gl.DEPTH_COMPONENT24;
     // The one that is made last is the one in use.
     this.nextShadow = this.isPlain ? createShadow(gl, size, depth) : null;
     this.shadow = createShadow(gl, size, depth);
+  }
+
+  private dropShadows() {
+    for (const old of [this.shadow, this.nextShadow]) {
+      this.gl.deleteTexture(old?.picture ?? null);
+      this.gl.deleteFramebuffer(old?.frame ?? null);
+    }
   }
 
   private use(name: Name, values: Record<string, Value>) {
@@ -693,6 +697,23 @@ export class Renderer {
       ...touched(f),
       uPixel: (2 * Math.tan((f.fov * RAD) / 2) * this.samples) / this.gl.drawingBufferHeight,
     };
+  }
+
+  /**
+   * Draws a picture that stays for a while, so a weak card has time for finer shadows, too. It puts them on a map of
+   * their own, and the next pictures go on with theirs as if nothing had been.
+   */
+  drawStill(f: Frame) {
+    const { gl, shadow, nextShadow, shadowSize, shadowLight, shadowBodies, share, softest } = this;
+    if (!this.isPlain) return this.draw(f);
+    this.shadow = this.nextShadow = null;
+    this.setShadowSize(shadowSize * 2);
+    this.softest /= 2;
+    this.draw(f);
+    this.dropShadows();
+    Object.assign(this, { shadow, nextShadow, shadowSize, shadowLight, shadowBodies, share, softest });
+    gl.activeTexture(gl.TEXTURE0 + UNIT.uShadow);
+    gl.bindTexture(gl.TEXTURE_2D, shadow!.picture);
   }
 
   draw(f: Frame) {
