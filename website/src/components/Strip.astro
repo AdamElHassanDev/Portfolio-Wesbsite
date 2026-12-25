@@ -316,7 +316,7 @@ const isSaid = ahead ? 'true' : undefined;
      The day has the names of the navigation in this room and its buttons beside the one for WhatsApp. */
   @media (orientation: portrait) and (max-width: 47.5rem) {
     .strip {
-      grid-template: auto minmax(0, 1fr) var(--player) / minmax(0, 1fr) auto minmax(0, 1fr) var(--write);
+      grid-template-rows: auto minmax(0, 1fr) var(--player);
     }
 
     .line {
@@ -333,7 +333,9 @@ const isSaid = ahead ? 'true' : undefined;
     }
 
     .named {
-      grid-template-rows: auto minmax(0, 1fr) calc(var(--bar) - env(safe-area-inset-bottom));
+      grid-template:
+        auto minmax(0, 1fr) calc(var(--bar) - env(safe-area-inset-bottom))
+        / minmax(0, 1fr) auto minmax(0, 1fr) var(--write);
       padding-block-end: env(safe-area-inset-bottom);
     }
 
