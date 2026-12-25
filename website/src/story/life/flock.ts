@@ -108,8 +108,9 @@ function on({ middle, across, ahead, spread }: Air, time: number, { out, up, own
 }
 
 export function flock({ frame, place, time, lively }: Now): Life {
-  const home = smooth(-6.4, -7.6, frame.sun.height);
-  if (!frame.sign || home >= 1) return { bodies: [] };
+  // They belong to the sign, and at night they are at home.
+  const out = frame.sign ? (frame.sign.seen ?? 1) * smooth(-7.6, -6.4, frame.sun.height) : 0;
+  if (out <= 0) return { bodies: [] };
   const air = airOf(place);
   const bodies = BIRDS.map((bird) => {
     const now = time - bird.late;
@@ -118,7 +119,7 @@ export function flock({ frame, place, time, lively }: Now): Life {
     // In every round there is a stretch where they glide with raised wings, and so they do when everything comes to rest.
     const glides = mix(1, smooth(0.35, 0.8, Math.sin((now / ROUND) * TAU * 2 + bird.own * 0.15)), lively);
     const beat = now * bird.pace * TAU + bird.own;
-    const heading = placed(at, Math.atan2(-dz, dx), 1.15 * (1 - home));
+    const heading = placed(at, Math.atan2(-dz, dx), 1.15 * out);
     // They lean into the bend.
     const lean = air.across[0] * air.ahead[2] - air.across[2] * air.ahead[0] > 0 ? 0.62 : -0.62;
     const body = joint(heading, [0, 0, 0], Math.asin(dy) * 0.7 + 0.08, 0, lean);
