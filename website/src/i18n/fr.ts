@@ -165,11 +165,10 @@ export const fr: Messages = {
         alt: 'Un onduleur Growatt entre un tableau électrique et une grande batterie plate Felicity.',
       },
       sunset: {
-        caption: 'De l’onduleur aux panneaux',
-        detail: 'Les câbles sont protégés par une gaine.',
-        alt: 'Vidéo : un onduleur Deye blanc au mur, à côté d’un coffret de disjoncteurs ouvert. Puis la caméra tourne vers le toit, où quelqu’un, sur une échelle, raccorde des câbles sous les panneaux solaires.',
-        still:
-          'Quelqu’un, sur une échelle, raccorde des câbles sous des panneaux solaires. Derrière, un ciel orange au coucher du soleil.',
+        caption: 'Câblage au coucher du soleil',
+        detail: 'De l’onduleur aux panneaux.',
+        alt: 'Vidéo : un onduleur Deye blanc au mur, à côté d’un coffret de disjoncteurs ouvert. Puis la caméra tourne vers quelqu’un qui, sur une échelle, raccorde des câbles sous des panneaux solaires, et enfin vers la ville et un ciel rouge au coucher du soleil.',
+        still: 'Sous des panneaux solaires, la vue sur la ville et un ciel rouge au coucher du soleil.',
       },
     },
   },
