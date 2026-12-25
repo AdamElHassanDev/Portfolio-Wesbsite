@@ -55,6 +55,40 @@ for (const { path, page: name } of PAGES)
     }
   });
 
+// Only a page of Arabic text waits for our letters, and only for visitors from elsewhere: see scripts/boot.js.
+for (const { path, from, waits } of [
+  { path: '/ar/networks/', waits: true },
+  { path: '/ar/networks/', from: '/ar/', waits: false },
+  { path: '/ar/', waits: false },
+  { path: '/networks/', waits: false },
+])
+  test(`${path} ${from ? `after ${from} ` : ''}shows its words ${waits ? 'late' : 'at once'} when our letters never come`, async ({
+    page,
+    baseURL,
+  }) => {
+    await page.route('**/*.woff2', () => undefined);
+    await page.addInitScript(() => {
+      const seen: Record<string, number> = {};
+      // After every picture, because the page decides in the first one.
+      const look = () => {
+        for (const [name, where] of Object.entries({ bar: '.bar', title: 'h1' }))
+          if (document.querySelector(where)?.checkVisibility({ visibilityProperty: true }))
+            seen[name] ??= performance.now();
+        next();
+      };
+      const next = () => requestAnimationFrame(() => setTimeout(look));
+      next();
+      Object.assign(window, { seen });
+    });
+    await page.goto(path, { waitUntil: 'commit', referer: from && baseURL + from });
+    const seen = () => page.evaluate(() => (window as unknown as { seen: Record<string, number> }).seen);
+    await expect.poll(async () => Object.keys(await seen())).toEqual(['bar', 'title']);
+    const { bar, title } = await seen();
+    if (waits) expect(title).toBeGreaterThan(bar + 200);
+    else expect(title).toBeLessThan(bar + 100);
+    expect(title).toBeLessThan(LIMIT);
+  });
+
 // The browser finds the place long before the script of the page can help it.
 test('whoever comes to the photos, or begins again from there, does not see all of it pass by', async ({ page }) => {
   await page.addInitScript(() => {
