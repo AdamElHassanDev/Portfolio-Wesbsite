@@ -289,6 +289,8 @@ for (const { name, size, use } of DEVICES)
         expect(await share(), 'it stays under the finger').toBeCloseTo(0.3, 2);
         await expectMoment(page, momentAfter(0.3 * LENGTH));
         await page.mouse.up();
+        // It takes the last bit of the way softly.
+        await page.waitForTimeout(500);
         await expectRest(page, 1);
         await expectMoment(page, momentAfter(0.3 * LENGTH));
       }
