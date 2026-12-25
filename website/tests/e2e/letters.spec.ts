@@ -75,6 +75,7 @@ test.describe('the control of the day', () => {
   test.use({ viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true });
   for (const { path } of HOMES)
     for (const share of [1, 1.15, 1.3])
+      // The button for the sounds has a place of its own, see sound.spec.ts.
       test(`keeps its three buttons on ${path} with letters of ${Math.round(share * 100)} %`, async ({ page }) => {
         for (const width of [320, 353, 360, 390]) {
           await page.setViewportSize({ width, height: 740 });
@@ -85,7 +86,7 @@ test.describe('the control of the day', () => {
           if (share === 1) expect(mode).toBe('live');
           if (mode === 'still') continue;
           const [strip, ...buttons] = await page
-            .locator(`${HOOKS.player}, ${HOOKS.player} :is(a, button)`)
+            .locator(`${HOOKS.player}, ${HOOKS.player} :is(a, button):not([data-sound])`)
             .evaluateAll((all) =>
               all.map((one) => {
                 const { left, right, top, bottom } = one.getBoundingClientRect();

@@ -31,7 +31,11 @@ export const test = base.extend<{
         const { connection } = navigator as Navigator & { connection: object };
         Object.defineProperty(connection, 'effectiveType', { get: () => '4g' });
       });
-      if (invited) await page.addInitScript(() => sessionStorage.setItem('sound-invited', 'yes'));
+      // An empty page has no storage.
+      if (invited)
+        await page.addInitScript(
+          () => location.protocol.startsWith('http') && sessionStorage.setItem('sound-invited', 'yes'),
+        );
       // The files stay on their way until the end of the test.
       if (!living)
         await page.route(
