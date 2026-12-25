@@ -1,7 +1,7 @@
 ---
 place: batroun
 title: 'Solaire, électricien et internet à Batroun et Tannourine'
-description: 'Vent et sel à Batroun, neige à Tannourine : ce que des panneaux solaires y donnent, comment fixer leur structure et quel internet y est possible.'
+description: 'Vent et sel à Batroun, neige à Tannourine : comment y construire la structure des panneaux solaires, et quel internet y est possible.'
 heading: 'Solaire, électricien et internet à Batroun'
 answer: 'Solaire, électricité, lignes internet et Wi-Fi : nous installons et réparons à Batroun et dans les villages du caza, de la côte jusqu’à Tannourine, pour les maisons, les maisons d’hôtes, les restaurants et les commerces. Envoyez-nous sur WhatsApp le nom de votre ville ou de votre village et une photo du toit, du tableau électrique ou du routeur.'
 sources:
@@ -39,12 +39,7 @@ Au premier rang face à la mer, le sel s’ajoute au vent. Un grand fabricant de
 
 ## De la mer à Tannourine
 
-| Lieu et altitude | Un jour de décembre ou de janvier | Un jour de juin à août | Toute l’année |
-|---|---:|---:|---:|
-| Batroun, 10 m | 2,6 | 5,4 | 1 560 |
-| Tannourine, 1 410 m | 2,5 | 5,9 | 1 610 |
-
-: En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre ni neige [5]. Pour l’hiver à Tannourine, nous comptons avec l’ensoleillement de la côte.
+Sur l’année, des panneaux donnent à Tannourine, à 1 410 m, à peine plus qu’à Batroun : davantage en été, mais pas en hiver [5]. La taille de l’installation dépend de la maison : nous étudions chaque cas, puis nous vous disons ce qu’il faut.
 
 À Tannourine, la structure doit aussi porter la neige. Pour en savoir plus : [le solaire](/fr/solar/), et [le soleil, la neige, le vent et le sel](/fr/guides/sun-snow-salt-north-lebanon/).
 

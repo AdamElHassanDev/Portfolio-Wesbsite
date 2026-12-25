@@ -1,7 +1,7 @@
 ---
 place: koura
 title: 'Solaire, électricien et internet au Koura et à Amioun'
-description: 'Des salines d’Anfé à Amioun : ce que des panneaux solaires donnent au Koura, quelles vis résistent au sel de la mer et où la fibre est prévue.'
+description: 'Des salines d’Anfé à Amioun : ce que le sel de la mer fait aux panneaux solaires, quelles vis y résistent et où la fibre est prévue.'
 heading: 'Solaire, électricien et internet au Koura'
 answer: 'Solaire, électricité, lignes internet et Wi-Fi : nous installons et réparons dans tout le Koura, d’Anfé, sur la côte, à Amioun et aux villages voisins, pour les maisons, les fermes, les ateliers et les commerces. Envoyez-nous sur WhatsApp le nom de votre village et une photo du toit, du tableau électrique ou du routeur.'
 sources:
@@ -20,7 +20,7 @@ sources:
   - name: 'Ministère américain de l’Énergie, les installations solaires face aux ouragans et aux tempêtes (en anglais)'
     url: https://www.osti.gov/biblio/1468519
     date: 2018-08-29
-  - name: 'National Laboratory of the Rockies (ancien NREL), PVWatts avec les données de satellites NSRDB (en anglais) ; pour Batroun, nos propres calculs avec les mêmes données'
+  - name: 'National Laboratory of the Rockies (ancien NREL), PVWatts avec les données de satellites NSRDB (en anglais)'
     url: https://pvwatts.nlr.gov/
     date: 2026-12-25
   - name: 'Électricité du Liban (EDL), numéros de téléphone des bureaux régionaux (en arabe)'
@@ -35,15 +35,7 @@ sources:
 
 À Anfé, l’eau de mer s’évapore et laisse son sel dans le plus grand ensemble de salines du pays [1]. L’une de ces salines pompe aujourd’hui l’eau grâce au soleil, et non plus avec du carburant [2]. Ce sel se dépose aussi sur les toits proches de la mer. Un grand fabricant demande de placer ses panneaux à 50 m au moins de la mer [3]. Jusqu’à 500 m, tout métal qui les touche doit être de l’inox ou de l’aluminium [4]. Demandez des vis en inox 316, appelé aussi A4 [5].
 
-| Lieu et altitude | Un jour de décembre ou de janvier | Un jour de juin à août | Toute l’année |
-|---|---:|---:|---:|
-| Amioun, 300 m | 2,6 | 5,4 | 1 520 |
-| Tripoli, 20 m, au nord d’Anfé | 2,5 | 5,5 | 1 560 |
-| Batroun, 10 m, au sud d’Anfé | 2,6 | 5,4 | 1 560 |
-
-: En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre [6].
-
-La côte et les collines donnent donc presque la même chose. Ce qui change, c’est le métal sous les panneaux. Pour en savoir plus : [le solaire](/fr/solar/), et [le soleil, le vent et le sel](/fr/guides/sun-snow-salt-north-lebanon/).
+Sur la côte et dans les collines du Koura, des panneaux donnent presque la même chose [6]. Ce qui change, c’est le métal qui les porte. La taille de l’installation dépend de la maison : nous étudions chaque cas, puis nous vous disons ce qu’il faut. Pour en savoir plus : [le solaire](/fr/solar/), et [le soleil, le vent et le sel](/fr/guides/sun-snow-salt-north-lebanon/).
 
 ## La maison, le puits, le pressoir
 

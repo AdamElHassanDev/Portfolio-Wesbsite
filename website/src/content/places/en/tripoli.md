@@ -29,15 +29,7 @@ sources:
 
 In an apartment building the roof belongs to all owners. [Solar panels](/solar/) need their agreement, with at least 75% of the votes [1], and a plan that shows who gets which area. The guide to [the rules for roofs](/guides/solar-roof-rules-lebanon/) has the rest.
 
-Where many share a roof, room is scarce. Flatter panels throw a shorter shadow, so the rows can stand closer together. This is what it costs:
-
-| Tilt of the panels | Day in December or January | Whole year |
-|---|---:|---:|
-| 30 degrees | 2.5 | 1,560 |
-| 15 degrees | 2.1 | 1,520 |
-| 10 degrees | 2.0 | 1,490 |
-
-: kWh from 1 kW of panels in Tripoli or El Mina that face south, without shade [2].
+Where many share a roof, room is scarce. Flatter panels throw a shorter shadow, so the rows can stand closer together. In return they make a little less over the year, and clearly less on a winter day [2]. We study every case and then tell you what fits on your part of the roof.
 
 In El Mina the sea is close, and salt attacks screws and joints. One large maker wants its panels at least 50 m from the water [3]. Up to 500 m, only stainless steel or aluminum may touch them [4].
 

@@ -1,7 +1,7 @@
 ---
 place: batroun
 title: 'Solar, electrician and internet in Batroun and Tannourine'
-description: 'Storm wind and salt in Batroun, snow in Tannourine: what solar panels make in each, how a frame has to be built, and what internet there is.'
+description: 'Storm wind and salt in Batroun, snow in Tannourine: how the frame of solar panels has to be built in each, and what internet there is.'
 heading: 'Solar, electrician and internet in Batroun'
 answer: 'We install and repair solar systems, electrical wiring, internet lines and Wi-Fi in Batroun and its villages, from the coast up to Tannourine, for homes, guest houses, restaurants and shops. Send us a WhatsApp message with the name of your town or village and a photo of the roof, the breaker box or the router.'
 sources:
@@ -39,12 +39,7 @@ In the first row at the sea there is salt as well. One large maker wants its pan
 
 ## From the sea to Tannourine
 
-| Place and height | Day in December or January | Day from June to August | Whole year |
-|---|---:|---:|---:|
-| Batroun, 10 m | 2.6 | 5.4 | 1,560 |
-| Tannourine, 1,410 m | 2.5 | 5.9 | 1,610 |
-
-: kWh from 1 kW of panels that face south at 30 degrees, without shade or lying snow [5]. For Tannourine’s winter we count with the sun of the coast.
+Over a whole year panels in Tannourine, at 1,410 m, make only a little more than in Batroun: more in summer, but not in winter [5]. How large a system has to be depends on the house: we study every case and then tell you.
 
 In Tannourine the frame also has to carry snow. More about [solar](/solar/), and about [sun, snow, wind and salt](/guides/sun-snow-salt-north-lebanon/).
 

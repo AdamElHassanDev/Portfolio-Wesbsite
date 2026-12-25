@@ -1,7 +1,7 @@
 ---
 place: zgharta
 title: 'Solar, electrician and internet in Zgharta and Ehden'
-description: 'A house in Zgharta and one in Ehden: what solar panels make in each, what snow and frost change, and what internet there is until fiber comes.'
+description: 'A house in Zgharta and one in Ehden: what decides the solar system in each, what snow and frost change, and what internet there is until fiber comes.'
 heading: 'Solar, electrician and internet in Zgharta and Ehden'
 answer: 'We install and repair solar systems, electrical wiring, internet lines and Wi-Fi in Zgharta, Ehden and the villages around them, for homes, shops and businesses. Send us a WhatsApp message with the name of your town, the months when you live there, and a photo of the roof, the breaker box or the router.'
 sources:
@@ -23,9 +23,6 @@ sources:
   - name: 'Électricité du Liban (EDL), telephone numbers of the regional offices (in Arabic)'
     url: http://www.edl.gov.lb/page.php?pid=2
     date: 2026-12-25
-  - name: 'Ministry of Energy and Water, generator tariff of January 2026 and its rules (in Arabic)'
-    url: https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc
-    date: 2026-01-30
   - name: 'Ogero, FTTx Deployment 2026-2028, list of exchanges'
     url: https://ogero.gov.lb/deployment
     date: 2026-12-25
@@ -38,14 +35,9 @@ sources:
 
 Zgharta and Ehden share the same families: summer in Ehden, the rest of the year in Zgharta, with a home in each town [1]. So the first question is which roof the panels belong on.
 
-| Place and height | Day in December or January | Day from June to August | Whole year |
-|---|---:|---:|---:|
-| Zgharta, 130 m | 2.4 | 5.3 | 1,490 |
-| Ehden, 1,450 m | 2.5 | 5.9 | 1,620 |
+In winter panels give about the same in both towns, as long as no snow lies on them. In summer they give more in Ehden, at 1,450 m [2].
 
-: kWh from 1 kW of panels that face south at 30 degrees, without shade or lying snow [2]. For Ehden’s winter we count with the sun of the coast.
-
-In Zgharta the [solar system](/solar/) has to get you through December, so it is the larger one. In Ehden you are there when the sun is strongest, and fewer panels are enough.
+In Zgharta the [solar system](/solar/) has to get you through December, so it is the larger one. In Ehden you are there when the sun is strongest, and a smaller one is enough. How large a system has to be depends on the house: we study every case and then tell you.
 
 ## Ehden in winter
 
@@ -53,8 +45,8 @@ At 1,430 m near Laqlouq, about as high as Ehden, researchers measured 67 cm of s
 
 ## Electricity
 
-For state electricity, the Qadisha company works in the district of Zgharta [5], and EDL has an office there too [6]. Above 700 m the official price of generator power is 10% higher [7], one more reason for panels in Ehden. We [wire and repair](/electrical/) old and new houses, for example so that one switch in Ehden turns everything off for the winter, except what has to stay on.
+For state electricity, the Qadisha company works in the district of Zgharta [5], and EDL has an office there too [6]. We [wire and repair](/electrical/) old and new houses, for example so that one switch in Ehden turns everything off for the winter, except what has to stay on.
 
 ## Internet
 
-Neither town is in Ogero’s fiber plan for 2026 to 2028 [8]. Over the telephone line, DSL brings up to about 50 Mbps, but less if the exchange is far away [9]. We [bring the line to your router](/networks/) and give each floor of a stone house [its own access point](/guides/wifi-stone-house/). For shops and restaurants we also develop [software and websites](/software/).
+Neither town is in Ogero’s fiber plan for 2026 to 2028 [7]. Over the telephone line, DSL brings up to about 50 Mbps, but less if the exchange is far away [8]. We [bring the line to your router](/networks/) and give each floor of a stone house [its own access point](/guides/wifi-stone-house/). For shops and restaurants we also develop [software and websites](/software/).

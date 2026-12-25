@@ -1,7 +1,7 @@
 ---
 place: akkar
 title: 'Solar, electrician and internet in Akkar, Lebanon'
-description: 'Solar, pumps, electrical work and internet in Akkar: what panels make in Halba and Qobayat, the meter for irrigation, and what works without fiber.'
+description: 'Solar, pumps, electrical work and internet in Akkar: the first large solar plant, the meter for irrigation, and what works without fiber.'
 heading: 'Solar, electrician and internet in Akkar'
 answer: 'We install and repair solar systems, electrical wiring, three-phase pumps, internet lines and Wi-Fi in Akkar, from the plain to the mountain villages, for homes, farms, workshops and shops. Send us a WhatsApp message with the name of your village and a photo of the roof, the breaker box or the plate on the pump.'
 sources:
@@ -30,14 +30,7 @@ sources:
 
 ## The first large solar plant, and your roof
 
-In December 2026 the foundation stone of the first solar plant of 15 MW in Lebanon was laid in Beino. Its owner expects 67 million kWh a year from three such plants [1], about 1,490 kWh for each kW of panels. A roof in Akkar gives about the same:
-
-| Place and height | Day in December or January | Day from June to August | Whole year |
-|---|---:|---:|---:|
-| Halba, 120 m | 2.5 | 5.4 | 1,470 |
-| Qobayat, 550 m | 2.5 | 5.7 | 1,540 |
-
-: kWh from 1 kW of panels that face south at 30 degrees, without shade or lying snow [2].
+In December 2026 the foundation stone of the first solar plant of 15 MW in Lebanon was laid in Beino [1]. The same sun shines on your roof. How large your system has to be depends on the house or the farm: we study every case and then tell you.
 
 The typical year reaches 40 °C in Halba. In Qobayat it lies between −4 and 41 °C [2]. So the inverter and the battery belong indoors, in a shaded, airy room without frost. More about [solar](/solar/).
 

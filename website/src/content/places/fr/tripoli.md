@@ -29,15 +29,7 @@ sources:
 
 Le toit d’un immeuble appartient à tous les copropriétaires. Pour y poser des [panneaux solaires](/fr/solar/), il faut leur accord, avec au moins 75 % des voix [1], et un plan qui donne à chacun sa surface. La suite est dans le guide sur [les règles du toit](/fr/guides/solar-roof-rules-lebanon/).
 
-Quand les copropriétaires sont nombreux, la place manque sur le toit. Des panneaux moins inclinés font une ombre plus courte, et les rangées peuvent se rapprocher. En contrepartie, ils donnent un peu moins :
-
-| Inclinaison | Un jour de décembre ou de janvier | Toute l’année |
-|---|---:|---:|
-| 30 degrés | 2,5 | 1 560 |
-| 15 degrés | 2,1 | 1 520 |
-| 10 degrés | 2,0 | 1 490 |
-
-: En kWh, pour 1 kW de panneaux orientés au sud, à Tripoli ou à El-Mina, sans ombre [2].
+Quand les copropriétaires sont nombreux, la place manque sur le toit. Des panneaux moins inclinés font une ombre plus courte, et les rangées peuvent se rapprocher. En contrepartie, ils donnent un peu moins sur l’année, et nettement moins un jour d’hiver [2]. Nous étudions chaque cas, puis nous vous disons ce qui tient sur votre partie du toit.
 
 À El-Mina, la mer est proche, et le sel attaque les vis et les raccords. Un grand fabricant demande de placer ses panneaux à 50 m au moins de la mer [3]. Jusqu’à 500 m, tout métal qui les touche doit être de l’inox ou de l’aluminium [4].
 

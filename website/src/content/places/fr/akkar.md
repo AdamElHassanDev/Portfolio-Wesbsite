@@ -1,7 +1,7 @@
 ---
 place: akkar
 title: 'Solaire, électricien et internet au Akkar'
-description: 'Solaire, pompes, électricité et internet au Akkar : ce que des panneaux donnent à Halba et à Kobayat, le compteur d’irrigation et le Wi-Fi sans fibre.'
+description: 'Solaire, pompes, électricité et internet au Akkar : la première grande centrale solaire, le compteur d’irrigation et le Wi-Fi sans fibre.'
 heading: 'Solaire, électricien et internet au Akkar'
 answer: 'Solaire, électricité, pompes triphasées, lignes internet et Wi-Fi : nous installons et réparons au Akkar, de la plaine aux villages de montagne, pour les maisons, les fermes, les ateliers et les commerces. Envoyez-nous sur WhatsApp le nom de votre village et une photo du toit, du tableau électrique ou de la plaque de la pompe.'
 sources:
@@ -30,14 +30,7 @@ sources:
 
 ## La première grande centrale solaire, et votre toit
 
-En décembre 2026, la première pierre de la première centrale solaire de 15 MW du Liban a été posée à Beino. Ses propriétaires attendent 67 millions de kWh par an de trois centrales de cette taille [1], soit environ 1 490 kWh pour chaque kW de panneaux. Un toit du Akkar donne à peu près autant :
-
-| Lieu et altitude | Un jour de décembre ou de janvier | Un jour de juin à août | Toute l’année |
-|---|---:|---:|---:|
-| Halba, 120 m | 2,5 | 5,4 | 1 470 |
-| Kobayat, 550 m | 2,5 | 5,7 | 1 540 |
-
-: En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre ni neige [2].
+En décembre 2026, la première pierre de la première centrale solaire de 15 MW du Liban a été posée à Beino [1]. Le même soleil brille sur votre toit. La taille de votre installation dépend de la maison ou de la ferme : nous étudions chaque cas, puis nous vous disons ce qu’il faut.
 
 Dans une année type, il fait jusqu’à 40 °C à Halba, et de −4 à 41 °C à Kobayat [2]. L’onduleur et la batterie se placent donc à l’intérieur, dans une pièce à l’ombre, aérée et à l’abri du gel. Pour en savoir plus : [le solaire](/fr/solar/).
 

@@ -1,7 +1,7 @@
 ---
 place: minieh-danniyeh
 title: 'Solar, electrician and internet in Minieh and Danniyeh'
-description: 'One district, two climates: what solar panels make in Minieh and in Sir ed-Danniyeh, what hail and frost ask for, and where fiber is planned.'
+description: 'One district, two climates: what sun, hail and frost ask of solar panels in Minieh and in Sir ed-Danniyeh, and where fiber is planned.'
 heading: 'Solar, electrician and internet in Minieh and Danniyeh'
 answer: 'We install and repair solar systems, electrical wiring, internet lines and Wi-Fi in Minieh, in Sir ed-Danniyeh and in the villages from the coast to the mountains, for homes, farms, workshops and shops. Send us a WhatsApp message with the name of your village and a photo of the roof, the breaker box or the router.'
 sources:
@@ -33,14 +33,9 @@ sources:
 
 ## From the sea to 890 m
 
-| Place and height | Day in December or January | Day from June to August | Whole year |
-|---|---:|---:|---:|
-| Minieh, 20 m | 2.5 | 5.4 | 1,560 |
-| Sir ed-Danniyeh, 890 m | 2.4 | 5.7 | 1,540 |
+Minieh lies at the sea, Sir ed-Danniyeh at 890 m. Over a whole year panels give almost the same in both, but in Danniyeh more of it comes in summer [1].
 
-: kWh from 1 kW of panels that face south at 30 degrees, without shade or lying snow [1]. For Danniyeh’s winter we count with the sun of the coast.
-
-If you live in Danniyeh only in summer, you need less than half the [panels](/solar/) for the same consumption, because a day then makes 5.7 instead of 2.4.
+So tell us in which months you live in Danniyeh: for the summer alone a smaller [solar system](/solar/) is enough. We study every case and then tell you.
 
 ## Hail, snow and frost in Danniyeh
 

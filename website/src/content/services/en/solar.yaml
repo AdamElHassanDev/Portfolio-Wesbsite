@@ -38,8 +38,11 @@ parts:
 questions:
   title: Common questions
   items:
+    - question: How many panels and which battery do I need?
+      answer: We study each home or business first, then tell you. Send us your latest electricity and generator bills, a list of your large appliances and a photo of the roof on WhatsApp.
+      guide: how-many-solar-panels
     - question: How much does a solar system cost?
-      answer: That depends on the number of panels and the size of the battery. Send us your latest electricity and generator bills, and we will prepare a quote.
+      answer: The price follows from the same study, because no two homes are alike. Once we know yours, we prepare a quote.
       guide: solar-cost-lebanon
     - question: Can I cancel my generator subscription?
       answer: 'Yes, but it is better to keep a small one: in cloudy winter weeks the sun alone is not enough. If you pay a flat rate, ask for a meter first. Without one, solar does not lower that bill.'

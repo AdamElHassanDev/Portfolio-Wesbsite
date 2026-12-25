@@ -1,7 +1,7 @@
 ---
 place: zgharta
 title: 'Solaire, électricien et internet à Zghorta et à Ehden'
-description: 'Une maison à Zghorta, une autre à Ehden : ce que les panneaux solaires donnent sur chacune, ce que changent la neige et le gel, internet sans fibre.'
+description: 'Une maison à Zghorta, une autre à Ehden : ce qui décide de l’installation solaire de chacune, ce que changent la neige et le gel, internet sans fibre.'
 heading: 'Solaire, électricien et internet à Zghorta et à Ehden'
 answer: 'Solaire, électricité, lignes internet et Wi-Fi : nous installons et réparons à Zghorta, à Ehden et dans les villages voisins, pour les maisons, les commerces et les entreprises. Envoyez-nous sur WhatsApp le nom de votre ville ou de votre village, les mois où vous y habitez et une photo du toit, du tableau électrique ou du routeur.'
 sources:
@@ -24,9 +24,6 @@ sources:
   - name: 'Électricité du Liban (EDL), numéros de téléphone des bureaux régionaux (en arabe)'
     url: http://www.edl.gov.lb/page.php?pid=2
     date: 2026-12-25
-  - name: 'Ministère de l’Énergie et de l’Eau, tarif des générateurs de janvier 2026 et ses règles (en arabe)'
-    url: https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc
-    date: 2026-01-30
   - name: 'Ogero, FTTx Deployment 2026-2028, liste des centraux (en anglais)'
     url: https://ogero.gov.lb/deployment
     date: 2026-12-25
@@ -39,14 +36,9 @@ sources:
 
 Zghorta et Ehden ont les mêmes habitants : l’été à Ehden, le reste de l’année à Zghorta, avec une maison dans chaque ville [1]. Première question : sur quel toit poser les panneaux ?
 
-| Lieu et altitude | Un jour de décembre ou de janvier | Un jour de juin à août | Toute l’année |
-|---|---:|---:|---:|
-| Zghorta, 130 m | 2,4 | 5,3 | 1 490 |
-| Ehden, 1 450 m | 2,5 | 5,9 | 1 620 |
+En hiver, des panneaux donnent à peu près autant dans les deux villes, tant que la neige ne les couvre pas. En été, ils donnent davantage à Ehden, à 1 450 m [2].
 
-: En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre ni neige [2]. Pour l’hiver à Ehden, nous comptons avec l’ensoleillement de la côte.
-
-À Zghorta, l’[installation solaire](/fr/solar/) doit suffire en décembre, elle est donc plus grande. À Ehden, vous êtes là quand le soleil est le plus fort, et moins de panneaux suffisent.
+À Zghorta, l’[installation solaire](/fr/solar/) doit suffire en décembre, elle est donc plus grande. À Ehden, vous êtes là quand le soleil est le plus fort, et une plus petite suffit. La taille de l’installation dépend de la maison : nous étudions chaque cas, puis nous vous disons ce qu’il faut.
 
 ## Ehden en hiver
 
@@ -54,8 +46,8 @@ Zghorta et Ehden ont les mêmes habitants : l’été à Ehden, le reste de l�
 
 ## L’électricité
 
-Pour l’électricité de l’État, la société Kadicha travaille dans le caza de Zghorta [5], et EDL y a aussi un bureau [6]. Au-dessus de 700 m, le tarif officiel des générateurs est plus élevé de 10 % [7], une raison de plus de poser des panneaux à Ehden. Nous faisons [l’installation électrique et les réparations](/fr/electrical/) dans les maisons anciennes et neuves. À Ehden, par exemple, un seul interrupteur peut tout couper pour l’hiver, sauf ce qui doit rester sous tension.
+Pour l’électricité de l’État, la société Kadicha travaille dans le caza de Zghorta [5], et EDL y a aussi un bureau [6]. Nous faisons [l’installation électrique et les réparations](/fr/electrical/) dans les maisons anciennes et neuves. À Ehden, par exemple, un seul interrupteur peut tout couper pour l’hiver, sauf ce qui doit rester sous tension.
 
 ## Internet
 
-Ni Zghorta ni Ehden ne figurent dans le plan d’Ogero pour la fibre de 2026 à 2028 [8]. Par la ligne du téléphone, le DSL atteint au mieux 50 Mbit/s environ, et moins si le central est loin [9]. Nous [installons la ligne jusqu’à votre routeur](/fr/networks/), et chaque étage d’une maison en pierre reçoit [sa propre borne Wi-Fi](/fr/guides/wifi-stone-house/). Pour les commerces et les restaurants, nous créons aussi [des logiciels et des sites web](/fr/software/).
+Ni Zghorta ni Ehden ne figurent dans le plan d’Ogero pour la fibre de 2026 à 2028 [7]. Par la ligne du téléphone, le DSL atteint au mieux 50 Mbit/s environ, et moins si le central est loin [8]. Nous [installons la ligne jusqu’à votre routeur](/fr/networks/), et chaque étage d’une maison en pierre reçoit [sa propre borne Wi-Fi](/fr/guides/wifi-stone-house/). Pour les commerces et les restaurants, nous créons aussi [des logiciels et des sites web](/fr/software/).

@@ -38,8 +38,11 @@ parts:
 questions:
   title: Questions fréquentes
   items:
+    - question: De combien de panneaux et de quelle batterie ai-je besoin ?
+      answer: Nous étudions d’abord chaque maison ou commerce, puis nous vous le disons. Envoyez-nous sur WhatsApp vos dernières factures d’électricité et de générateur, la liste de vos gros appareils et une photo du toit.
+      guide: how-many-solar-panels
     - question: Combien coûte une installation solaire ?
-      answer: Le prix dépend du nombre de panneaux et de la taille de la batterie. Envoyez-nous vos dernières factures d’électricité et de générateur, et nous vous préparerons un devis.
+      answer: Le prix découle de cette étude, car chaque maison est différente. Une fois la vôtre étudiée, nous préparons un devis.
       guide: solar-cost-lebanon
     - question: Puis-je résilier mon abonnement au générateur ?
       answer: 'Oui, mais mieux vaut en garder un petit : pendant les semaines sombres de l’hiver, le soleil seul ne suffit pas. Si vous payez un forfait, demandez d’abord un compteur. Sans compteur, le solaire ne fait pas baisser cette facture.'

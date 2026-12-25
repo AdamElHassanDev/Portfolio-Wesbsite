@@ -1,7 +1,7 @@
 ---
 place: bsharri
 title: 'Solar, electrician and internet in Bsharri, Lebanon'
-description: 'How heavy the snow above Bsharri is, what solar panels make at 1,430 m, which company supplies the power, and how Wi-Fi gets through old stone walls.'
+description: 'How heavy the snow above Bsharri is, how solar panels have to stand there, which company supplies the power, and how Wi-Fi gets through stone walls.'
 heading: 'Solar, electrician and internet in Bsharri'
 answer: 'We install and repair solar systems, electrical wiring, internet lines and Wi-Fi in Bsharri and the villages above the Qadisha valley, for homes, guest houses and shops. Send us a WhatsApp message with the name of your village, the months when you live there, and a photo of the roof, the breaker box or the router.'
 sources:
@@ -27,14 +27,9 @@ sources:
 
 ## 45 cm of snow, 250 kg
 
-On 28 January 2016 researchers measured the snow at 1,650 m, just above the town. It was only 45 cm deep, but it weighed about 250 kg on each square meter [1]. Roof and frame have to carry that. So in Bsharri the frame comes first: calculated with snow and wind, steep, 35 to 45 degrees, and with its lower edge above the deepest snow you have seen. The guide to [sun, snow, wind and salt](/guides/sun-snow-salt-north-lebanon/) has the numbers.
+On 28 January 2016 researchers measured the snow at 1,650 m, just above the town. It was only 45 cm deep, but it weighed about 250 kg on each square meter [1]. Roof and frame have to carry that. So in Bsharri the frame comes first: calculated with snow and wind, steep, 35 to 45 degrees, and with its lower edge above the deepest snow you have seen. The guide to [sun, snow, wind and salt](/guides/sun-snow-salt-north-lebanon/) says more.
 
-| Place and height | Day in December or January | Day from June to August | Whole year |
-|---|---:|---:|---:|
-| Bsharri, 1,430 m | 2.4 | 5.9 | 1,610 |
-| Tripoli, 20 m | 2.5 | 5.5 | 1,560 |
-
-: kWh from 1 kW of panels that face south at 30 degrees, without shade or lying snow [2]. For Bsharri’s winter we count with the sun of the coast.
+Over a whole year panels in Bsharri, at 1,430 m, make only a little more than in Tripoli: more in summer, but not in winter [2]. How large a system has to be depends on the house: we study every case and then tell you.
 
 Under snow, panels give next to nothing. A [solar system](/solar/) for the winter therefore needs a second source as well. The lithium battery belongs in a room without frost: below about 0 °C it must not be charged [3].
 

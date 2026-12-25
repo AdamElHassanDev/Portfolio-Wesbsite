@@ -1,7 +1,7 @@
 ---
 place: minieh-danniyeh
 title: 'Solaire, électricien et internet à Minieh et Denniyé'
-description: 'Un caza, deux climats : ce que des panneaux solaires donnent à Minieh et à Sir Denniyé, ce qu’y changent la grêle et le gel, et où la fibre est prévue.'
+description: 'Un caza, deux climats : ce que le soleil, la grêle et le gel demandent aux panneaux solaires à Minieh et à Sir Denniyé, et où la fibre est prévue.'
 heading: 'Solaire, électricien et internet à Minieh et Denniyé'
 answer: 'Solaire, électricité, lignes internet et Wi-Fi : nous installons et réparons à Minieh, à Sir Denniyé et dans les villages, de la côte à la montagne, pour les maisons, les fermes, les ateliers et les commerces. Envoyez-nous sur WhatsApp le nom de votre village et une photo du toit, du tableau électrique ou du routeur.'
 sources:
@@ -34,14 +34,9 @@ sources:
 
 ## De la mer à 890 m
 
-| Lieu et altitude | Un jour de décembre ou de janvier | Un jour de juin à août | Toute l’année |
-|---|---:|---:|---:|
-| Minieh, 20 m | 2,5 | 5,4 | 1 560 |
-| Sir Denniyé, 890 m | 2,4 | 5,7 | 1 540 |
+Minieh est au bord de la mer, Sir Denniyé à 890 m. Sur l’année, des panneaux donnent presque la même chose aux deux endroits, mais à Denniyé, l’été en apporte une plus grande part [1].
 
-: En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre ni neige [1]. Pour l’hiver à Denniyé, nous comptons avec l’ensoleillement de la côte.
-
-Si vous n’habitez à Denniyé que l’été, moins de la moitié des [panneaux](/fr/solar/) suffit pour la même consommation : un jour donne alors 5,7 au lieu de 2,4.
+Dites-nous donc quels mois vous habitez à Denniyé : pour l’été seul, une [installation solaire](/fr/solar/) plus petite suffit. Nous étudions chaque cas, puis nous vous disons ce qu’il faut.
 
 ## Grêle, neige et gel à Denniyé
 

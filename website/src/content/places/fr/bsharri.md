@@ -1,7 +1,7 @@
 ---
 place: bsharri
 title: 'Solaire, électricien et internet à Bcharré, au Liban'
-description: 'Le poids de la neige au-dessus de Bcharré, ce que des panneaux solaires donnent à 1 430 m, l’électricité de la Kadicha et le Wi-Fi derrière la pierre.'
+description: 'Le poids de la neige au-dessus de Bcharré, la structure qu’il faut aux panneaux solaires, l’électricité de la Kadicha et le Wi-Fi derrière la pierre.'
 heading: 'Solaire, électricien et internet à Bcharré'
 answer: 'Solaire, électricité, lignes internet et Wi-Fi : nous installons et réparons à Bcharré et dans les villages au-dessus de la vallée de la Kadicha, pour les maisons, les maisons d’hôtes et les commerces. Envoyez-nous sur WhatsApp le nom de votre village, les mois où vous y habitez et une photo du toit, du tableau électrique ou du routeur.'
 sources:
@@ -28,14 +28,9 @@ sources:
 
 ## 45 cm de neige, 250 kg
 
-Le 28 janvier 2016, des chercheurs ont mesuré la neige à 1 650 m, juste au-dessus de la ville. Elle n’avait que 45 cm d’épaisseur, mais elle pesait environ 250 kg par mètre carré [1]. Le toit et la structure doivent porter ce poids. À Bcharré, tout commence donc par la structure : calculée pour la neige et le vent, inclinée de 35 à 45 degrés, le bord inférieur au-dessus de la neige la plus haute que vous ayez vue. Les chiffres sont dans le guide [soleil, neige, vent et sel](/fr/guides/sun-snow-salt-north-lebanon/).
+Le 28 janvier 2016, des chercheurs ont mesuré la neige à 1 650 m, juste au-dessus de la ville. Elle n’avait que 45 cm d’épaisseur, mais elle pesait environ 250 kg par mètre carré [1]. Le toit et la structure doivent porter ce poids. À Bcharré, tout commence donc par la structure : calculée pour la neige et le vent, inclinée de 35 à 45 degrés, le bord inférieur au-dessus de la neige la plus haute que vous ayez vue. Pour en savoir plus : [soleil, neige, vent et sel](/fr/guides/sun-snow-salt-north-lebanon/).
 
-| Lieu et altitude | Un jour de décembre ou de janvier | Un jour de juin à août | Toute l’année |
-|---|---:|---:|---:|
-| Bcharré, 1 430 m | 2,4 | 5,9 | 1 610 |
-| Tripoli, 20 m | 2,5 | 5,5 | 1 560 |
-
-: En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre ni neige [2]. Pour l’hiver à Bcharré, nous comptons avec l’ensoleillement de la côte.
+Sur l’année, des panneaux donnent à Bcharré, à 1 430 m, à peine plus qu’à Tripoli : davantage en été, mais pas en hiver [2]. La taille de l’installation dépend de la maison : nous étudions chaque cas, puis nous vous disons ce qu’il faut.
 
 Sous la neige, les panneaux ne donnent presque rien. En hiver, [l’installation solaire](/fr/solar/) a donc besoin d’une deuxième source. La batterie au lithium se place dans une pièce à l’abri du gel : au-dessous de 0 °C environ, elle ne doit pas être chargée [3].
 
