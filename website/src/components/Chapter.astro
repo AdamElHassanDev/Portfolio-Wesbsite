@@ -28,7 +28,7 @@ const door = doors[service];
     <Still name={service} {language} alt={text.picture} />
   </div>
   <div data-panel>
-    <div class="text">
+    <div class:list={['text', { alone: !door }]}>
       <div class="what">
         <Icon name={service} />
         <h2 id={`${service}-name`}>{text.name}</h2>
@@ -278,6 +278,28 @@ const door = doors[service];
     /* Before a text in the living day gets too high for its column, the word goes, too. */
     :global([data-mode='live']) .room {
       min-block-size: 0;
+    }
+
+    /* Without a photo the words fill the column. All of them stand together, what people need is set large, and only the
+       way to us has its place at the foot. */
+    .alone {
+      justify-content: flex-start;
+      gap: calc(2.25 * var(--beat));
+    }
+
+    .alone > .how {
+      flex: 1;
+      grid-template-rows: 1fr;
+    }
+
+    .alone li {
+      margin-block-start: calc(0.7 * var(--beat));
+      font-size: clamp(1.125rem, min(4.9cqi, 2.9svh), 2.25rem);
+      line-height: 1.25;
+    }
+
+    .alone li::before {
+      margin-block-start: calc(0.625em - 0.25rem);
     }
   }
 
