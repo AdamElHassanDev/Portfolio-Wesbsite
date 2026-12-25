@@ -1,5 +1,6 @@
 // Files may get lost on a bad line. The page must stay complete, whichever they are.
 import type { Page, Request } from '@playwright/test';
+import { isReady } from './browser.ts';
 import { MODE, PHONE } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { SCENE, isFilm, isLight, isScene } from './site.ts';
@@ -63,7 +64,6 @@ test.describe('two workers build the scene, and it stands all the same', () => {
   test.use({ living: true });
   test.skip(!SCENE.length, 'this build has no 3D scene');
 
-  const isReady = (page: Page) => expect(page.locator('html')).toHaveAttribute('data-ready', '', { timeout: 30_000 });
   const setCores = (page: Page, cores: number) =>
     page.addInitScript((cores) => {
       Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => cores });

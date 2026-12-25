@@ -4,6 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 import { whatsapp } from '../../src/content/business.ts';
 import { filmOf, jobsOf, jobText, photoOf, type Job } from '../../src/content/jobs.ts';
 import { messages } from '../../src/i18n/index.ts';
+import { countShifts, setHidden, setLine } from './browser.ts';
 import { LAPTOP, PHONE, SIZES, type Size } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { HOMES, hasFilms, isFilm } from './site.ts';
@@ -513,13 +514,8 @@ test.describe('with fingers', () => {
     await expectGoingOn(page, 'the second one was not on a picture');
     // A page that goes into the background never hears of the end.
     await touch('touchStart', [picture]);
-    const setHidden = (hidden: boolean) =>
-      page.evaluate((hidden) => {
-        Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
-        document.dispatchEvent(new Event('visibilitychange'));
-      }, hidden);
-    await setHidden(true);
-    await setHidden(false);
+    await setHidden(page, true);
+    await setHidden(page, false);
     await expectGoingOn(page, 'nobody holds a page that was in the background');
   });
 
@@ -758,18 +754,12 @@ for (const size of [PHONE, LAPTOP])
         await new Promise((resolve) => setTimeout(resolve, time));
         await route.continue().catch(() => undefined);
       });
-    await page.addInitScript(() => {
-      let moved = 0;
-      new PerformanceObserver((list) => {
-        for (const entry of list.getEntries() as (PerformanceEntry & { value: number })[]) moved += entry.value;
-      }).observe({ type: 'layout-shift', buffered: true });
-      Object.assign(window, { shifts: () => moved });
-    });
+    const shifts = await countShifts(page);
     await open(page, '/solar/#work');
     const image = itemOf(page, jobsOf('solar')[0]).locator('picture img:visible');
     await expect.poll(() => image.evaluate((one: HTMLImageElement) => one.complete && one.naturalWidth)).toBeTruthy();
     await page.waitForTimeout(500);
-    expect(await page.evaluate(() => (window as unknown as { shifts: () => number }).shifts())).toBeLessThan(0.01);
+    expect(await shifts()).toBeLessThan(0.01);
   });
 
 test.describe('the list', () => {
@@ -819,10 +809,7 @@ test.describe('the list', () => {
     test(`${when} no film is asked for`, async ({ page }) => {
       const films: string[] = [];
       page.on('request', (request) => isFilm(request.url()) && films.push(request.url()));
-      await page.addInitScript((says) => {
-        const connection = Object.assign(new EventTarget(), says);
-        Object.defineProperty(Navigator.prototype, 'connection', { get: () => connection });
-      }, line);
+      await setLine(page, line);
       await page.goto('/#work');
       await expectList(page);
       expect(films).toEqual([]);

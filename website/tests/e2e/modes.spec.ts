@@ -1,5 +1,6 @@
 // The home page moves only where it can and may. Everywhere else it shows still pictures and loads nothing for 3D.
 import type { Page } from '@playwright/test';
+import { setLine } from './browser.ts';
 import { HOOKS, LAPTOP, MODE, PHONE, PLAY, READY } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { SCENE, isFilm, isScene } from './site.ts';
@@ -55,11 +56,7 @@ test.describe('still pictures', () => {
   ] as const)
     test(`because ${reason}`, async ({ page }) => {
       const asked = listen(page);
-      // The browser says so itself, so it has to be changed before the page can ask.
-      await page.addInitScript((says) => {
-        const connection = Object.assign(new EventTarget(), says);
-        Object.defineProperty(Navigator.prototype, 'connection', { get: () => connection });
-      }, line);
+      await setLine(page, line);
       await page.goto('/');
       await expectStills(page);
       expect(asked.filter((address) => isScene(address) || isFilm(address))).toEqual([]);
