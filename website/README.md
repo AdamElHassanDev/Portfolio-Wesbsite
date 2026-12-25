@@ -62,7 +62,7 @@ media/            films as HLS and DASH, made by tools/films.ts, kept outside of
 src/
   content/        facts about the business, the longer pages and the guides
   i18n/           every short text, one file per language, all of the same type
-  styles/         tokens.css (all colours and sizes), base.css, fonts.css, change.css, print.css, and story.css for the home page
+  styles/         tokens.css (all colours and sizes), base.css, fonts.css, change.css, print.css, repainted.css, and story.css for the home page
   layouts/        the frame around every page
   components/     one job each; styles stand in the component they belong to
   pages/[...lang] one file per page, built once for each language
@@ -95,6 +95,7 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 - **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen. Before a sheet comes up, the picture has the whole stage. Phones leave out the list of a service, which stands on its page too. Only solar keeps one line of it.
 - **Loading.** Text first, then a tiny picture out of focus, then the still, then the 3D scene. Each step is optional.
 - **From page to page.** `styles/change.css` lets the picture and the text of one page turn into those of the next while the bars stand still. `scripts/boot.js` marks the page as long as that takes (`<html data-change>`). Browsers that do not know `@view-transition` open the next page as always.
+- **Repainted pages.** While a Samsung phone is dark, its browser darkens every page and tells neither styles nor scripts. `scripts/boot.js` draws one white point there, which comes out grey, and marks the page (`<html data-repainted>`). `styles/repainted.css` then gives it the dark theme in colours that survive.
 
 Once the scene stands and the browser has time, photo scans of grass, plaster, stone, earth and wood make its surfaces clearer, and a strong graphics card draws finer shadows and edges (`scripts/stage/sharpen.ts`). Slow lines, data savers and busy graphics cards go without. `assets/surfaces/sources.json` names the scans, and `tools/surfaces.ts` makes the pictures from them.
 

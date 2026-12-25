@@ -1,0 +1,71 @@
+/* The browser of Samsung phones repaints every page while the phone is dark, and no page can refuse. It makes the grounds
+   nearly black and dims the drawings, but our red stays as it is in a shadow, and a filter comes last. So such a page
+   wears the dark theme, and what has to be seen is a shadow that fills its whole box, or gets its light back from a filter.
+   scripts/boot.js finds out whether the page is repainted. */
+
+@media screen {
+  :root[data-repainted] {
+    /* Every button for WhatsApp is red, because dark words on a white one would turn white. Nothing else is red. */
+    --red: var(--night);
+    --band: var(--paper);
+    --band-ink: var(--ink);
+    --band-soft: var(--soft);
+    --band-idle: var(--idle);
+    --band-dot: var(--dot);
+    --band-rule: var(--line);
+    --band-button: var(--button);
+    --band-button-ink: var(--button-ink);
+    --band-button-down: var(--button-down);
+    --white-button: var(--button);
+    --white-button-ink: var(--button-ink);
+    --white-button-down: var(--button-down);
+  }
+
+  /* Neither choice would change anything. */
+  :root[data-repainted] [data-themes] {
+    display: none;
+  }
+
+  :root[data-repainted] .whatsapp {
+    box-shadow: inset 0 0 0 100vmax var(--button);
+  }
+
+  :root[data-repainted] .whatsapp:active {
+    box-shadow: inset 0 0 0 100vmax var(--button-down);
+  }
+
+  /* White again. */
+  :root[data-repainted] :is(.whatsapp, .move, .home, footer) svg {
+    filter: brightness(1.42);
+  }
+
+  :root[data-repainted] :is(.home, footer) svg {
+    stroke: none;
+  }
+
+  /* The control of the day and of our work: see components/Strip.astro. */
+  :root[data-repainted] .move {
+    box-shadow: inset 0 0 0 100vmax var(--play);
+  }
+
+  :root[data-repainted] .handle::before {
+    box-shadow: inset 0 0 0 1rem var(--dot);
+    filter: brightness(1.8);
+  }
+
+  :root[data-repainted] .line {
+    container-type: inline-size;
+    --forward: 1;
+  }
+
+  :root[data-repainted][dir='rtl'] .line {
+    --forward: -1;
+  }
+
+  :root[data-repainted] .line::before {
+    box-shadow:
+      inset calc(100cqi * var(--forward) * (var(--at, 0) + var(--behind, 0))) 0 var(--ink),
+      inset 0 0 0 1rem color-mix(in srgb, var(--ink) 40%, transparent);
+    filter: brightness(2.6);
+  }
+}
