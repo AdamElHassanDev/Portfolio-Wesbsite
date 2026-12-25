@@ -104,7 +104,7 @@ test('the voice stays calm and nothing is unfinished', () => {
   for (const language of LANGUAGES) {
     assert.deepEqual(wrong(language, /[!—]|\s[-–]\s/), [], 'shouting or dashes');
     assert.deepEqual(wrong(language, /\p{L}'|'\p{L}|"/u), [], 'typewriter quotes');
-    assert.deepEqual(wrong(language, /todo|tbd|lorem|xxx|\?\?|\.\.\./i), [], 'unfinished');
+    assert.deepEqual(wrong(language, /todo|tbd|lorem|\bxx+\b|\?\?|\.\.\./i), [], 'unfinished');
   }
 });
 
