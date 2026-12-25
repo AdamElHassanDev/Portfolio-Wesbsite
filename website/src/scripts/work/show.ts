@@ -157,6 +157,8 @@ export class Show {
       if (link && link.hash === location.hash) this.follow();
     };
     document.addEventListener('click', again, { signal });
+    // The phone may have left the start of the film to a finger. Here is one, wherever it presses.
+    window.addEventListener('click', () => this.update(), { signal });
     window.visualViewport?.addEventListener('resize', () => this.enlarge(), { signal });
   }
 

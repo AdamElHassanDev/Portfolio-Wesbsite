@@ -597,6 +597,14 @@ test.describe('on a phone that leaves the start of a film to a finger', () => {
     await expect(film(page, second)).toHaveAttribute('data-state', 'moving');
   });
 
+  test('a press beside the film starts it, too', async ({ page }) => {
+    await open(page);
+    await expect(film(page, first)).toHaveAttribute('data-state', 'refused');
+    const { x, y, width, height } = (await words(page).boundingBox())!;
+    await page.touchscreen.tap(x + width / 2, y + height / 2);
+    await expect(film(page, first)).toHaveAttribute('data-state', 'moving');
+  });
+
   test('a press on the page before is enough, too', async ({ page }) => {
     await page.goto('/');
     await page.locator('[data-to="solar"]:visible').tap();

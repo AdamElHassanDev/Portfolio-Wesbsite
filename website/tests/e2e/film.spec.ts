@@ -246,7 +246,7 @@ test('a phone that leaves the start to a finger keeps the picture until one come
   });
   await visit(page);
   await tell(page, 'play');
-  await is(page, 'broken');
+  await is(page, 'refused');
   await expect(picture(page)).toBeVisible();
   await page.mouse.click(10, 10);
   await tell(page, 'play');
