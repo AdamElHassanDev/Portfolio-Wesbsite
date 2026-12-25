@@ -38,6 +38,9 @@ vec3 haze(vec3 c, vec3 p) {
 float fresnel(float facing) { return pow(1. - max(facing, 0.), 5.); }
 `;
 
+/** What the corners need of it: everything but the last step, which belongs to a pixel. */
+export const CORNERS = COMMON.replace(/^vec4 finish.*$/m, '');
+
 /** Light on a surface: the baked layers, one real sun or moon with its shadow, and the rings of the signal. */
 export const LIGHTING = `
 uniform sampler2D uLight0, uLight1, uLight2, uNoise; uniform sampler2DShadow uShadow;

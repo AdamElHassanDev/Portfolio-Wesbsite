@@ -61,13 +61,16 @@ export async function openWorld(canvas: HTMLCanvasElement, order: Order, signal:
   let built: ReturnType<typeof build> | undefined;
   await breathe();
   signal.throwIfAborted();
-  const renderer = await Renderer.create(canvas, () => {
+  // A computer is asked with the scene itself, later. On a phone the wrong programs would cost seconds.
+  const mayAsk = matchMedia('(pointer: coarse)').matches;
+  const make = () => {
     built = build(order, signal);
     const parts = built.then(({ parts }) => parts);
     // The renderer can fail before it looks at the parts. Then nobody is interested in them any more.
     parts.catch(() => undefined);
     return parts;
-  });
+  };
+  const renderer = await Renderer.create(canvas, make, { mayAsk });
   if (!renderer || !built) throw new Error('there is no graphics card for WebGL2');
   const { light, block } = await built;
   renderer.setLight(light);

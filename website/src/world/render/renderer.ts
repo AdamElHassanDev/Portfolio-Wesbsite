@@ -17,7 +17,7 @@ import {
   type Matrix,
   type Vec,
 } from '../math.ts';
-import { TABLE, pose } from '../lettering/cable.ts';
+import { TABLE, coarse, pose } from '../lettering/cable.ts';
 import type { Parts } from '../parts.ts';
 import { SKY, skyAt } from '../sky.ts';
 import { createBlock, spread, type BlockShape } from './block.ts';
@@ -31,19 +31,34 @@ import {
   ready,
   release,
   set,
+  sibling,
   texture,
   type Mesh,
   type Program,
+  type Shader,
   type Value,
 } from './gl.ts';
+import { Selection, cut, sidesOf, type Aim, type Part } from './pieces.ts';
+import { RIDGES, ridges } from './ridges.ts';
 import { FLARE, GLOW, SKYDOME } from './shaders/air.ts';
 import { BLOCK, BLOCK_CARDS, BLOCK_GLOW } from './shaders/block.ts';
 import { CABLE, CABLE_DEPTH, CABLE_SHADE } from './shaders/cable.ts';
 import { DEPTH, LEAVES, LEAVES_DEPTH } from './shaders/leaves.ts';
+import {
+  PLAIN_BLOCK,
+  PLAIN_CABLE,
+  PLAIN_LEAVES,
+  PLAIN_LETTERS,
+  PLAIN_NEEDLES,
+  PLAIN_PANEL,
+  PLAIN_SKY,
+  PLAIN_SOLID,
+} from './shaders/plain.ts';
 import { DOT, HALO, LETTERS } from './shaders/sign.ts';
 import { GLASS, LAYERS, PANEL, SOLID } from './shaders/surfaces.ts';
 import type { Shape } from './shapes.ts';
 import { CELL } from './storey.ts';
+import { strength } from './strength.ts';
 
 const SHADERS = {
   solid: SOLID,
@@ -65,7 +80,24 @@ const SHADERS = {
   cableDepth: CABLE_DEPTH,
   cableShade: CABLE_SHADE,
 };
-type Name = keyof typeof SHADERS;
+type Name = keyof typeof SHADERS | 'needles';
+/** What a weak graphics card draws instead. */
+const PLAIN: Partial<Record<Name, Shader>> = {
+  solid: PLAIN_SOLID,
+  panel: PLAIN_PANEL,
+  leaves: PLAIN_LEAVES,
+  letters: PLAIN_LETTERS,
+  needles: PLAIN_NEEDLES,
+  sky: PLAIN_SKY,
+  cable: PLAIN_CABLE,
+  block: PLAIN_BLOCK,
+};
+
+/** Milliseconds for a million pixels, see strength.ts. A card that needs more gets the plain programs. */
+const WEAK = 14;
+
+/** The needles and leaves in the mesh of the sign, see lettering/solid.ts. */
+const LEAFY = new Set([66, 67]);
 
 /** Which texture unit each picture lives in. */
 const UNIT = {
@@ -81,6 +113,7 @@ const UNIT = {
   uWord: 9,
   uGrid: 10,
   uGrain: 11,
+  uRidges: 12,
 };
 
 /** Straight lines between points, for values chosen by eye. */
@@ -139,6 +172,8 @@ const EXPOSURE = curve([
   [60, 0.27],
 ]);
 
+/** So far, as a tangent, the triangles that are chosen reach over the edge of the picture. */
+const MARGIN = 0.05;
 const NEAR = 0.4;
 const FAR = 5200;
 
@@ -178,6 +213,9 @@ export interface RendererOptions {
   shadowSize?: number;
   /** For tests: keeps the last picture readable. */
   keep?: boolean;
+  /** The same scene for a small part of the work. Without this, a weak graphics card gets it when it `mayAsk`. */
+  plain?: boolean;
+  mayAsk?: boolean;
 }
 
 export class Renderer {
@@ -202,17 +240,54 @@ export class Renderer {
   private readonly cable = { pull: -1, table: new Float32Array(TABLE.width * TABLE.height * 4) };
   private shadowView: Matrix = UNCHANGED;
   private block?: Block;
+  /** Whether this is the scene for a weak graphics card. */
+  readonly isPlain: boolean;
+  /** Then: what the camera sees of the solid things, and what the light sees of them. */
+  private readonly seen?: Selection;
+  private readonly shaded?: Selection;
 
   private constructor(
     gl: WebGL2RenderingContext,
     parts: Parts,
     programs: Record<Name, Program>,
     later: (() => void)[],
+    plain: boolean,
   ) {
     this.gl = gl;
+    this.isPlain = plain;
     this.parts = parts;
     this.programs = programs;
     this.meshes = createMeshes(gl, parts, later);
+    if (plain) {
+      const pieces = cut(parts.solid.position, parts.solid.index);
+      const room = new Uint32Array(parts.solid.index.length);
+      this.seen = new Selection(gl, pieces, sibling(gl, this.meshes.solid, layoutOf(gl)), room);
+      this.shaded = new Selection(gl, pieces, sibling(gl, this.meshes.solid, layoutOf(gl)), room);
+      const { round, flat } = coarse(parts.cable);
+      const [ring] = this.meshes.cable.buffers;
+      const cable = [{ size: 3 }];
+      this.meshes.cable = {
+        ...this.meshes.cable,
+        ...indexed(gl, sibling(gl, { ...this.meshes.cable, buffers: [ring] }, cable), round),
+      };
+      this.meshes.screen = net(gl);
+      const { normal, index } = parts.sign;
+      const half = (isLeaf: boolean) =>
+        index.filter((_, i) => isLeaf === LEAFY.has(normal[index[i - (i % 3)] * 4 + 3]));
+      const letters = [{ size: 3 }, { size: 4, type: gl.BYTE }];
+      const { sign } = this.meshes;
+      this.meshes.sign = indexed(gl, sibling(gl, sign, letters), half(false));
+      this.meshes.needles = indexed(gl, sibling(gl, sign, letters), half(true));
+      texture(gl, UNIT.uRidges, {
+        ...RIDGES,
+        inside: gl.RGBA16F,
+        format: gl.RGBA,
+        type: gl.FLOAT,
+        data: ridges(parts.noise),
+        repeat: true,
+      });
+      this.meshes.cableShade = indexed(gl, sibling(gl, { ...this.meshes.cable, buffers: [ring] }, cable), flat);
+    }
     this.setLight(null);
   }
 
@@ -236,14 +311,15 @@ export class Renderer {
     try {
       // The driver can work on the programs while the parts are still being calculated.
       const coming = typeof parts === 'function' ? parts() : parts;
+      const plain = options.plain ?? (!!options.mayAsk && (await strength(gl)) > WEAK);
       const programs = {} as Record<Name, Program>;
-      for (const [name, shader] of Object.entries(SHADERS)) {
+      for (const [name, shader] of Object.entries(plain ? { ...SHADERS, ...PLAIN } : SHADERS)) {
         await breathe();
         programs[name as Name] = compile(gl, shader);
       }
       const made = await coming;
       const later: (() => void)[] = [];
-      const renderer = new Renderer(gl, made, programs, later);
+      const renderer = new Renderer(gl, made, programs, later, plain);
       later.push(
         () => createTextures(gl, made),
         () => renderer.setShadowSize(options.shadowSize ?? 2048),
@@ -351,7 +427,7 @@ export class Renderer {
     gl.enable(gl.POLYGON_OFFSET_FILL);
     gl.polygonOffset(1.5, 2);
     this.use('depth', { uView, uPlace: UNCHANGED });
-    this.triangles(meshes.solid);
+    this.triangles(this.shaded?.shine(sidesOf(uView), direction, [...middle, reach]) ?? meshes.solid);
     this.triangles(meshes.panels);
     if (f.word) {
       this.use('depth', { uPlace: f.word });
@@ -359,7 +435,7 @@ export class Renderer {
     }
     if (f.cable) {
       this.use('cableDepth', { ...UNIT, uView, uRadius: this.parts.cable.radius });
-      this.cables(this.parts.cable.round);
+      this.cables(false);
       for (const { matrix } of f.dots) {
         this.use('depth', { uPlace: matrix });
         this.triangles(meshes.dot);
@@ -371,10 +447,24 @@ export class Renderer {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
-  /** The round cables, or from the end of those on the flat bands behind them. */
-  private cables(count: number, from = 0) {
-    this.gl.bindVertexArray(this.meshes.cable.vao);
-    this.gl.drawElements(this.gl.TRIANGLES, count, this.gl.UNSIGNED_INT, from * 4);
+  /** The triangles that can be seen. What is chosen reaches a little further, so that it lasts for several pictures. */
+  private visible(seen: Selection, f: Frame, aspect: number) {
+    const { drawingBufferWidth: width, drawingBufferHeight: height } = this.gl;
+    const [x, y, w, h] = this.window ?? [0, 0, width, height];
+    const place = (at: number, size: number) => clamp((at / size) * 2 - 1, -1, 1);
+    const part: Part = [place(x, width), place(y, height), place(x + w, width), place(y + h, height)];
+    const more = MARGIN / Math.tan((f.fov * RAD) / 2);
+    const wide = part.map((at, i) => at + (i < 2 ? -more : more) / (i % 2 ? 1 : aspect)) as Part;
+    return seen.look(aimOf(f, aspect, part), () => aimOf(f, aspect, wide));
+  }
+
+  /** The round cables, or the flat bands behind them. */
+  private cables(isFlat: boolean) {
+    const { gl, meshes, parts } = this;
+    if (this.seen) return this.triangles(isFlat ? meshes.cableShade : meshes.cable);
+    const { round, flat } = parts.cable;
+    gl.bindVertexArray(meshes.cable.vao);
+    gl.drawElements(gl.TRIANGLES, isFlat ? flat : round, gl.UNSIGNED_INT, isFlat ? round * 4 : 0);
   }
 
   /** Moves the cables, when the work on them has gone on since the last picture. */
@@ -513,7 +603,9 @@ export class Renderer {
     gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
 
     use('solid');
-    this.triangles(meshes.solid);
+    if (this.seen) gl.enable(gl.CULL_FACE);
+    this.triangles(this.seen ? this.visible(this.seen, f, aspect) : meshes.solid);
+    gl.disable(gl.CULL_FACE);
     use('panel');
     this.triangles(meshes.panels);
     // The hill with the sign belongs to the evening. When the night is complete it has melted into the dark land.
@@ -524,7 +616,7 @@ export class Renderer {
       gl.enable(fading ? gl.BLEND : gl.SAMPLE_ALPHA_TO_COVERAGE);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       const [sun] = f.flares;
-      use('letters', {
+      const sign = {
         uPlace: f.sign.matrix,
         uSeen: hill,
         uLit: f.sign.lit,
@@ -533,7 +625,13 @@ export class Renderer {
         uHaloBox: parts.haloBox,
         uBall: sun ? [...sun.at, sun.reach] : [0, 0, 0, 1],
         uBallColour: sun ? sun.colour : [0, 0, 0],
-      });
+      };
+      if (meshes.needles) {
+        use('needles', sign);
+        this.triangles(meshes.needles);
+        gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+      }
+      use('letters', sign);
       this.triangles(meshes.sign);
       gl.disable(fading ? gl.BLEND : gl.SAMPLE_ALPHA_TO_COVERAGE);
       gl.disable(gl.CULL_FACE);
@@ -554,7 +652,7 @@ export class Renderer {
     const cable = f.cable && { uRadius: parts.cable.radius, uCurrent: [place * parts.cable.length, ...light] };
     if (cable) {
       use('cable', cable);
-      this.cables(parts.cable.round);
+      this.cables(false);
     }
     for (const dot of f.dots) {
       use('dot', { uPlace: dot.matrix, uDotColour: dot.colour, uPaint: dot.paint, uHorizon: dot.horizon });
@@ -580,7 +678,8 @@ export class Renderer {
       uTown: town,
     });
     gl.bindVertexArray(meshes.screen.vao);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (meshes.screen.count) gl.drawElements(gl.TRIANGLES, meshes.screen.count, gl.UNSIGNED_INT, 0);
+    else gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     gl.depthMask(false);
     gl.enable(gl.BLEND);
@@ -588,7 +687,7 @@ export class Renderer {
     if (cable) {
       gl.blendFunc(gl.DST_COLOR, gl.ONE_MINUS_SRC_ALPHA); // factors for the wall that is already in the picture
       use('cableShade', cable);
-      this.cables(parts.cable.flat, parts.cable.round);
+      this.cables(true);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     }
     use('glass');
@@ -624,6 +723,50 @@ export class Renderer {
   dispose() {
     release(this.gl);
   }
+}
+
+/** What the corners of the solid things bring with them. */
+const layoutOf = (gl: WebGL2RenderingContext) => [
+  { size: 3 },
+  { size: 4, type: gl.BYTE },
+  { size: 4, type: gl.UNSIGNED_BYTE, normalized: true },
+  { size: 2 },
+];
+
+function indexed(gl: WebGL2RenderingContext, vao: WebGLVertexArrayObject, index: Uint32Array<ArrayBuffer>): Mesh {
+  const buffer = gl.createBuffer();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return { vao, count: index.length, buffers: [buffer] };
+}
+
+/** The whole picture as a net of small fields. */
+function net(gl: WebGL2RenderingContext, wide = 12, tall = 40) {
+  const corners: number[] = [];
+  const index: number[] = [];
+  for (let y = 0; y <= tall; y++)
+    for (let x = 0; x <= wide; x++) {
+      corners.push((x / wide) * 2 - 1, (y / tall) * 2 - 1);
+      const [a, b] = [y * (wide + 1) + x, (y + 1) * (wide + 1) + x];
+      if (x < wide && y < tall) index.push(a, a + 1, b + 1, a, b + 1, b);
+    }
+  return mesh(gl, [{ data: new Float32Array(corners), size: 2 }], new Uint32Array(index));
+}
+
+/** What a camera sees in one part of its picture. */
+function aimOf(f: Camera, aspect: number, part: Part): Aim {
+  const tall = Math.tan((f.fov * RAD) / 2);
+  const look = lookAt(f.eye, f.target);
+  const [sx, sy] = f.shift ?? [0, 0];
+  const corners = [part[0], part[2]].flatMap((x) =>
+    [part[1], part[3]].map((y) => {
+      const [a, b] = [(x + sx) * tall * aspect, (y + sy) * tall];
+      return [0, 1, 2].map((k) => look[k * 4] * a + look[k * 4 + 1] * b - look[k * 4 + 2]);
+    }),
+  );
+  return { eye: f.eye, sides: sidesOf(viewOf(f, aspect), part), corners };
 }
 
 /** The two big meshes are sent `later`, piece by piece. */

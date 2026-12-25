@@ -2,13 +2,13 @@ import type { Shader } from '../gl.ts';
 import { COMMON } from './common.ts';
 
 /** Where the car is that goes west (-1) or east (1), and how much of its light is left near the end of the street. */
-const TRAFFIC = `
+export const TRAFFIC = `
 float travel(float way) { return way * (mod(uTime * (8.6 + way * .7) + 262. + way * 41., 520.) - 260.); }
 float driving(float x) { return smoothstep(18., 6., abs(x) - uCells.x * 1.2); }
 `;
 
 /** Lamps in the street: one for every two flats. Measures as in ../street.ts. */
-const STREET = `
+export const STREET = `
 uniform vec2 uCells;
 const vec3 WARM = vec3(1., .60, .25);
 float opened(float shop) { return step(.80, hash(vec2(shop, 3.))); }
