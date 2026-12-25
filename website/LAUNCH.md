@@ -37,8 +37,9 @@ Do the same with the pages that answer a search for a service and a place. Googl
 - `https://elhassanservices.com/ar/solar/` and `https://elhassanservices.com/solar/`
 - `https://elhassanservices.com/ar/electrical/` and `https://elhassanservices.com/electrical/`
 - `https://elhassanservices.com/ar/networks/` and `https://elhassanservices.com/networks/`
+- `https://elhassanservices.com/ar/guides/how-many-solar-panels/` and `https://elhassanservices.com/guides/how-many-solar-panels/`
 
-_Why: the sitemap gives Google all pages with their languages and dates. The home pages lead to all others, so they go first. It takes a few days to a few weeks until a new site is listed, and asking twice makes nothing faster._
+_Why: the sitemap gives Google all pages with their languages and dates. The home pages lead to all others, so they go first. The last two are the guide with the calculator. It takes a few days to a few weeks until a new site is listed, and asking twice makes nothing faster._
 
 ## 4. Bing
 
