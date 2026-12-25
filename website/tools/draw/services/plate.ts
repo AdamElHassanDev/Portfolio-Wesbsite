@@ -5,14 +5,14 @@ import { pen, section, type Section } from './section.ts';
 
 export type { Layer } from './section.ts';
 
-/** Every drawing is 4 wide and 3 high. */
-export interface Plate extends Section {
+/** Every drawing is 4 wide and 3 high, and shows the same part of the house. */
+export interface Plate extends Omit<Section, 'frame'> {
   /** Where the numbers lie on the paper, in their order. */
   dots: Point[];
 }
 
 /** The house stands at the same place in the drawings, with some room for the street on its right. */
-export const FRAME = { left: -4.3, right: 8.3, bottom: -0.68 };
+const FRAME = { left: -4.3, right: 8.3, bottom: -0.68 };
 
 const SHEET: Sheet = { width: 1200, height: 900, pixel: 1200 / 900 };
 /** On a phone the drawing is 340 pixels wide. What does not fit there is shown on larger screens only. */
@@ -33,7 +33,7 @@ const DIGITS = [
 const PEBBLE = 'M-42-70h84a70 70 0 0 1 0 140h-84a70 70 0 0 1 0-140z';
 
 export function plate({ dots, ...rest }: Plate) {
-  const { place, lines, fine, cables } = section(rest, SHEET, HANDS);
+  const { place, lines, fine, cables } = section({ ...rest, frame: FRAME }, SHEET, HANDS);
   const numbers = dots.map((at, i) => {
     const [x, y] = place(at).map(Math.round);
     return `<g id="n${i + 1}"><path transform="translate(${x} ${y})scale(.3)" d="${PEBBLE}"/><path transform="translate(${x} ${y})scale(.3)" fill="currentColor" d="${DIGITS[i]}"/></g>`;

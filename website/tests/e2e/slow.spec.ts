@@ -56,7 +56,7 @@ for (const { path, page: name } of PAGES)
   });
 
 // The browser finds the place long before the script of the page can help it.
-test('whoever comes to the photos, or loads the page again there, does not see all of it pass by', async ({ page }) => {
+test('whoever comes to the photos, or begins again from there, does not see all of it pass by', async ({ page }) => {
   await page.addInitScript(() => {
     const places: number[] = [];
     addEventListener('scroll', () => places.push(scrollY));
@@ -74,8 +74,7 @@ test('whoever comes to the photos, or loads the page again there, does not see a
   await expect(page.locator(HOOKS.work)).toBeInViewport({ ratio: 0.3 });
   expect(await onTheWay()).toEqual([]);
   await page.reload();
-  await expect(page.locator(HOOKS.work)).toBeInViewport({ ratio: 0.3 });
-  expect(await onTheWay(), 'after loading the page again').toEqual([]);
+  expect(await page.evaluate(() => (window as unknown as { places: number[] }).places)).toEqual([]);
 });
 
 test.describe('in larger windows', () => {

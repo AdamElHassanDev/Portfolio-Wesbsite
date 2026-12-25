@@ -6,6 +6,7 @@ import Jobs from '../../components/Jobs.astro';
 import Parts from '../../components/Parts.astro';
 import Rows from '../../components/Rows.astro';
 import ServiceHead from '../../components/ServiceHead.astro';
+import Shop from '../../components/Shop.astro';
 import { SERVICES, type Service } from '../../content/business.ts';
 import { guidesOf } from '../../content/guides.ts';
 import { serviceText } from '../../content/texts.ts';
@@ -31,9 +32,13 @@ const answers = questions.items.map(({ question, answer }) => ({ title: question
     <ServiceHead {language} {service} {heading} {intro} />
     <Jobs {language} {service} />
     <Rows title={work.title} rows={work.items} large />
-    <Parts {...parts}>
-      <Drawing {service} {language} />
-    </Parts>
+    {service === 'software' ? (
+      <Shop {language} {...parts} />
+    ) : (
+      <Parts {...parts}>
+        <Drawing {service} {language} />
+      </Parts>
+    )}
     <Rows title={questions.title} rows={answers} />
     <Guides {language} title={messages(language).guides.know} guides={guidesOf(service)} />
     <AskAgain {language} {service} />

@@ -20,7 +20,7 @@ const isComing = () =>
 async function usable() {
   if (document.readyState !== 'complete') await new Promise((done) => addEventListener('load', done, { once: true }));
   // Lazy pictures do not count for that. The one in the window comes first all the same. Which one that is can change:
-  // after a reload the browser goes back to its place only now, and what it leaves behind is never loaded.
+  // the browser leads whoever comes back to their place only now, and what it leaves behind is never loaded.
   for (const start = performance.now(); isComing() && performance.now() - start < PATIENCE;)
     await new Promise((done) => setTimeout(done, 100));
   await new Promise<unknown>((done) => {

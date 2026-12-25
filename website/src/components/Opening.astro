@@ -106,20 +106,27 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
   }
 
   /* The film begins at sunset. It does not run for somebody who has stopped the scene before, and it runs only once:
-     when the scene has to be opened again, it is night. Its end changes nothing as long as the scene hides both. */
+     when the scene has to be opened again, it is night. Neither its end nor Pause in the middle of it changes the picture
+     behind the scene, which may still be coming up. */
   @media screen and (min-height: 32rem) and (min-width: 20rem) {
     :global([data-dusk]) .night,
-    :global([data-mode='live']:not([data-play='paused']):is(:not([data-lit]), [data-ready])) .night {
+    :global([data-mode='live']:not([data-play='paused']):is(:not([data-lit]), [data-ready])) .night,
+    :global([data-mode='live'][data-ready]:not([data-lit])) .night {
       display: none;
     }
 
     :global([data-dusk]) .sunset,
-    :global([data-mode='live']:not([data-play='paused']):is(:not([data-lit]), [data-ready])) .sunset {
+    :global([data-mode='live']:not([data-play='paused']):is(:not([data-lit]), [data-ready])) .sunset,
+    :global([data-mode='live'][data-ready]:not([data-lit])) .sunset {
       display: block;
     }
 
     :global([data-mode='live']) .nearer {
       animation: nearer 5s cubic-bezier(0.3, 0.45, 0.6, 1) both;
+    }
+
+    :global([data-mode='live'][data-play='paused']) .nearer {
+      animation-play-state: paused;
     }
   }
 

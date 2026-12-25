@@ -27,6 +27,16 @@ const { naming } = messages(Astro.props.language);
     border-block-end: 0.125rem solid currentColor;
   }
 
+  /* Whoever writes sees it in the line. A ring would lie on the link above the field and on the button below it. */
+  div:focus-within {
+    box-shadow: 0 0.1875rem 0 var(--focus);
+  }
+
+  input:focus-visible {
+    outline-color: transparent;
+    box-shadow: none;
+  }
+
   input,
   label,
   button {

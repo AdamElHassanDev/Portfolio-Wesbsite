@@ -33,24 +33,29 @@ const tube = (seconds: number) =>
 export class Letters implements Trick {
   private readonly plate: Plate;
   private readonly half: number;
-  /** Seconds since a letter was touched. */
+  /** The tube of every letter. In Arabic a word has only one, because parts of the name can be words of their own. */
+  private readonly tubes: number[];
+  /** Seconds since a tube was touched. */
   private readonly since: number[];
 
   constructor(language: Language) {
     const script = language === 'ar' ? 'arabic' : 'latin';
     this.plate = PLATES[script];
     this.half = HALF[script];
-    this.since = this.plate.letters.map(() => LAST + WARM);
+    const lines = this.plate.letters.map(([, line]) => line);
+    this.tubes = lines.map((line, i) => (script === 'arabic' ? lines.indexOf(line) : i));
+    this.since = this.tubes.map(() => LAST + WARM);
   }
 
   find(aim: Aim, { sign }: Frame): Found | null {
     if (!sign) return null;
     const { x, y, reach } = aim.point;
     const found = this.plate.letters.flatMap(([across, up], i) => {
+      const own = this.tubes[i];
       const [middle, edge] = [across, across + this.half].map((at) =>
         aim.place(transform(sign.matrix, [at, up, 0]).slice(0, 3)),
       );
-      const isDark = sign.lit[i] < BURNS && this.since[i] >= LAST + WARM;
+      const isDark = sign.lit[i] < BURNS && this.since[own] >= LAST + WARM;
       if (!middle || !edge || isDark) return [];
       const size = Math.hypot(edge.x - middle.x, edge.y - middle.y);
       const away = Math.hypot(middle.x - x, middle.y - y);
@@ -59,9 +64,9 @@ export class Letters implements Trick {
         {
           away,
           depth: middle.away,
-          thing: i,
-          tap: () => (this.since[i] = 0),
-          lean: () => (this.since[i] = Math.min(this.since[i], LAST)),
+          thing: own,
+          tap: () => (this.since[own] = 0),
+          lean: () => (this.since[own] = Math.min(this.since[own], LAST)),
         },
       ];
     });
@@ -79,6 +84,9 @@ export class Letters implements Trick {
   dress(frame: Frame): Frame {
     const { sign } = frame;
     if (!sign || !this.isMoving) return frame;
-    return { ...frame, sign: { ...sign, lit: sign.lit.map((v, i) => v * tube(this.since[i] ?? Infinity)) } };
+    return {
+      ...frame,
+      sign: { ...sign, lit: sign.lit.map((v, i) => v * tube(this.since[this.tubes[i]] ?? Infinity)) },
+    };
   }
 }

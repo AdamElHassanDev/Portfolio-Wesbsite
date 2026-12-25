@@ -351,50 +351,72 @@ void main() {
 }`,
 };
 
-/** The apartment block. A room behind a window is one warm light that grows towards its ceiling, between two curtains. */
-export const PLAIN_BLOCK: Shader = {
+/**
+ * The apartment block. A room behind a window is one warm light that grows towards its ceiling, between two curtains. The
+ * walls with the windows and everything else have a program each: one that knows both takes these cards twice the time.
+ */
+const block = (part: 'fronts' | 'others'): Shader => ({
   attributes: ['aPosition', 'aNormal', 'aColour'],
-  vertex: `${CORNERS}${AIR}
-in vec3 aPosition; in vec4 aNormal, aColour; uniform mat4 uView; uniform vec3 uBlock; uniform vec2 uCells; uniform float uStorey; out vec3 vP, vQ, vN, vC; out float vX; out vec4 vAir; flat out int vKind;
-${TRAFFIC}
+  vertex: `#define IS_${part}
+${CORNERS}${AIR}
+in vec3 aPosition; in vec4 aNormal, aColour; uniform mat4 uView; uniform vec3 uBlock; uniform vec2 uCells; uniform float uStorey; out vec3 vP, vQ, vC; out vec4 vAir;
+#ifdef IS_others
+out vec3 vN; out float vX; flat out int vKind; ${TRAFFIC}
+#endif
 void main() {
-  int kind = int(aNormal.w); float floor_ = float(gl_InstanceID);
-  vQ = aPosition + vec3(0., floor_ * uStorey, 0.); if ((kind & 7) == 7) vQ.x += travel(kind > 7 ? 1. : -1.); vP = vQ + uBlock; vN = aNormal.xyz / 127.; vC = pow(aColour.rgb, vec3(2.2)); vX = aColour.a; vKind = kind & 7; gl_Position = uView * vec4(vP, 1.); vAir = air(vP);
+  float floor_ = float(gl_InstanceID); vQ = aPosition + vec3(0., floor_ * uStorey, 0.);
+#ifdef IS_others
+  int kind = int(aNormal.w); if ((kind & 7) == 7) vQ.x += travel(kind > 7 ? 1. : -1.);
+#endif
+  vP = vQ + uBlock; vC = pow(aColour.rgb, vec3(2.2)); gl_Position = uView * vec4(vP, 1.); vAir = air(vP);
+#ifdef IS_others
+  vN = aNormal.xyz / 127.; vX = aColour.a; vKind = kind & 7;
   if (vKind == 5) { vKind = 0; if (hash(vec2(floor_ + float(kind >> 3) * 31., floor(aPosition.x / 19.2 + 64.))) > aColour.a) gl_Position = vec4(2., 2., 2., 1.); }
   if (vKind == 7) { vKind = 0; if (abs(vQ.x) > uCells.x * 1.2 + 19.) gl_Position = vec4(2., 2., 2., 1.); }
+#endif
 }`,
-  fragment: `${COMMON}${STREET}${TRAFFIC}
-in vec3 vP, vQ, vN, vC; in float vX; in vec4 vAir; flat in int vKind; out vec4 o; uniform sampler2D uNoise, uGrid; uniform vec3 uAmbient, uGlow; uniform vec4 uLamp; uniform float uSeen;
+  fragment: `#define IS_${part}
+${COMMON}${STREET}
+in vec3 vP, vQ, vC; in vec4 vAir; out vec4 o; uniform sampler2D uNoise, uGrid; uniform vec3 uAmbient, uGlow; uniform vec4 uLamp; uniform float uSeen;
 const vec2 CELL = vec2(2.4, 3.);
 float line(float x, float half_, float px) { return clamp((half_ - abs(x)) / px + .5, 0., 1.) * min(1., 2. * half_ / px); }
 float area(vec2 p, vec2 lo, vec2 hi, vec2 px) { vec2 a = clamp((p - lo) / px + .5, 0., 1.) * clamp((hi - p) / px + .5, 0., 1.); return a.x * a.y; }
+#ifdef IS_others
+in vec3 vN; in float vX; flat in int vKind; ${TRAFFIC}
 vec3 beam(vec3 n, float way) {
   float x = travel(way); vec3 d = vQ - vec3(x + way * 1.8, -3.5, way > 0. ? 9.6 : 7.3); float r = length(d);
   return vec3(1., .80, .54) * 9. * driving(x) * smoothstep(.72, .99, way * d.x / r) * (.3 + .7 * max(-dot(n, d) / r, 0.)) / (r * r + 14.);
 }
+#endif
 void main() {
-  vec3 n = normalize(vN), v = uEye - vP; vec2 s = vec2(vQ.x / CELL.x + uCells.x * .5, vQ.y / CELL.y), id = floor(s), px = vec2(fwidth(vQ.x + vQ.z), fwidth(vQ.y)) + 1e-4;
-  vec4 dirt = texture(uNoise, vec2(vQ.x + vQ.z, vQ.y * .3) * .05); vec3 wall = vC * (.72 + .5 * dirt.r) * (vKind == 0 && vX < .9 ? .95 : 1. - .3 * smoothstep(.45, .8, dirt.g));
-  bool front = vKind == 1; if (front) wall *= mix(vec3(.84, .86, .90), vec3(1.10, 1.04, .94), hash(vec2(floor(s.x / 4.), id.y) + 31.)); float recess = front && vQ.z < .5 ? 1. : 0., up = fract(s.y);
-  vec3 light = uAmbient * (.95 + .5 * n.y) * (1. - recess * (.42 + .4 * up)) + uGlow * .35 * max(dot(n, normalize(vec3(uSunSide.x, .15, uSunSide.y))), 0.); if (vQ.y < 18.) light += street(vQ, n) * smoothstep(18., 10., vQ.y);
-  if (vQ.y > 0.) { float near = texture(uGrid, (s + n.xy * vec2(.55, .34)) / uCells).r, air_ = texture(uGrid, s / uCells).g; light += WARM * (near * near * (1. - abs(n.z)) * .62 / (1. + max(vQ.z, 0.) * .55) + air_ * (front ? mix(.05, .10, recess * up) : .035)); }
+  vec2 s = vec2(vQ.x / CELL.x + uCells.x * .5, vQ.y / CELL.y), id = floor(s), px = vec2(fwidth(vQ.x + vQ.z), fwidth(vQ.y)) + 1e-4;
+  vec4 dirt = texture(uNoise, vec2(vQ.x + vQ.z, vQ.y * .3) * .05); float worn = 1. - .3 * smoothstep(.45, .8, dirt.g), air_ = texture(uGrid, s / uCells).g; vec3 light, wall = vC * (.72 + .5 * dirt.r);
+#ifdef IS_fronts
+  const vec3 n = vec3(0., 0., 1.); float recess = vQ.z < .5 ? 1. : 0., up = fract(s.y); wall *= worn * mix(vec3(.84, .86, .90), vec3(1.10, 1.04, .94), hash(vec2(floor(s.x / 4.), id.y) + 31.));
+  light = uAmbient * .95 * (1. - recess * (.42 + .4 * up)) + WARM * air_ * mix(.05, .10, recess * up);
+#else
+  vec3 n = normalize(vN); wall *= vKind == 0 && vX < .9 ? .95 : worn; light = uAmbient * (.95 + .5 * n.y);
+  if (vQ.y > 0.) { float near = texture(uGrid, (s + n.xy * vec2(.55, .34)) / uCells).r; light += WARM * (near * near * (1. - abs(n.z)) * .62 / (1. + max(vQ.z, 0.) * .55) + air_ * .035); }
   else {
     if (vQ.z > 0.) light += beam(n, -1.) + beam(n, 1.);
     if (vQ.y < -.3 && vQ.z > .5 && abs(vQ.x) < uCells.x * 1.2) { float b = s.x * .5, f = fract(b); light += vec3(1., .80, .56) * mix(opened(floor(b)), opened(floor(b) + sign(f - .5)), .5 * smoothstep(.2, .5, abs(f - .5))) * .34 / (1. + .12 * vQ.z * vQ.z) * (.35 + .65 * abs(n.y)); }
   }
+#endif
+  light += uGlow * .35 * max(dot(n, normalize(vec3(uSunSide.x, .15, uSunSide.y))), 0.); if (vQ.y < 18.) light += street(vQ, n) * smoothstep(18., 10., vQ.y);
   vec3 dot_ = uLamp.xyz - vP; float far_ = dot(dot_, dot_); if (far_ < 400.) light += vec3(1., .10, .035) * uLamp.w * uLamp.w * .28 * (.25 + .75 * max(dot(n, dot_), 0.) * inversesqrt(far_)) / (far_ + 2.) * smoothstep(400., 0., far_);
   vec3 c = wall * light;
-  if (front) {
-    float on = texelFetch(uGrid, ivec2(clamp(id, vec2(0.), uCells - 1.)), 0).r; on *= on; vec4 r = vec4(hash(id), hash(id + 17.), hash(id + 41.), hash(id + 77.)); vec2 p = vec2((fract(s.x) - .5) * CELL.x, up * CELL.y);
-    float down = (r.z < .34 ? 1. : r.z < .66 ? (r.z - .34) * 2.4 : 0.) * (1. - smoothstep(.15, .4, on)), shut = clamp((p.y - 2.5 + 2.44 * down) / px.y + .5, 0., 1.);
-    vec3 see = mix(uAmbient * mix(.10, .42, smoothstep(.12, -.22, v.y / length(v))) * (.55 + .9 * r.x), light * mix(vec3(.30, .25, .19), vec3(.42, .40, .36), step(.5, r.w)) * .9, shut);
-    if (on > .003) { float cloth = smoothstep(-.06, .06, abs(p.x) - .92 + .55 * r.w * r.w + .1 * r.y), room = mix(.62 + .36 * p.y - .3 * step(p.y, .8) * step(abs(p.x - r.x + .5), .6), .62, cloth * .85); see += (on < .1 && r.x > .5 ? vec3(.45, .72, 1.) * .5 * room : mix(vec3(1., .55, .20), vec3(1., .65, .30), r.x) * room) * on * .58 * (1. - .85 * shut); }
-    see *= 1. - .8 * max(line(p.x, .035, px.x), max(line(abs(p.x) - .93, .04, px.x), line(p.y - 2.47, .04, px.y))); c = mix(c, see, area(p, vec2(-.95, .06), vec2(.95, 2.5), px));
-    // The rail of the balcony, where the look passes through it, and plants behind some of them.
-    vec2 rail = vQ.xy + v.xy * (((vQ.z < .5 ? 1.3 : 1.24) - vQ.z) / v.z); float y = rail.y - id.y * CELL.y, over = clamp((y - .2) / px.y + .5, 0., 1.), flat_ = floor(id.x / 8.) * 3. + (mod(id.x, 8.) < 3. ? 0. : mod(id.x, 8.) < 5. ? 1. : 2.);
-    float hedge = step(.80, hash(vec2(flat_, id.y + .3))) * over * clamp((.62 + .2 * sin(rail.x * 5.3) * sin(rail.x * 2.1 + id.y) - y) / px.y + .5, 0., 1.);
-    c = mix(mix(c, vec3(.10, .085, .07) * light, max(.30 * over * clamp((1. - y) / px.y + .5, 0., 1.), line(y - 1.02, .035, px.y))), vec3(.045, .062, .03) * light, hedge * .92);
-  } else if (vKind == 2) c = vC * vX * 1.6;
+#ifdef IS_fronts
+  vec3 v = uEye - vP; float on = texelFetch(uGrid, ivec2(clamp(id, vec2(0.), uCells - 1.)), 0).r; on *= on; vec4 r = vec4(hash(id), hash(id + 17.), hash(id + 41.), hash(id + 77.)); vec2 p = vec2((fract(s.x) - .5) * CELL.x, up * CELL.y);
+  float down = (r.z < .34 ? 1. : r.z < .66 ? (r.z - .34) * 2.4 : 0.) * (1. - smoothstep(.15, .4, on)), shut = clamp((p.y - 2.5 + 2.44 * down) / px.y + .5, 0., 1.);
+  vec3 see = mix(uAmbient * mix(.10, .42, smoothstep(.12, -.22, v.y / length(v))) * (.55 + .9 * r.x), light * mix(vec3(.30, .25, .19), vec3(.42, .40, .36), step(.5, r.w)) * .9, shut);
+  if (on > .003) { float cloth = smoothstep(-.06, .06, abs(p.x) - .92 + .55 * r.w * r.w + .1 * r.y), room = mix(.62 + .36 * p.y - .3 * step(p.y, .8) * step(abs(p.x - r.x + .5), .6), .62, cloth * .85); see += (on < .1 && r.x > .5 ? vec3(.45, .72, 1.) * .5 * room : mix(vec3(1., .55, .20), vec3(1., .65, .30), r.x) * room) * on * .58 * (1. - .85 * shut); }
+  see *= 1. - .8 * max(line(p.x, .035, px.x), max(line(abs(p.x) - .93, .04, px.x), line(p.y - 2.47, .04, px.y))); c = mix(c, see, area(p, vec2(-.95, .06), vec2(.95, 2.5), px));
+  // The rail of the balcony, where the look passes through it, and plants behind some of them.
+  vec2 rail = vQ.xy + v.xy * (((vQ.z < .5 ? 1.3 : 1.24) - vQ.z) / v.z); float y = rail.y - id.y * CELL.y, over = clamp((y - .2) / px.y + .5, 0., 1.), flat_ = floor(id.x / 8.) * 3. + (mod(id.x, 8.) < 3. ? 0. : mod(id.x, 8.) < 5. ? 1. : 2.);
+  float hedge = step(.80, hash(vec2(flat_, id.y + .3))) * over * clamp((.62 + .2 * sin(rail.x * 5.3) * sin(rail.x * 2.1 + id.y) - y) / px.y + .5, 0., 1.);
+  c = mix(mix(c, vec3(.10, .085, .07) * light, max(.30 * over * clamp((1. - y) / px.y + .5, 0., 1.), line(y - 1.02, .035, px.y))), vec3(.045, .062, .03) * light, hedge * .92);
+#else
+  if (vKind == 2) c = vC * vX * 1.6;
   else if (vKind == 3) {
     vec2 b = vec2(s.x * .5, (vQ.y + 4.2) / 4.2); float shop = floor(b.x), h = hash(vec2(shop, 3.)), x = (fract(b.x) - .5) * 4.8, y = vQ.y + 4.2; vec3 shutter = mix(vec3(.34, .33, .31), vec3(.20, .27, .30), hash(vec2(shop, 9.))) * light * .9;
     vec2 shelf = vec2(floor(x * 3.7 + shop * 3.), floor(y * 2.1)); float goods = hash(shelf + 5.), tall = fract(y * 2.1); vec3 in_ = y > 2.5 ? vec3(1.3) : (tall < .4 + .45 * goods ? vec3(.36, .33, .29) * (.6 + .9 * goods) : vec3(.50)) * (.75 + .25 * y);
@@ -404,9 +426,12 @@ void main() {
   } else if (vKind == 6) {
     vec2 k = vec2((vQ.x + vQ.z) / 2.9, vQ.y / 3.), w = floor(k); c = mix(c, mix(uAmbient * .2, WARM * .30 * (.5 + .5 * hash(w)), step(.80, hash(w + 11.))), area((fract(k) - .5) * vec2(2.9, 3.), vec2(-.55, -.75), vec2(.55, .65), px));
   }
+#endif
   o = finish(c * vAir.a + vAir.rgb, uSeen);
 }`,
-};
+});
+export const PLAIN_FRONTS = block('fronts');
+export const PLAIN_BLOCK = block('others');
 
 /**
  * The sign on its hill, without its needles and leaves, see PLAIN_NEEDLES. Everything that is one colour gets its light

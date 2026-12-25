@@ -47,18 +47,12 @@ function fly(a: Camera, b: Camera, looking: number, moving = looking): Camera {
   };
 }
 
-/** `before` is what stood there until now. Without it a letter has been added. */
-interface Writing {
-  text: string;
-  since: number;
-  before?: string;
-}
-
 /** What the windows show, and which text the cursor belongs to. */
-function write(t: number, { text, since, before }: Writing, language: Language, grid: Grid) {
+function write(t: number, { text, since, before, byHand }: Clock['writing'], language: Language, grid: Grid) {
   const wanted = written(text, language, grid);
   const lamps = new Float32Array(grid[0] * grid[1]);
-  if (t < TYPING[1]) {
+  const isEarly = t < TYPING[1];
+  if (isEarly && !byHand) {
     const letters = wanted.letters * during(TYPING[0], TYPING[1], t);
     typeWindows(wanted, letters, lamps);
     return { shown: wanted, lamps, letters: Math.ceil(letters) };
@@ -66,7 +60,11 @@ function write(t: number, { text, since, before }: Writing, language: Language, 
   const number = setText(BUSINESS.phoneShown, ...grid);
   const calling = t >= 1 ? 1 : during(CALLING[0], CALLING[1], t);
   if (calling > 0) switchWindows(wanted, number, calling * 0.5, lamps);
-  else switchWindows(written(before ?? [...text].slice(0, -1).join(''), language, grid), wanted, since, lamps);
+  else {
+    // Without `before` a letter has been added. The name of the service does not stand there yet when it is early.
+    const was = before ?? [...text].slice(0, -1).join('');
+    switchWindows(isEarly && !was ? null : written(was, language, grid), wanted, since, lamps);
+  }
   const shown: WindowText = calling > 0.5 ? number : wanted;
   return { shown, lamps, letters: shown.letters };
 }
