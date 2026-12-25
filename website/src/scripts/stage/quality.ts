@@ -28,8 +28,8 @@ export const PLENTY = 5;
 /**
  * All levels for a screen, from the finest to the quickest, in even steps of about a quarter of the pixels. With `plenty`,
  * the pixels a card draws in that time, there are finer shadows and up to two by two pixels for every one of the page.
- * The last level saves on the small things: the leaves, or with the plain programs, which choose their leaves
- * themselves, the edges of the shadows.
+ * The last level saves on the leaves, which the plain programs choose themselves. These keep their shadow map: a word of
+ * the story is a shadow, and a new map stops a weak card for five turns of the screen.
  */
 export function levels(width: number, height: number, density: number, plenty = 0, isPlain = false): Quality[] {
   const area = width * height;
@@ -44,7 +44,7 @@ export function levels(width: number, height: number, density: number, plenty = 
     const pixels = most * (least / most) ** (i / Math.max(1, steps));
     return { ratio: Math.sqrt(pixels / area), shadow: plenty >= screen && pixels >= screen ? map * 2 : map, leaves: 1 };
   });
-  return [...list, isPlain ? { ...list[steps], shadow: 512 } : { ...list[steps], shadow: 1024, leaves: 0.6 }];
+  return isPlain ? list : [...list, { ...list[steps], shadow: 1024, leaves: 0.6 }];
 }
 
 /** Milliseconds a picture may take, so the browser keeps enough of its 16 for the page itself. */
@@ -127,9 +127,9 @@ const LATER = 2;
  * Watches the pictures while the page moves. Late ones lead to a quicker level, a long time without them back to a finer
  * one. Whatever does not help is taken back, and what has failed is tried less and less often, so nothing flickers.
  *
- * For a weak card smooth movement comes first. It gives up pixels, then the edges of the shadows, and only when even the
- * quickest level cannot hold the turns of the screen, every second one of them: the eye forgives a slow rhythm, but not
- * an uneven one. Soon it tries all of them again.
+ * For a weak card smooth movement comes first. It gives up pixels, and only when even the quickest level cannot hold the
+ * turns of the screen, every second one of them: the eye forgives a slow rhythm, but not an uneven one. Soon it tries
+ * all of them again.
  */
 export class Pace {
   level: number;
@@ -196,10 +196,16 @@ export class Pace {
     this.work = Infinity;
   }
 
-  /** Another chapter: whatever was too much before may be easy now, so the card gets all turns of the screen at once. */
+  /**
+   * Another chapter: whatever was too much before may be easy now, so a weak card gets all turns of the screen at once.
+   * What was easy may be too much, so it begins as carefully as at the start of the day.
+   */
   renew() {
-    this.falls = this.wait = 0;
-    this.missed = [];
+    if (!this.isWeak) return;
+    this.every = this.least;
+    this.falls = 0;
+    this.wasSlow = this.isTrying = false;
+    this.change(Math.max(this.level, this.first));
   }
 
   /** So many late pictures of a group are too many. A weak card is the reason more often than anything else. */
@@ -222,6 +228,8 @@ export class Pace {
 
   private change(level: number) {
     this.level = level;
+    this.group = [];
+    this.work = Infinity;
     this.inTime = 0;
     this.skip = SETTLE;
     this.missed = [];
@@ -252,7 +260,6 @@ export class Pace {
 
   private quicken() {
     this.every--;
-    this.group = [];
     this.change(this.quickest);
   }
 

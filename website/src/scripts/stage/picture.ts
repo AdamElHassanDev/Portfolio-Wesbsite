@@ -114,7 +114,7 @@ export class Picture {
     const { flight } = this;
     if (flight) flight.second += seconds;
     const { chapter } = split(moment, this.names.length);
-    if (chapter !== this.chapter) this.pace.renew();
+    if (chapter !== this.chapter) this.follow((pace) => pace.renew());
     this.chapter = chapter;
     [this.before, this.passed] = [this.last, seconds];
     this.repeat = () => {
@@ -194,8 +194,13 @@ export class Picture {
     this.interval = mix(this.interval, interval, 0.1);
     // A flight is short, and the browser changes the page meanwhile. It says nothing about the chapter where it lands.
     if (this.flight) return;
+    this.follow((pace) => pace.note(interval, this.watch.taken));
+  }
+
+  /** Whatever the pace learns, the canvas follows. */
+  private follow(learn: (pace: Pace) => void) {
     const { level } = this.pace;
-    this.pace.note(interval, this.watch.taken);
+    learn(this.pace);
     if (this.pace.level !== level) this.apply(this.list[this.pace.level]);
   }
 
