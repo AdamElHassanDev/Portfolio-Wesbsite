@@ -181,7 +181,9 @@ test('a guide says to programs what its reader sees: the question, the answer, t
     assert.deepEqual([article.inLanguage, meta('og:type')], [language, ['article']], place);
     // The answer is the first thing below the question, and it is short enough to be quoted.
     const [short] = find(document, 'p');
-    const length = words(short).split(' ').length;
+    // As in content.config.ts, "1 100" is one word, and a sign with a space before it is none.
+    const joined = words(short).replace(/(?<=\d) (?=\d{3}\b)/g, '');
+    const length = joined.split(' ').filter((word) => /[\p{L}\d]/u.test(word)).length;
     assert.ok(length >= 30 && length <= 75, `${place} answers in ${length} words`);
     assert.ok(answer.indexOf(words(short)) < heading.length + 150, `${place}: the answer comes too late`);
 
