@@ -43,4 +43,4 @@ questions:
     - question: La maison peut-elle passer automatiquement au générateur ?
       answer: Oui, avec un commutateur automatique. Il bascule sur le générateur à chaque coupure, et revient à l’électricité de l’État dès qu’elle est rétablie.
     - question: Ai-je besoin du triphasé ?
-      answer: 'La plupart des maisons n’en ont pas besoin. Le triphasé sert aux gros moteurs : pompes de puits, ascenseurs, machines d’atelier.'
+      answer: 'La plupart des maisons n’en ont pas besoin. Le triphasé sert aux grosses machines : pompes de puits, ascenseurs, fours de boulangerie.'
