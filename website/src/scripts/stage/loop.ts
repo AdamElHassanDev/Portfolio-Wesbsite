@@ -1,4 +1,4 @@
-// Decides when a picture is drawn: quickly while something moves, calmly for the wind, and never without a reason.
+// Decides when a picture is drawn: in an even rhythm while anything moves, and never without a reason.
 import type { Chapters } from './chapters.ts';
 import type { Movement } from './clock.ts';
 import { DISSOLVE, dissolve, rise } from './cut.ts';
@@ -7,10 +7,6 @@ import type { Picture } from './picture.ts';
 import type { Player } from './player.ts';
 import { groundOf, isClear, panelOf, type Room } from './room.ts';
 
-/** Shortest time between two pictures in milliseconds. A little less than at 60 a second, for screens that are not exact. */
-const QUICK = 10;
-/** Rest after a picture when only the wind blows. With the wait for the screen this makes about 30 a second. */
-const REST = 25;
 /** The longest time between two pictures that counts. After a pause nothing leaps. */
 const LONGEST = 50;
 
@@ -28,10 +24,9 @@ export class Loop {
   /** The moment in the picture. It follows the page softly. */
   private shown: number;
   private frame = 0;
-  private timer = 0;
   private last = 0;
-  /** The picture before was drawn, and this one follows it directly. */
-  private wasQuick = false;
+  /** Something moved in the picture before, so this one follows it directly. */
+  private wasMoving = false;
   /** Until this time the ground of a text comes up, and the picture still shines through it. */
   private bare = 0;
 
@@ -43,16 +38,14 @@ export class Loop {
   /** Something has changed. */
   wake() {
     if (this.frame) return;
-    clearTimeout(this.timer);
     this.frame = requestAnimationFrame((now) => this.next(now));
   }
 
   /** Nobody can see the stage. */
   sleep() {
     cancelAnimationFrame(this.frame);
-    clearTimeout(this.timer);
     this.frame = 0;
-    this.wasQuick = false;
+    this.wasMoving = false;
   }
 
   draw() {
@@ -64,7 +57,8 @@ export class Loop {
     const { chapters, movement, picture, player } = this.scene;
     this.frame = 0;
     const passed = now - this.last;
-    if (passed < QUICK) return this.wake();
+    // It is not our turn yet.
+    if (passed < picture.rest) return this.wake();
     this.last = now;
     const seconds = Math.min(passed, LONGEST) / 1000;
 
@@ -75,11 +69,10 @@ export class Loop {
     else if (movement.isStopped && !player.isMoving) this.shown = chapters.moment;
     else this.shown = follow(this.shown, chapters.moment, seconds);
 
-    if (this.wasQuick) picture.note(passed);
-    this.wasQuick = player.isMoving || movement.isQuick || this.shown !== chapters.moment;
+    if (this.wasMoving) picture.note(passed);
+    this.wasMoving = player.isMoving || movement.isQuick || movement.runs || this.shown !== chapters.moment;
     this.draw();
-    if (this.wasQuick) this.wake();
-    else if (movement.runs) this.timer = window.setTimeout(() => this.wake(), REST);
+    if (this.wasMoving) this.wake();
   }
 
   /** Too far to follow. The last picture is drawn once more, because a canvas forgets it when it has been shown. */
