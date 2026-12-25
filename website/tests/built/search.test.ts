@@ -217,14 +217,26 @@ test('every heading of a guide can be linked to, and its name stays the same', (
   }
 });
 
-test('the list of the guides begins with the questions and says nothing about itself', () => {
+test('the list of the guides leads to its parts, begins with the questions and says nothing about itself', () => {
   for (const language of LANGUAGES) {
     const { guides, services } = messages(language);
     const { document } = everything.find(({ place }) => place === path(language, 'guides'))!;
     const main = find(document, 'main')[0];
-    const [first] = find(main, 'a').map(words);
-    const title = guides.title.replaceAll('\u202F', ' ');
-    assert.equal(words(main).split(first)[0].trim(), `${title} ${services[SERVICES[0]].name}`, language);
+    const parts = SERVICES.map((service) => find(main, 'section').find(({ attributes }) => attributes.id === service)!);
+    const jumps = find(find(main, 'nav')[0], 'a');
+    assert.deepEqual(
+      jumps.map(({ attributes }) => attributes.href),
+      SERVICES.map((service) => `#${service}`),
+    );
+    const names = SERVICES.map((service) => services[service].name);
+    assert.deepEqual(jumps.map(words), names);
+    assert.deepEqual(
+      parts.map((part) => words(find(part, 'h2')[0])),
+      names,
+    );
+    const [first] = find(parts[0], 'a').map(words);
+    const heading = guides.heading.replaceAll('\u202F', ' ');
+    assert.equal(words(main).split(first)[0].trim(), [heading, ...names, names[0]].join(' '), language);
   }
 });
 

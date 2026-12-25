@@ -181,6 +181,7 @@ export const en: Messages = {
   guides: {
     name: 'Guides',
     title: 'Guides to solar, electricity and Wi-Fi in Lebanon',
+    heading: 'Guides to solar, electricity, Wi-Fi and software in Lebanon',
     description:
       'Short answers to everyday questions about solar power, electricity, Wi-Fi and software in Lebanon, with numbers, tables and sources.',
     way: 'You are here',

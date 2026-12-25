@@ -196,6 +196,7 @@ export const fr: Messages = {
   guides: {
     name: 'Guides',
     title: 'Guides\u202F: solaire, électricité et Wi-Fi au Liban',
+    heading: 'Guides\u202F: solaire, électricité, Wi-Fi et logiciels au Liban',
     description:
       'Des réponses courtes aux questions de tous les jours sur le solaire, l’électricité, le Wi-Fi et les logiciels au Liban, avec chiffres et sources.',
     way: 'Vous êtes ici',

@@ -172,6 +172,8 @@ export interface Messages {
     /** The word in the footer, and the heading of the page that lists them. */
     name: string;
     title: string;
+    /** On the page itself, where there is more room than in a search result. */
+    heading: string;
     description: string;
     /** Names the way above a question, which leads back, for a screen reader. */
     way: string;
