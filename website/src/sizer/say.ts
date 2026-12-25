@@ -70,8 +70,8 @@ export function report(home: Home, words: Words, language: Language, result = si
     why: reasons[result.season],
     aboutPanels: sentences(
       least < most && fill(reasons.range, { a: number(least), b: number(most) }),
-      result.mean < least && fill(reasons.mean, { a: number(result.mean) }),
       fill(words.panels.note, { a: number(result.roof[0]), b: number(result.roof[1]) }),
+      result.mean < least && fill(reasons.mean, { a: number(result.mean) }),
     ),
     // In full, because it stands beside the size of the battery: 10.4 is too much for one of 10.
     aboutBattery: fill(words.battery.note, { a: format.format(result.night) }),
