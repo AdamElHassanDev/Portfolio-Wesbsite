@@ -10,6 +10,8 @@ export interface Pieces {
   from: Uint32Array<ArrayBuffer>;
   /** Nine numbers for each piece: the middle of the box around it, half its size, and the direction it looks to. */
   boxes: Float32Array<ArrayBuffer>;
+  /** Which group each piece belongs to. Every group can be drawn alone. */
+  groups: Uint8Array<ArrayBuffer>;
   /** How far the triangles of each piece turn away from that direction, as a sine. 2 where they look to all sides. */
   turns: Float32Array<ArrayBuffer>;
 }
@@ -32,12 +34,14 @@ const WAYS = [
   ...[-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [x, y, z].map((k) => k / Math.sqrt(3))))),
 ];
 
-export function cut(position: Float32Array, index: Uint32Array): Pieces {
+/** `groupOf` tells the group of a corner, a small number. All corners of a triangle have the same one. */
+export function cut(position: Float32Array, index: Uint32Array, groupOf: (corner: number) => number): Pieces {
   const count = index.length / 3;
   const looks = new Float32Array(count * 3);
   const keys = new Uint32Array(count);
   const found = new Map<number, number>();
   const sizes: number[] = [];
+  const kinds: number[] = [];
   for (let i = 0; i < count; i++) {
     const a = index[i * 3] * 3;
     const b = index[i * 3 + 1] * 3;
@@ -71,12 +75,14 @@ export function cut(position: Float32Array, index: Uint32Array): Pieces {
     const size = CUBES.findIndex(({ reach }) => far < reach);
     const { side } = CUBES[size];
     const cube = ((Math.floor(x / side) + 128) * 256 + Math.floor(z / side) + 128) * 64 + Math.floor(y / side) + 32;
-    const key = (cube * 3 + size) * WAYS.length + way;
+    const group = groupOf(index[i * 3]);
+    const key = ((cube * 3 + size) * WAYS.length + way) * 4 + group;
     let piece = found.get(key);
     if (piece === undefined) {
       piece = sizes.length;
       found.set(key, piece);
       sizes.push(0);
+      kinds.push(group);
     }
     sizes[piece]++;
     keys[i] = piece;
@@ -118,7 +124,7 @@ export function cut(position: Float32Array, index: Uint32Array): Pieces {
     if (d < turns[keys[i]]) turns[keys[i]] = d;
   }
   for (let p = 0; p < turns.length; p++) turns[p] = turns[p] > 0.05 ? Math.sqrt(1 - Math.min(1, turns[p]) ** 2) : 2;
-  return { index: sorted, from, boxes, turns };
+  return { index: sorted, from, boxes, turns, groups: Uint8Array.from(kinds) };
 }
 
 /** Left, bottom, right and top of a part of the picture, which goes from -1 to 1. */
@@ -154,6 +160,8 @@ export class Selection {
   private readonly pieces: Pieces;
   private readonly room: Uint32Array<ArrayBuffer>;
   readonly mesh: Mesh;
+  /** Where each group begins in the index, and at the end where the last one ends. */
+  readonly starts: number[] = [];
   private aim: Aim | null = null;
   private readonly far: Float32Array;
 
@@ -202,7 +210,7 @@ export class Selection {
 
   private choose(sides: Vec[], [ex, ey, ez]: Vec, slack: number, turn: number) {
     const { gl, room, mesh, far } = this;
-    const { index, from, boxes, turns } = this.pieces;
+    const { index, from, boxes, turns, groups } = this.pieces;
     const chosen: number[] = [];
     next: for (let p = 0, o = 0; p < turns.length; p++, o += 9) {
       const x = boxes[o];
@@ -229,14 +237,17 @@ export class Selection {
       far[p] = middle - size;
       chosen.push(p);
     }
-    // What is near comes first and hides the rest, so that only its place is looked at.
-    chosen.sort((a, b) => far[a] - far[b]);
+    // In every group what is near comes first and hides the rest, so that only its place is looked at.
+    chosen.sort((a, b) => groups[a] - groups[b] || far[a] - far[b]);
     let used = 0;
+    this.starts.length = 0;
     for (const p of chosen) {
+      while (this.starts.length <= groups[p]) this.starts.push(used);
       room.set(index.subarray(from[p], from[p + 1]), used);
       used += from[p + 1] - from[p];
     }
     mesh.count = used;
+    while (this.starts.length < 4) this.starts.push(used);
     gl.bindVertexArray(mesh.vao);
     gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, room, 0, used);
   }

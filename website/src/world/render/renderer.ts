@@ -45,6 +45,7 @@ import { BLOCK, BLOCK_CARDS, BLOCK_GLOW } from './shaders/block.ts';
 import { CABLE, CABLE_DEPTH, CABLE_SHADE } from './shaders/cable.ts';
 import { DEPTH, LEAVES, LEAVES_DEPTH } from './shaders/leaves.ts';
 import {
+  GROUPS,
   PLAIN_BLOCK,
   PLAIN_CABLE,
   PLAIN_LEAVES,
@@ -52,7 +53,8 @@ import {
   PLAIN_NEEDLES,
   PLAIN_PANEL,
   PLAIN_SKY,
-  PLAIN_SOLID,
+  PLAIN_SOLIDS,
+  groupOf,
 } from './shaders/plain.ts';
 import { DOT, HALO, LETTERS } from './shaders/sign.ts';
 import { GLASS, LAYERS, PANEL, SOLID } from './shaders/surfaces.ts';
@@ -80,10 +82,12 @@ const SHADERS = {
   cableDepth: CABLE_DEPTH,
   cableShade: CABLE_SHADE,
 };
-type Name = keyof typeof SHADERS | 'needles';
+type Name = keyof typeof SHADERS | keyof typeof PLAIN_SOLIDS | 'needles';
 /** What a weak graphics card draws instead. */
 const PLAIN: Partial<Record<Name, Shader>> = {
-  solid: PLAIN_SOLID,
+  ...SHADERS,
+  solid: undefined,
+  ...PLAIN_SOLIDS,
   panel: PLAIN_PANEL,
   leaves: PLAIN_LEAVES,
   letters: PLAIN_LETTERS,
@@ -231,7 +235,7 @@ export class Renderer {
   softest = 0;
   /** How much of every fine surface is in the picture, from 0 to 1. They come later, see finer.ts. */
   readonly fine = LAYERS.map(() => 0);
-  private readonly programs: Record<Name, Program>;
+  private readonly programs: Partial<Record<Name, Program>>;
   private readonly meshes: Record<string, Mesh>;
   private shadowSize = 0;
   private shadowMap: WebGLTexture | null = null;
@@ -249,7 +253,7 @@ export class Renderer {
   private constructor(
     gl: WebGL2RenderingContext,
     parts: Parts,
-    programs: Record<Name, Program>,
+    programs: Partial<Record<Name, Program>>,
     later: (() => void)[],
     plain: boolean,
   ) {
@@ -259,34 +263,12 @@ export class Renderer {
     this.programs = programs;
     this.meshes = createMeshes(gl, parts, later);
     if (plain) {
-      const pieces = cut(parts.solid.position, parts.solid.index);
-      const room = new Uint32Array(parts.solid.index.length);
+      const { position, normal, index } = parts.solid;
+      const pieces = cut(position, index, (corner) => groupOf(normal[corner * 4 + 3]));
+      const room = new Uint32Array(index.length);
       this.seen = new Selection(gl, pieces, sibling(gl, this.meshes.solid, layoutOf(gl)), room);
       this.shaded = new Selection(gl, pieces, sibling(gl, this.meshes.solid, layoutOf(gl)), room);
-      const { round, flat } = coarse(parts.cable);
-      const [ring] = this.meshes.cable.buffers;
-      const cable = [{ size: 3 }];
-      this.meshes.cable = {
-        ...this.meshes.cable,
-        ...indexed(gl, sibling(gl, { ...this.meshes.cable, buffers: [ring] }, cable), round),
-      };
-      this.meshes.screen = net(gl);
-      const { normal, index } = parts.sign;
-      const half = (isLeaf: boolean) =>
-        index.filter((_, i) => isLeaf === LEAFY.has(normal[index[i - (i % 3)] * 4 + 3]));
-      const letters = [{ size: 3 }, { size: 4, type: gl.BYTE }];
-      const { sign } = this.meshes;
-      this.meshes.sign = indexed(gl, sibling(gl, sign, letters), half(false));
-      this.meshes.needles = indexed(gl, sibling(gl, sign, letters), half(true));
-      texture(gl, UNIT.uRidges, {
-        ...RIDGES,
-        inside: gl.RGBA16F,
-        format: gl.RGBA,
-        type: gl.FLOAT,
-        data: ridges(parts.noise),
-        repeat: true,
-      });
-      this.meshes.cableShade = indexed(gl, sibling(gl, { ...this.meshes.cable, buffers: [ring] }, cable), flat);
+      Object.assign(this.meshes, simpler(gl, parts, this.meshes));
     }
     this.setLight(null);
   }
@@ -312,8 +294,9 @@ export class Renderer {
       // The driver can work on the programs while the parts are still being calculated.
       const coming = typeof parts === 'function' ? parts() : parts;
       const plain = options.plain ?? (!!options.mayAsk && (await strength(gl)) > WEAK);
-      const programs = {} as Record<Name, Program>;
-      for (const [name, shader] of Object.entries(plain ? { ...SHADERS, ...PLAIN } : SHADERS)) {
+      const programs: Partial<Record<Name, Program>> = {};
+      for (const [name, shader] of Object.entries(plain ? PLAIN : SHADERS)) {
+        if (!shader) continue;
         await breathe();
         programs[name as Name] = compile(gl, shader);
       }
@@ -387,8 +370,9 @@ export class Renderer {
   }
 
   private use(name: Name, values: Record<string, Value>) {
-    this.gl.useProgram(this.programs[name].program);
-    set(this.gl, this.programs[name], values);
+    const program = this.programs[name]!;
+    this.gl.useProgram(program.program);
+    set(this.gl, program, values);
   }
 
   private triangles(m: Mesh) {
@@ -445,6 +429,23 @@ export class Renderer {
     this.cards(meshes.leaves, leaves);
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  /** The solid things of a weak card: only what can be seen, and every group with its own small program. */
+  private pieces(seen: Selection, f: Frame, aspect: number, common: Record<string, Value>) {
+    const { gl } = this;
+    const { vao } = this.visible(seen, f, aspect);
+    const isSunny = (common.uSunColour as Vec).some((c) => c > 1e-3);
+    const time = f.wave && f.wave.now[0] > 0 ? 'wave' : isSunny ? 'day' : 'night';
+    gl.enable(gl.CULL_FACE);
+    GROUPS.forEach((group, i) => {
+      const [from, to] = [seen.starts[i], seen.starts[i + 1]];
+      if (from === to) return;
+      this.use(`${time}-${group}`, common);
+      gl.bindVertexArray(vao);
+      gl.drawElements(gl.TRIANGLES, to - from, gl.UNSIGNED_INT, from * 4);
+    });
+    gl.disable(gl.CULL_FACE);
   }
 
   /** The triangles that can be seen. What is chosen reaches a little further, so that it lasts for several pictures. */
@@ -602,10 +603,11 @@ export class Renderer {
     gl.disable(gl.BLEND);
     gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
 
-    use('solid');
-    if (this.seen) gl.enable(gl.CULL_FACE);
-    this.triangles(this.seen ? this.visible(this.seen, f, aspect) : meshes.solid);
-    gl.disable(gl.CULL_FACE);
+    if (this.seen) this.pieces(this.seen, f, aspect, common);
+    else {
+      use('solid');
+      this.triangles(meshes.solid);
+    }
     use('panel');
     this.triangles(meshes.panels);
     // The hill with the sign belongs to the evening. When the night is complete it has melted into the dark land.
@@ -740,6 +742,30 @@ function indexed(gl: WebGL2RenderingContext, vao: WebGLVertexArrayObject, index:
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
   gl.bindVertexArray(null);
   return { vao, count: index.length, buffers: [buffer] };
+}
+
+/** Other meshes from the same corners: coarser cables, and the sign without its needles and leaves, which are apart. */
+function simpler(gl: WebGL2RenderingContext, parts: Parts, { cable, sign }: Record<string, Mesh>) {
+  const { round, flat } = coarse(parts.cable);
+  const rings = [{ size: 3 }];
+  const letters = [{ size: 3 }, { size: 4, type: gl.BYTE }];
+  const { normal, index } = parts.sign;
+  const half = (isLeaf: boolean) => index.filter((_, i) => isLeaf === LEAFY.has(normal[index[i - (i % 3)] * 4 + 3]));
+  texture(gl, UNIT.uRidges, {
+    ...RIDGES,
+    inside: gl.RGBA16F,
+    format: gl.RGBA,
+    type: gl.FLOAT,
+    data: ridges(parts.noise),
+    repeat: true,
+  });
+  return {
+    cable: indexed(gl, sibling(gl, cable, rings), round),
+    cableShade: indexed(gl, sibling(gl, cable, rings), flat),
+    sign: indexed(gl, sibling(gl, sign, letters), half(false)),
+    needles: indexed(gl, sibling(gl, sign, letters), half(true)),
+    screen: net(gl),
+  };
 }
 
 /** The whole picture as a net of small fields. */

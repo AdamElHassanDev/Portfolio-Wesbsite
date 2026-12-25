@@ -40,56 +40,139 @@ float sunlit(vec3 s) { vec2 edge = abs(s.xy - .5); return max(texture(uShadow, s
 vec3 shade() { return mix(vec3(1.), vec3(.80, .86, 1.), daylight()); }
 bool sunny() { return dot(uSunColour, uSunColour) > 1e-6; }`;
 
-/** How dark a material is without the noise, how much a fine and a wide look at the noise add, and how fine the first one is. */
-const PAINT = `
-const vec4 PAINT[16] = vec4[16](vec4(1., 0., 0., 1.), vec4(.82, .16, .20, .55), vec4(.74, .24, .34, .55), vec4(.87, .10, .16, .55), vec4(.80, .16, .20, .55), vec4(.60, .50, .30, 1.1), vec4(1., 0., 0., 1.), vec4(.40, .85, .50, .47), vec4(.72, .50, 0., 1.), vec4(1., 0., 0., 1.), vec4(1., 0., 0., 1.), vec4(.3, 0., 0., 1.), vec4(1., 0., 0., 1.), vec4(.80, .30, .10, .55), vec4(1., 0., 0., 1.), vec4(1., 0., 0., 1.));`;
+/**
+ * The solid things are drawn in three groups with a small program for each, because a weak card has to carry everything
+ * that stands in a program, also what a pixel does not need: things laid in rows with joints between them, rough
+ * surfaces, and small parts of one colour.
+ */
+export const GROUPS = ['laid', 'rough', 'bare'] as const;
+const LAID = [3, 4, 5];
+const ROUGH = [1, 2, 7, 8, 13];
+/** The group of a material from scene/materials.ts, as a place in the list above. */
+export const groupOf = (material: number) => (LAID.includes(material) ? 0 : ROUGH.includes(material) ? 1 : 2);
 
-export const PLAIN_SOLID: Shader = {
+/** By day with one sun and its shadows, without them, or with the rings of the signal. */
+export const TIMES = ['night', 'day', 'wave'] as const;
+
+/** For each material how dark it is without the noise, how much a fine and a wide look at the noise add, and how large the wide one is. The fine one is nine times as fine. */
+const PAINT = `
+const vec4 PAINT[14] = vec4[14](vec4(1., 0., 0., .061), vec4(.82, .16, .20, .061), vec4(.74, .24, .34, .061), vec4(.87, .10, .16, .061), vec4(.80, .16, .20, .061), vec4(.60, .50, .30, .122), vec4(1., 0., 0., .061), vec4(.40, .85, .50, .053), vec4(.72, .50, 0., .33), vec4(1., 0., 0., .061), vec4(1., 0., 0., .061), vec4(.3, 0., 0., .061), vec4(1., 0., 0., .061), vec4(.80, .30, .10, .061));`;
+
+/** Soft edges of the shadows: four looks around the place, each of them already even between its four pixels. */
+const SOFT = `
+uniform float uShadowSoft;
+float softly(vec3 s) {
+  vec2 a = vec2(.92, .38) * uShadowSoft * .8, b = vec2(-a.y, a.x), edge = abs(s.xy - .5);
+  float sum = texture(uShadow, vec3(s.xy + a, s.z)) + texture(uShadow, vec3(s.xy - a, s.z)) + texture(uShadow, vec3(s.xy + b, s.z)) + texture(uShadow, vec3(s.xy - b, s.z));
+  return max(sum * .25, smoothstep(.44, .497, max(edge.x, edge.y)));
+}`;
+
+const solid = (group: (typeof GROUPS)[number], time: (typeof TIMES)[number]): Shader => ({
   attributes: ['aPosition', 'aNormal', 'aColour', 'aLight'],
-  vertex: `${CORNERS}${AIR}${PAINT}
+  vertex: `#define IS_${group}\n#define IS_${time}
+${CORNERS}${AIR}${PAINT}
 uniform sampler2DShadow uShadow; ${SHADED}
 in vec3 aPosition; in vec4 aNormal, aColour; in vec2 aLight; uniform mat4 uView; uniform vec2 uLightSize; uniform vec4 uLamps, uTown; uniform vec3 uLampColour; uniform float uBoard;
-out vec3 vP, vN, vC, vS, vShine; out vec2 vL; out vec4 vAir, vQ; flat out vec4 vPaint; flat out float vBend; flat out int vM;
+out vec3 vBase, vAdd; out vec2 vL;
+#ifndef IS_bare
+out vec4 vQ; flat out vec4 vTone;
+#endif
+#ifdef IS_laid
+flat out int vM;
+#endif
+#ifdef IS_day
+out vec3 vS; flat out vec3 vSun;
+#endif
+#ifdef IS_wave
+out vec4 vP;
+#endif
 void main() {
-  gl_Position = uView * vec4(aPosition, 1.);
-  vec3 n = aNormal.xyz / 127., a = abs(n), v = normalize(uEye - aPosition); float extra = aColour.a * 255.;
-  vP = aPosition; vN = n; vM = int(aNormal.w + .5); vC = pow(aColour.rgb, vec3(2.2)); vL = aLight / uLightSize; vS = shaded(aPosition, n); vAir = air(aPosition); vShine = vec3(0.);
+  gl_Position = uView * vec4(aPosition, 1.); vL = aLight / uLightSize;
+  int m = int(aNormal.w + .5); vec3 n = aNormal.xyz / 127., a = abs(n), v = normalize(uEye - aPosition), c = pow(aColour.rgb, vec3(2.2)), shine = vec3(0.); float extra = aColour.a * 255., sun = daylight(); vec4 far = air(aPosition), paint = PAINT[m < 14 ? m : 0];
   vec2 q = a.y >= .7 ? aPosition.xz : a.x > a.z ? aPosition.zy : aPosition.xy;
-  vPaint = PAINT[min(vM, 15)]; if (vM > 15) vPaint = PAINT[0];
-  vQ = vec4(q * (vM == 8 ? vec2(3., .25) : vec2(vPaint.w)), q); vPaint.w = extra; vBend = vM == 7 ? .45 : 0.;
-  if (vM == 10 || vM == 14) { int g = int(extra + .5) & 7; float on = g == 0 ? uLamps.x : g == 1 ? uLamps.y : g == 2 ? uLamps.z : uLamps.w; vShine = vC * uLampColour * on * (vM == 14 ? 3.2 : 1.9); }
-  else if (vM == 15) vShine = vC * uBoard * vec3(2.6, 2.2, 2.2);
-  else if (vM == 6) { vec3 r = reflect(-v, n); r.y = abs(r.y) + .12; vec3 m = skyLight(normalize(r)); float f = .18 + .43 * fresnel(dot(n, v)); vShine = mix(m, vec3(dot(m, LUMA)), .75) * f * .7; vPaint.x = 1. - f; }
-  else if (vM == 11) {
-    vShine = skyLight(reflect(-v, n)) * (.12 + .96 * fresnel(dot(n, v))); float k = extra / 255.;
-    if (k < uTown.x) vShine += uLampColour * mix(vec3(1., .95, .8), vec3(.62, .98, 1.75), step(.72, hash(vec2(k, 7.)))) * uTown.y * (.12 + .5 * pow(hash(vec2(k, 1.)), 2.));
+#ifdef IS_bare
+  c *= paint.x;
+  if (m == 10 || m == 14) { int g = int(extra + .5) & 7; float on = g == 0 ? uLamps.x : g == 1 ? uLamps.y : g == 2 ? uLamps.z : uLamps.w; shine = c * uLampColour * on * (m == 14 ? 3.2 : 1.9); }
+  else if (m == 15) shine = c * uBoard * vec3(2.6, 2.2, 2.2);
+  else if (m == 6) { vec3 r = reflect(-v, n); r.y = abs(r.y) + .12; vec3 sky = skyLight(normalize(r)); float f = .18 + .43 * fresnel(dot(n, v)); shine = mix(sky, vec3(dot(sky, LUMA)), .75) * f * .7; c *= 1. - f; }
+  else if (m == 11) {
+    shine = skyLight(reflect(-v, n)) * (.12 + .96 * fresnel(dot(n, v))); float k = extra / 255.;
+    if (k < uTown.x) shine += uLampColour * mix(vec3(1., .95, .8), vec3(.62, .98, 1.75), step(.72, hash(vec2(k, 7.)))) * uTown.y * (.12 + .5 * pow(hash(vec2(k, 1.)), 2.));
   }
+#else
+  vQ = vec4(q * (m == 8 ? vec2(.33, .028) : vec2(paint.w)) + .3, q); vTone = vec4(paint.xyz, 0.);
+#endif
+#ifdef IS_rough
+  if (m == 2 && n.y > .7) vTone.w = .49; // worn and patched
+  if (m == 7) c *= mix(vec3(1.), vec3(.89, .96, .84), sun);
+#endif
+#ifdef IS_laid
+  vM = m == 5 && n.y >= .7 || m == 4 && extra < .5 ? 0 : m; vTone.w = extra;
+  if (m == 3) { c = mix(c, vec3(.50, .455, .385), .62 * sun); vec3 r = reflect(-v, n); float f = .5 * (.05 + .95 * fresnel(dot(n, v))); shine = skyLight(normalize(vec3(r.x, abs(r.y) + .15, r.z))) * f; c *= 1. - f; }
+  if (m == 4) { c *= mix(vec3(1.), vec3(1.2, 1.4, 1.62), sun) * (extra < .5 ? .93 : 1.); vQ.zw = vec2(aPosition.x / .1085, (aPosition.z + 1.72) / .3155); }
+#endif
+  c *= far.a; vAdd = shine * far.a + far.rgb;
+#ifdef IS_day
+  vS = shaded(aPosition, n); vSun = uSunColour * max(dot(n, uSunDir), 0.); // there the light of the sky is bluer than that of the walls around
+  vec3 shade = mix(vec3(1.), vec3(.80, .86, 1.), sun); c *= shade; vSun /= shade;
+#endif
+#ifdef IS_wave
+  vP = vec4(aPosition, .55 + .45 * max(n.y, 0.));
+#endif
+  vBase = c;
 }`,
-  fragment: `${COMMON}${LIGHT}${SIGNAL}
-in vec3 vP, vN, vC, vS, vShine; in vec2 vL; in vec4 vAir, vQ; flat in vec4 vPaint; flat in float vBend; flat in int vM; out vec4 o;
+  fragment: `#define IS_${group}\n#define IS_${time}
+${COMMON}${LIGHT}
+in vec3 vBase, vAdd; in vec2 vL; out vec4 o;
+#ifndef IS_bare
+in vec4 vQ; flat in vec4 vTone;
+#endif
+#ifdef IS_laid
+flat in int vM;
+#endif
+#ifdef IS_day
+in vec3 vS; flat in vec3 vSun; ${SOFT}
+#endif
+#ifdef IS_wave
+in vec4 vP; ${SIGNAL}
+#endif
 void main() {
-  vec3 n = normalize(vN); vec4 wide = texture(uNoise, vQ.zw * .061 + .3), fine = texture(uNoise, vQ.xy + (wide.rb - .5) * vBend);
-  vec3 base = vC * (vPaint.x + vPaint.y * fine.g + vPaint.z * wide.g); vec2 q = vQ.zw; float pixel = fwidth(q.x) + fwidth(q.y);
-  if (vM == 2) { if (n.y > .7) base *= mix(vec3(1.), vec3(.52, .50, .50), smoothstep(.49, .55, wide.b * .74 + fine.b * .26)); }
-  else if (vM == 3) {
-    vec2 t = q / .4, d = .5 - abs(fract(t) - .5); float w = pixel * 2.5, near = 1. - smoothstep(.3, 1., w);
-    base = mix(base, vec3(.50, .455, .385), .62 * daylight()) * (1. + .16 * (hash(floor(t)) - .5) * near) * (1. - .52 * clamp((.008 + w * .5 - min(d.x, d.y)) / w, 0., 1.) * min(1., .016 / w));
+  vec3 base = vBase;
+#ifndef IS_bare
+  vec4 wide = texture(uNoise, vQ.xy), fine = texture(uNoise, vQ.xy * 9. + (wide.rb - .5) * .3); base *= vTone.x + vTone.y * fine.g + vTone.z * wide.g;
+#endif
+#ifdef IS_rough
+  base *= 1. - vTone.w * smoothstep(.49, .55, wide.b * .74 + fine.b * .26);
+#endif
+#ifdef IS_laid
+  vec2 q = vQ.zw; float pixel = fwidth(q.x) + fwidth(q.y);
+  if (vM == 3) {
+    vec2 t = q / .4, d = .5 - abs(fract(t) - .5);
+    base *= (1. + .16 * (hash(floor(t)) - .5) * (1. - smoothstep(.4, 1.2, pixel))) * (1. - .52 * clamp((.010 + pixel * .5 - min(d.x, d.y)) / pixel, 0., 1.) * min(1., .020 / pixel));
   } else if (vM == 4) {
-    base *= mix(vec3(1.), vec3(1.2, 1.4, 1.62), daylight());
-    if (vPaint.w < .5) base *= .93; else {
-      float course = (vP.z + 1.72) / .3155, row = floor(course), x = vP.x / .1085 + mod(row, 2.), rib = abs(fract(x) * 2. - 1.), even = smoothstep(1.1, .35, fwidth(x));
-      base *= (1. + .2 * (hash(vec2(floor(x * .5), row)) - .5) * even) * (1. - .5 * mix(.15, smoothstep(.72, .95, rib), even)) * (1. - .36 * smoothstep(.12, .0, abs(fract(course + .5) - .53)));
-    }
-  } else if (vM == 5 && n.y < .7) {
+    float row = floor(q.y), x = q.x + mod(row, 2.), rib = abs(fract(x) * 2. - 1.), even = smoothstep(1.1, .35, pixel);
+    base *= (1. + .2 * (hash(vec2(floor(x * .5), row)) - .5) * even) * (1. - .5 * mix(.15, smoothstep(.72, .95, rib), even)) * (1. - .36 * smoothstep(.12, .0, abs(fract(q.y + .5) - .53)));
+  } else if (vM == 5) {
     float row = floor(q.y / .23), x = q.x / .44 + hash(vec2(row, 3.)) * 9., near = 1. - smoothstep(.05, .22, pixel); vec2 d = (.5 - abs(fract(vec2(x, q.y / .23)) - .5)) * vec2(.44, .23);
     base *= mix(.96, .84 + .32 * hash(vec2(floor(x), row)), near) * (1. - .5 * near * smoothstep(.012 + pixel, .0, min(d.x, d.y)));
-  } else if (vM == 7) base *= mix(vec3(1.), vec3(.89, .96, .84), daylight());
-  vec3 light = gathered(vL) * shade(); float d = dot(n, uSunDir); if (d > 0. && sunny()) light += uSunColour * d * sunlit(vS);
-  vec3 c = base * light + vShine; if (vM == 3) { vec3 v = normalize(uEye - vP), r = reflect(-v, n); c = mix(c, skyLight(normalize(vec3(r.x, abs(r.y) + .15, r.z))), .5 * (.05 + .95 * fresnel(dot(n, v)))); }
-  c = c * vAir.a + vAir.rgb; if (uWave.x > 0.) c += signal(vP, .55 + .45 * max(n.y, 0.), base);
+  }
+#endif
+  vec3 light = gathered(vL);
+#ifdef IS_day
+  light += vSun * softly(vS);
+#endif
+  vec3 c = base * light + vAdd;
+#ifdef IS_wave
+  c += signal(vP.xyz, vP.w, base);
+#endif
   o = finish(c, 1.);
 }`,
-};
+});
+
+/** A program for every group at every time. */
+export const PLAIN_SOLIDS = Object.fromEntries(
+  TIMES.flatMap((time) => GROUPS.map((group) => [`${time}-${group}` as const, solid(group, time)])),
+) as Record<`${(typeof TIMES)[number]}-${(typeof GROUPS)[number]}`, Shader>;
 
 const { columns, rows, cell } = SHEET;
 
