@@ -254,7 +254,9 @@ function paint(face: Face, isWord: boolean, r: Random): number[] {
   const warm = middle(r);
   const tint = warm > 0 ? [0.08, 0, -0.22] : [0.056, -0.02, -0.12];
   const isRusty = face === 'rough' && !isWord && r() > 0.9;
-  const mixed = linear(colour).map((c, i) => c * (1 + 1.25 * rough * (light + warm * tint[i])));
+  // Behind the cables they differ more, as the sun shines straight at that wall and evens out what one sees.
+  const strength = isWord && face === 'rough' ? 1.9 : 1.25;
+  const mixed = linear(colour).map((c, i) => c * (1 + strength * rough * (light + warm * tint[i])));
   return [...mixed, isRusty ? rough + 0.2 : rough].map((part) => Math.round(part * 255));
 }
 
@@ -303,7 +305,7 @@ const COLUMNS = Math.ceil(cm(SOUTH) / CELL) + 1;
 /** The outside of one side of the house. */
 export const clad = (name: Name): Style => ({
   ...ASHLAR,
-  // The evening sun has bleached the wall that the cables write on.
+  // The evening sun has bleached the wall that the cables write on a little.
   colour: (name === 'west' ? BLEACHED : ASHLAR).colour,
   extra: Object.keys(WALLS).indexOf(name),
 });
