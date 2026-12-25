@@ -19,9 +19,7 @@ const SEEN = 0.5;
 const LONGEST = 0.1;
 /** Two fingers have enlarged the page by more than this. */
 const ENLARGED = 1.05;
-/** In milliseconds. */
-const FADE = 300;
-/** Two fingers have come to rest when nothing has changed for so long. */
+/** Two fingers have come to rest when nothing has changed for so many milliseconds. */
 const REST = 200;
 
 /** Only a mouse can stand on something without pressing it. */
@@ -33,14 +31,16 @@ interface Work {
   /** Only a photo has it. */
   pass: Pass | undefined;
   turn: Turn;
+  /** Its caption, with a line about it. Everybody sees them beside the picture. */
+  words: HTMLElement;
 }
 
-function workOf(item: HTMLElement): Work {
+function workOf(item: HTMLElement, words: HTMLElement): Work {
   const element = item.querySelector<HTMLElement>('[data-film]');
   const video = element?.querySelector('video');
   const film = element && video ? new Film(element, video) : undefined;
   if (film) for (const image of element!.querySelectorAll<HTMLImageElement>('picture img')) image.alt = film.label;
-  return { item, film, pass: film ? undefined : new Pass(item), turn: new Turn(film) };
+  return { item, film, pass: film ? undefined : new Pass(item), turn: new Turn(film), words };
 }
 
 export class Show {
@@ -50,7 +50,6 @@ export class Show {
   private readonly line: Line;
   private readonly control: HTMLElement;
   private readonly button: HTMLElement;
-  private readonly caption: HTMLElement;
   private readonly ask: HTMLAnchorElement;
   private readonly status: HTMLElement;
   private readonly sign: Sign;
@@ -76,13 +75,14 @@ export class Show {
   constructor(section: HTMLElement, signal: AbortSignal) {
     const find = <T extends HTMLElement>(hook: string) => section.querySelector<T>(`[data-${hook}]`)!;
     [this.section, this.signal] = [section, signal];
-    this.works = [...section.querySelectorAll<HTMLElement>('[data-job]')].map(workOf);
+    const words = section.querySelectorAll<HTMLElement>('[data-word]');
+    this.works = [...section.querySelectorAll<HTMLElement>('[data-job]')].map((item, at) => workOf(item, words[at]));
     this.lengths = this.works.map(({ turn }) => turn.length);
     // It has been here before, until the window became too small for it.
     this.at = this.works.findIndex(({ item }) => 'lit' in item.dataset);
     if (this.at < 0) this.at = 0;
     else this.title = 0;
-    [this.control, this.button, this.caption] = [find('control'), find('move'), find('caption')];
+    [this.control, this.button] = [find('control'), find('move')];
     [this.ask, this.status, this.sign] = [find<HTMLAnchorElement>('ask'), find('status'), new Sign(find('answer'))];
     this.line = new Line(find('line'), this.lengths, signal);
     this.line.onpull = (second, isOver) => this.pull(second, isOver);
@@ -106,10 +106,6 @@ export class Show {
 
   private get work() {
     return this.works[this.at];
-  }
-
-  private get words() {
-    return this.work.item.querySelector('figcaption')!.textContent;
   }
 
   private get isGoing() {
@@ -182,7 +178,7 @@ export class Show {
   /** Back, or Next. A screen reader hears where that was. */
   private step(by: -1 | 1) {
     this.go((this.at + by + this.works.length) % this.works.length, by);
-    this.status.textContent = this.words;
+    this.status.textContent = this.work.words.querySelector('strong')!.textContent;
   }
 
   /** The arrows of a keyboard, on the pictures. */
@@ -239,18 +235,17 @@ export class Show {
 
   /** Everything on the page that belongs to the work in the light. */
   private show() {
-    const { section, caption, words, works, at, title } = this;
+    const { section, work, works, at, title } = this;
     section.toggleAttribute('data-titled', title > 0);
     section.toggleAttribute('data-paused', this.isPaused);
-    works.forEach(({ item }, i) => item.toggleAttribute('data-lit', !title && i === at));
-    this.ask.href = this.work.item.querySelector('a')!.href;
-    if (caption.textContent !== words) caption.animate({ opacity: [0, 1] }, FADE);
-    caption.textContent = words;
-    // Wide windows show it on the picture itself, above the control.
+    for (const { item, words } of works)
+      for (const part of [item, words]) part.toggleAttribute('data-lit', !title && item === work.item);
+    this.ask.href = work.item.querySelector('a')!.href;
+    // Wide windows show the words on the picture itself, above the control.
     const { x, y, width, height } = this.row.placeOf(at);
     const below = 1 - ((y + height) * section.querySelector('[data-row]')!.clientHeight) / this.control.offsetTop;
     for (const [name, value] of Object.entries({ from: x, across: width, below: Math.max(0, below) }))
-      caption.style.setProperty(`--${name}`, String(value));
+      work.words.style.setProperty(`--${name}`, String(value));
     this.load();
     this.update();
     this.draw();

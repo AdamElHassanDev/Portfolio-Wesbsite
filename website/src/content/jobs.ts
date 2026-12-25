@@ -103,11 +103,13 @@ export const jobsOf = (service?: Service) =>
     return isMade && (!service || services.includes(service));
   });
 
-/** What is written under a photo or a film, and what is read aloud to people who do not see it. */
+/** What is written beside a photo or a film, and what is read aloud to people who do not see it. */
 export function jobText(language: Language, job: Job) {
   const text = messages(language).jobs.items[job];
-  if (!text?.caption || !text.alt)
-    throw new Error(`"${job}" in "Our work" needs a caption and an alt under jobs.items in src/i18n/${language}.ts`);
+  if (!text?.caption || !text.detail || !text.alt)
+    throw new Error(
+      `"${job}" in "Our work" needs a caption, a detail and an alt under jobs.items in src/i18n/${language}.ts`,
+    );
   if (filmOf(job) && !text.still) throw new Error(`The film "${job}" needs a "still" in src/i18n/${language}.ts, too`);
   return text;
 }
