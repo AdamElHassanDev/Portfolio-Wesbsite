@@ -34,8 +34,8 @@ const [ABOVE, SEA] = [0.055, 0.1];
 const OVER: Record<Script, number> = { latin: 0.075, arabic: 0.11 };
 
 /**
- * Height above the words in the still picture of the sunset, in widths of the screen. It is that of the smallest phones,
- * where the house is as small as it gets: so on the way it only grows. See tools/draw/moments.ts.
+ * Height above the words in the still picture of the sunset, in widths of the screen. With less, tall screens would show
+ * where the land ends. With more, the house would shrink at first on small ones. See tools/draw/moments.ts.
  */
 const STILL = 0.68;
 
