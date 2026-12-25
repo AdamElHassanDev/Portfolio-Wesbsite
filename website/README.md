@@ -51,7 +51,7 @@ In the text, `[1]` leads to the first source. A line that begins with `: ` direc
 
 To take a photo away, delete its entry and its words, then run `node tools/jobs.ts`.
 
-A film stands in the same list, with `film` instead of `photo`, and needs the same words, and with `still` a description of its last picture, which people see where the film cannot play. So let a film end with the finished work. Its name comes from `src/content/films.ts`, and `node tools/films.ts` makes its files. Until then the page leaves it out. When there are words to read in a film, make it in every language, and write the name of each: `film: { en: 'office', ar: 'office-ar', fr: 'office-fr' }`. With `hasWords` it can always be read: on a phone it has the window for itself, and nothing is cut off at its sides.
+A film stands in the same list, with `film` instead of `photo`, and needs the same words, and with `still` a description of its last picture, which people see where the film cannot play. So let a film end with the finished work. Its name comes from `src/content/films.ts`, and `node tools/films.ts` makes its files. Until then the page leaves it out.
 
 ## Where things are
 

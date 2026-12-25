@@ -12,6 +12,13 @@ const isCalm = matchMedia('(prefers-reduced-motion: reduce)');
 const isLarge = matchMedia('(min-width: 20rem) and (min-height: 20rem)');
 const isWide = matchMedia('(orientation: landscape)');
 
+// An iPhone that saves its battery, or is too warm, starts a film only when a finger asks for it. One press anywhere on the
+// page is enough for all of them, when each hears of it at once.
+const ask = () => {
+  for (const video of document.querySelectorAll<HTMLVideoElement>('[data-film] video')) if (!video.src) video.load();
+};
+addEventListener('click', ask, { capture: true });
+
 for (const section of document.querySelectorAll<HTMLElement>('[data-work]')) {
   if (dataset.films !== 'play') break;
   /** Ends with the show. */

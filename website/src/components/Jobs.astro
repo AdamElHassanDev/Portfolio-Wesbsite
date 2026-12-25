@@ -3,7 +3,7 @@
 // for every browser. Where films may play (scripts/boot.js) and the window has room, it is a show that fills the window:
 // styles/work.css says how it looks, and scripts/work.ts starts it.
 import { SERVICES, type Service } from '../content/business.ts';
-import { filmOf, hasWords, jobsOf, jobText, photoOf, type Job } from '../content/jobs.ts';
+import { filmOf, jobsOf, jobText, photoOf, type Job } from '../content/jobs.ts';
 import { messages, type Language } from '../i18n/index.ts';
 import '../styles/work.css';
 import Answer from './Answer.astro';
@@ -22,7 +22,7 @@ const { language, service } = Astro.props;
 const { title, ask, on, message } = messages(language).jobs;
 const works = jobsOf(service).map((job) => {
   const { caption, detail, alt, still = alt } = jobText(language, job);
-  return { job, film: filmOf(job, language), begins: photoOf(job)?.begins, caption, detail, alt, still };
+  return { job, film: filmOf(job), begins: photoOf(job)?.begins, caption, detail, alt, still };
 });
 
 /** Links such as #work-solar lead to the first work of a service, and #work-roof to a single one. */
@@ -44,7 +44,7 @@ const sizes = '(min-width: 78rem) 31vw, (min-width: 52rem) 46vw, 100vw';
         </h2>
         <ul role="list">
           {works.map(({ job, film, begins, caption, detail, alt, still }) => (
-            <li id={`work-${job}`} data-job data-begins={begins} data-text={hasWords(job)}>
+            <li id={`work-${job}`} data-job data-begins={begins}>
               <figure id={places.get(job)}>
                 {film ? <Film name={film} label={alt} {still} {sizes} /> : <Picture src={photo(job)} {alt} {sizes} />}
                 <figcaption>

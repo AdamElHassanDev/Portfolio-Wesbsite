@@ -174,13 +174,6 @@ export const fr: Messages = {
         still:
           'Un village en 3D au crépuscule, vu du ciel. Au premier plan, une maison en pierre avec des lampes sur sa terrasse et des panneaux solaires sur son toit. Derrière elle, des collines pleines de lumières, puis la mer.',
       },
-      office: {
-        caption: 'Une application de gestion',
-        detail: 'Chantiers, matériel et factures, avec ou sans internet.',
-        alt: 'Vidéo : une application sur un téléphone. Un appui ouvre un chantier, avec son client, sa date et son équipe. Trois autres appuis indiquent que le matériel est prêt.',
-        still:
-          'Une application sur un téléphone. Elle montre les chantiers de cette semaine et de la semaine prochaine, chacun avec sa date, son client et son lieu.',
-      },
       flight: {
         caption: 'Fixation des panneaux',
         detail: 'Des panneaux fixés côte à côte sur des rails métalliques.',

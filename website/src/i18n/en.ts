@@ -159,13 +159,6 @@ export const en: Messages = {
         still:
           'A village in 3D at dusk, seen from the air. In front is a stone house with lamps on its terrace and solar panels on its roof. Behind it are hills full of lights, and the sea.',
       },
-      office: {
-        caption: 'An app for the office',
-        detail: 'Jobs, equipment and invoices, with or without internet.',
-        alt: 'Video: an app on a phone. A tap opens a job, with its customer, its day and its team. Three more taps mark its equipment as ready.',
-        still:
-          'An app on a phone. It shows the jobs of this week and the next, each with its day, its customer and its place.',
-      },
       flight: {
         caption: 'Panel mounting',
         detail: 'Panels clamped side by side on metal rails.',

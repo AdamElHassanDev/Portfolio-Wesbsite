@@ -385,7 +385,7 @@ for (const size of [PHONE, LAPTOP])
 
     test('a film plays at its turn, silent and in its place, and gives its memory back', async ({ page }) => {
       test.skip(!hasFilms, 'the films are not on this computer');
-      const first = WORKS.find((job) => filmOf(job))!;
+      const first = WORKS.find(filmOf)!;
       await open(page);
       for (let at = 0; at < WORKS.indexOf(first); at++) await part(page, 'ahead').click();
       const film = itemOf(page, first).locator('[data-film]');
@@ -556,6 +556,55 @@ test.describe('with fingers', () => {
   });
 });
 
+// An iPhone does this to save its battery: a film may start when a finger has asked for it, and remembers that.
+test.describe('on a phone that leaves the start of a film to a finger', () => {
+  test.use(use(PHONE));
+
+  const film = (page: Page, job: Job) => itemOf(page, job).locator('[data-film]');
+  const [first, second] = WORKS.filter((job) => filmOf(job));
+
+  test.beforeEach(({ page }) =>
+    page.addInitScript(() => {
+      const { load, play } = HTMLMediaElement.prototype;
+      const asked = new WeakSet<HTMLMediaElement>();
+      let isPressed = false;
+      const press = () => {
+        isPressed = true;
+        setTimeout(() => (isPressed = false));
+      };
+      addEventListener('click', press, true);
+      HTMLMediaElement.prototype.load = function () {
+        if (isPressed) asked.add(this);
+        load.call(this);
+      };
+      HTMLMediaElement.prototype.play = function () {
+        if (asked.has(this)) return play.call(this);
+        return Promise.reject(new DOMException('No finger', 'NotAllowedError'));
+      };
+    }),
+  );
+
+  test('a sign asks for one, and one press is enough for all films', async ({ page }) => {
+    await open(page);
+    await expect(film(page, first)).toHaveAttribute('data-state', 'refused');
+    const sign = () => film(page, first).evaluate((element) => getComputedStyle(element, '::after').content);
+    expect(await sign(), 'the sign is there').toBe('""');
+    await itemOf(page, first).tap();
+    await expect(film(page, first)).toHaveAttribute('data-state', 'moving');
+    expect(await sign(), 'and gone').toBe('none');
+    await expect(part(page, 'move'), 'the press did not mean Pause').toHaveAttribute('data-move', 'on');
+    for (let at = WORKS.indexOf(first); at < WORKS.indexOf(second); at++) await part(page, 'ahead').tap();
+    await expect(film(page, second)).toHaveAttribute('data-state', 'moving');
+  });
+
+  test('a press on the page before is enough, too', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-to="solar"]:visible').tap();
+    await work(page).evaluate((section) => section.scrollIntoView({ behavior: 'instant' }));
+    await expect(film(page, first)).toHaveAttribute('data-state', 'moving');
+  });
+});
+
 test.describe('with the keyboard', () => {
   test.use(use(LAPTOP));
 
@@ -652,23 +701,6 @@ test('a busy browser says several things at once, and the show still starts', as
   await expect(work(page)).toHaveAttribute('data-works');
   await expectGoingOn(page);
 });
-
-for (const { path, language } of HOMES)
-  test(`${path}: the app speaks the language of the page, and every word in it can be read`, async ({ page }) => {
-    await openPaused(page, `${path}#work`);
-    const film = itemOf(page, 'office').locator('[data-film]');
-    await expect(film).toHaveAttribute('data-film', filmOf('office', language)!);
-    for (const { width, height } of [LAPTOP, PHONE]) {
-      await page.setViewportSize({ width, height });
-      const missing = async () => {
-        const [place, whole] = [(await film.boundingBox())!, (await row(page).boundingBox())!];
-        // At its sides, as a share of its width. On a phone it has to be as wide as the row.
-        return Math.max(1 - place.width / place.height / (9 / 16), width < height ? 1 - place.width / whole.width : 0);
-      };
-      // Between two pictures there is a thin line.
-      await expect.poll(missing, `in ${width} x ${height}`).toBeLessThan(0.01);
-    }
-  });
 
 test('a page about a service shows its own work', async ({ page }) => {
   await openPaused(page, '/electrical/#work');

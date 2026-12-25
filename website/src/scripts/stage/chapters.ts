@@ -12,6 +12,8 @@ const root = document.documentElement;
 const ROUNDING = 1.5;
 /** So many pictures later a browser may still tell an old place. */
 const LATE = 3;
+/** For so many milliseconds after a jump Safari may tell once more that the page is still where it came from. */
+const ECHO = 1000;
 /** The day needs this way to come to a stop, as a part of the stage, also on a slow device. */
 const BRAKE = 0.12;
 
@@ -60,6 +62,10 @@ export class Chapters {
   private line = 0;
   /** The last places where this script has put the page, and the exact moment it meant. Some browsers tell them late. */
   private put: { places: number[]; moment: number } = { places: [], moment: 0 };
+  /** Where the page stood before its last jumps, and until when Safari may still tell those places. */
+  private left: { places: number[]; until: number } = { places: [], until: 0 };
+  /** Width of the page when the chapters were found. */
+  private width = 0;
   /** Height of the bar at the top. */
   private bar = 0;
   /**
@@ -105,7 +111,9 @@ export class Chapters {
 
   /** The page stands where this script has put it. Nobody else has moved it since. */
   get isOwn() {
-    return this.put.places.some((y) => Math.abs(scrollY - y) < ROUNDING);
+    const { left, put } = this;
+    const isAt = (place: number) => Math.abs(scrollY - place) < ROUNDING;
+    return put.places.some(isAt) || (performance.now() < left.until && left.places.some(isAt));
   }
 
   /** The best moment of a chapter: its word can be read. The last one is best at the end of the day. */
@@ -151,6 +159,10 @@ export class Chapters {
 
   /** Moves the page to a height at once. Below the day the picture shows its end. */
   move(top: number, moment = this.sections.length) {
+    if (Math.abs(top - scrollY) > innerHeight / 10) {
+      const places = [scrollY, ...this.put.places, ...this.left.places].slice(0, 6 * LATE);
+      this.left = { places, until: performance.now() + ECHO };
+    }
     scrollTo({ top, behavior: 'instant' });
     // Where it was sent, and where it is: at the end of the page that can be less.
     this.put = { places: [top, scrollY, ...this.put.places.slice(0, 2 * LATE)], moment };
@@ -170,6 +182,7 @@ export class Chapters {
 
   /** Tells whether the chapters have moved. Until the page has followed them, where it stands means nothing. */
   private locate() {
+    this.width = root.clientWidth;
     this.live = root.dataset.mode === 'live' && this.stage.clientHeight > 0;
     this.line = this.live ? this.stage.offsetTop : innerHeight * 0.4;
     this.windows = windowHeights();
@@ -245,7 +258,9 @@ export class Chapters {
   }
 
   private read() {
-    if (!this.isOwn) this.put.places = [];
+    // A phone has been turned. Safari moves the page before it tells the new size, and the chapters stand elsewhere now.
+    if (root.clientWidth !== this.width) return;
+    if (!this.isOwn) this.put.places = this.left.places = [];
     this.moment = this.isOwn ? this.put.moment : momentAt(this.y, this.tops);
     this.present = split(momentAt(this.y, this.arrivals), this.names.length).chapter;
     const below = this.bottom - scrollY - this.bar;
