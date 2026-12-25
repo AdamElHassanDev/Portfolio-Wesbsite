@@ -3,7 +3,7 @@ service: electrical
 title: 'كم أمبير يحتاج البيت في لبنان: 5 أو 10 أو 15 أمبير؟'
 description: 'اشتراك 5 أمبير يشغّل البرّاد والإنارة والتلفزيون والإنترنت. ومع 10 أمبير يعمل أيضًا جهاز كبير واحد، ومع 15 جهازان معًا. مع جدول بالواط والأمبير.'
 heading: 'كم أمبير يحتاج البيت أو المحلّ في لبنان: 5 أو 10 أو 15؟'
-answer: 'اشتراك 5 أمبير يعطي 1,100 واط، وهذا يكفي للبرّاد والإنارة والتلفزيون والإنترنت معًا، ولا يبقى إلا القليل. مع 10 أمبير تشغّلون أيضًا جهازًا كبيرًا واحدًا كل مرّة، مثل المكيّف أو المضخّة أو المكواة، ومع 15 أمبير جهازين معًا. فالمهمّ ما يعمل في اللحظة نفسها، لا ما عندكم من أجهزة. والمحلّ الذي فيه عدّة برّادات يحتاج عادةً إلى 10 أمبير أو 15.'
+answer: 'اشتراك 5 أمبير من المولّد في لبنان يعطي 1,100 واط، وهذا يكفي للبرّاد والإنارة والتلفزيون والإنترنت معًا، ولا يبقى إلا القليل. مع 10 أمبير تشغّلون أيضًا جهازًا كبيرًا واحدًا كل مرّة، مثل المكيّف أو المضخّة أو المكواة، ومع 15 أمبير جهازين معًا. فالمهمّ ما يعمل في اللحظة نفسها، لا ما عندكم من أجهزة. والمحلّ الذي فيه عدّة برّادات يحتاج عادةً إلى 10 أمبير أو 15.'
 figures:
   amperes:
     component: Amperes
@@ -21,10 +21,9 @@ figures:
       washing: 'غسّالة'
       kettle: 'غلّاية مياه'
 sources:
-  - name: 'Schneider Electric, Electrical installation guide 2016 (table C1, chapters G, H and N)'
+  - name: 'Schneider Electric، Electrical installation guide 2016، الجدول C1 والفصول G وH وN'
     url: https://download.se.com/doc/Electrical_Installation_Guide_2016/Electrical%20Installation%20Guide%202016.pdf
     date: 2016-01-01
-    language: en
   - name: 'Government of South Australia, Lighting'
     url: https://www.sa.gov.au/topics/energy-and-environment/using-saving-energy/lighting
     date: 2024-04-03
@@ -33,18 +32,15 @@ sources:
     url: https://pubs.ext.vt.edu/2901/2901-9014/2901-9014.html
     date: 2020-01-01
     language: en
-  - name: 'LG, inverter air conditioner with 12,000 BTU for 220 V'
+  - name: 'LG، بيانات مكيّف إنفرتر بقوّة 12,000 BTU على 220 فولت (بالإنكليزية)'
     url: https://www.lg.com/eg_en/split-air-conditioners/lg-S4-W12JA3AA
     date: 2026-12-25
-    language: en
-  - name: 'DAB, data sheet of a water pump with 1 hp'
+  - name: 'DAB، ورقة مواصفات مضخّة مياه بقوّة حصان (بالإنكليزية)'
     url: https://cdn.shopify.com/s/files/1/2623/1694/files/DAB-K30-70M_Spec_Sheet.pdf
     date: 2020-07-13
-    language: en
-  - name: 'Ariston, data sheet of water heaters with 50 to 100 litres (in Italian)'
+  - name: 'Ariston، ورقة مواصفات سخّانات مياه من 50 إلى 100 ليتر (بالإيطالية)'
     url: https://negozio.radionovelli.it/files/site_catalog_art/408496/epsdoc/mmo_92294713_1622097948_7898_31023.pdf
     date: 2018-10-18
-    language: en
   - name: 'Government of South Australia, Saving energy in the kitchen'
     url: https://www.sa.gov.au/topics/energy-and-environment/using-saving-energy/using-and-buying-appliances/fridges%2C-freezers-and-kitchen
     date: 2024-05-16
@@ -60,14 +56,12 @@ sources:
   - name: 'سفير الشمال، تسعيرة وزارة الطاقة للمولّدات لشهر تشرين الأول 2026'
     url: https://www.safiralchamal.com/2026/10/30/736952/
     date: 2026-10-30
-  - name: 'Zenodo, Survey on household electricity demand patterns in Lebanon (data, our own count)'
+  - name: 'Zenodo، Survey on household electricity demand patterns in Lebanon (بيانات أحصيناها بأنفسنا)'
     url: https://doi.org/10.5281/zenodo.16906657
     date: 2025-08-19
-    language: en
-  - name: 'DAB, data sheet of a water pump with half a horsepower'
+  - name: 'DAB، ورقة مواصفات مضخّة مياه بقوّة نصف حصان (بالإنكليزية)'
     url: https://cdn.shopify.com/s/files/1/2623/1694/files/DAB-K20-41M_Spec_Sheet.pdf
     date: 2020-07-13
-    language: en
 ---
 
 ## من الواط إلى الأمبير
@@ -85,7 +79,7 @@ sources:
 | غسّالة بالماء البارد [3] | 500 | 2 |
 | مكنسة كهربائية | 900 | 4 |
 | ميكروويف | 1,000 | 4.5 |
-| مكيّف طنّ (12,000 وحدة) [4] | 1,100 | 5.5 |
+| مكيّف بقوّة طنّ (12,000 BTU) [4] | 1,100 | 5.5 |
 | مضخّة مياه بقوّة حصان [5] | 1,100 | 5.5 |
 | مكواة | 1,500 | 7 |
 | سخّان مياه [6] | 1,500 | 7 |

@@ -3,7 +3,7 @@ service: solar
 title: 'Prix d’une installation solaire au Liban, décembre 2026'
 description: 'Maison à 10 A : 2 800 à 4 800 dollars, pose comprise, selon des offres publiques d’autres entreprises. Avec le prix du matériel et l’amortissement.'
 heading: 'Combien coûte une installation solaire au Liban ?'
-answer: 'Au Liban, l’installation solaire complète d’une maison abonnée à 10 ampères coûte environ 2 800 à 4 800 dollars, pose comprise, selon huit offres publiques d’autres entreprises, relevées en décembre 2026. Elles comprennent six à huit panneaux et souvent 10 à 16 kWh de batterie au lithium. Comptez 1 700 à 1 900 dollars pour un appartement à 5 ampères. Pour une grande maison à 15, le calcul donne environ 6 000 à 7 500.'
+answer: 'Au Liban, l’installation solaire complète d’une maison abonnée à 10 ampères coûte environ 2 800 à 4 800 dollars, pose comprise, selon huit offres publiques d’autres entreprises (décembre 2026). Elles comprennent six à huit panneaux et souvent 10 à 16 kWh de batterie au lithium. Comptez 1 700 à 1 900 dollars pour un appartement à 5 ampères et, d’après ces prix, 6 000 à 7 500 pour une grande maison à 15 ampères. Ce ne sont pas nos prix.'
 sources:
   - name: 'Compuline Technology, Beyrouth, installations solaires complètes avec prix (en anglais)'
     url: https://compuline-lb.com/en/solar
@@ -26,7 +26,7 @@ sources:
   - name: 'Metas, magasin de panneaux solaires (en anglais)'
     url: https://metastech.com/collections/solar-panels-accessories
     date: 2026-12-25
-  - name: 'LCEC, The 2023 Solar PV Status Report for Lebanon, pages 24 and 28'
+  - name: 'Centre libanais pour la conservation de l’énergie (LCEC), The 2023 Solar PV Status Report for Lebanon, pages 24 et 28'
     url: https://lcec.org.lb/sites/default/files/2025-10/Solar%20PV%20Status%20Report%202023_VF.pdf
     date: 2025-04-01
     language: en
@@ -82,7 +82,7 @@ La moyenne officielle la plus récente que nous ayons trouvée date de 2023 : 
 - **La batterie, plus que les panneaux.** Une batterie de 10 kWh coûte au moins 1 250 dollars, huit panneaux 800 à 1 040. Passer de 10 à 15 kWh ne coûte que 350 à 550 dollars de plus dans le même magasin [5][6], et beaucoup d’offres contiennent la plus grande des deux.
 - **La marque.** Dans un magasin, un onduleur de 6 kW et une batterie de 10 kWh coûtent ensemble 3 895 dollars [9]. Dans un autre, un ensemble de même taille se trouve à partir de 1 620 dollars, avec un onduleur plus simple [5].
 - **Le type d’onduleur.** Pour la même installation, une entreprise demande 350 dollars de plus avec un [onduleur hybride](/fr/guides/hybrid-inverter/) qu’avec un modèle « off-grid » (hors réseau) [3].
-- **Le triphasé.** Il faut un [onduleur triphasé](/fr/guides/water-pump-three-phase-solar/). Un modèle de 12 kW coûte 1 600 à 1 650 dollars dans un magasin [5].
+- **Le triphasé.** Il demande un [onduleur triphasé](/fr/guides/water-pump-three-phase-solar/). Un modèle de 12 kW coûte 1 600 à 1 650 dollars dans un magasin [5].
 - **Le toit.** Une structure haute et de longs câbles coûtent plus cher, et aucune offre ne précise quelle hauteur et quelle longueur sont comprises.
 
 Les prix bougent vite. En novembre, une entreprise disait qu’un panneau était passé de 105 à 130 dollars depuis janvier, et une batterie de 16 kWh de 1 850 à 2 100 [4]. Demandez jusqu’à quel jour l’offre est valable.

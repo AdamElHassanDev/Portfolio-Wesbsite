@@ -41,7 +41,7 @@ sources:
   - name: PNUD, note sur l’injection du surplus solaire dans le réseau (net metering) dans les États arabes (en anglais)
     url: https://www.undp.org/sites/g/files/zskgke326/files/2026-05/policy_brief.pdf
     date: 2026-05-07
-  - name: LCEC, National Renewable Energy Action Plan 2025–2030
+  - name: Centre libanais pour la conservation de l’énergie (LCEC), National Renewable Energy Action Plan 2025–2030
     url: https://lcec.org.lb/sites/default/files/2025-10/NREAP-of-Lebanon-2025_2030.pdf
     date: 2025-09-17
     language: en

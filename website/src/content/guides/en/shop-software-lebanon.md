@@ -111,7 +111,7 @@ You must be able to export all of it into a common file at any time. Otherwise y
 | Ready-made program (POS) | Shops and restaurants that work like most others | You adapt to the program |
 | Made to measure | Work that no program knows, such as jobs with parts, hours and deposits | It takes time, and somebody has to look after it for years |
 
-: Our judgment. For most shops the second way is the right one.
+: Our judgment. For most shops a ready-made program is the right choice.
 
 ## Seven tests before you pay
 

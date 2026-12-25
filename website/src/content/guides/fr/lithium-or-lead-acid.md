@@ -3,7 +3,7 @@ service: solar
 title: 'Batterie lithium ou plomb pour le solaire au Liban ?'
 description: 'Le lithium donne environ 90 % de sa capacité et dure environ 10 ans ou plus, le plomb la moitié et 2 à 5 ans. Ce qui les use, et que vérifier.'
 heading: 'Batterie au lithium ou au plomb pour le solaire au Liban, et combien de temps dure-t-elle ?'
-answer: 'Là où le courant est coupé chaque jour, la batterie au lithium (LiFePO4) est le meilleur choix. Environ 90 % de sa capacité est utilisable et, avec une charge par jour, elle dure environ 10 ans, souvent plus. Une batterie au plomb ne devrait en donner que la moitié et dure alors environ 2 à 5 ans. Elle convient encore à une petite réserve qui sert rarement. La chaleur use les deux plus vite.'
+answer: 'Là où le courant est coupé chaque jour, la batterie au lithium (LiFePO4) est le meilleur choix. Environ 90 % de sa capacité est utilisable et, avec une charge par jour, elle dure environ 10 ans, souvent plus. Une batterie au plomb ne devrait être vidée qu’à moitié, et elle dure alors environ 2 à 5 ans. Elle convient encore à une petite réserve qui sert rarement. La chaleur use les deux plus vite.'
 figures:
   battery:
     photo: battery
@@ -13,7 +13,7 @@ sources:
     url: https://www.victronenergy.com/knowledge-articles/2015/3/30/batteries-lithium-ion-vs-agm
     date: 2015-03-30
     language: en
-  - name: 'Pacific Northwest National Laboratory (US Department of Energy), Analysis of Small-Scale Storage Options'
+  - name: 'Pacific Northwest National Laboratory (ministère américain de l’Énergie), Analysis of Small-Scale Storage Options'
     url: https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-33634.pdf
     date: 2022-10-01
     language: en
@@ -23,10 +23,10 @@ sources:
   - name: 'Victron Energy, fiche technique de batteries au gel et AGM (en anglais)'
     url: https://www.victronenergy.com/upload/documents/Datasheet-GEL-and-AGM-Batteries-EN.pdf
     date: 2026-12-25
-  - name: 'HSE, l’autorité britannique de la sécurité au travail, utiliser sans danger les batteries (en anglais)'
+  - name: 'HSE, autorité britannique de la sécurité au travail, utiliser les batteries sans danger (en anglais)'
     url: https://www.hse.gov.uk/pubns/indg139.pdf
     date: 2011-07-01
-  - name: 'Nature Energy, Multi-year field measurements of home storage systems (Figgener and others)'
+  - name: 'Nature Energy, Multi-year field measurements of home storage systems (Figgener et autres)'
     url: https://doi.org/10.1038/s41560-024-01620-9
     date: 2024-09-16
     language: en
@@ -36,11 +36,11 @@ sources:
   - name: 'An-Nahar, les batteries au lithium dans les maisons (en arabe)'
     url: https://www.annahar.com/lebanon/society/267976/%D8%A8%D8%B7%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D9%84%D9%8A%D8%AB%D9%8A%D9%88%D9%85-%D9%82%D9%86%D8%A7%D8%A8%D9%84-%D9%85%D9%88%D9%82%D9%88%D8%AA%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B2%D9%84
     date: 2026-01-08
-  - name: 'UK government, Domestic battery energy storage systems: a review of safety risks'
+  - name: 'Gouvernement britannique, Domestic battery energy storage systems: a review of safety risks'
     url: https://www.gov.uk/government/publications/domestic-battery-energy-storage-systems
     date: 2020-10-02
     language: en
-  - name: 'Défense civile libanaise, numéro d’urgence'
+  - name: 'Défense civile libanaise, numéro d’urgence (en anglais et en arabe)'
     url: https://www.civildefense.gov.lb/
     date: 2026-12-25
   - name: 'Battery University, BU-302: Series and Parallel Battery Configurations'

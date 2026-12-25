@@ -2,7 +2,7 @@ service: solar
 title: Solar panels in Tripoli and North Lebanon | ElHassan Services
 description: Solar panels, inverters and lithium batteries, installed and repaired for homes and small businesses in Tripoli, Akkar, all of North Lebanon and beyond.
 heading: Power by day, stored for the night
-intro: 'ElHassan Services installs solar systems in North Lebanon and across the country: panels, hybrid inverters and lithium batteries for homes and small businesses. Each system is sized to the electricity you use.'
+intro: 'ElHassan Services installs solar systems in Tripoli, Akkar, all of North Lebanon and across the country: panels, hybrid inverters and lithium batteries for homes and small businesses. Each system is sized to the electricity you use.'
 
 work:
   title: What we do
@@ -42,7 +42,7 @@ questions:
       answer: That depends on the number of panels and the size of the battery. Send us your latest electricity and generator bills, and we will prepare a quote.
       guide: solar-cost-lebanon
     - question: Can I cancel my generator subscription?
-      answer: Yes, if the system is large enough. A small subscription remains useful on cloudy winter days.
+      answer: 'Yes, but it is better to keep a small one: in cloudy winter weeks the sun alone is not enough. If you pay a flat rate, ask for a meter first. Without one, solar does not lower that bill.'
       guide: solar-or-generator
     - question: Can the battery run the air conditioner at night?
       answer: Yes, if the battery is sized for it. An air conditioner uses more power than the lights, refrigerator and television together.

@@ -3,7 +3,7 @@ service: electrical
 title: 'Abonnement au générateur au Liban : 5, 10 ou 15 ampères ?'
 description: 'Avec 5 A : réfrigérateur, lampes, télévision, internet. Avec 10 A : un gros appareil en plus. Avec 15 A : deux. Tableau des watts et des ampères.'
 heading: 'Combien d’ampères faut-il à une maison ou à un commerce : 5, 10 ou 15 ?'
-answer: 'Au Liban, avec 5 ampères, soit 1 100 watts, le réfrigérateur, les lampes, la télévision et internet marchent ensemble, et guère plus. Avec 10 ampères, on ajoute un gros appareil à la fois, comme un climatiseur, une pompe ou un fer à repasser. Avec 15 ampères, deux. Ce qui compte, c’est ce qui marche au même moment, pas ce que vous possédez. Un commerce avec plusieurs réfrigérateurs demande souvent 10 ou 15 ampères.'
+answer: 'Au Liban, un abonnement de 5 ampères au générateur donne 1 100 watts : le réfrigérateur, les lampes, la télévision et internet marchent ensemble, et guère plus. Avec 10 ampères, on ajoute un gros appareil à la fois, comme un climatiseur, une pompe ou un fer à repasser. Avec 15 ampères, deux. Comptez ce qui marche en même temps, pas tout ce que vous possédez. Un commerce avec plusieurs réfrigérateurs demande souvent 10 ou 15 ampères.'
 figures:
   amperes:
     component: Amperes
@@ -61,7 +61,7 @@ sources:
 
 ## Des watts aux ampères
 
-Les ampères indiquent combien de courant passe à un instant donné. À 220 volts, la tension des maisons au Liban [1], un ampère correspond à 220 watts. Divisez donc par 220 les watts inscrits sur la plaque d’un appareil. Un abonnement au générateur de 5 A donne 1 100 W, celui de 10 A 2 200 W et celui de 15 A 3 300 W.
+Les ampères indiquent combien de courant passe à un instant donné. À 220 volts, la tension des maisons au Liban [1], un ampère correspond à 220 watts. Divisez donc par 220 les watts inscrits sur la plaque d’un appareil. Un abonnement de 5 A au générateur donne 1 100 W, celui de 10 A 2 200 W et celui de 15 A 3 300 W.
 
 {{amperes}}
 

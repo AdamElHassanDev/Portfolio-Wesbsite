@@ -1,8 +1,8 @@
 service: solar
 title: Panneaux solaires à Tripoli et au Liban-Nord | ElHassan Services
-description: Panneaux solaires, onduleurs et batteries au lithium, installés et réparés pour les particuliers et les petites entreprises à Tripoli et au Liban-Nord.
+description: Panneaux solaires, onduleurs et batteries au lithium, posés et réparés pour maisons et commerces, à Tripoli, au Akkar, dans tout le Liban-Nord et au-delà.
 heading: L’énergie produite le jour, disponible la nuit
-intro: ElHassan Services installe au Liban-Nord et dans tout le pays des panneaux solaires, des onduleurs hybrides et des batteries au lithium, pour les maisons et les petites entreprises. Chaque installation est calculée d’après votre consommation d’électricité.
+intro: ElHassan Services installe des panneaux solaires, des onduleurs hybrides et des batteries au lithium à Tripoli, au Akkar, dans tout le Liban-Nord et dans le reste du pays, pour les maisons et les petites entreprises. Chaque installation est calculée d’après votre consommation d’électricité.
 
 work:
   title: Nos prestations
@@ -42,7 +42,7 @@ questions:
       answer: Le prix dépend du nombre de panneaux et de la taille de la batterie. Envoyez-nous vos dernières factures d’électricité et de générateur, et nous vous préparerons un devis.
       guide: solar-cost-lebanon
     - question: Puis-je résilier mon abonnement au générateur ?
-      answer: Oui, si l’installation est assez puissante. Un petit abonnement reste utile en hiver, par temps couvert.
+      answer: 'Oui, mais mieux vaut en garder un petit : pendant les semaines sombres de l’hiver, le soleil seul ne suffit pas. Si vous payez un forfait, demandez d’abord un compteur. Sans compteur, le solaire ne fait pas baisser cette facture.'
       guide: solar-or-generator
     - question: La batterie peut-elle alimenter la climatisation la nuit ?
       answer: Oui, si sa capacité est prévue pour cela. Un climatiseur consomme plus que l’éclairage, le réfrigérateur et la télévision réunis.

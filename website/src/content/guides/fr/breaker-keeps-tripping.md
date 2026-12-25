@@ -2,7 +2,7 @@
 service: electrical
 title: 'Disjoncteur qui saute, onduleur qui bipe : que faire ?'
 description: 'Le disjoncteur saute après quelques minutes : surcharge. Tout de suite : défaut. Quand il pleut : eau. Que faire au Liban, quand appeler un électricien.'
-heading: 'Pourquoi mon disjoncteur saute-t-il, et pourquoi l’onduleur bipe-t-il avant de s’éteindre ?'
+heading: 'Pourquoi mon disjoncteur saute-t-il, et pourquoi l’onduleur bipe-t-il ?'
 answer: 'Le moment où le disjoncteur saute indique la cause. Après quelques minutes : trop d’appareils allumés. Tout de suite : un appareil ou un câble défectueux. Quand il pleut : de l’eau dans l’installation. Un onduleur qui bipe a souvent une batterie presque vide ou trop d’appareils à alimenter. Sans odeur de brûlé ni eau, débranchez tout et relevez le disjoncteur une seule fois. S’il saute encore, laissez-le coupé et appelez un électricien.'
 figures:
   boards:
@@ -76,7 +76,7 @@ Si toutes vos manettes sont relevées et que le courant du générateur n’arri
 ## Ce que personne ne doit faire
 
 - **Installer un disjoncteur plus fort.** Le nombre d’ampères inscrit dessus est choisi pour le câble. S’il est trop élevé, le câble peut surchauffer dans le mur avant que le disjoncteur ne réagisse, et provoquer un incendie [6].
-- **Le ponter avec un fil, bloquer sa manette ou la relever sans cesse.** S’il saute, il y a une raison.
+- **Le court-circuiter avec un fil, bloquer sa manette ou la relever sans cesse.** S’il saute, il y a une raison.
 - **Dévisser le capot du tableau.** Derrière, des pièces restent sous tension même avec toutes les manettes baissées.
 - **Relever le disjoncteur de la batterie ou des panneaux.** Appelez votre installateur.
 

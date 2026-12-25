@@ -72,7 +72,8 @@ const figure = z
 /** Letters that Google shows. */
 const between = (least: number, most: number) =>
   line.min(least, `is shorter than ${least} letters`).max(most, `is longer than ${most} letters`);
-const countWords = (text: string) => text.split(/\s+/).length;
+/** A narrow space stands inside of a number or before a sign: neither of the two begins a word there. */
+const countWords = (text: string) => text.split(/[^\S\u202f]+/).length;
 
 /** One question and its answer: src/content/guides/en/wifi-stone-house.md. The list stands in content/guides.ts. */
 const guides = defineCollection({

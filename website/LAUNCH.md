@@ -83,7 +83,7 @@ Then search Google for the name and the town, with the same account. The entry c
 - **"Photos" > "Add photos":** Google takes JPG and PNG, ours are WebP. The command below puts copies into the folder Pictures. Never upload an original: it says where the house stands.
 
 ```
-ندرس أنظمة الطاقة الشمسية مع بطاريات الليثيوم ونركّبها ونصلّحها. ننفّذ الأعمال الكهربائية، من تمديدات البيت إلى 3 فاز. نمدّ خطوط الفايبر وDSL ونركّب الواي فاي. نطوّر برامج كاشير ومحاسبة، ومواقع إلكترونية وتطبيقات. نحن في شمال لبنان، ونأتي إليكم في طرابلس وعكار وكل المناطق.
+نصمّم أنظمة طاقة شمسية مع بطاريات ليثيوم ونركّبها ونصلحها. ننفّذ أعمال الكهرباء للمنازل والمؤسّسات والمصانع. نركّب الفايبر وDSL والواي فاي. نطوّر برامج كاشير ومحاسبة ومواقع وتطبيقات. تتعاملون مباشرةً مع صاحب خدمات الحسن، ومعه فريق للمشاريع الكبيرة. نعمل في طرابلس وعكار وكل لبنان.
 
 We design, install and repair solar systems with lithium batteries. We do electrical work for homes, businesses and industry: wiring, breaker boxes and three-phase power. We install fiber, DSL and Wi-Fi in homes, offices and whole buildings. We develop software, from cash registers to accounting, websites and apps. The owner is your direct contact. Based in North Lebanon, we work on site in Tripoli, Akkar and across the country, with a team for larger projects.
 ```
@@ -104,7 +104,7 @@ _Why: "electrician near me" is answered by the map, not by websites. Lebanon is 
 Write the name, the phone number and the website everywhere exactly as here.
 
 1. A page on Facebook and one on Instagram, with the website in the profile. Copy both addresses into `profiles` too.
-2. The films of our jobs on YouTube, with the website in the text below each one. Take those in `../private/website/films`, never an original: it says where the house stands. Google shows a film among its videos only if the page is about nothing else, so those on our own pages do not come up.
+2. The films of our jobs on YouTube, with the website in the text below each one. Take the short ones that were made for it, never an original: it says where the house stands. Google shows a film among its videos only if the page is about nothing else, so those on our own pages do not come up.
 3. Lists that came up in searches for our trades: [OLX](https://www.olx.com.lb/services/home-improvements-repair/) for electricians and solar, [ENF](https://www.enfsolar.com/member/register) for solar, [Kompass](https://lb.kompass.com/) for companies, [Clutch](https://clutch.co/get-listed) for software. Read their terms first and pay for nothing.
 4. Worth a look, though it is not known whether they accept Lebanon: [Bing Places](https://www.bing.com/forbusiness/), which can take over the entry from Google, and [ChatGPT](https://chatgpt.com/business-hub). Apple Maps does not fit: it wants a place that customers can visit.
 
