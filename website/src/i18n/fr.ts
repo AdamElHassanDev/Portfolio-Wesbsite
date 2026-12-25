@@ -28,6 +28,7 @@ export const fr: Messages = {
     backTo: (name) => `Retour\u202F: ${name}`,
     pause: 'Pause',
     play: 'Lire',
+    sound: 'Son',
     start: 'Début',
   },
   message: 'Bonjour, j’ai une question.',
@@ -198,7 +199,7 @@ export const fr: Messages = {
     title: 'Guides\u202F: solaire, électricité et Wi-Fi au Liban',
     heading: 'Guides\u202F: solaire, électricité, Wi-Fi et logiciels au Liban',
     description:
-      'Des réponses courtes aux questions de tous les jours sur le solaire, l’électricité, le Wi-Fi et les logiciels au Liban, avec chiffres et sources.',
+      'Des réponses courtes aux questions de tous les jours sur le solaire, l’électricité, le Wi-Fi et les logiciels au Liban, avec leurs sources.',
     way: 'Vous êtes ici',
     home: 'Accueil',
     short: 'En bref',
@@ -239,159 +240,7 @@ export const fr: Messages = {
     abroad:
       'Si vous vivez à l’étranger, nous organisons tout avec vous sur WhatsApp et vous envoyons des photos une fois les travaux terminés.',
     languages: 'Nous répondons en arabe ou en anglais.',
-    never: 'Nous ne proposons ni chauffe-eau solaires ni paiement en plusieurs fois.',
-  },
-  sizer: {
-    what: 'De quel type de lieu s’agit-il\u202F?',
-    kinds: {
-      flat: 'Appartement, 5\u00A0A',
-      house: 'Maison, 10\u00A0A',
-      large: 'Grande\u00A0maison, 15\u00A0A',
-      shop: 'Petit\u00A0commerce, 15\u00A0A',
-    },
-    where: 'Ville la plus proche',
-    regions: {
-      north: 'Liban-Nord',
-      akkar: 'Akkar',
-      mount: 'Beyrouth et Mont-Liban',
-      bekaa: 'Békaa',
-      south: 'Liban-Sud',
-    },
-    towns: {
-      tripoli: 'Tripoli',
-      mina: 'El-Mina',
-      minieh: 'Minieh',
-      danniyeh: 'Sir Denniyé',
-      zgharta: 'Zghorta',
-      ehden: 'Ehden',
-      amioun: 'Amioun (Koura)',
-      batroun: 'Batroun',
-      tannourine: 'Tannourine',
-      bsharri: 'Bcharré',
-      halba: 'Halba',
-      qoubaiyat: 'Kobayat',
-      jbeil: 'Jbeil (Byblos)',
-      jounieh: 'Jounieh',
-      beirut: 'Beyrouth',
-      zahle: 'Zahlé',
-      baalbek: 'Baalbek',
-      hermel: 'Hermel',
-      saida: 'Saïda',
-      nabatiyeh: 'Nabatiyé',
-      tyre: 'Tyr',
-    },
-    uses: 'Appareils à alimenter',
-    change: 'Modifier',
-    always: 'Éclairage, télévision, internet et petits appareils',
-    things: {
-      fridges: 'Réfrigérateur ou congélateur',
-      showcases: 'Vitrine réfrigérée',
-      washer: 'Machine à laver',
-      pump: 'Pompe à eau',
-      heater: 'Chauffe-eau électrique',
-      cooker: 'Four ou plaque électrique',
-      air: 'Climatiseur',
-    },
-    hours: {
-      byDay: 'En été, heures le jour',
-      byNight: 'En été, heures la nuit',
-      heating: 'En hiver, heures de chauffage',
-      state: 'Électricité de l’État, heures par jour',
-    },
-    bill: 'Si vous avez les factures\u202F: kWh d’un mois sans climatisation, État et générateur ensemble',
-    less: '{a}\u202F: moins',
-    more: '{a}\u202F: plus',
-    several: '{a}\u00A0×\u00A0{n}',
-    running: {
-      all: '{a} ({h})',
-      byDay: '{a}\u00A0h le jour',
-      byNight: '{a}\u00A0h la nuit',
-      heating: '{a}\u00A0h de chauffage en hiver',
-    },
-    billed: '{a}\u00A0kWh par mois sans climatisation, d’après les factures',
-    pair: '{a}\u202F: {b}',
-    range: '{a}\u00A0à\u00A0{b}',
-    counts: {
-      panels: { few: '{a}\u00A0panneaux', many: '{a}\u00A0panneaux' },
-      days: { few: '{a}\u00A0jours', many: '{a}\u00A0jours' },
-    },
-    kWh: '{a}\u00A0kWh',
-    kW: '{a}\u00A0kW',
-    panels: {
-      name: 'Panneaux',
-      unit: 'de 600\u00A0W',
-      note: 'Sur une seule structure surélevée, {n} demandent {a}\u00A0m² de toit sans ombre, et en rangées {b}\u00A0m².',
-    },
-    battery: { name: 'Batterie', unit: 'kWh', note: 'Au lithium, pour la nuit la plus chargée\u202F: {a}\u00A0kWh.' },
-    inverter: {
-      name: 'Onduleur',
-      unit: 'kW',
-      note: 'Ce qui marche en même temps demande environ {a}\u00A0kW, soit {b}\u00A0A.',
-      supply:
-        'L’onduleur tire ce courant de la batterie. Votre abonnement de {c}\u00A0A ne vous limite que lorsqu’elle est vide.',
-      larger: 'Avec autant de panneaux, il faut de toute façon un onduleur de plus de {a}\u00A0kW.',
-    },
-    generator: {
-      name: 'Générateur',
-      needed: 'Nécessaire environ {a} par an.',
-      note: 'Surtout de novembre à mars. Sans électricité de l’État, environ {b}.',
-      alone: 'Surtout de novembre à mars.',
-      never: 'Pas nécessaire tant que l’électricité de l’État arrive. Sans elle, environ {b} par an.',
-      snow: 'La neige sur les panneaux en ajoute d’autres.',
-    },
-    energy: {
-      name: 'Consommation',
-      value: '{a}\u00A0kWh par jour.',
-      note: 'Par forte chaleur {b}\u00A0kWh, par temps froid {c}\u00A0kWh.',
-    },
-    reasons: {
-      dark: 'Le nombre de panneaux est calculé pour décembre et janvier, les mois les moins ensoleillés.',
-      hot: 'Le nombre de panneaux est calculé pour l’été, quand les climatiseurs fonctionnent.',
-      range:
-        '{a} suffisent si l’électricité de l’État arrive comme d’habitude, mais il en faut {b} si elle n’arrive pas du tout.',
-      mean: 'En moyenne sur l’année, {a} suffiraient.',
-    },
-    sun: '{t}\u202F: 1\u00A0kW de panneaux donne {a}\u00A0kWh par jour en décembre et janvier, {b} de juin à septembre et {c} en moyenne sur l’année.',
-    heater:
-      'Environ {a} de ces panneaux ne servent qu’à lui. Faites-le chauffer à midi, quand le soleil est fort, et pas la nuit.',
-    cooker:
-      'Il consomme peu sur un mois, mais il demande 2 à 2,5\u00A0kW d’un coup. Servez-vous-en le jour, et pas en même temps que le chauffe-eau ou la machine à laver.',
-    first: 'C’est une première estimation. La vraie taille dépend de vos factures et d’une visite sur place.',
-    ask: 'Envoyer le résultat sur WhatsApp',
-    message: 'Bonjour, j’ai utilisé le calculateur de votre site. Est-ce bien ce qu’il me faut\u202F?',
-    beyond: {
-      more: 'Cela dépasse les besoins d’une maison ou d’un petit commerce.',
-      less: 'Une maison consomme plus que cela en un mois.',
-      send: 'Envoyez-nous vos factures sur WhatsApp, et nous ferons le calcul.',
-      ask: 'Envoyer les factures sur WhatsApp',
-      message:
-        'Bonjour, j’ai utilisé le calculateur de votre site. Pouvez-vous faire le calcul d’après mes factures\u202F?',
-    },
-    examples: {
-      title: 'Quatre exemples',
-      note: 'À Tripoli, avec 4 heures d’électricité de l’État par jour. En été, un climatiseur fonctionne 4 heures le jour et 6 heures la nuit\u202F; dans le commerce, 8 heures, le jour seulement. En hiver, il chauffe 4 heures, sauf dans le commerce. L’éclairage, la télévision, internet et les petits appareils sont toujours compris. La surface de toit correspond au plus grand nombre de panneaux.',
-      home: 'Lieu',
-      runs: 'Appareils',
-      roof: { name: 'Toit, sur une structure ou en rangées', unit: 'm²', value: '{a} ou {b}' },
-    },
-    basis: {
-      title: 'Le détail du calcul',
-      sun: 'Les panneaux sont orientés au sud et inclinés à 30°. L’ensoleillement et le nombre de jours avec générateur viennent des [données de satellites de PVWatts].',
-      mountains:
-        'En montagne, nous comptons le soleil d’hiver de la côte. C’est ce qu’ont mesuré [des instruments à Laqlouq]. Les satellites en montrent davantage, car ils distinguent mal un nuage au-dessus de la neige. La neige sur les panneaux fait perdre des jours en plus.',
-      losses:
-        'Nous retirons 14\u00A0% de la production pour la poussière, les câbles et les autres petites pertes. L’ombre des arbres ou des maisons n’est pas comptée.',
-      small:
-        'L’éclairage, la télévision, internet et les petits appareils consomment 2,5\u00A0kWh par jour dans un appartement, 3,5 dans une maison, 5 dans une grande maison et 3 dans un commerce.',
-      things:
-        'En kWh par jour\u202F: réfrigérateur ou congélateur 1,5, machine à laver 0,8, pompe à eau 1, four ou plaque 1,5, chauffe-eau 5, vitrine réfrigérée 4. Ce sont des ordres de grandeur, comparés à [une enquête auprès de 1\u202F006 foyers au Liban].',
-      air: 'Un climatiseur de 12\u202F000 BTU consomme 0,6\u00A0kWh en une heure. Un radiateur électrique consomme trois fois plus et n’est pas dans la liste. L’onduleur lui-même demande 1\u00A0kWh par jour.',
-      battery:
-        'Une batterie donne 90\u00A0% de sa capacité ([fiche technique]), et environ un dixième du courant se perd à la charge et à la décharge, onduleur compris. L’électricité de l’État n’est pas comptée la nuit, car personne ne sait quand elle arrive.',
-      inverter:
-        'Nous comptons ensemble tout ce qui marche toute la journée, tous les climatiseurs et deux des autres appareils. Les panneaux peuvent avoir jusqu’à 1,6 fois la puissance de l’onduleur ([fiche technique]).',
-      panels:
-        'Un panneau mesure 2,38 × 1,13\u00A0m, soit 2,7\u00A0m² ([fiche technique]). En rangées, il faut deux fois plus de place, pour qu’en décembre aucune ne fasse de l’ombre à la suivante. Les panneaux vont par paires, les batteries par pas de 5\u00A0kWh.',
-    },
+    never:
+      'Nous ne proposons ni chauffe-eau solaires ni paiement en plusieurs fois. Nous n’indiquons ici ni prix ni taille d’installation, car nous étudions d’abord chaque maison ou commerce.',
   },
 };

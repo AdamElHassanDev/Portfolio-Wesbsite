@@ -1,8 +1,6 @@
 import type { Service } from '../content/business.ts';
 import type { Place } from '../content/places.ts';
 import type { Good } from '../content/shop.ts';
-import type { Region, Town } from '../sizer/sun.ts';
-import type { Kind } from '../sizer/use.ts';
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -20,80 +18,6 @@ export interface ServiceMessages {
   more: string;
   /** Describes the picture of the chapter to somebody who cannot see it. */
   picture: string;
-}
-
-export interface SizerMessages {
-  /** The first question, and its answers. The amperes are those of the generator subscription. */
-  what: string;
-  kinds: Record<Kind, string>;
-  where: string;
-  regions: Record<Region, string>;
-  towns: Record<Town, string>;
-  /** Opens the list of what runs in the home. */
-  uses: string;
-  change: string;
-  /** What every home has. */
-  always: string;
-  things: Record<'fridges' | 'showcases' | 'washer' | 'pump' | 'heater' | 'cooker' | 'air', string>;
-  hours: Record<'byDay' | 'byNight' | 'heating' | 'state', string>;
-  bill: string;
-  /** The buttons beside a number, for a screen reader. */
-  less: string;
-  more: string;
-  /** In a list: {n} of a thing, and the hours {h} of the air conditioners. */
-  several: string;
-  running: Record<'all' | 'byDay' | 'byNight' | 'heating', string>;
-  billed: string;
-  /** A name and its value, in a list. */
-  pair: string;
-  range: string;
-  /** A number with its unit. `few` is for up to ten, which Arabic counts in another way. */
-  counts: Record<'panels' | 'days', Record<'few' | 'many', string>>;
-  kWh: string;
-  kW: string;
-  /** The three large numbers, what stands below them, and what they mean. The roof is that of {n} panels. */
-  panels: Record<'name' | 'unit' | 'note', string>;
-  battery: Record<'name' | 'unit' | 'note', string>;
-  /**
-   * `supply` is for homes where more runs at once than the {c} amperes of the subscription, and `larger` for those with
-   * many panels where little runs at once.
-   */
-  inverter: Record<'name' | 'unit' | 'note' | 'supply' | 'larger', string>;
-  /** `alone` is for homes without state power, `snow` for the mountains. */
-  generator: Record<'name' | 'needed' | 'note' | 'alone' | 'never' | 'snow', string>;
-  energy: { name: string; value: string; note: string };
-  /** Why it is so many panels. */
-  reasons: { dark: string; hot: string; range: string; mean: string };
-  /** What the sun gives in the town {t}: in the dark months, in the hot ones, and on the average. */
-  sun: string;
-  /** An honest word about what needs most. */
-  heater: string;
-  cooker: string;
-  first: string;
-  ask: string;
-  message: string;
-  /** Instead of a result, for more than a home or a small shop has and for less than a home uses. */
-  beyond: Record<'more' | 'less' | 'send' | 'ask' | 'message', string>;
-  examples: {
-    title: string;
-    note: string;
-    home: string;
-    runs: string;
-    roof: Record<'name' | 'unit' | 'value', string>;
-  };
-  /** What all of it is based on. The words in [brackets] lead to the source. */
-  basis: {
-    title: string;
-    sun: string;
-    mountains: string;
-    losses: string;
-    small: string;
-    things: string;
-    air: string;
-    battery: string;
-    inverter: string;
-    panels: string;
-  };
 }
 
 /**
@@ -122,6 +46,8 @@ export interface Messages {
     /** Stops and starts everything that moves by itself. */
     pause: string;
     play: string;
+    /** Switches the sounds of the day on and off. */
+    sound: string;
     /** Name of the opening. */
     start: string;
   };
@@ -206,8 +132,6 @@ export interface Messages {
   };
   footer: { area: string; privacy: string; rights: (year: number) => string };
   missing: { title: string; text: string; home: string };
-  /** Only in llms.txt. `never` names what we do not offer, so that no assistant promises it. It stands on no page. */
+  /** Only in llms.txt. `never` names what we do not offer and do not say, so that no assistant promises it. It stands on no page. */
   assistants: { abroad: string; languages: string; never: string };
-  /** The calculator in the guide about panels and batteries. It fills the letters in braces with its numbers. */
-  sizer: SizerMessages;
 }

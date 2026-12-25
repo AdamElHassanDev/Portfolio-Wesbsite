@@ -257,6 +257,8 @@
     block-size: calc(var(--player) - 0.9375rem);
     padding-inline: var(--edge);
     color: var(--ink);
+    /* Before the first name stands the button for the sounds. */
+    pointer-events: none;
   }
 
   [data-mode='live']:not([data-past]) .bar nav {
@@ -267,6 +269,7 @@
 
   [data-mode='live']:not([data-past]) .bar nav > a {
     gap: 0.25rem;
+    pointer-events: auto;
   }
 
   /* The first part is the opening. */

@@ -36,6 +36,15 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), actions.photos];
       </span>
     ))}
   </Fragment>
+  {/* Off until somebody wants it, and not there without the script that it needs: scripts/stage/sound.ts. */}
+  <button class="sound" type="button" data-sound aria-label={player.sound} aria-pressed="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 9h4.5L13 4.5v15L7.5 15H3z"></path>
+      <path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"></path>
+      <path class="off" d="m16.5 9.5 5 5m0-5-5 5"></path>
+    </svg>
+    <span class="word">{player.sound}</span>
+  </button>
 </Strip>
 
 <style>
@@ -53,5 +62,79 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), actions.photos];
 
   .unseen[data-from]:not([data-now]) {
     display: none;
+  }
+
+  /* On upright phones it stands where the line begins, beside the names of the navigation, which leave that part free:
+     see styles/story.css. */
+  .sound:not([hidden]) {
+    position: absolute;
+    inset-block-end: var(--bar);
+    inset-inline-start: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-inline-size: 2.75rem;
+    inline-size: calc(var(--edge) + 1.75rem);
+    block-size: calc(var(--player) - 0.9375rem);
+    color: var(--ink);
+    font-size: calc(0.8125rem - 0.25 * var(--grown));
+    font-weight: 400;
+    touch-action: manipulation;
+  }
+
+  .sound:focus-visible {
+    outline-offset: -0.1875rem;
+    box-shadow: none;
+  }
+
+  .sound svg {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+  }
+
+  .sound path:first-child {
+    fill: currentColor;
+  }
+
+  .sound:not([aria-pressed='true']) .on,
+  .sound[aria-pressed='true'] .off {
+    display: none;
+  }
+
+  /* Elsewhere it lies on the picture, flush with its side: in the upper corner beside the name on upright tablets, where
+     the words fill the foot of the picture, and on wide windows on the end of the strip. */
+  @media (orientation: portrait) and (min-width: 47.51rem), (orientation: landscape) {
+    .sound:not([hidden]) {
+      position: fixed;
+      inset-block: var(--header) auto;
+      inline-size: auto;
+      block-size: 2.75rem;
+      background: rgb(var(--picture-shade) / 0.64);
+      color: var(--on-picture);
+      --focus: var(--on-picture);
+    }
+  }
+
+  @media (orientation: portrait) and (min-width: 47.51rem) {
+    .sound .word {
+      display: none;
+    }
+  }
+
+  @media (orientation: landscape) {
+    .sound:not([hidden]) {
+      position: absolute;
+      inset-block: auto 100%;
+      inset-inline: auto 0;
+      flex-direction: row;
+      gap: 0.5rem;
+      padding-inline: 0.875rem;
+      font-size: 0.9375rem;
+    }
   }
 </style>

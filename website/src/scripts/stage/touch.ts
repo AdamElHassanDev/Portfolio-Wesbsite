@@ -18,6 +18,8 @@ const HINTS: Partial<Record<Name, number>> = { solar: 0.42, electrical: 0.73, ne
 const LATE = 0.12;
 
 export class Touch {
+  /** Called when something has answered a finger or the mouse. */
+  ontap: ((chapter: Name) => void) | null = null;
   private readonly tricks = new Tricks(document.documentElement.lang as Language);
   private readonly room: Room;
   private readonly wake: () => void;
@@ -56,6 +58,7 @@ export class Touch {
     const found = this.tricks.find(this.pointAt(event, event.pointerType === 'mouse' ? MOUSE : FINGER));
     if (!found) return false;
     found.tap();
+    this.ontap?.(this.chapter.name);
     this.wake();
     if (found.isLarge) return false;
     this.isFound = true;
