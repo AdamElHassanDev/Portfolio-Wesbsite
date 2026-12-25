@@ -5,7 +5,7 @@
 //
 // A new photo: put the file into ../Solar and add an entry here. Then run "node tools/jobs.ts" and write its words
 // under jobs.items in src/i18n/en.ts, ar.ts and fr.ts.
-import { LANGUAGES, messages, type Language } from '../i18n/index.ts';
+import { messages, type Language } from '../i18n/index.ts';
 import type { Service } from './business.ts';
 import { FILMS, type FilmName } from './films.ts';
 
@@ -28,10 +28,8 @@ export interface JobPhoto {
 
 export interface JobFilm {
   services: Service[];
-  /** Its name in films.ts, or one for every language. The page leaves it out until tools/films.ts has made it. */
-  film: FilmName | Record<Language, FilmName>;
-  /** There are words to read in it: see scripts/work/compose.ts. */
-  hasWords?: true;
+  /** Its name in films.ts. The page leaves it out until tools/films.ts has made it. */
+  film: FilmName;
 }
 
 export const JOBS = {
@@ -95,26 +93,17 @@ export const photoOf = (job: Job) => {
   return 'photo' in item ? item : undefined;
 };
 
-/** The film on the pages in this language. */
-export const filmOf = (job: Job, language: Language = 'en') => {
+export const filmOf = (job: Job) => {
   const item: JobPhoto | JobFilm = JOBS[job];
-  if (!('film' in item)) return undefined;
-  return typeof item.film === 'string' ? item.film : item.film[language];
-};
-
-export const hasWords = (job: Job) => {
-  const item: JobPhoto | JobFilm = JOBS[job];
-  return 'film' in item ? item.hasWords : undefined;
+  return 'film' in item ? item.film : undefined;
 };
 
 /** The jobs on a page, in their order. The home page asks without a service. */
 export const jobsOf = (service?: Service) =>
   (Object.keys(JOBS) as Job[]).filter((job) => {
     const { services }: JobPhoto | JobFilm = JOBS[job];
-    const isMade = LANGUAGES.every((language) => {
-      const film = filmOf(job, language);
-      return !film || Object.keys(FILMS[film]).length > 0;
-    });
+    const film = filmOf(job);
+    const isMade = !film || Object.keys(FILMS[film]).length > 0;
     return isMade && (!service || services.includes(service));
   });
 
