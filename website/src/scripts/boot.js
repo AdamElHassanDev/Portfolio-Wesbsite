@@ -75,12 +75,16 @@
     // An old browser: the page stays as it is.
   }
 
-  // The show of our work brings its pictures to light. When the script that starts it gets lost, they stay a list.
+  // The show of our work brings its pictures to light. When the script that starts it gets lost, they stay a list, and the
+  // small shop to try stays a picture.
   addEventListener(
     'error',
     function (event) {
       var lost = event.target;
-      if (lost.localName === 'script' && lost.closest('[data-work]')) data.films = 'still';
+      if (lost.localName !== 'script') return;
+      if (lost.closest('[data-work]')) data.films = 'still';
+      var shop = lost.closest('[data-shop]');
+      if (shop) shop.dataset.still = '';
     },
     true,
   );

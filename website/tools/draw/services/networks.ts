@@ -4,7 +4,7 @@ import { seen } from './eye.ts';
 import { panels, tank } from './gear.ts';
 import { HOME, cuts, home } from './home.ts';
 import { sitting, standing } from './people.ts';
-import { FRAME, type Plate } from './plate.ts';
+import type { Plate } from './plate.ts';
 import { pole } from './street.ts';
 import { chair, kitchen } from './things.ts';
 import { pine } from './trees.ts';
@@ -38,7 +38,6 @@ export function networks(): Plate {
     model: m,
     flats: (view) => pine(view, [-2.15, 0], 8.35, 3.9),
     cuts: cuts(),
-    frame: FRAME,
     layers: [...layers, ...points.map(({ layer }) => layer)],
     ways: [
       { points: [cable, [6.75, enter[1]], enter], hangs: true },
