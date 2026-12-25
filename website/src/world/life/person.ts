@@ -17,10 +17,13 @@ interface Clothes {
   long?: boolean;
   /** How far the sleeves reach down the lower arm, from 0 to 1. */
   sleeves?: number;
+  /** Only seen from far away, so half of the sides are enough for every limb. */
+  far?: boolean;
 }
 
-function person({ skin, hair, shirt, trousers, shoes, long = false, sleeves = 0 }: Clothes) {
+function person({ skin, hair, shirt, trousers, shoes, long = false, sleeves = 0, far = false }: Clothes) {
   const s = new Shapes();
+  const sides = (near: number) => (far ? Math.ceil(near / 2) : near);
   const { knee, hip, waist, shoulder, neck, elbow, wrist } = BODY;
   const end = (x: number, y: number): Ring => [x, y, 0.001, 0.001];
   // Upright limbs: their `high` is the depth from front to back.
@@ -35,7 +38,7 @@ function person({ skin, hair, shirt, trousers, shoes, long = false, sleeves = 0 
     ],
     0,
     paint(trousers, 'matt', 0),
-    10,
+    sides(10),
   );
   limb(
     s,
@@ -51,7 +54,7 @@ function person({ skin, hair, shirt, trousers, shoes, long = false, sleeves = 0 
     ],
     0,
     paint(shirt, 'matt', 1),
-    10,
+    sides(10),
   );
   limb(
     s,
@@ -63,7 +66,7 @@ function person({ skin, hair, shirt, trousers, shoes, long = false, sleeves = 0 
     ],
     0,
     paint(skin, 'matt', 2),
-    8,
+    sides(8),
   );
   const face: Ring[] = [
     end(0.03, neck + 0.045),
@@ -73,7 +76,7 @@ function person({ skin, hair, shirt, trousers, shoes, long = false, sleeves = 0 
     [0.004, neck + 0.225, 0.075, 0.062],
     end(0, neck + 0.258),
   ];
-  limb(s, face, 0, paint(skin, 'matt', 2), 10);
+  limb(s, face, 0, paint(skin, 'matt', 2), sides(10));
   const fall = long ? -0.03 : 0.1;
   const cap: Ring[] = [
     end(-0.035, neck + fall),
@@ -83,7 +86,7 @@ function person({ skin, hair, shirt, trousers, shoes, long = false, sleeves = 0 
     [-0.002, neck + 0.25, 0.07, 0.06],
     end(0, neck + 0.275),
   ];
-  limb(s, cap, 0, paint(hair, 'matt', 2), 10);
+  limb(s, cap, 0, paint(hair, 'matt', 2), sides(10));
   [-1, 1].forEach((side, i) => {
     const arm = side * ARM;
     limb(
@@ -97,7 +100,7 @@ function person({ skin, hair, shirt, trousers, shoes, long = false, sleeves = 0 
       ],
       arm,
       paint(shirt, 'matt', 3 + i),
-      7,
+      sides(7),
     );
     limb(
       s,
@@ -112,7 +115,7 @@ function person({ skin, hair, shirt, trousers, shoes, long = false, sleeves = 0 
       ],
       arm,
       (ring) => paint(ring < sleeves * 3 ? shirt : skin, 'matt', 5 + i),
-      7,
+      sides(7),
     );
     const leg = side * LEG;
     limb(
@@ -126,7 +129,7 @@ function person({ skin, hair, shirt, trousers, shoes, long = false, sleeves = 0 
       ],
       leg,
       paint(trousers, 'matt', 7 + i),
-      8,
+      sides(8),
     );
     limb(
       s,
@@ -140,7 +143,7 @@ function person({ skin, hair, shirt, trousers, shoes, long = false, sleeves = 0 
       ],
       leg,
       paint(trousers, 'matt', 9 + i),
-      8,
+      sides(8),
     );
     // A shoe lies along the ground.
     limb(
@@ -154,13 +157,17 @@ function person({ skin, hair, shirt, trousers, shoes, long = false, sleeves = 0 
       ],
       leg,
       paint(shoes, 'matt', 9 + i),
-      7,
+      sides(7),
     );
   });
   return s.finish();
 }
 
-export const wearing = (clothes: Clothes): Model => ({ make: () => person(clothes), reach: 1.1 });
+export const wearing = (clothes: Clothes): Model => ({
+  make: () => person(clothes),
+  reach: 1.1,
+  rank: clothes.far ? 3 : 1,
+});
 
 export interface Posture {
   /** How far the hip is below its height in standing, in metres. */

@@ -23,7 +23,7 @@ import { walking } from '../../src/world/life/person.ts';
 import { standing } from '../../src/world/life/stand.ts';
 import { transform, type Matrix, type Vec } from '../../src/world/math.ts';
 import { LIGHT_WIDTH } from '../../src/world/parts.ts';
-import type { Body } from '../../src/world/render/bodies.ts';
+import type { Body, Rank } from '../../src/world/render/bodies.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { viewOf, type Renderer } from '../../src/world/render/renderer.ts';
 import { JOINTS } from '../../src/world/render/shaders/bodies.ts';
@@ -58,9 +58,10 @@ const seconds = (from: number, to: number, step: number) =>
   Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
 
 /** What a first visitor sees after so many seconds, with everything that lives there. */
-const world = { parts: { solid, car }, leaves: 1, bodies: { prepare: () => Promise.resolve() } };
-const inhabit = await settle(world as unknown as Renderer, () => -Infinity);
-function visit(second: number, place: Place, lively = 1): Frame {
+const world = (rank: Rank) =>
+  ({ parts: { solid, car }, rank, bodies: { prepare: () => Promise.resolve() } }) as unknown as Renderer;
+const everybody = await settle(world(3), () => -Infinity);
+function visit(second: number, place: Place, lively = 1, inhabit = everybody): Frame {
   const { chapter, t } = split(momentAfter(second - EVENING.end + 1), NAMES.length);
   const [name, at] = NAMES[chapter] === 'contact' ? (['software', 1 + t] as const) : ([NAMES[chapter], t] as const);
   const clock = { ...CLOCK, time: second, intro: second, lively };
@@ -105,6 +106,18 @@ test('something lives in every chapter, and in the first seconds of the opening'
       });
       assert.ok(seen.length, `${nameOf(place)}: nobody is there after ${second} s`);
     }
+});
+
+test('weaker graphics cards have less to draw, and the weakest still see people and cars', async () => {
+  const few = await settle(world(1), () => -Infinity);
+  const near = await settle(world(2), () => -Infinity);
+  const ranks = (inhabit: typeof few) =>
+    new Set(
+      seconds(0, 90, 3).flatMap((second) =>
+        (visit(second, LAPTOP, 1, inhabit).bodies ?? []).map(({ model: { rank = 1 } }) => rank),
+      ),
+    );
+  assert.deepEqual([few, near, everybody].map(ranks), [new Set([1]), new Set([2, 1]), new Set([2, 1, 3])]);
 });
 
 /** Those who go around on their own feet: their way, how long a round of it is, and half of their length and width. */

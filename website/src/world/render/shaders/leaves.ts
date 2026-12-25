@@ -17,7 +17,7 @@ export const LEAVES: Shader = {
 in vec2 aCorner, aLight; in vec4 aCentre, aNormal, aColour; in vec3 aRight, aUp; uniform mat4 uView; uniform vec3 uEye; out vec3 vP, vN, vC; out vec2 vU, vL; out float vShown;
 void main() {
   vec3 c = aCentre.xyz, reach = aRight * aCorner.x + aUp * aCorner.y; int kind = drawing(aColour.a), rhythm = int(aColour.a * 255. + .5) >> 3; float g = gust(c.xz); bool olive = kind == 2, grass = kind == 6;
-  vec3 trembles = vec3(sin(uTime * 2.9 + c.y * 2.1 + c.x) * .045, sin(uTime * 2.3 + c.x * 1.7) * .02, cos(uTime * 2.6 + c.y * 1.7 + c.z) * .045) * aCentre.w * (.35 + g);
+  vec3 trembles = vec3(sin(uTime * 2.9 + c.y * 2.1 + c.x) * .045, sin(uTime * 2.3 + c.x * 1.7) * .02, cos(uTime * 2.6 + c.y * 1.7 + c.z) * .045) * aCentre.w * (.35 * uWind + g);
   vec3 goes = blown(c.xz, g, aNormal.w / 127., float(rhythm)) * (grass ? aCorner.y * .5 + .5 : 1.);
   vShown = smoothstep(.05, .3, abs(dot(normalize(cross(aRight, aUp)), normalize(uEye - c)))); // a card seen from its edge would show that it is flat
   vP = c + reach; vN = aNormal.xyz / 127. + normalize(reach) * .3; vC = pow(aColour.rgb, vec3(2.2)) * (1. + g * (olive ? .5 : grass ? .35 : .1)); vL = aLight; vU = place(aCorner, kind); gl_Position = uView * vec4(vP + trembles + goes, 1.);

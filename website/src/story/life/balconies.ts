@@ -8,7 +8,14 @@ import { AT, windows, type Grid } from '../apartments.ts';
 import { since, type Life, type Now } from './now.ts';
 
 /** They stand against the light, so nobody sees more of their clothes than whether they are bright or dark. */
-const DARK = wearing({ skin: '#8a644a', hair: '#1d1815', shirt: '#39404a', trousers: '#23272c', shoes: '#1a1a1a' });
+const DARK = wearing({
+  skin: '#8a644a',
+  hair: '#1d1815',
+  shirt: '#39404a',
+  trousers: '#23272c',
+  shoes: '#1a1a1a',
+  far: true,
+});
 const LONG = wearing({
   skin: '#8a644a',
   hair: '#1d1815',
@@ -16,6 +23,7 @@ const LONG = wearing({
   trousers: '#2a2c33',
   shoes: '#1a1a1a',
   long: true,
+  far: true,
 });
 export const RESIDENTS = [DARK, LONG];
 

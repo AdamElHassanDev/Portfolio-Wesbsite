@@ -5,7 +5,7 @@ import { HENS } from '../../world/life/hen.ts';
 import { PIGEONS } from '../../world/life/pigeon.ts';
 import { WASHING } from '../../world/life/washing.ts';
 import { len, mul, smooth, sub } from '../../world/math.ts';
-import { prepare } from '../../world/render/bodies.ts';
+import { isWanted, prepare, type Model } from '../../world/render/bodies.ts';
 import type { Frame } from '../../world/render/frame.ts';
 import type { Renderer } from '../../world/render/renderer.ts';
 import type { Clock, Place } from '../place.ts';
@@ -29,18 +29,29 @@ const ARRIVING = 1.2;
 /** Makes everything ready. Until then the pictures stay as they are. `born` says at which second it begins to appear. */
 export async function settle(renderer: Renderer, born: () => number): Promise<Inhabit> {
   const { models, traffic, all: cars } = createTraffic(renderer.parts.car);
-  await prepare(renderer, [...PIGEONS, WASHING, CAT.model, DOG.model, ...HENS, ...PEOPLE, ...models, ...RESIDENTS]);
-  const cat = createCat(renderer.parts.solid);
-  const near: ((now: Now) => Life)[] = [cat, hens, laundry, people, traffic, dog, flock];
-  /** What is small and far away. The weakest devices, which draw fewer leaves, do without it. */
-  const far: ((now: Now) => Life)[] = [balconies, (now) => street(cars, now)];
+  /** Who lives here: their shapes, whose rank says on which devices they are seen, and what they do. */
+  const all: [Model[], ...((now: Now) => Life)[]][] = [
+    [PIGEONS, flock],
+    [[CAT.model], createCat(renderer.parts.solid)],
+    [[DOG.model], dog],
+    [HENS, hens],
+    [[WASHING], laundry],
+    [PEOPLE, people],
+    [models, traffic],
+    // At night, on the balconies of the apartment block and in the street below them.
+    [RESIDENTS, balconies, (now) => street(cars, now)],
+  ];
+  await prepare(
+    renderer,
+    all.flatMap(([shapes]) => shapes),
+  );
   const start = born();
   return (frame, chapter, t, place, { time, lively = 1 }) => {
     const here = time < start + ARRIVING ? smooth(start, start + ARRIVING, time) : 1;
     if (here <= 0) return frame;
-    const life = [...near, ...(renderer.leaves < 1 ? [] : far)].map((one) =>
-      one({ chapter, t, frame, place, time, lively }),
-    );
+    const now: Now = { chapter, t, frame, place, time, lively };
+    const present = all.filter(([[shape]]) => isWanted(renderer, shape));
+    const life = present.flatMap(([, ...ways]) => ways.map((way) => way(now)));
     const bodies = life.flatMap(({ bodies }) => bodies);
     if (here < 1) for (const body of bodies) body.seen = here * (body.seen ?? 1);
     return {

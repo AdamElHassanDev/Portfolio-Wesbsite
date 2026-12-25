@@ -129,7 +129,7 @@ export class Beast {
   constructor(breed: Breed) {
     const { long, leg, tail } = breed;
     this.breed = breed;
-    this.model = { make: () => shape(breed), reach: long + leg + tail[0] };
+    this.model = { make: () => shape(breed), reach: long + leg + tail[0], rank: 2 };
   }
 
   /** The same stance after so many metres. `far` is the length of a step: 1 on the way, 0 when it stands. */

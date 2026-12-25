@@ -48,7 +48,11 @@ function pigeon(body: string, wings: string, tips: string) {
   return s.finish();
 }
 
-const model = (...colours: [string, string, string]): Model => ({ make: () => pigeon(...colours), reach: 0.4 });
+const model = (...colours: [string, string, string]): Model => ({
+  make: () => pigeon(...colours),
+  reach: 0.4,
+  rank: 2,
+});
 
 /** Grey, white and rust, as they are bred on the roofs. */
 export const PIGEONS = [

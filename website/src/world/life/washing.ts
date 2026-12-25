@@ -65,7 +65,7 @@ function washing() {
   return s.finish();
 }
 
-export const WASHING: Model = { make: washing, reach: 6 };
+export const WASHING: Model = { make: washing, reach: 6, rank: 2 };
 
 /** All joints of a line that begins at `place`. `lifts` says how far the wind lifts a piece at a second, in radians. */
 export function hanging(place: Matrix, lifts: (at: number, second: number) => number, time: number): Matrix[] {

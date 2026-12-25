@@ -21,7 +21,7 @@ import { TABLE, pose } from '../lettering/cable.ts';
 import type { Parts } from '../parts.ts';
 import { SKY, skyAt } from '../sky.ts';
 import { createBlock, spread, type BlockShape } from './block.ts';
-import type { Bodies } from './bodies.ts';
+import type { Bodies, Rank } from './bodies.ts';
 import type { Camera, Frame } from './frame.ts';
 import {
   breathe,
@@ -196,6 +196,10 @@ export class Renderer {
   readonly fine = LAYERS.map(() => 0);
   /** What moves, as soon as it is prepared. It comes later, see bodies.ts. */
   bodies: Bodies | null = null;
+  /** What moves is shown up to this rank. Who is far away goes together with some of the leaves. */
+  get rank(): Rank {
+    return this.leaves < 1 ? 2 : 3;
+  }
   private readonly programs: Record<Name, Program>;
   private readonly meshes: Record<string, Mesh>;
   private shadowSize = 0;
@@ -495,6 +499,8 @@ export class Renderer {
       ...this.signal(f),
       uBeamAt: [...(f.beams ?? []).flatMap(({ at, power }) => [...at, power]), ...Array<number>(8).fill(0)].slice(0, 8),
       uBeamAim: [...(f.beams ?? []).flatMap(({ aim }) => aim), ...Array<number>(6).fill(0)].slice(0, 6),
+      // The simple programs bend nothing, so the glow of a lamp on a string has to stay with its bulb.
+      uWind: this.rank > 1 ? 1 : 0,
       uPixel: (2 * Math.tan((f.fov * RAD) / 2) * this.samples) / this.gl.drawingBufferHeight,
     };
   }

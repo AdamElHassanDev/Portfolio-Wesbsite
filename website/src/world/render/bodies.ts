@@ -14,14 +14,22 @@
 import type { Matrix, Vec } from '../math.ts';
 import { breathe, compile, mesh, ready, set, texture, type Mesh, type Program, type Value } from './gl.ts';
 import type { Renderer } from './renderer.ts';
-import { BODY, BODY_DEPTH, JOINTS } from './shaders/bodies.ts';
+import { BODY, BODY_DEPTH, JOINTS, PLAIN_BODY } from './shaders/bodies.ts';
 import type { Paint, Shape } from './shapes.ts';
+
+/**
+ * How much something matters: 1 comes always, 2 is small and only comes where the full programs run, not with the simple
+ * ones for weak graphics cards, 3 is far away and stays out as well while a device draws fewer leaves.
+ */
+export type Rank = 1 | 2 | 3;
 
 export interface Model {
   /** Makes the shape, once. */
   make: () => Shape;
   /** No part of it is ever further away from the origin of its first joint than this, in metres. */
   reach: number;
+  /** 1 if nothing is said. The renderer shows everything up to its own rank. */
+  rank?: Rank;
 }
 
 export interface Body {
@@ -57,9 +65,14 @@ export const paint = (
   extra = surface === 'matt' ? 0 : 1,
 ): Paint => ({ kind: SURFACE[surface] + 8 * joint, colour, extra });
 
+type Ranked = Pick<Renderer, 'gl' | 'rank'>;
+
+/** Whether a renderer shows bodies of this model at present. */
+export const isWanted = (renderer: Pick<Ranked, 'rank'>, { rank = 1 }: Model) => rank <= renderer.rank;
+
 /** Makes models ready, one after the other, so that no picture comes late because of them. */
 export async function prepare(renderer: Renderer, models: Model[]) {
-  renderer.bodies ??= new Bodies(renderer.gl);
+  renderer.bodies ??= new Bodies(renderer);
   await renderer.bodies.prepare(models);
 }
 
@@ -104,6 +117,7 @@ const UNIT = 13;
 const TABLE = { width: JOINTS * 3 + 2, height: 64 };
 
 export class Bodies {
+  private readonly renderer: Ranked;
   private readonly gl: WebGL2RenderingContext;
   private readonly body: Program;
   private readonly depth: Program;
@@ -111,20 +125,23 @@ export class Bodies {
   private readonly meshes = new Map<Model, Mesh>();
   private readonly table = new Float32Array(TABLE.width * TABLE.height * 4);
 
-  constructor(gl: WebGL2RenderingContext) {
+  constructor(renderer: Ranked) {
+    const { gl, rank } = renderer;
+    this.renderer = renderer;
     this.gl = gl;
-    this.body = compile(gl, BODY);
+    this.body = compile(gl, rank > 1 ? BODY : PLAIN_BODY);
     this.depth = compile(gl, BODY_DEPTH);
     this.isReady = ready(gl, [this.body, this.depth]);
     texture(gl, UNIT, { ...TABLE, inside: gl.RGBA32F, format: gl.RGBA, type: gl.FLOAT, data: null, smooth: false });
   }
 
   async prepare(models: Model[]) {
-    const { gl, meshes } = this;
+    const { gl, meshes, renderer } = this;
     await this.isReady;
     for (const model of models) {
       await breathe();
-      if (meshes.has(model)) continue;
+      // A weak graphics card stays one. On all others the rank changes with the number of leaves, so everything is made.
+      if (meshes.has(model) || (renderer.rank === 1 && !isWanted(renderer, model))) continue;
       const { position, normal, colour, index } = model.make();
       const attributes = [
         { data: position, size: 3 },
@@ -137,7 +154,9 @@ export class Bodies {
 
   private seen(bodies: Body[], view: Matrix) {
     const isSeen = (body: Body) =>
-      this.meshes.has(body.model) && shows(view, placeOf(body), sizeOf(body) * body.model.reach);
+      isWanted(this.renderer, body.model) &&
+      this.meshes.has(body.model) &&
+      shows(view, placeOf(body), sizeOf(body) * body.model.reach);
     return bodies.filter(isSeen).slice(0, TABLE.height);
   }
 

@@ -4,17 +4,18 @@
  * calculated, or they would swim over every crown.
  */
 export const WIND = `
+uniform float uWind; // 1, or 0 where nothing bends: then every tree and string has the shape in which it was built
 // 0 in calm air, 1 in the middle of a gust. The next one comes after about twelve seconds.
 float gust(vec2 at) {
   float run = dot(at, vec2(.066, -.024)), side = dot(at, vec2(.024, .066));
-  return smoothstep(-.5, 1.45, sin(run - uTime * .5 + .8 * sin(side * .9 + uTime * .13)) + .5 * sin(run * 2.2 - side * .9 - uTime * 1.05));
+  return uWind * smoothstep(-.5, 1.45, sin(run - uTime * .5 + .8 * sin(side * .9 + uTime * .13)) + .5 * sin(run * 2.2 - side * .9 - uTime * 1.05));
 }
 // Where a gust pushes something that gives way. In between it swings around its place, in a pace of its own; strings (3) are the quickest.
 // How far that can be comes as scene/wind.ts packs it, from 0 to 1.
 vec3 blown(vec2 at, float g, float packed, float rhythm) {
   float t = uTime * (rhythm == 3. ? 3.1 : 1.15 + .09 * rhythm) + rhythm * 2.4 + (at.x + at.y) * .1;
   float along = .62 * g + (.14 + .24 * g) * sin(t), aside = (.10 + .18 * g) * sin(t * .83 + 1.3);
-  return vec3(.94 * along + .34 * aside, 0., .94 * aside - .34 * along) * packed * packed;
+  return vec3(.94 * along + .34 * aside, 0., .94 * aside - .34 * along) * packed * packed * uWind;
 }`;
 
 /**

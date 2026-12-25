@@ -80,7 +80,7 @@ function hen(coat: string, dark: string, crest: number) {
   return s.finish();
 }
 
-const model = (...from: Parameters<typeof hen>): Model => ({ make: () => hen(...from), reach: 0.5 });
+const model = (...from: Parameters<typeof hen>): Model => ({ make: () => hen(...from), reach: 0.5, rank: 2 });
 
 /** Two hens and a cock. */
 export const HENS = [
