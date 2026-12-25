@@ -483,7 +483,8 @@ export class Renderer {
     gl.depthMask(true);
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.POLYGON_OFFSET_FILL);
-    gl.polygonOffset(1.5, 2);
+    // The few wide looks of a weak card would find a surface in its own shadow here and there: fine dots all over the ground.
+    gl.polygonOffset(this.isPlain ? 3 : 1.5, 2);
     if (share < 2) {
       if (share < 1) {
         gl.clear(gl.DEPTH_BUFFER_BIT);
