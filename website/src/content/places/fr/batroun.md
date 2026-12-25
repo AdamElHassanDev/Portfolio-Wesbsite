@@ -44,7 +44,7 @@ Au premier rang face à la mer, le sel s’ajoute au vent. Un grand fabricant de
 | Batroun, 10 m | 2,6 | 5,4 | 1 560 |
 | Tannourine, 1 410 m | 2,5 | 5,9 | 1 610 |
 
-: En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre ni neige [5]. Pour l’hiver de Tannourine, le calcul prend le soleil de la côte.
+: En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre ni neige [5]. Pour l’hiver à Tannourine, nous comptons avec l’ensoleillement de la côte.
 
 À Tannourine, la structure doit aussi porter la neige. Pour en savoir plus : [le solaire](/fr/solar/), et [le soleil, la neige, le vent et le sel](/fr/guides/sun-snow-salt-north-lebanon/).
 
@@ -54,4 +54,4 @@ Pour l’électricité de l’État, EDL a un bureau à Batroun [6]. En attendan
 
 ## Internet
 
-Batroun ne figure pas dans le plan d’Ogero pour la fibre de 2026 à 2028 [7]. Par la ligne du téléphone, le DSL atteint au mieux 50 Mbit/s environ, et moins si le central est loin [8]. Nous [installons le Wi-Fi](/fr/networks/) dans chaque pièce, [même derrière de vieux murs en pierre](/fr/guides/wifi-stone-house/), avec un réseau séparé pour les clients. Pour les maisons d’hôtes et les restaurants, nous créons [des sites web et des réservations en ligne](/fr/software/).
+Batroun ne figure pas dans le plan d’Ogero pour la fibre de 2026 à 2028 [7]. Par la ligne du téléphone, le DSL atteint au mieux 50 Mbit/s environ, et moins si le central est loin [8]. Nous [installons le Wi-Fi](/fr/networks/) dans chaque pièce, [même derrière de vieux murs en pierre](/fr/guides/wifi-stone-house/), avec un réseau séparé pour les clients. Pour les maisons d’hôtes et les restaurants, nous créons [des sites web avec réservation en ligne](/fr/software/).

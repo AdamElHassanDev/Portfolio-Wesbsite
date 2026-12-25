@@ -29,7 +29,7 @@ sources:
 
 Le toit d’un immeuble appartient à tous les copropriétaires. Pour y poser des [panneaux solaires](/fr/solar/), il faut leur accord, avec au moins 75 % des voix [1], et un plan qui donne à chacun sa surface. La suite est dans le guide sur [les règles du toit](/fr/guides/solar-roof-rules-lebanon/).
 
-Quand beaucoup se partagent un toit, la place manque. Des panneaux moins inclinés font moins d’ombre, et les rangées peuvent se rapprocher. En échange, ils donnent un peu moins :
+Quand les copropriétaires sont nombreux, la place manque sur le toit. Des panneaux moins inclinés font une ombre plus courte, et les rangées peuvent se rapprocher. En contrepartie, ils donnent un peu moins :
 
 | Inclinaison | Un jour de décembre ou de janvier | Toute l’année |
 |---|---:|---:|
@@ -43,8 +43,8 @@ Quand beaucoup se partagent un toit, la place manque. Des panneaux moins inclin�
 
 ## L’électricité
 
-L’électricité de l’État arrive à Tripoli par les postes d’EDL à Deir Ammar et à Bahsas, et par ceux de la société Kadicha. La ville ne reçoit pas plus d’heures que les autres régions, selon EDL [5]. Si vous ajoutez un générateur, une batterie ou des panneaux, le tableau électrique doit séparer les sources. Nous faisons [l’installation électrique et les réparations](/fr/electrical/) dans les appartements, les commerces et les parties communes.
+L’électricité de l’État arrive à Tripoli par les postes d’EDL à Deir Ammar et à Bahsas, et par ceux de la société Kadicha. Selon EDL, la ville ne reçoit pas plus d’heures de courant que les autres régions [5]. Si vous ajoutez un générateur, une batterie ou des panneaux, le tableau électrique doit séparer les sources. Nous faisons [l’installation électrique et les réparations](/fr/electrical/) dans les appartements, les commerces et les parties communes.
 
 ## Internet
 
-Dans le Nord, la fibre de l’État n’est arrivée qu’ici, dans une partie d’El-Mina et de Bahsas. Pour Tell, Ogero écrit « bientôt » [6]. Voici [comment vérifier votre adresse](/fr/guides/fiber-internet-lebanon/). Nous tirons la ligne du boîtier de l’immeuble jusqu’à votre routeur, puis nous installons [le Wi-Fi](/fr/networks/) dans chaque pièce ou chaque appartement. Pour les commerces et les bureaux, nous créons aussi [des logiciels et des sites web](/fr/software/).
+Dans le Nord, la fibre de l’État n’est arrivée qu’ici, dans une partie d’El-Mina et de Bahsas. Pour le Tell, Ogero annonce « bientôt » [6]. Voici [comment vérifier votre adresse](/fr/guides/fiber-internet-lebanon/). Nous tirons la ligne du boîtier de l’immeuble jusqu’à votre routeur, puis nous installons [le Wi-Fi](/fr/networks/) dans chaque pièce ou chaque appartement. Pour les commerces et les bureaux, nous créons aussi [des logiciels et des sites web](/fr/software/).

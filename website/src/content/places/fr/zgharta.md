@@ -1,7 +1,7 @@
 ---
 place: zgharta
 title: 'Solaire, électricien et internet à Zghorta et à Ehden'
-description: 'Une maison à Zghorta, une autre à Ehden : ce que les panneaux solaires donnent dans chacune, ce que changent la neige et le gel, internet sans fibre.'
+description: 'Une maison à Zghorta, une autre à Ehden : ce que les panneaux solaires donnent sur chacune, ce que changent la neige et le gel, internet sans fibre.'
 heading: 'Solaire, électricien et internet à Zghorta et à Ehden'
 answer: 'Solaire, électricité, lignes internet et Wi-Fi : nous installons et réparons à Zghorta, à Ehden et dans les villages voisins, pour les maisons, les commerces et les entreprises. Envoyez-nous sur WhatsApp le nom de votre ville ou de votre village, les mois où vous y habitez et une photo du toit, du tableau électrique ou du routeur.'
 sources:
@@ -44,7 +44,7 @@ Zghorta et Ehden ont les mêmes habitants : l’été à Ehden, le reste de l�
 | Zghorta, 130 m | 2,4 | 5,3 | 1 490 |
 | Ehden, 1 450 m | 2,5 | 5,9 | 1 620 |
 
-: En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre ni neige [2]. Pour l’hiver d’Ehden, le calcul prend le soleil de la côte.
+: En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre ni neige [2]. Pour l’hiver à Ehden, nous comptons avec l’ensoleillement de la côte.
 
 À Zghorta, l’[installation solaire](/fr/solar/) doit suffire en décembre, elle est donc plus grande. À Ehden, vous êtes là quand le soleil est le plus fort, et moins de panneaux suffisent.
 
