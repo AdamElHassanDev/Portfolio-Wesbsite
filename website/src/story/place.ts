@@ -26,7 +26,8 @@ export interface Clock {
   pointer: [number, number];
   /**
    * What the windows of the building write instead of the name of the service, for how many seconds, and what stood there
-   * until then. Empty is the name of the service.
+   * until then. Empty is the name of the service. What somebody writes just now, by hand, stands there at once. Otherwise
+   * the lights write it when its moment in the day comes.
    */
-  writing: { text: string; since: number; before?: string };
+  writing: { text: string; since: number; before?: string; byHand?: boolean };
 }

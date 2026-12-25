@@ -651,17 +651,40 @@ test.describe('with a mouse', () => {
     await expectState(page, 'playing');
   });
 
-  test('it waits while somebody writes, and goes on after Enter', async ({ page }) => {
+  /** Writes a name in the windows after the lights have written that of the service. The day waits. */
+  async function writeName(page: Page) {
     await open(page, '/#software');
+    await expect.poll(() => moment(page)).toBeGreaterThan(4 + READABLE.software);
     const input = page.locator(HOOKS.naming);
     await input.click();
     await page.mouse.move(1000, 500);
     await input.pressSequentially('Hotel');
     await expectWaiting(page);
+    return input;
+  }
+
+  test('it waits while somebody writes, and after Enter the lights write the name once more', async ({ page }) => {
+    const input = await writeName(page);
     await input.press('Enter');
     await expect(input).not.toBeFocused();
-    await expectPlaying(page);
+    await expect.poll(() => moment(page)).toBeLessThan(4 + READABLE.software);
+    await expectArrival(page, 4, READABLE.software);
   });
+
+  for (const way of ['Next', 'the line'])
+    test(`whoever leaves a name with ${way} does not have to see it once more`, async ({ page }) => {
+      await writeName(page);
+      const from = await page.evaluate(() => scrollY);
+      const { x, y, width, height } = await boxOf(page.locator(way === 'Next' ? HOOKS.ahead : HOOKS.line));
+      const place = way === 'Next' ? 0.5 : secondOf(5.2) / LENGTH;
+      await page.mouse.move(x + width * place, y + height / 2);
+      const seen = watch(page, 1);
+      await page.mouse.down();
+      await page.waitForTimeout(TAP);
+      await page.mouse.up();
+      expect(Math.min(...(await seen))).toBeGreaterThanOrEqual(from - 1);
+      await expect.poll(() => moment(page)).toBeGreaterThan(5);
+    });
 
   test('it waits while the choice of the theme is open', async ({ page }) => {
     await open(page, '/#networks');
