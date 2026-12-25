@@ -26,7 +26,12 @@ export interface Crew {
   shares: Map<number, Share>;
   /** Resolves when all of them are there, and rejects when the helper has failed. Two cores have no time for one. */
   rest: Promise<Rest> | null;
-  /** Nobody needs them any more. */
+  /** They have made enough. */
+  stop: () => void;
+  /**
+   * Nobody needs them any more. The page waits for the end of each of them, and that one waits for the driver of the
+   * graphics card: while the driver works on the programs this would hold the page up for a second.
+   */
   dismiss: () => void;
 }
 
@@ -58,27 +63,31 @@ export async function askForRest(worker: Worker, shares: Crew['shares'], isLast:
   return Object.assign({}, ...[...shares.values()].map(({ made }) => made)) as Rest;
 }
 
-/** The first word of the builder tells that the script is here. A helper called earlier would load it once more. */
-async function getHelp(builder: Worker, shares: Crew['shares'], signal: AbortSignal) {
-  await new Promise((done) => builder.addEventListener('message', done, { once: true }));
-  signal.throwIfAborted();
-  const helper = new Worker(new URL('./parts.worker.ts', import.meta.url), { type: 'module', name: 'helper' });
-  signal.addEventListener('abort', () => helper.terminate());
-  return askForRest(helper, shares, false).finally(() => helper.terminate());
-}
-
 function hire(): Crew {
-  const work = new AbortController();
   const builder = new Worker(new URL('./parts.worker.ts', import.meta.url), { type: 'module' });
+  const workers = [builder];
+  let isStopped = false;
   const shares: Crew['shares'] = new Map();
-  const rest = navigator.hardwareConcurrency > 2 ? getHelp(builder, shares, work.signal) : null;
+  const getHelp = async () => {
+    // The first word of the builder tells that the script is here. A helper called earlier would load it once more.
+    await new Promise((done) => builder.addEventListener('message', done, { once: true }));
+    if (isStopped) throw new Error('nobody needs help any more');
+    const helper = new Worker(new URL('./parts.worker.ts', import.meta.url), { type: 'module', name: 'helper' });
+    workers.push(helper);
+    return askForRest(helper, shares, false);
+  };
+  const rest = navigator.hardwareConcurrency > 2 ? getHelp() : null;
   // A helper can fail before anybody listens.
   rest?.catch(() => undefined);
-  const dismiss = () => {
-    builder.terminate();
-    work.abort();
+  const stop = () => {
+    isStopped = true;
+    for (const worker of workers) worker.postMessage(null);
   };
-  return { builder, shares, rest, dismiss };
+  const dismiss = () => {
+    isStopped = true;
+    for (const worker of workers) worker.terminate();
+  };
+  return { builder, shares, rest, stop, dismiss };
 }
 
 /** Calls the workers before the scene needs them. */

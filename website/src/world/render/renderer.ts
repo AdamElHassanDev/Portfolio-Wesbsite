@@ -29,6 +29,7 @@ import {
   breathe,
   compile,
   drop,
+  isSmall,
   isSoftware,
   mesh,
   ready,
@@ -331,7 +332,7 @@ export class Renderer {
     }
     try {
       const isMade = typeof parts !== 'function';
-      const isWeak = isMade ? !!parts.sorted : !!options.mayAsk && (await strength(gl)) > WEAK;
+      const isWeak = isMade ? !!parts.sorted : !!options.mayAsk && (isSmall(gl) || (await strength(gl)) > WEAK);
       // The driver can work on the programs while the parts are still being calculated.
       const coming = isMade ? parts : parts(isWeak);
       const programs: Partial<Record<Name, Program>> = {};
@@ -339,9 +340,10 @@ export class Renderer {
         if (!shader) continue;
         await breathe();
         programs[name as Name] = compile(gl, shader);
+        // Otherwise the browser only sends the orders on when the parts are there, and the driver waits for nothing. Sent
+        // one by one they leave room for others: the workers cannot open a canvas while the driver is busy.
+        gl.flush();
       }
-      // Otherwise the browser only sends the orders on when the parts are there, and the driver waits for nothing.
-      gl.flush();
       const made = await coming;
       const later: (() => void)[] = [];
       const renderer = new Renderer(gl, made, programs, later);
