@@ -469,69 +469,88 @@ test('nothing is drawn while everything stands still, but scrolling still moves 
 test.describe('a phone with a fine screen', () => {
   test.use({ ...PHONE, deviceScaleFactor: 3 });
 
-  test('moves with fewer pixels than it shows when the day stands still, and never shows an empty picture', async ({
-    page,
-  }) => {
-    // On a slow line nothing comes after the start, so a quick computer goes on with these pixels, too.
-    await page.addInitScript(() =>
-      Object.defineProperty(navigator, 'connection', { value: { effectiveType: '4g', downlink: 0.8 } }),
-    );
-    // A canvas that gets another size is empty. A picture has to follow before the browser shows it.
-    await page.addInitScript(() => {
-      const { getContext } = HTMLCanvasElement.prototype;
-      const width = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width')!;
-      const { drawElements } = WebGL2RenderingContext.prototype;
-      const empty = new Set<HTMLCanvasElement | OffscreenCanvas>();
-      Object.assign(window, { holes: 0 });
-      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...options: [string]) {
-        const context = getContext.apply(this, options);
-        if (options[0] !== 'webgl2') return context;
-        Object.defineProperty(this, 'width', {
-          get: () => width.get!.call(this) as number,
-          set: (value: number) => {
-            width.set!.call(this, value);
-            if (!('ready' in document.documentElement.dataset)) return;
-            empty.add(this);
-            queueMicrotask(() => {
-              if (empty.has(this)) (window as unknown as { holes: number }).holes++;
-            });
+  /** What the page counts: resized canvases that nobody has drawn on, and pictures in the memory of the card. */
+  type Counts = { holes: number; textures: number };
+
+  for (const [who, card] of Object.entries({ 'a strong': '', 'a weak': 'Adreno (TM) 610' }))
+    test(`${who} card moves the day with fewer pixels than it shows at rest, and never an empty picture`, async ({
+      page,
+    }) => {
+      // On a slow line nothing comes after the start, so a quick computer goes on with these pixels, too.
+      await page.addInitScript(() =>
+        Object.defineProperty(navigator, 'connection', { value: { effectiveType: '4g', downlink: 0.8 } }),
+      );
+      await page.addInitScript((name) => {
+        const { getContext } = HTMLCanvasElement.prototype;
+        const width = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width')!;
+        const { createTexture, deleteTexture, drawElements, getParameter } = WebGL2RenderingContext.prototype;
+        const empty = new Set<HTMLCanvasElement | OffscreenCanvas>();
+        const counts: Counts = { holes: 0, textures: 0 };
+        Object.assign(window, { counts });
+        // A canvas that gets another size is empty. A picture has to follow before the browser shows it.
+        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...options: [string]) {
+          const context = getContext.apply(this, options);
+          if (options[0] !== 'webgl2') return context;
+          Object.defineProperty(this, 'width', {
+            configurable: true,
+            get: () => width.get!.call(this) as number,
+            set: (value: number) => {
+              width.set!.call(this, value);
+              if (!('ready' in document.documentElement.dataset)) return;
+              empty.add(this);
+              queueMicrotask(() => {
+                if (empty.has(this)) counts.holes++;
+              });
+            },
+          });
+          return context;
+        } as typeof getContext;
+        Object.assign(WebGL2RenderingContext.prototype, {
+          drawElements(this: WebGL2RenderingContext, ...what: Parameters<typeof drawElements>) {
+            empty.delete(this.canvas);
+            drawElements.apply(this, what);
+          },
+          createTexture(this: WebGL2RenderingContext) {
+            counts.textures++;
+            return createTexture.call(this);
+          },
+          deleteTexture(this: WebGL2RenderingContext, texture: WebGLTexture | null) {
+            if (texture) counts.textures--;
+            deleteTexture.call(this, texture);
+          },
+          getParameter(this: WebGL2RenderingContext, what: number) {
+            return name && what === this.RENDERER ? name : (getParameter.call(this, what) as unknown);
           },
         });
-        return context;
-      } as typeof getContext;
-      WebGL2RenderingContext.prototype.drawElements = function (...what) {
-        empty.delete(this.canvas);
-        drawElements.apply(this, what);
-      };
-    });
-    const fineness = () =>
-      page
-        .locator(HOOKS.canvas)
-        .first()
-        .evaluate((canvas: HTMLCanvasElement) => canvas.width / canvas.clientWidth);
-    const press = () => page.locator(HOOKS.move).click();
-    await openPlaying(page);
-    expect(await fineness()).toBeLessThan(2.1);
+      }, card);
+      const canvas = page.locator(HOOKS.canvas);
+      const fineness = () => canvas.first().evaluate((stage: HTMLCanvasElement) => stage.width / stage.clientWidth);
+      const counts = () => page.evaluate(() => (window as unknown as { counts: Counts }).counts);
+      const press = () => page.locator(HOOKS.move).click();
+      await openPlaying(page);
+      expect(await fineness()).toBeLessThan(2.1);
 
-    await press();
-    await expect.poll(fineness).toBeCloseTo(3, 1);
-    await expect(page.locator(HOOKS.canvas), 'the soft picture has gone').toHaveCount(1);
-    await press();
-    await expect.poll(fineness).toBeLessThan(2.1);
-    await expectPlaying(page);
-
-    await expect(page.locator(HOOKS.move), 'two quick presses do not enlarge the page').toHaveCSS(
-      'touch-action',
-      'manipulation',
-    );
-    for (const wait of [50, 300, 900, 1100, 1300, 100, 1500]) {
       await press();
-      await page.waitForTimeout(wait);
-    }
-    await expect.poll(fineness).toBeCloseTo(3, 1);
-    await expect(page.locator(HOOKS.canvas)).toHaveCount(1);
-    expect(await page.evaluate(() => (window as unknown as { holes: number }).holes)).toBe(0);
-  });
+      await expect.poll(fineness).toBeCloseTo(3, 1);
+      await expect(canvas, 'the soft picture has gone').toHaveCount(1);
+      const { textures } = await counts();
+      await press();
+      await expect.poll(fineness).toBeLessThan(2.1);
+      await expectPlaying(page);
+
+      await expect(page.locator(HOOKS.move), 'two quick presses do not enlarge the page').toHaveCSS(
+        'touch-action',
+        'manipulation',
+      );
+      for (const wait of [50, 300, 900, 1100, 1300, 100, 1500]) {
+        await press();
+        await page.waitForTimeout(wait);
+      }
+      await expect.poll(fineness).toBeCloseTo(3, 1);
+      await expect(canvas).toHaveCount(1);
+      expect(await counts(), 'nothing stays in the memory of the card').toEqual({ holes: 0, textures });
+      expect(await canvas.evaluate((stage: HTMLCanvasElement) => stage.getContext('webgl2')!.getError())).toBe(0);
+    });
 });
 
 test('a name on the windows is drawn, and never leaves the browser', async ({ page }) => {
