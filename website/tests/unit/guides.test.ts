@@ -143,7 +143,7 @@ test('names, numbers and sources are set the way they are read', () => {
   const en = finish('<p title="Wi-Fi 5 A">Wi-Fi at 2.4 GHz or 5–10 A, not 5 Apples [1].</p>', 'en', source);
   assert.equal(
     en,
-    '<p title="Wi-Fi 5 A"><span class="whole">Wi-Fi</span> at 2.4\u00A0GHz or 5–10\u00A0A, not 5 Apples' +
+    '<p title="Wi-Fi 5 A"><span class="whole">Wi-Fi</span> at 2.4\u00A0GHz or 5–10\u00A0A, not 5\u00A0Apples' +
       '\u202F<a class="cite" href="#source-1" aria-label="Source 1"><sup>[1]</sup></a>.</p>',
   );
   assert.equal(finish('على 2.4 GHz', 'ar', source), 'على <bdi dir="ltr">2.4\u00A0GHz</bdi>');
@@ -157,8 +157,10 @@ test('names, numbers and sources are set the way they are read', () => {
   assert.deepEqual(cited('<p>One [2]. <a href="/a[9]">Two</a> [1].</p>'), [2, 1]);
 });
 
-test('a number stays with its unit, and percent is written as the language does it', () => {
-  assert.equal(measured('20 cm leave 3 % of 5 GHz, 7 mice', 'en'), '20\u00A0cm leave 3% of 5\u00A0GHz, 7 mice');
+test('a number stays with what it counts, and percent is written as the language does it', () => {
+  assert.equal(measured('20 cm leave 3 % of 5 GHz, 7 mice', 'en'), '20\u00A0cm leave 3% of 5\u00A0GHz, 7\u00A0mice');
+  assert.equal(measured('5 or 10 at 220 V, 15 orders', 'en'), '5 or 10 at 220\u00A0V, 15\u00A0orders');
+  assert.equal(measured('5 و10 أمتار أو 20 مترًا', 'ar'), '5 و10\u00A0أمتار أو 20\u00A0مترًا');
   assert.equal(measured('3%, 4 % et 5\u202F%', 'fr'), '3\u00A0%, 4\u00A0% et 5\u00A0%');
   assert.equal(measured('نحو 90 % أو 20%', 'ar'), 'نحو 90% أو 20%');
   assert.equal(measured('3 × 200 = 600', 'en'), '3 ×\u00A0200 =\u00A0600');

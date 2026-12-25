@@ -45,20 +45,24 @@ const UNKNOWN: [RegExp, string][] = [
 const plain = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&\w+;/g, '.');
 
 const NOWRAP = new RegExp(WHOLE, 'gu');
-const UNITS = 'kWh|Wh|kWp|kW|MW|kVA|W|mAh|Ah|A|V|Hz|mm²|m²|mm|cm|km|m|kg|dBm|dB|GHz|MHz|Mbps|Gbps|Mbit/s|Gbit/s|°C|°|%';
+const UNITS =
+  'kWh|Wh|kWp|kWc|kW|MW|kVA|W|mAh|Ah|A|V|Hz|mm²|m²|m³|mm|cm|km|m|kg|dBm|dB|GHz|MHz|Mbps|Gbps|Mbit/s|Gbit/s|°C|°|%';
 const UNIT = `(?:${UNITS})(?![\\p{L}\\d])`;
-const MEASURE = new RegExp(`(\\d) (?=${UNIT})`, 'gu');
+/** A number does not count these, so a line may begin with them: "5 or 10", but "10 amperes" stays together. */
+const LOOSE =
+  'and|or|to|on|of|at|in|the|is|are|was|were|has|et|ou|à|de|du|la|le|les|sur|par|ont|أو|إلى|حتى|عن|على|من|في|و(?=\\d)';
+const COUNTED = new RegExp(`(\\d) (?=${UNIT}|(?!(?:${LOOSE})(?!\\p{L}))\\p{L})`, 'gu');
 /** In Arabic text these would be read from the wrong end: 220 V, 2.4 GHz. */
 const FOREIGN = new RegExp(`\\d[\\d.,]*\\u00A0${UNIT}`, 'gu');
 
 /**
- * A number and its unit never stand on two lines, and a line of a calculation begins with its sign. Only French has a
- * space before the sign for percent.
+ * A number never stands on another line than its unit or the word that it counts, and a line of a calculation begins
+ * with its sign. Only French has a space before the sign for percent.
  */
 export const measured = (text: string, language: Language) =>
   text
     .replace(/(\d)[ \u00A0\u202F]?%/g, language === 'fr' ? '$1 %' : '$1%')
-    .replace(MEASURE, '$1\u00A0')
+    .replace(COUNTED, '$1\u00A0')
     .replace(/([×÷+=−]) (?=[\d(])/g, '$1\u00A0');
 
 /** [1] leads to the first source. In brackets, because a small 2 after a measure would make square metres of it. */
