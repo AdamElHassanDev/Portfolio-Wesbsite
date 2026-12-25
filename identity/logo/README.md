@@ -2,7 +2,7 @@
 
 ElHassan Services, خدمات الحسن. Approved by the owner on 2026-12-24.
 
-The full guide is a PDF that belongs to the owner. Like the business card and the sticker, it is not in this repository.
+The full guide, the business card and the sticker are kept by the owner.
 
 ## The idea: the last dot
 
