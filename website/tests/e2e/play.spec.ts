@@ -920,7 +920,7 @@ test('Pause stops the day in every language until somebody presses Play', async 
   // A pause is over when somebody loads the page again, and the day begins anew.
   await page.locator(HOOKS.move).click();
   await expectState(page, 'paused');
-  expect(new URL(page.url()).hash).toBe('#software');
+  await expect(page).toHaveURL(/#software$/);
   await page.reload();
   await expectState(page, 'playing');
   expect(await moment(page)).toBeLessThan(1);
