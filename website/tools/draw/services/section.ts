@@ -25,8 +25,8 @@ export interface Section {
   layers?: Layer[];
   /** The way of the power or the signal on the paper. It is drawn over everything else. */
   ways: Way[];
-  /** A water pipe, seen as a hollow line. */
-  pipe?: Way;
+  /** Water pipes, seen as hollow lines. */
+  pipe?: Way | Way[];
   /** Round lines in space that are only just there. */
   faint?: Vec[][];
   flats?: (view: View) => Flat[];
@@ -88,7 +88,7 @@ export function section(
     const all = list.map((way) => split(shorter({ ...way, points: way.points.map(place) }, cut), saw));
     return { open: flatPath(all.flatMap((w) => w.open)), hidden: flatPath(all.flatMap((w) => w.hidden)) };
   };
-  const water = parts(pipe ? [pipe] : []);
+  const water = parts(pipe ? [pipe].flat() : []);
   const hollow =
     thick(water.open, 9, PAPER) + thick(water.open, 5) + thick(water.open, 3, PAPER) + thick(water.hidden, 3, PAPER);
   // Black on white, and white on black where it runs inside a wall. A gap keeps other lines away from it, but not the
