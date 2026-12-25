@@ -19,6 +19,11 @@ const VISITS: [what: string, turn: number, gaps: number[]][] = [
     16.7,
     [20, 4, 16, 20, 5, 19, 19, 21, 13, 59, 52, 34, 3, 19, 7, 16, 22, 22, 21, 4, 21, 7, 20, 19],
   ],
+  [
+    'Chrome stops for a long while, and the steps of its clock add up',
+    16.7,
+    [33.3, 16.6, 33.4, 33.3, 450, 33.3, 16.6, 33.4, 33.3, 16.6, 33.3, 33.4, 50, 33.3, 33.4, 33.3, 16.7, 33.3],
+  ],
   ['a clock of whole milliseconds that ran twice', 16.7, [0, 1, 1, 17, 33, 17, 16, 17, 17, 16, 17, 17, 16, 17]],
   ['a phone that saves its battery', 33.3, [33, 34, 33, 33, 67, 33, 33, 34, 33, 33, 34, 33]],
   ['a quick screen', 8.3, [8.3, 8.4, 16.7, 8.3, 8.3, 25, 8.3, 8.4, 8.3, 8.3, 8.3, 16.6]],

@@ -14,7 +14,8 @@ export function turnIn(gaps: number[]) {
   const sorted = [...gaps].sort((a, b) => a - b);
   // Some clocks are not exact, so a single short one means nothing.
   const short = sorted[2];
-  const isWhole = (gap: number) => Math.abs(gap / short - Math.round(gap / short)) < 0.1;
+  // In a long gap the steps of the clock, a tenth of a millisecond, add up to more than that.
+  const isWhole = (gap: number) => gap > 10 * short || Math.abs(gap / short - Math.round(gap / short)) < 0.1;
   return short > SHORTEST && sorted.every(isWhole) ? short : sorted[sorted.length >> 1];
 }
 
