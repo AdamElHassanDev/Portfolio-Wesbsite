@@ -49,9 +49,10 @@ export const GOOD = 11;
 const BEARABLE = 33;
 /**
  * A weak card is asked with pictures that wait for each other. While the day plays, the processor and the card work on
- * two pictures at the same time, so the card has more time than that says: so many times the turn of the screen.
+ * two pictures at the same time, so the card has more time than that says: so many times the turn of the screen. It is
+ * not asked again and again before it may begin. `Pace` sees soon enough what it can do.
  */
-export const WEAK = { good: 1.2, bearable: 45 };
+export const WEAK = { good: 1.2, bearable: 45, isBrief: true };
 /** A processor without a graphics card. Asking it again would only stop the page once more. */
 const HOPELESS = 100;
 
@@ -66,12 +67,13 @@ export async function choose(
   area: number,
   always: number,
   time: (level: Quality) => Promise<number>,
-  { good = GOOD, bearable = BEARABLE } = {},
+  { good = GOOD, bearable = BEARABLE, isBrief = false } = {},
 ) {
   // A resting graphics card needs a few pictures to wake up.
   const best = async (level: Quality) => {
     let taken = await time(level);
-    for (let i = 0; i < 2 && taken > good && taken < HOPELESS; i++) taken = Math.min(taken, await time(level));
+    const more = isBrief ? 0 : 2;
+    for (let i = 0; i < more && taken > good && taken < HOPELESS; i++) taken = Math.min(taken, await time(level));
     return taken;
   };
   const last = list.length - 1;
@@ -81,6 +83,7 @@ export async function choose(
   const each = Math.max(0, quickest - always) / pixels(list[last]);
   let level = list.findIndex((quality) => always + each * pixels(quality) <= good);
   if (level < 0) return last;
+  if (isBrief) return level;
   while (level < last && (await best(list[level])) > good) level++;
   return level;
 }

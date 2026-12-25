@@ -6,6 +6,7 @@ import { CURRENT, TUBE } from './cable.ts';
 import { COMMON, CORNERS } from './common.ts';
 import { LEVER, MOVED } from './moved.ts';
 import { SIGNAL } from './signal.ts';
+import { GROUPS } from '../pieces.ts';
 import { FULL, LEAST } from '../thicket.ts';
 import { ASHLAR_PLAIN } from './stonePlain.ts';
 import { SLANT } from './surfaces.ts';
@@ -42,17 +43,6 @@ vec3 gathered(vec2 at) {
 float sunlit(vec3 s) { vec2 edge = abs(s.xy - .5); return max(texture(uShadow, s), smoothstep(.44, .497, max(edge.x, edge.y))); }
 vec3 shade() { return mix(vec3(1.), vec3(.80, .86, 1.), daylight()); }
 bool sunny() { return dot(uSunColour, uSunColour) > 1e-6; }`;
-
-/**
- * The solid things are drawn in three groups with a small program for each, because a weak card has to carry everything
- * that stands in a program, also what a pixel does not need: things laid in rows with joints between them, rough
- * surfaces, and small parts of one colour.
- */
-export const GROUPS = ['laid', 'rough', 'bare'] as const;
-const LAID = [3, 4, 5, 16];
-const ROUGH = [1, 2, 7, 8, 13];
-/** The group of a material from scene/materials.ts, as a place in the list above. */
-export const groupOf = (material: number) => (LAID.includes(material) ? 0 : ROUGH.includes(material) ? 1 : 2);
 
 /** By day with one sun and its shadows, without them, or with the rings of the signal. */
 export const TIMES = ['night', 'day', 'wave'] as const;

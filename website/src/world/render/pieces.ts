@@ -1,8 +1,9 @@
 // Cuts a large mesh into small pieces that lie together and look the same way, and picks those a camera can see.
 // A weak graphics card spends much of its time on corners that never reach the picture.
+import type { SolidArrays } from '../builder.ts';
 import type { Vec } from '../math.ts';
 import { Choice, isOutside } from './choice.ts';
-import { breathe, type Mesh } from './gl.ts';
+import type { Mesh } from './gl.ts';
 
 export interface Pieces {
   /** The corners of all triangles, piece after piece. */
@@ -11,7 +12,7 @@ export interface Pieces {
   from: Uint32Array<ArrayBuffer>;
   /** Nine numbers for each piece: the middle of the box around it, half its size, and the direction it looks to. */
   boxes: Float32Array<ArrayBuffer>;
-  /** Which group each piece belongs to. Every group can be drawn alone. */
+  /** Which of the `GROUPS` each piece belongs to. */
   groups: Uint8Array<ArrayBuffer>;
   /** How far the triangles of each piece turn away from that direction, as a sine. 2 where they look to all sides. */
   turns: Float32Array<ArrayBuffer>;
@@ -35,15 +36,18 @@ const WAYS = [
   ...[-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [x, y, z].map((k) => k / Math.sqrt(3))))),
 ];
 
-/** So many triangles are looked at before the page may answer a finger. */
-const BREATH = 4096;
+/**
+ * Every group has a small program of its own, because a weak card has to carry everything that stands in a program, also
+ * what a pixel does not need: things laid in rows with joints between them, rough surfaces, and small parts of one
+ * colour. All corners of a triangle belong to the same group.
+ */
+export const GROUPS = ['laid', 'rough', 'bare'] as const;
+const LAID = [3, 4, 5, 16];
+const ROUGH = [1, 2, 7, 8, 13];
+/** The group of a material from scene/materials.ts, as a place in the list above. */
+const groupOf = (material: number) => (LAID.includes(material) ? 0 : ROUGH.includes(material) ? 1 : 2);
 
-/** `groupOf` tells the group of a corner, a small number. All corners of a triangle have the same one. */
-export async function cut(
-  position: Float32Array,
-  index: Uint32Array,
-  groupOf: (corner: number) => number,
-): Promise<Pieces> {
+export function cut({ position, normal, index }: Pick<SolidArrays, 'position' | 'normal' | 'index'>): Pieces {
   const count = index.length / 3;
   const looks = new Float32Array(count * 3);
   const keys = new Uint32Array(count);
@@ -51,7 +55,6 @@ export async function cut(
   const sizes: number[] = [];
   const kinds: number[] = [];
   for (let i = 0; i < count; i++) {
-    if (i % BREATH === 0) await breathe();
     const a = index[i * 3] * 3;
     const b = index[i * 3 + 1] * 3;
     const c = index[i * 3 + 2] * 3;
@@ -84,7 +87,7 @@ export async function cut(
     const size = CUBES.findIndex(({ reach }) => far < reach);
     const { side } = CUBES[size];
     const cube = ((Math.floor(x / side) + 128) * 256 + Math.floor(z / side) + 128) * 64 + Math.floor(y / side) + 32;
-    const group = groupOf(index[i * 3]);
+    const group = groupOf(normal[index[i * 3] * 4 + 3]);
     const key = ((cube * 3 + size) * WAYS.length + way) * 4 + group;
     let piece = found.get(key);
     if (piece === undefined) {
@@ -102,7 +105,6 @@ export async function cut(
   const sorted = new Uint32Array(index.length);
   const boxes = new Float32Array(sizes.length * 9);
   for (let i = 0; i < count; i++) {
-    if (i % BREATH === 0) await breathe();
     const piece = keys[i];
     for (let k = 0; k < 3; k++) {
       sorted[at[piece]++] = index[i * 3 + k];
@@ -111,7 +113,6 @@ export async function cut(
   }
   const [low, high] = [new Float32Array(3), new Float32Array(3)];
   for (let p = 0; p < sizes.length; p++) {
-    if (p % 256 === 0) await breathe();
     low.fill(Infinity);
     high.fill(-Infinity);
     for (let i = from[p]; i < from[p + 1]; i++)

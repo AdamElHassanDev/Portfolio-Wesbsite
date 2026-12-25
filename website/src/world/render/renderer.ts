@@ -41,14 +41,13 @@ import {
   type Shader,
   type Value,
 } from './gl.ts';
-import { Selection, cut, type Pieces } from './pieces.ts';
+import { GROUPS, Selection } from './pieces.ts';
 import { RIDGES, highest, ridges, summits } from './ridges.ts';
 import { FLARE, GLOW, SKYDOME } from './shaders/air.ts';
 import { BLOCK, BLOCK_CARDS, BLOCK_GLOW } from './shaders/block.ts';
 import { CABLE, CABLE_DEPTH, CABLE_SHADE } from './shaders/cable.ts';
 import { DEPTH, LEAVES, LEAVES_DEPTH } from './shaders/leaves.ts';
 import {
-  GROUPS,
   PLAIN_BLOCK,
   PLAIN_CABLE,
   PLAIN_HEIGHTS,
@@ -58,7 +57,6 @@ import {
   PLAIN_PANEL,
   PLAIN_SKY,
   PLAIN_SOLIDS,
-  groupOf,
 } from './shaders/plain.ts';
 import { DOT, HALO, LETTERS } from './shaders/sign.ts';
 import { GLASS, LAYERS, PANEL, SOLID } from './shaders/surfaces.ts';
@@ -66,7 +64,7 @@ import type { Shape } from './shapes.ts';
 import { CELL } from './storey.ts';
 import { groupsOf, spilled } from './spill.ts';
 import { strength } from './strength.ts';
-import { Leafage, thicket } from './thicket.ts';
+import { Leafage, type Thicket } from './thicket.ts';
 import { moved, touched } from './touched.ts';
 
 const SHADERS = {
@@ -237,8 +235,7 @@ export interface RendererOptions {
   shadowSize?: number;
   /** For tests: keeps the last picture readable. */
   keep?: boolean;
-  /** The same scene for a small part of the work. Without this, a weak graphics card gets it when it `mayAsk`. */
-  plain?: boolean;
+  /** Asks the graphics card how strong it is. A weak one gets the same scene for a small part of the work. */
   mayAsk?: boolean;
 }
 
@@ -289,21 +286,22 @@ export class Renderer {
     parts: Parts,
     programs: Partial<Record<Name, Program>>,
     later: (() => void)[],
-    pieces?: Pieces,
   ) {
+    const { sorted } = parts;
     this.gl = gl;
-    this.isPlain = !!pieces;
+    this.isPlain = !!sorted;
     this.parts = parts;
     this.programs = programs;
     this.meshes = createMeshes(gl, parts, later, this.isPlain);
-    if (pieces) {
+    if (sorted) {
+      const { pieces } = sorted;
       const room = new Uint32Array(pieces.index.length);
       this.seen = new Selection(gl, pieces, sibling(gl, this.meshes.solid, layoutOf(gl)), room);
       this.shaded = new Selection(gl, pieces, sibling(gl, this.meshes.solid, layoutOf(gl)), room);
       later.push(
         () => Object.assign(this.meshes, simpler(gl, parts, this.meshes)),
         () => this.raise(ridges(parts.noise)),
-        () => this.plant(),
+        () => this.plant(sorted.thicket),
       );
     }
     this.setLight(null);
@@ -313,7 +311,12 @@ export class Renderer {
    * Returns null where WebGL2 or the graphics card is missing. Rejects when the graphics driver refuses a program.
    * Parts that still have to be made are asked for only when there is a graphics card for them.
    */
-  static async create(canvas: HTMLCanvasElement, parts: Parts | (() => Promise<Parts>), options: RendererOptions = {}) {
+  /** `parts` can be a function that makes them. It is told whether this is a weak card, which needs them `sorted` too. */
+  static async create(
+    canvas: HTMLCanvasElement,
+    parts: Parts | ((isWeak: boolean) => Promise<Parts>),
+    options: RendererOptions = {},
+  ) {
     const gl = canvas.getContext('webgl2', {
       antialias: true,
       alpha: false,
@@ -327,11 +330,12 @@ export class Renderer {
       return null;
     }
     try {
+      const isMade = typeof parts !== 'function';
+      const isWeak = isMade ? !!parts.sorted : !!options.mayAsk && (await strength(gl)) > WEAK;
       // The driver can work on the programs while the parts are still being calculated.
-      const coming = typeof parts === 'function' ? parts() : parts;
-      const plain = options.plain ?? (!!options.mayAsk && (await strength(gl)) > WEAK);
+      const coming = isMade ? parts : parts(isWeak);
       const programs: Partial<Record<Name, Program>> = {};
-      for (const [name, shader] of Object.entries(plain ? PLAIN : SHADERS)) {
+      for (const [name, shader] of Object.entries(isWeak ? PLAIN : SHADERS)) {
         if (!shader) continue;
         await breathe();
         programs[name as Name] = compile(gl, shader);
@@ -339,13 +343,11 @@ export class Renderer {
       // Otherwise the browser only sends the orders on when the parts are there, and the driver waits for nothing.
       gl.flush();
       const made = await coming;
-      const { position, normal, index } = made.solid;
-      const pieces = plain ? await cut(position, index, (corner) => groupOf(normal[corner * 4 + 3])) : undefined;
       const later: (() => void)[] = [];
-      const renderer = new Renderer(gl, made, programs, later, pieces);
+      const renderer = new Renderer(gl, made, programs, later);
       later.push(
         () => createTextures(gl, made),
-        () => renderer.setShadowSize(options.shadowSize ?? 2048),
+        () => renderer.setShadowSize(options.shadowSize ?? (isWeak ? 1024 : 2048)),
       );
       for (const send of later) {
         await breathe();
@@ -359,14 +361,12 @@ export class Renderer {
     }
   }
 
-  /** Sorts the leaves of a weak card by their places. */
-  private plant() {
-    const { gl, meshes, parts } = this;
-    const sorted = thicket(parts.leaves);
+  private plant(thicket: Thicket) {
+    const { gl, meshes } = this;
     const [corner] = meshes.quad.buffers;
     this.foliage = {
-      seen: new Leafage(gl, sorted, corner, false),
-      shaded: new Leafage(gl, sorted, corner, true),
+      seen: new Leafage(gl, thicket, corner, false),
+      shaded: new Leafage(gl, thicket, corner, true),
     };
   }
 
