@@ -203,13 +203,18 @@ const FRONT = { nose: 2.06, tail: -2.1 };
 /** The cars that go along the road. The lent shape is that of the family car. */
 export const cars = (lent: Lent): Car[] => [
   {
-    body: { make: () => family(lent, '#a63a2c'), reach: 2.4 },
+    body: { make: () => family(lent, '#a63a2c'), reach: 2.4, voice: 'car' },
     lamps: lamps(2.03, -2.05, [0.68, 0.79], 0.62),
     ...FRONT,
   },
-  { body: { make: pickup, reach: 2.6 }, lamps: lamps(2.095, -2.125, [0.62, 0.66], 0.62), nose: 2.1, tail: -2.13 },
   {
-    body: { make: () => family(lent, '#cfcabd'), reach: 2.4 },
+    body: { make: pickup, reach: 2.6, voice: 'car' },
+    lamps: lamps(2.095, -2.125, [0.62, 0.66], 0.62),
+    nose: 2.1,
+    tail: -2.13,
+  },
+  {
+    body: { make: () => family(lent, '#cfcabd'), reach: 2.4, voice: 'car' },
     lamps: lamps(2.03, -2.05, [0.68, 0.79], 0.62),
     ...FRONT,
   },

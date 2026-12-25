@@ -2,7 +2,7 @@
 import { add, clamp, mul, type Vec } from '../world/math.ts';
 import type { Flare, Frame } from '../world/render/frame.ts';
 import type { Aim, Box } from './aim.ts';
-import { twitch, type Found, type Trick } from './trick.ts';
+import { twitch, type Found, type Say, type Trick } from './trick.ts';
 
 /** Its place, see world/scene/carport.ts, and the room it takes up around it. */
 const CAR: Vec = [-12.1, 0.04, -10.9];
@@ -33,6 +33,11 @@ export class Car implements Trick {
   private isLocked = true;
   private since = OVER;
   private leant = OVER;
+  private readonly say: Say;
+
+  constructor(say: Say) {
+    this.say = say;
+  }
 
   find(aim: Aim): Found | null {
     const away = aim.to(BOX);
@@ -46,6 +51,7 @@ export class Car implements Trick {
   private press() {
     this.isLocked = !this.isLocked;
     this.since = -DELAY;
+    this.say('car', this.isLocked ? 1 : 0);
   }
 
   advance(seconds: number) {

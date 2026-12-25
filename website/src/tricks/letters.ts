@@ -4,7 +4,7 @@ import { PLATES, type Plate } from '../world/lettering/sign.ts';
 import { clamp, mix, transform } from '../world/math.ts';
 import type { Frame } from '../world/render/frame.ts';
 import type { Aim } from './aim.ts';
-import type { Found, Trick } from './trick.ts';
+import type { Found, Say, Trick } from './trick.ts';
 
 /** From the middle of a letter to its edge, in metres. The Arabic ones hang together and are wider. */
 const HALF = { latin: 3.2, arabic: 4.6 };
@@ -37,8 +37,10 @@ export class Letters implements Trick {
   private readonly tubes: number[];
   /** Seconds since a tube was touched. */
   private readonly since: number[];
+  private readonly say: Say;
 
-  constructor(language: Language) {
+  constructor(language: Language, say: Say) {
+    this.say = say;
     const script = language === 'ar' ? 'arabic' : 'latin';
     this.plate = PLATES[script];
     this.half = HALF[script];
@@ -65,8 +67,14 @@ export class Letters implements Trick {
           away,
           depth: middle.away,
           thing: own,
-          tap: () => (this.since[own] = 0),
-          lean: () => (this.since[own] = Math.min(this.since[own], LAST)),
+          tap: () => {
+            this.since[own] = 0;
+            this.say('tube', own);
+          },
+          lean: () => {
+            this.since[own] = Math.min(this.since[own], LAST);
+            this.say('tube', own, 0.4);
+          },
         },
       ];
     });

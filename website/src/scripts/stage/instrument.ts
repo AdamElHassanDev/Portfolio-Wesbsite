@@ -1,136 +1,109 @@
-// Makes the sounds of the day: no recordings, only waves and a little rustling. All of them are soft, and their notes
-// belong to one another (B minor). Loaded when somebody switches the sound on.
+// Makes the sounds of the day: the air with everybody who lives in it, and whatever moves or is touched. There are no
+// recordings. Loaded when somebody switches the sound on.
+import { smooth } from '../../world/math.ts';
+import type { Voice } from '../../world/render/bodies.ts';
+import type { Frame } from '../../world/render/frame.ts';
+import { ears, type Heard } from './ears.ts';
 import type { Air, Noise } from './moments.ts';
+import { NOISES } from './noises.ts';
+import { VOICES, bulbul, cricket, dove, owl, sparrow } from './voices.ts';
+import { Waves } from './waves.ts';
 
-/** A note, as half tones from A4. */
-const hz = (steps: number) => 440 * 2 ** (steps / 12);
-const [LOW_B, LOW_FIS, FIS, B, D] = [hz(-22), hz(-15), hz(-3), hz(2), hz(5)];
-/** The four panels, and the letters in the windows. */
-const PANELS = [hz(9), hz(14), hz(17), hz(21)];
-const LETTERS = [2, 5, 9, 14, 17, 14, 17, 21].map(hz);
-
-/** What a thing is made of: how many times its note, how loud, and how many seconds it rings. */
-type Part = [times: number, loud: number, long: number];
-const WOOD: Part[] = [
-  [1, 1, 1.1],
-  [4, 0.16, 0.25],
-];
-const GLASS: Part[] = [
-  [1, 1, 0.7],
-  [2.76, 0.35, 0.35],
-  [5.4, 0.12, 0.15],
-];
-const STRING: Part[] = [
-  [1, 1, 1.4],
-  [2, 0.5, 0.9],
-  [3, 0.3, 0.6],
-  [4, 0.15, 0.4],
-];
-const BELL: Part[] = [
-  [1, 1, 2],
-  [2, 0.12, 0.9],
-];
-
-/** So loud that a phone in the hand can be heard, and nobody beside it turns round: the peaks stay below -16 dB. */
+/** So loud that a phone in the hand can be heard, and nobody beside it turns round. */
 const LOUD = 2.5;
-/** How loud the air is by day and by night. */
-const AIR = { day: 0.02, night: 0.012 };
+/** How loud the wind, the leaves and the sea behind the village are by day and by night. */
+const AIR = {
+  day: { wind: 0.03, leaves: 0.013, sea: 0.013 },
+  night: { wind: 0.022, leaves: 0.007, sea: 0.016 },
+};
+/** Seconds after which the air is asked again, and how quickly it follows. */
+const [OFTEN, FOLLOWS] = [0.05, 0.06];
+/** Seconds in which everything becomes silent. */
+const FADING = 0.3;
+/** Whoever is further away than this is not heard at all, and nobody is louder than that. */
+const [FAR, MOST] = [0.02, 0.6];
+/** Ears hear what is far away better than the measure says. */
+const heardAt = (near: number) => Math.min(MOST, near ** 0.7);
+
+/** The gusts of the trees, see render/shaders/wind.ts: they come and go. */
+const gust = (time: number) => smooth(-0.5, 1.45, Math.sin(time * 0.5) + 0.5 * Math.sin(time * 1.05 + 1));
 
 export class Instrument {
-  private readonly context: AudioContext;
-  private readonly out: AudioNode;
-  private readonly rustling: AudioBuffer;
-  private readonly wind: GainNode;
+  private readonly waves: Waves;
+  private readonly streams;
   private kind: Air | null = null;
-  /** The second at which the next bird or cricket is heard. */
-  private next = 0;
+  /** When the air was asked, and when each of them is heard again. */
+  private asked = 0;
+  private readonly next: Record<string, number> = {};
 
   constructor(context: AudioContext) {
-    this.context = context;
-    // Nothing is ever loud, whatever comes together.
-    this.out = new DynamicsCompressorNode(context, { threshold: -26, ratio: 8, attack: 0.002, release: 0.2 });
-    this.out.connect(new GainNode(context, { gain: LOUD })).connect(context.destination);
-    const { sampleRate } = context;
-    this.rustling = new AudioBuffer({ length: 2 * sampleRate, sampleRate });
-    this.rustling.copyToChannel(
-      Float32Array.from({ length: 2 * sampleRate }, () => Math.random() * 2 - 1),
-      0,
-    );
-    this.wind = new GainNode(context, { gain: 0 });
-    const source = new AudioBufferSourceNode(context, { buffer: this.rustling, loop: true });
-    const dull = new BiquadFilterNode(context, { type: 'lowpass', frequency: 420 });
-    source.connect(dull).connect(this.wind).connect(this.out);
-    source.start();
+    const waves = new Waves(context, LOUD);
+    this.waves = waves;
+    this.streams = {
+      wind: waves.stream('lowpass', 600, 0.5),
+      leaves: waves.stream('bandpass', 3100, 0.5),
+      sea: waves.stream('bandpass', 620, 0.6),
+      car: waves.stream('lowpass', 400, 0.8),
+      cloth: waves.stream('bandpass', 950, 0.9),
+    };
   }
 
-  /** The air of the day or of the night, or silence. Called with every picture. */
-  air(kind: Air | null) {
-    const { currentTime } = this.context;
-    if (kind !== this.kind) this.wind.gain.setTargetAtTime(kind ? AIR[kind] : 0, currentTime, 0.4);
-    this.kind = kind;
-    if (!kind || currentTime < this.next) return;
-    if (kind === 'night') {
-      // A cricket rubs three times and rests.
-      for (let i = 0; i < 3; i++) this.tone(4300, 0.005, [[1, 1, 0.03]], 0.6, i * 0.045);
-      this.next = currentTime + 0.7 + Math.random() * 0.5;
+  play(noise: Noise, step = 0, loud = 1) {
+    NOISES[noise](this.waves, step, loud);
+  }
+
+  /** The air of the day or of the night with everybody in this picture, or silence. Called with every picture. */
+  air(kind: Air | null, frame: Frame | null) {
+    const { now } = this.waves;
+    if (kind === this.kind && now < this.asked + OFTEN) return;
+    [this.kind, this.asked] = [kind, now];
+    const heard = kind && frame ? ears(frame) : {};
+    this.blow(kind, heard);
+    if (!kind) return;
+    for (const [voice, { pause, more, call }] of Object.entries(VOICES)) {
+      const one = heard[voice as Voice];
+      if (one && one.near > FAR) this.often(voice, pause, more, () => call(this.waves, heardAt(one.near), one.side));
+    }
+    const side = Math.random() * 1.6 - 0.8;
+    if (kind === 'day') {
+      this.often('sparrow', 0.8, 2.6, () => sparrow(this.waves, 0.4 + 0.6 * Math.random(), side));
+      this.often('bulbul', 5, 7, () => bulbul(this.waves, 0.8, side));
+      this.often('dove', 8, 9, () => dove(this.waves, 0.8, side));
     } else {
-      const side = Math.random() * 1.6 - 0.8;
-      for (let i = 0; i < 3; i++) this.tone(2700 + Math.random() * 900, 0.007, [[1, 1, 0.09]], side, i * 0.11, 0.02);
-      this.next = currentTime + 2 + Math.random() * 4;
+      this.often('cricket', 0.55, 0.3, () => cricket(this.waves, 1, -0.6));
+      this.often('second cricket', 0.8, 0.5, () => cricket(this.waves, 0.7, 0.7));
+      this.often('owl', 2.7, 0.8, () => owl(this.waves, 0.7, 0.35));
+      this.often('dog in the village', 12, 16, () => VOICES.dog?.call(this.waves, 0.09, side));
     }
   }
 
-  play(noise: Noise, step = 0) {
-    if (noise === 'dot') this.tone(FIS, 0.09, WOOD);
-    else if (noise === 'cut') {
-      // Far away a heavy switch falls.
-      this.tone(LOW_B, 0.12, [[1, 1, 0.25]]);
-      this.hit(700, 0.1, 0.05);
-    } else if (noise === 'battery') this.hit(2400, 0.2, 0.03);
-    else if (noise === 'glass') this.tone(PANELS[step % PANELS.length], 0.05, GLASS, step * 0.3 - 0.45);
-    else if (noise === 'cable') this.tone(LOW_FIS, 0.055, STRING);
-    else if (noise === 'lever') {
-      // The lever goes over, and the contacts close.
-      this.hit(1500, 0.16, 0.03);
-      this.hit(3200, 0.14, 0.02, 0.022);
-      this.tone(LOW_B * 1.5, 0.08, [[1, 1, 0.12]], 0, 0.022);
-    } else if (noise === 'lamp') this.tone(B, 0.04, WOOD);
-    else if (noise === 'ring') this.tone(step ? D : B * 2, 0.045, BELL, 0, 0, 0.04);
-    else {
-      this.hit(2600, 0.14, 0.02);
-      this.tone(LETTERS[step % LETTERS.length], 0.022, WOOD, step * 0.14 - 0.5);
-    }
+  /** What never stops: gusts in the trees and the washing, waves on the shore, and a car as long as it passes. */
+  private blow(kind: Air | null, { car, cloth }: Heard) {
+    const { now } = this.waves;
+    const { streams } = this;
+    const { wind, leaves, sea } = kind ? AIR[kind] : { wind: 0, leaves: 0, sea: 0 };
+    const gusts = gust(now);
+    const flaps = gusts * (0.55 + 0.45 * Math.sin(now * 31 + 3 * Math.sin(now * 2.3)));
+    const set = (param: AudioParam, value: number) => param.setTargetAtTime(value, now, kind ? FOLLOWS : FADING);
+    set(streams.wind.level, wind * (0.45 + 0.75 * gusts));
+    set(streams.leaves.level, leaves * (0.25 + gusts));
+    set(streams.leaves.side, 0.5 * Math.sin(now * 0.21));
+    // A wave comes in quickly, and runs back slowly.
+    set(streams.sea.level, sea * (0.35 + 0.8 * Math.sin(((now / 7.5) % 1) ** 0.6 * Math.PI) ** 2));
+    set(streams.cloth.level, 0.08 * (cloth?.near ?? 0) * flaps);
+    set(streams.cloth.side, cloth?.side ?? 0);
+    set(streams.car.level, 0.17 * (car?.near ?? 0));
+    set(streams.car.pitch, 260 + 700 * (car?.near ?? 0));
+    set(streams.car.side, car?.side ?? 0);
   }
 
-  /** A note that begins at once, or after `late` seconds, and dies away. */
-  private tone(pitch: number, gain: number, parts: Part[], side = 0, late = 0, rise = 0.004) {
-    const { context } = this;
-    const at = context.currentTime + late;
-    const place = new StereoPannerNode(context, { pan: side });
-    place.connect(this.out);
-    for (const [times, loud, long] of parts) {
-      const wave = new OscillatorNode(context, { frequency: pitch * times });
-      const level = new GainNode(context, { gain: 0 });
-      level.gain.setValueAtTime(0, at);
-      level.gain.linearRampToValueAtTime(gain * loud, at + rise);
-      level.gain.setTargetAtTime(0, at + rise, long / 5);
-      wave.connect(level).connect(place);
-      wave.start(at);
-      wave.stop(at + rise + long * 1.5);
-    }
-  }
-
-  /** Something small and hard: a moment of rustling around one pitch. */
-  private hit(pitch: number, gain: number, long: number, late = 0) {
-    const { context, rustling } = this;
-    const at = context.currentTime + late;
-    const source = new AudioBufferSourceNode(context, { buffer: rustling });
-    const band = new BiquadFilterNode(context, { type: 'bandpass', frequency: pitch, Q: 1.2 });
-    const level = new GainNode(context, { gain: 0 });
-    level.gain.setValueAtTime(gain, at);
-    level.gain.setTargetAtTime(0, at, long / 4);
-    source.connect(band).connect(level).connect(this.out);
-    source.start(at, Math.random());
-    source.stop(at + long * 3);
+  /** Again and again, after so many seconds and up to as many more. */
+  private often(name: string, pause: number, more: number, call: () => void) {
+    const { now } = this.waves;
+    const at = (this.next[name] ??= now + Math.random() * pause);
+    if (now < at) return;
+    // Whoever has been away for long does not have to catch up.
+    this.next[name] = now + pause + Math.random() * more;
+    call();
   }
 }

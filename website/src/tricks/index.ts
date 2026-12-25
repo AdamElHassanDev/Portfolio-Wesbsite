@@ -12,7 +12,7 @@ import { Letters } from './letters.ts';
 import { Panels } from './panels.ts';
 import { Signal } from './signal.ts';
 import { Things } from './things.ts';
-import type { Found, Trick } from './trick.ts';
+import type { Found, Say, Trick } from './trick.ts';
 import { Windows } from './windows.ts';
 
 export class Tricks {
@@ -22,11 +22,13 @@ export class Tricks {
   private readonly hints: Partial<Record<keyof typeof READABLE, Trick>>;
   private seen: { frame: Frame; size: Size } | null = null;
 
-  constructor(language: Language) {
-    const things = new Things();
-    this.ball = new Ball(things);
-    const [electrical, networks, software] = [new Breakers(), new Signal(), new Windows()];
-    this.all = [things, this.ball, new Letters(language), electrical, new Car(), new Panels(), networks, software];
+  /** `say` is called whenever something can be heard. */
+  constructor(language: Language, say: Say = () => {}) {
+    const things = new Things(say);
+    this.ball = new Ball(things, say);
+    const [electrical, networks, software] = [new Breakers(say), new Signal(say), new Windows(say)];
+    const [letters, car, panels] = [new Letters(language, say), new Car(say), new Panels(say)];
+    this.all = [things, this.ball, letters, electrical, car, panels, networks, software];
     this.hints = { solar: this.ball, electrical, networks, software };
   }
 

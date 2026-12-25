@@ -5,7 +5,7 @@ import type { Frame } from '../world/render/frame.ts';
 import { SLANT } from '../world/render/shaders/surfaces.ts';
 import { PANEL, ROOFS } from '../world/scene/solar.ts';
 import type { Aim } from './aim.ts';
-import type { Found, Trick } from './trick.ts';
+import type { Found, Say, Trick } from './trick.ts';
 
 /** Metres a second. */
 const SPEED = 4.2;
@@ -32,6 +32,11 @@ export class Panels implements Trick {
   private place = 0;
   private since = Infinity;
   private kind = WIPED;
+  private readonly say: Say;
+
+  constructor(say: Say) {
+    this.say = say;
+  }
 
   find(aim: Aim, { sun }: Frame): Found | null {
     if (sun.height < LOW) return null;
@@ -52,18 +57,19 @@ export class Panels implements Trick {
         away: 0,
         depth,
         thing: group.from + row * columns + column,
-        tap: () => this.wipe(group, place, WIPED),
-        lean: () => this.wipe(group, place, PASSED),
+        tap: () => this.wipe(group, place, WIPED, column),
+        lean: () => this.wipe(group, place, PASSED, column),
         isLarge: true,
       };
     }
     return nearest;
   }
 
-  private wipe(group: (typeof GROUPS)[number], [x, , z]: Vec, kind: typeof WIPED) {
+  private wipe(group: (typeof GROUPS)[number], [x, , z]: Vec, kind: typeof WIPED, column: number) {
     // The mouse that has just clicked goes on over the next panel.
     if (kind === PASSED && this.kind === WIPED && this.isMoving) return;
     [this.group, this.place, this.since, this.kind] = [group, x + SLANT * z, 0, kind];
+    this.say('panel', column, kind.strength);
   }
 
   advance(seconds: number) {

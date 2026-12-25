@@ -2,7 +2,7 @@
 import type { Chapters } from './chapters.ts';
 import type { Movement } from './clock.ts';
 import type { Instrument } from './instrument.ts';
-import { airAt, between, DAY, FILM, TRICKS } from './moments.ts';
+import { airAt, between, DAY, FILM } from './moments.ts';
 import type { Player } from './player.ts';
 import type { Touch } from './touch.ts';
 
@@ -59,7 +59,7 @@ export function listen({ chapters, movement, player, touch }: Parts, signal: Abo
     const [from, since] = [moment, second];
     [moment, second] = [chapters.moment, movement.intro];
     const isStill = movement.isStopped || chapters.isOver;
-    instrument?.air(isStill ? null : airAt(moment));
+    instrument?.air(isStill ? null : airAt(moment), touch.seen);
     if (isStill || player.isRunning) return;
     const heard = between(FILM, since, second, LEAP);
     if (player.isMoving) heard.push(...between(DAY, from, moment, CUT));
@@ -81,7 +81,7 @@ export function listen({ chapters, movement, player, touch }: Parts, signal: Abo
 
   function stop() {
     cancelAnimationFrame(frame);
-    instrument?.air(null);
+    instrument?.air(null, null);
     beHeard('auto');
     setTimeout(() => !isOn && void context?.suspend(), FADING);
   }
@@ -99,8 +99,7 @@ export function listen({ chapters, movement, player, touch }: Parts, signal: Abo
   for (const kind of TOUCHES) window.addEventListener(kind, begin, { passive: true, signal });
   const look = () => context && isOn && void (document.hidden ? context.suspend() : context.resume());
   document.addEventListener('visibilitychange', look, { signal });
-  let taps = 0;
-  touch.ontap = (chapter) => isOn && instrument?.play(TRICKS[chapter], taps++);
+  touch.onnoise = (...noise) => isOn && instrument?.play(...noise);
   signal.addEventListener('abort', () => {
     cancelAnimationFrame(frame);
     button.hidden = true;

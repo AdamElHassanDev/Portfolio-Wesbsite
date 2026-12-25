@@ -6,7 +6,7 @@ import type { Frame } from '../world/render/frame.ts';
 import { EAST, LIVING_SOUTH, NOTCH, SOUTH, TERRACE, UPPER_SOUTH, WEST } from '../world/scene/plan.ts';
 import { Aim, type Size } from './aim.ts';
 import type { Things } from './things.ts';
-import type { Found, Trick } from './trick.ts';
+import type { Found, Say, Trick } from './trick.ts';
 import { turned } from './turned.ts';
 
 /** Metres. */
@@ -48,9 +48,11 @@ export class Ball implements Trick {
   /** How it is turned: where its own three axes point. */
   private axes: Vec[] = [0, 4, 8].map((i) => LYING.slice(i, i + 3));
   private readonly things: Things;
+  private readonly say: Say;
 
-  constructor(things: Things) {
+  constructor(things: Things, say: Say) {
     this.things = things;
+    this.say = say;
   }
 
   find(aim: Aim): Found | null {
@@ -76,6 +78,7 @@ export class Ball implements Trick {
     ];
     this.speed = add(mul(norm(flat(ways.reduce(add))), KICK[0]), [0, KICK[1], 0]);
     this.isAway = true;
+    this.say('ball');
   }
 
   private hop() {
@@ -100,6 +103,7 @@ export class Ball implements Trick {
     let [vx, vy, vz] = this.speed;
     const floor = TERRACE + RADIUS;
     const isDown = y <= floor;
+    if (isDown && vy < -0.5) this.say('ball', 0, Math.min(1, -vy / 3));
     // It hops lower every time, and then it only rolls.
     vy = !isDown ? vy - GRAVITY * seconds : vy < -0.5 ? -vy * FLOOR : 0;
     this.at = [x, Math.max(y, floor), z];
@@ -112,6 +116,7 @@ export class Ball implements Trick {
       if (isCorner && vx < 0) vx *= -WALL;
       if (!isCorner && vz < 0) vz *= -WALL;
     }
+    if (vx * this.speed[0] < 0 || vz * this.speed[2] < 0) this.say('ball', 1, Math.min(1, Math.hypot(vx, vz) / 3));
     this.speed = [vx, vy, vz];
     const normal = y < TERRACE + 0.6 && this.things.bump(this.at, RADIUS);
     if (normal) {

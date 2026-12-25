@@ -1,7 +1,7 @@
 // Cats and dogs: a body in two halves, a head, four legs and a tail. A stance is a list of numbers, so that one can turn
 // into another; what they do with it stands in the story.
 import { TAU, clamp, lerp, type Matrix, type Vec } from '../math.ts';
-import { paint, type Model } from '../render/bodies.ts';
+import { paint, type Model, type Voice } from '../render/bodies.ts';
 import { Shapes } from '../render/shapes.ts';
 import { joint, limb, type Ring } from './figure.ts';
 
@@ -31,6 +31,7 @@ interface Breed {
   tail: [number, number];
   /** Where the ears stand, seen from the shoulder, and how long they are. */
   ears: [x: number, y: number, z: number, long: number];
+  voice?: Voice;
   /** Colours of the coat, of its stripes or spots, and of paws and belly. */
   coat: string;
   marks: string;
@@ -127,9 +128,9 @@ class Beast {
   private readonly breed: Breed;
 
   constructor(breed: Breed) {
-    const { long, leg, tail } = breed;
+    const { long, leg, tail, voice } = breed;
     this.breed = breed;
-    this.model = { make: () => shape(breed), reach: long + leg + tail[0], rank: 2 };
+    this.model = { make: () => shape(breed), reach: long + leg + tail[0], rank: 2, voice };
   }
 
   /** The same stance after so many metres. `far` is the length of a step: 1 on the way, 0 when it stands. */
@@ -214,6 +215,7 @@ export const CAT = new Beast({
 
 /** A village dog with short sandy hair. */
 export const DOG = new Beast({
+  voice: 'dog',
   long: 0.44,
   leg: 0.36,
   wide: 0.15,

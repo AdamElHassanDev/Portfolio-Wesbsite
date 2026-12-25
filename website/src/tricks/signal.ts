@@ -6,7 +6,7 @@ import { len, mul, sub, type Vec } from '../world/math.ts';
 import type { Dot, Flare, Frame } from '../world/render/frame.ts';
 import { REACH, RINGS } from '../world/render/shaders/signal.ts';
 import type { Aim } from './aim.ts';
-import { twitch, type Found, type Trick } from './trick.ts';
+import { twitch, type Found, type Say, type Trick } from './trick.ts';
 
 /** Metres a second. The rings of the router creep along, this one is quick. */
 const SPEED = 10;
@@ -26,6 +26,11 @@ export class Signal implements Trick {
   private rings: Ring[] = [];
   /** Seconds since the lamp began to blink. */
   private blinked = BLINK;
+  private readonly say: Say;
+
+  constructor(say: Say) {
+    this.say = say;
+  }
 
   find(aim: Aim, { wave }: Frame): Found | null {
     const at = wave && aim.onRoof();
@@ -40,10 +45,12 @@ export class Signal implements Trick {
   /** The router is busy with something. */
   hint() {
     this.blinked = 0;
+    this.say('ring', 1, 0.4);
   }
 
   private send(from: Vec, far: number) {
     this.rings = [...this.rings, { from, run: 0 }, { from: ROUTER, run: -far }].slice(-RINGS);
+    this.say('ring');
   }
 
   advance(seconds: number) {
@@ -51,7 +58,9 @@ export class Signal implements Trick {
     for (const ring of this.rings) {
       const isWaiting = ring.run < 0;
       ring.run += seconds * SPEED;
-      if (isWaiting && ring.run >= 0) this.blinked = 0;
+      if (!isWaiting || ring.run < 0) continue;
+      this.blinked = 0;
+      this.say('ring', 1, 0.7);
     }
     this.rings = this.rings.filter(({ run }) => run < REACH);
   }

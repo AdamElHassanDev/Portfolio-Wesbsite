@@ -25,6 +25,9 @@ import { UNIT } from './units.ts';
  */
 export type Rank = 1 | 2 | 3;
 
+/** Who is heard when the sounds are on. */
+export type Voice = 'hen' | 'pigeon' | 'dog' | 'car' | 'cloth';
+
 export interface Model {
   /** Makes the shape, once. */
   make: () => Shape;
@@ -32,6 +35,7 @@ export interface Model {
   reach: number;
   /** 1 if nothing is said. The renderer shows everything up to its own rank. */
   rank?: Rank;
+  voice?: Voice;
 }
 
 export interface Body {

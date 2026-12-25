@@ -20,7 +20,7 @@ import { TERRACE, UPPER_SOUTH } from '../world/scene/plan.ts';
 import { DISHES } from '../world/scene/roofGear.ts';
 import { CHAIRS, POTS, TABLE } from '../world/scene/terrace.ts';
 import type { Aim, Box } from './aim.ts';
-import type { Found, Trick } from './trick.ts';
+import type { Answer, Found, Say, Trick } from './trick.ts';
 import { turned } from './turned.ts';
 
 /** So much of its whole way a thing goes when only the mouse has come over it. */
@@ -37,6 +37,7 @@ interface Thing {
   /** From how many pixels on one sees that it moves. */
   least: number;
   way: Way;
+  noise: Answer;
 }
 
 /** Straight lines between points in time, begun and ended softly. */
@@ -99,6 +100,7 @@ const chairs = CHAIRS.map(({ at, angle }, i): Thing => ({
   half: [0.28, 0.48, 0.34],
   least: 20,
   way: slide(i % 2 ? 1 : -1),
+  noise: 'chair',
 }));
 
 /** Pots on the floor that touch no other one. */
@@ -114,6 +116,7 @@ const pots = ALONE.map((i): Thing => {
     half: [0.43 * size, 0.651 * size, z + 0.45 * size - middle[2]],
     least: 20,
     way: wobble(0.13 * size, [0, -0.65 * size, z - middle[2]]),
+    noise: 'pot',
   };
 });
 
@@ -123,6 +126,7 @@ const dishes = DISHES.map(({ centre, radius, pole }): Thing => ({
   half: [radius * 1.35, radius * 1.05, radius * 1.35],
   least: 16,
   way: search(add(pole, mul(centre, -1))),
+  noise: 'dish',
 }));
 
 export const THINGS = [...chairs, ...pots, ...dishes];
@@ -165,6 +169,11 @@ const poseOf = (thing: Thing, { since, share, from }: Move) => {
 
 export class Things implements Trick {
   private readonly moving = new Map<Thing, Move>();
+  private readonly say: Say;
+
+  constructor(say: Say) {
+    this.say = say;
+  }
 
   find(aim: Aim): Found | null {
     const found = THINGS.flatMap((thing) => {
@@ -191,8 +200,9 @@ export class Things implements Trick {
   private touch(thing: Thing, share = 1) {
     const now = this.moving.get(thing);
     // Whoever is impatient does not make it jump, and the scene cannot move more things than these.
-    if (now ? now.share < share : this.moving.size < MOST)
-      this.moving.set(thing, { since: 0, share, from: now ? poseOf(thing, now) : UNCHANGED });
+    if (now ? now.share >= share : this.moving.size >= MOST) return;
+    this.moving.set(thing, { since: 0, share, from: now ? poseOf(thing, now) : UNCHANGED });
+    this.say(thing.noise, 0, share);
   }
 
   advance(seconds: number) {

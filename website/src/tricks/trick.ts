@@ -16,6 +16,11 @@ export interface Found {
   isLarge?: boolean;
 }
 
+/** What one hears of it. */
+export type Answer = 'chair' | 'pot' | 'dish' | 'ball' | 'lever' | 'car' | 'tube' | 'panel' | 'ring' | 'window';
+/** For whoever listens: which one of its kind it is, and how much of it there is, up to 1. */
+export type Say = (noise: Answer, step?: number, loud?: number) => void;
+
 /** One kind of things that answer, with everything somebody has changed about them. */
 export interface Trick {
   /** The thing under a finger or the mouse. */

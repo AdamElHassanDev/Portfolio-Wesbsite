@@ -2,6 +2,7 @@
 import type { Language } from '../../i18n/languages.ts';
 import { FINGER, MOUSE } from '../../tricks/aim.ts';
 import { Tricks } from '../../tricks/index.ts';
+import type { Say } from '../../tricks/trick.ts';
 import type { Frame } from '../../world/render/frame.ts';
 import type { Renderer } from '../../world/render/renderer.ts';
 import type { Chapters, Name } from './chapters.ts';
@@ -18,9 +19,13 @@ const HINTS: Partial<Record<Name, number>> = { solar: 0.42, electrical: 0.73, ne
 const LATE = 0.12;
 
 export class Touch {
-  /** Called when something has answered a finger or the mouse. */
-  ontap: ((chapter: Name) => void) | null = null;
-  private readonly tricks = new Tricks(document.documentElement.lang as Language);
+  /** Called when something makes a noise because somebody has touched it. */
+  onnoise: Say | null = null;
+  /** The picture on the stage. */
+  seen: Frame | null = null;
+  private readonly tricks = new Tricks(document.documentElement.lang as Language, (...noise) =>
+    this.onnoise?.(...noise),
+  );
   private readonly room: Room;
   private readonly wake: () => void;
   /** Where the mouse is, as long as it is on the picture. */
@@ -58,7 +63,6 @@ export class Touch {
     const found = this.tricks.find(this.pointAt(event, event.pointerType === 'mouse' ? MOUSE : FINGER));
     if (!found) return false;
     found.tap();
-    this.ontap?.(this.chapter.name);
     this.wake();
     if (found.isLarge) return false;
     this.isFound = true;
@@ -95,6 +99,7 @@ export class Touch {
 
   /** The visitor sees this picture now. */
   show(frame: Frame) {
+    this.seen = frame;
     this.tricks.show(frame, this.size);
   }
 

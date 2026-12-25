@@ -8,7 +8,7 @@ import { GROUP } from '../world/scene/scene.ts';
 import { BOARD, WEST } from '../world/scene/plan.ts';
 import { BREAKERS } from '../world/scene/switchboard.ts';
 import type { Aim, Box } from './aim.ts';
-import { twitch, type Found, type Trick } from './trick.ts';
+import { twitch, type Found, type Say, type Trick } from './trick.ts';
 
 /** The first breaker feeds all others. The others from the left, and the small one: the word, the rooms, and everything outside. */
 const [MAIN, WORD, ROOMS, OUTSIDE] = [0, 1, 2, 3];
@@ -63,6 +63,11 @@ export class Breakers implements Trick {
     Object.keys(CONSUMERS).map((name) => [name, { isOn: true, since: SETTLED }]),
   ) as Record<Consumer, { isOn: boolean; since: number }>;
   private dark = 0;
+  private readonly say: Say;
+
+  constructor(say: Say) {
+    this.say = say;
+  }
 
   find(aim: Aim): Found | null {
     // From behind the wall nobody sees the box.
@@ -80,6 +85,7 @@ export class Breakers implements Trick {
   }
 
   private nudge(i: number, before = 0) {
+    this.say('lever', 0, 0.25);
     this.levers[i].nudged = -before;
   }
 
@@ -91,6 +97,7 @@ export class Breakers implements Trick {
   private flip(i: number) {
     const lever = this.levers[i];
     this.set(i, !lever.isOn);
+    this.say('lever', lever.isOn ? 1 : 0);
     // With the main breaker everything comes back. Nobody has to look for the others too.
     if (i === MAIN && lever.isOn) this.levers.forEach((_, k) => this.set(k, true));
     this.dark = 0;

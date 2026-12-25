@@ -6,7 +6,7 @@ import { add, clamp, mix } from '../world/math.ts';
 import type { Frame } from '../world/render/frame.ts';
 import { CELL } from '../world/render/storey.ts';
 import type { Aim } from './aim.ts';
-import { twitch, type Found, type Trick } from './trick.ts';
+import { twitch, type Found, type Say, type Trick } from './trick.ts';
 
 type Block = NonNullable<Frame['block']>;
 type Cell = [column: number, row: number];
@@ -57,6 +57,11 @@ export class Windows implements Trick {
   private width = 0;
   /** The apartment that has given the hint. */
   private hinted: number[] = [];
+  private readonly say: Say;
+
+  constructor(say: Say) {
+    this.say = say;
+  }
 
   find(aim: Aim, { block }: Frame): Found | null {
     const under = block && this.cellAt(aim, block);
@@ -135,7 +140,10 @@ export class Windows implements Trick {
 
   private set(block: Block, i: number, isOn: boolean, after = 0) {
     this.idle = 0;
-    if (this.isLit(block, i) !== isOn) this.lamps.set(i, { isOn, since: -after, isBack: false });
+    if (this.isLit(block, i) === isOn) return;
+    this.lamps.set(i, { isOn, since: -after, isBack: false });
+    // Under a finger several go on together, and that is one switch.
+    if (!after) this.say('window', i % block.columns);
   }
 
   private cellAt(aim: Aim, { columns, rows, at, isFixed }: Block): Cell | null {
