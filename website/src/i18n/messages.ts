@@ -1,4 +1,5 @@
 import type { Service } from '../content/business.ts';
+import type { Place } from '../content/places.ts';
 import type { Good } from '../content/shop.ts';
 import type { Region, Town } from '../sizer/sun.ts';
 import type { Kind } from '../sizer/use.ts';
@@ -190,6 +191,16 @@ export interface Messages {
     question: string;
     ask: string;
     message: (heading: string) => string;
+  };
+  /** The districts of the North. Each has a page of its own, whose text stands in src/content/places. */
+  places: {
+    names: Record<Place, string>;
+    /** Above the districts nearby, at the end of such a page. */
+    others: string;
+    /** The last one in every such line. It leads to the page about the whole area. */
+    all: string;
+    /** The first message on WhatsApp from there. */
+    message: (name: string) => string;
   };
   footer: { area: string; privacy: string; rights: (year: number) => string };
   missing: { title: string; text: string; home: string };

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BUSINESS, SERVICES } from '../../src/content/business.ts';
 import { guidePage, subjectOf } from '../../src/content/guides.ts';
+import { placePage } from '../../src/content/places.ts';
 import { graph, toScript, type Graph, type PageFacts, type Thing } from '../../src/content/schema.ts';
 import { PAGES, type PageName } from '../../src/content/site.ts';
 import { LANGUAGES, messages, type Language } from '../../src/i18n/index.ts';
@@ -205,6 +206,36 @@ test('a guide with prices of other companies names no service of ours', () => {
   const data = make('en', page, { article: { ...article, service: subjectOf('solar-cost-lebanon') } });
   assert.ok(!('about' in find(data, 'Article')!));
   for (const { '@type': type } of things(data)) assert.ok(type !== 'Service' && type !== 'Offer');
+});
+
+test('the page about a district offers our services there, and no second business and no address', () => {
+  const place = { place: 'akkar', heading: 'Solar in Akkar', answer: 'We install it.', sources } as const;
+  const data = make('fr', placePage('akkar'), { place });
+  const url = 'https://elhassanservices.com/fr/area/akkar/';
+  const { serviceType, ...service } = find(data, 'Service')!;
+  assert.deepEqual(serviceType, named('fr'));
+  assert.deepEqual(service, {
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    name: 'Solar in Akkar',
+    description: 'We install it.',
+    url,
+    provider: { '@id': 'https://elhassanservices.com/#business' },
+    areaServed: [
+      { '@type': 'AdministrativeArea', name: 'Akkar', containedInPlace: { '@type': 'Country', name: 'Liban' } },
+    ],
+  });
+  assert.equal(data['@graph'].filter(({ '@type': type }) => type === 'Electrician').length, 1);
+  assert.deepEqual(find(data, 'WebPage')!.mainEntity, { '@id': `${url}#service` });
+  assert.deepEqual(find(data, 'WebPage')!.citation, [{ '@type': 'CreativeWork', ...sources[0] }]);
+  assert.deepEqual(
+    (find(data, 'BreadcrumbList')!.itemListElement as Thing[]).map(({ name, item }) => [name, (item as Thing)['@id']]),
+    [
+      ['ElHassan Services', 'https://elhassanservices.com/fr/'],
+      [messages('fr').footer.area, 'https://elhassanservices.com/fr/area/'],
+      ['Akkar', url],
+    ],
+  );
 });
 
 test('a text cannot end the script element', () => {

@@ -1,14 +1,26 @@
 ---
+// A page that is only text. It has no figures: those belong to the guides.
+import type { Section } from '../content/prose.ts';
+import Table from './Table.astro';
+
 interface Props {
   title: string;
-  html: string;
+  sections: Section[];
 }
-const { title, html } = Astro.props;
+const { title: name, sections } = Astro.props;
 ---
 
 <article>
-  <h1>{title}</h1>
-  <Fragment set:html={html} />
+  <h1>{name}</h1>
+  {sections.map(({ id, title, blocks }) => (
+    <>
+      {id && <h2 {id} set:html={title} />}
+      {blocks.map((block) => {
+        if ('table' in block) return <Table table={block.table} />;
+        return 'html' in block && <Fragment set:html={block.html} />;
+      })}
+    </>
+  ))}
 </article>
 
 <style>
@@ -27,7 +39,7 @@ const { title, html } = Astro.props;
     overflow-wrap: break-word;
   }
 
-  article > :global(h2) {
+  h2 {
     margin-block: var(--space-5) var(--space-2);
     font-size: var(--title-small);
     line-height: 1.2;

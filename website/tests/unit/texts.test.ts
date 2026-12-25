@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { BUSINESS, SERVICES } from '../../src/content/business.ts';
+import { PLACES } from '../../src/content/places.ts';
 import { DEFAULT, LANGUAGES, messages, type Language } from '../../src/i18n/index.ts';
 import { NAMES, WHATSAPP } from '../e2e/contract.ts';
 
@@ -22,11 +23,11 @@ function collect(value: unknown, place = ''): Texts {
 
 /** Lines that nobody reads: marks, names of files and figures, and the sources, which keep the words of others. */
 const UNREAD =
-  /^---$|^\|[-:| ]+\|$|^\{\{.*\}\}$|^\s*(service|url|date|language|photo|component|guide): .*|^ {2}- name: .*/;
+  /^---$|^\|[-:| ]+\|$|^\{\{.*\}\}$|^\s*(service|place|url|date|language|photo|component|guide): .*|^ {2}- name: .*/;
 
 /** The lines of the longer texts, without their keys, the signs of Markdown and the addresses of links. */
 const longTexts = (language: Language): Texts =>
-  ['services', 'pages', 'guides'].flatMap((folder) =>
+  ['services', 'pages', 'guides', 'places'].flatMap((folder) =>
     readdirSync(join(CONTENT, folder, language)).flatMap((file) =>
       readFileSync(join(CONTENT, folder, language, file), 'utf8')
         .split('\n')
@@ -69,6 +70,7 @@ test('every service and every longer page is written in every language', () => {
     assert.deepEqual(files('services', language), SERVICES.map((name) => `${name}.yaml`).sort(), language);
     assert.deepEqual(files('pages', language), files('pages', DEFAULT), language);
     assert.deepEqual(files('guides', language), files('guides', DEFAULT), language);
+    assert.deepEqual(files('places', language), PLACES.map((name) => `${name}.md`).sort(), language);
   }
 });
 

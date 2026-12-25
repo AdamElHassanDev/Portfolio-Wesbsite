@@ -3,6 +3,7 @@
 // on the page about the area, to which every page leads.
 import { LANGUAGES, messages, type Language } from '../i18n/index.ts';
 import { BUSINESS, SERVICES, whatsapp, type Service } from './business.ts';
+import { placePage, PLACES, type Place } from './places.ts';
 import { absolute, address, siteName, type PageName } from './site.ts';
 
 export interface Thing {
@@ -33,6 +34,13 @@ export interface PageFacts {
   photos?: string[];
   /** Only on the page of a guide. */
   article?: ArticleFacts;
+  /** Only on the page about a district. */
+  place?: PlaceFacts;
+}
+
+interface Source {
+  name: string;
+  url: string;
 }
 
 export interface ArticleFacts {
@@ -42,7 +50,14 @@ export interface ArticleFacts {
   heading: string;
   /** The text was first there on this day, if that is known. */
   published?: string;
-  sources: { name: string; url: string }[];
+  sources: Source[];
+}
+
+export interface PlaceFacts {
+  place: Place;
+  heading: string;
+  answer: string;
+  sources: Source[];
 }
 
 const HOME = address('en');
@@ -59,26 +74,22 @@ const lebanon = (language: Language): Thing => ({
   name: new Intl.DisplayNames(language, { type: 'region' }).of('LB'),
 });
 
-/** The places in the North, in the words of the page about the area. */
+/** The first district is a town with its harbour. The page about the area names both. */
 const TOWNS: Record<Language, string[]> = {
   en: ['Tripoli', 'El Mina'],
   ar: ['طرابلس', 'الميناء'],
   fr: ['Tripoli', 'El-Mina'],
 };
-const DISTRICTS: Record<Language, string[]> = {
-  en: ['Akkar', 'Minieh-Danniyeh', 'Zgharta', 'Koura', 'Batroun', 'Bsharri'],
-  ar: ['عكار', 'المنية والضنية', 'زغرتا', 'الكورة', 'البترون', 'بشري'],
-  fr: ['Akkar', 'Minieh-Denniyé', 'Zghorta', 'Koura', 'Batroun', 'Bcharré'],
-};
 /** Software is developed for businesses everywhere. schema.org has no thing for that, but it takes plain words. */
 const ANYWHERE: Record<Language, string> = { en: 'any country', ar: 'أي بلد', fr: 'tous les pays' };
 
 const town = (name: string): Thing => ({ '@type': 'City', name });
-const district = (name: string): Thing => ({ '@type': 'AdministrativeArea', name });
+const region = (name: string): Thing => ({ '@type': 'AdministrativeArea', name });
+const district = (language: Language, place: Place) => region(messages(language).places.names[place]);
 
 /** Where we work. The region comes first: whoever searches there should find somebody from there. */
 const area = (language: Language, inside: Thing[] = []): Thing[] => [
-  district(REGION[language]),
+  region(REGION[language]),
   ...inside,
   lebanon(language),
 ];
@@ -106,7 +117,10 @@ function business(language: Language): Thing {
       availableLanguage: ['ar', 'en'],
     },
     address: { '@type': 'PostalAddress', addressRegion: REGION[language], addressCountry: 'LB' },
-    areaServed: area(language, [...TOWNS[language].map(town), ...DISTRICTS[language].map(district)]),
+    areaServed: area(language, [
+      ...TOWNS[language].map(town),
+      ...PLACES.filter((place) => place !== 'tripoli').map((place) => district(language, place)),
+    ]),
     // As the navigation of every page names them.
     knowsAbout: SERVICES.map((name) => messages(language).services[name].name),
     knowsLanguage: ['ar', 'en'],
@@ -158,8 +172,8 @@ const website: Thing = {
 };
 
 /** The way from the home page to this one, or nothing where it is a single step that says little. */
-function breadcrumbs({ language, page, article }: PageFacts): Thing | undefined {
-  const { guides, services } = messages(language);
+function breadcrumbs({ language, page, article, place }: PageFacts): Thing | undefined {
+  const { footer, guides, places, services } = messages(language);
   const name = SERVICES.find((known) => known === page);
   const steps: [name: string, page: PageName][] = name
     ? [[services[name].name, name]]
@@ -170,7 +184,12 @@ function breadcrumbs({ language, page, article }: PageFacts): Thing | undefined 
             [guides.name, 'guides'],
             [article.heading, page],
           ]
-        : [];
+        : place
+          ? [
+              [footer.area, 'area'],
+              [places.names[place.place], page],
+            ]
+          : [];
   if (!steps.length) return undefined;
   return {
     '@type': 'BreadcrumbList',
@@ -183,6 +202,9 @@ function breadcrumbs({ language, page, article }: PageFacts): Thing | undefined 
     })),
   };
 }
+
+const citations = (sources: Source[]) =>
+  sources.map(({ name, url }): Thing => ({ '@type': 'CreativeWork', name, url }));
 
 /** A guide, written and published by the business. */
 function guide(facts: PageFacts, { service, heading, published, sources }: ArticleFacts): Thing[] {
@@ -201,7 +223,7 @@ function guide(facts: PageFacts, { service, heading, published, sources }: Artic
       author: { '@id': BUSINESS_ID },
       publisher: { '@id': BUSINESS_ID },
       ...(about && { about: { '@id': about['@id'] } }),
-      citation: sources.map(({ name, url }): Thing => ({ '@type': 'CreativeWork', name, url })),
+      citation: citations(sources),
       image: photo,
       isPartOf: { '@id': url },
       mainEntityOfPage: { '@id': url },
@@ -210,13 +232,30 @@ function guide(facts: PageFacts, { service, heading, published, sources }: Artic
   ];
 }
 
+/** What we do in one district. It is the same business as everywhere, so it has no second address there. */
+const local = (language: Language, { place, heading, answer }: PlaceFacts): Thing => ({
+  '@type': 'Service',
+  '@id': `${address(language, placePage(place))}#service`,
+  name: heading,
+  description: answer,
+  serviceType: SERVICES.map((name) => messages(language).services[name].name),
+  url: address(language, placePage(place)),
+  provider: { '@id': BUSINESS_ID },
+  areaServed: [{ ...district(language, place), containedInPlace: lebanon(language) }],
+});
+
 /** Everything about one page in a single graph. Its parts point to each other by their identifiers. */
 export function graph(facts: PageFacts): Graph {
-  const { language, page, title, description, image, modified, photos = [], article } = facts;
+  const { language, page, title, description, image, modified, photos = [], article, place } = facts;
   const url = address(language, page);
   const name = SERVICES.find((known) => known === page);
+  const here = place && local(language, place);
   const subject =
-    page === '' || page === 'area' ? BUSINESS_ID : name ? serviceId(language, name) : article && `${url}#article`;
+    page === '' || page === 'area'
+      ? BUSINESS_ID
+      : name
+        ? serviceId(language, name)
+        : (here?.['@id'] ?? (article && `${url}#article`));
   const way = breadcrumbs(facts);
   // Photos of our work show what the page is about.
   const shown = photos.length > 0 && { image: photos };
@@ -237,6 +276,7 @@ export function graph(facts: PageFacts): Graph {
     // Search results want a picture that shows the thing itself, without words on it. The one for chats has words.
     primaryImageOfPage: { '@type': 'ImageObject', url: photos[0] ?? image },
     ...(subject && { mainEntity: { '@id': subject } }),
+    ...(place && { citation: citations(place.sources) }),
     ...(way && { breadcrumb: { '@id': way['@id'] } }),
   };
   return {
@@ -247,6 +287,7 @@ export function graph(facts: PageFacts): Graph {
       webpage,
       ...(name ? [{ ...service(language, name, facts), ...shown }] : []),
       ...(article ? guide(facts, article) : []),
+      ...(here ? [here] : []),
       ...(way ? [way] : []),
     ],
   };

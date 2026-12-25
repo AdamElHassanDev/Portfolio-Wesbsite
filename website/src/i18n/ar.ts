@@ -193,6 +193,20 @@ export const ar: Messages = {
     ask: 'اسألونا على واتساب',
     message: (heading) => `مرحبا، عندي سؤال عن هذا الموضوع: ${heading}`,
   },
+  places: {
+    names: {
+      tripoli: 'طرابلس',
+      akkar: 'عكار',
+      'minieh-danniyeh': 'المنية والضنية',
+      zgharta: 'زغرتا',
+      koura: 'الكورة',
+      batroun: 'البترون',
+      bsharri: 'بشري',
+    },
+    others: 'مناطق أخرى',
+    all: 'كل لبنان',
+    message: (name) => `مرحبا، عندي سؤال. المكان في ${name}.`,
+  },
   footer: {
     area: 'أين نعمل',
     privacy: 'الخصوصية',

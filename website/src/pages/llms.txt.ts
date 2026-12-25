@@ -2,15 +2,18 @@
 // it costs nothing, and some programs ask for it.
 import { BUSINESS, CHAT, SERVICES, type Service } from '../content/business.ts';
 import { guideOn } from '../content/guides.ts';
+import { placeOn } from '../content/places.ts';
 import { address, chatTitle, PAGES, siteName, type PageName } from '../content/site.ts';
-import { guideText, pageText, serviceText } from '../content/texts.ts';
+import { guideText, pageText, placeText, serviceText } from '../content/texts.ts';
 import { DEFAULT, LANGUAGES, messages, NAMES, type Language } from '../i18n/index.ts';
 
 async function text(language: Language, page: PageName) {
   const service = SERVICES.find((name) => name === page);
   const guide = guideOn(page);
+  const place = placeOn(page);
   if (service) return serviceText(language, service);
   if (guide) return guideText(language, guide);
+  if (place) return placeText(language, place);
   if (page === 'area' || page === 'privacy') return pageText(language, page);
   return page === 'guides' ? messages(language).guides : messages(language).meta;
 }

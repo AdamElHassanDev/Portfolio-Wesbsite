@@ -210,6 +210,20 @@ export const fr: Messages = {
     ask: 'Écrire sur WhatsApp',
     message: (heading) => `Bonjour, j’ai une question sur ce guide\u202F: ${heading}`,
   },
+  places: {
+    names: {
+      tripoli: 'Tripoli',
+      akkar: 'Akkar',
+      'minieh-danniyeh': 'Minieh-Denniyé',
+      zgharta: 'Zghorta',
+      koura: 'Koura',
+      batroun: 'Batroun',
+      bsharri: 'Bcharré',
+    },
+    others: 'Autres régions',
+    all: 'Tout le Liban',
+    message: (name) => `Bonjour, j’ai une question. Lieu\u202F: ${name}.`,
+  },
   footer: {
     area: 'Où nous travaillons',
     privacy: 'Confidentialité',

@@ -7,6 +7,8 @@ interface Props {
   table: Table;
 }
 const { columns, rows, numbers, caption, fits, brief } = Astro.props.table;
+/** A row whose name is a link, and nothing else. */
+const leads = (name: string) => /^<a [^>]*>(?:(?!<\/a>).)*<\/a>$/.test(name);
 /** The names stand in front of the values as plain text. */
 const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll('&amp;', '&'));
 ---
@@ -25,7 +27,7 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
     <tbody role="rowgroup">
       {rows.map(([first, ...cells]) => (
         <tr role="row">
-          <th scope="row" role="rowheader" set:html={first} />
+          <th scope="row" role="rowheader" class:list={{ leads: leads(first) }} set:html={first} />
           {cells.map((cell, i) => (
             <td role="cell" class:list={{ number: numbers[i + 1] }} data-name={names[i + 1]}>
               <div set:html={cell} />
@@ -109,6 +111,20 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
 
   tbody th {
     font-weight: var(--bold);
+  }
+
+  /* As high as its row, so a finger finds it. */
+  .leads > :global(a) {
+    display: block;
+    margin-block: -0.7em;
+    padding-block: 0.7em;
+    text-decoration-color: var(--line);
+  }
+
+  @media (hover: hover) {
+    .leads > :global(a:hover) {
+      text-decoration-color: currentColor;
+    }
   }
 
   /* Ones below ones, tens below tens. Numbers run from left to right in Arabic too, so there they end at the start. */
