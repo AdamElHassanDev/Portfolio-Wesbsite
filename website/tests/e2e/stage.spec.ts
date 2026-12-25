@@ -520,6 +520,10 @@ test.describe('a phone with a fine screen', () => {
     await expect.poll(fineness).toBeLessThan(2.1);
     await expectPlaying(page);
 
+    await expect(page.locator(HOOKS.move), 'two quick presses do not enlarge the page').toHaveCSS(
+      'touch-action',
+      'manipulation',
+    );
     for (const wait of [50, 300, 900, 1100, 1300, 100, 1500]) {
       await press();
       await page.waitForTimeout(wait);
