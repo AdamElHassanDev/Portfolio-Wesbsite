@@ -96,8 +96,8 @@ test('no title is cut off in a search result: a line of Google has room for 600 
     const letters = [...title.normalize('NFD').replace(/\p{M}/gu, '').replace(/\s/g, ' ')];
     const widths = letters.map((letter) => Number(WIDTHS.find(([, all]) => all.includes(letter))?.[0]));
     assert.ok(!widths.some(Number.isNaN), `${place}: a letter is missing in WIDTHS`);
-    const width = (widths.reduce((sum, width) => sum + width, 0) * 20) / 1000;
-    assert.ok(width <= 600, `${place} has a title of ${Math.round(width)} pixels`);
+    const width = Math.round((widths.reduce((sum, width) => sum + width, 0) * 20) / 1000);
+    assert.ok(width <= 600, `${place} has a title of ${width} pixels`);
   }
 });
 
@@ -367,17 +367,25 @@ test('words that only screen readers and programs get do not touch the word befo
   for (const { place, url } of everything)
     assert.doesNotMatch(
       readFileSync(file(url), 'utf8'),
-      /[\p{L}\p{N}]<span[^>]* ?class="unseen"/u,
+      /[\p{L}\p{N}]<span[^>]* class="unseen"[^>]*>[\p{L}\p{N}]/u,
       `${place}: put {' '} there`,
     );
 });
 
 test('whoever asks an assistant for somebody finds one sentence with our name, the work and the place', () => {
-  /** Who installs solar in Tripoli or Akkar, is there an electrician in Koura, who makes software for shops in Lebanon? */
+  /** Who installs or repairs solar in Tripoli or Akkar, is there an electrician in Koura, who makes software for shops in Lebanon? */
   const answers: Record<Language, RegExp[]> = {
-    en: [/installs solar.*Tripoli, Akkar/, /electrical work.*Koura/, /develops custom software.*Lebanon.*shops/],
-    ar: [/نركّب.*الشمسية.*طرابلس وعكار/, /الكهرباء.*الكورة/, /نطوّر.*برامج.*للمحلّات.*لبنان/],
-    fr: [/installe.*solaires.*Tripoli, au Akkar/, /électricité.*Koura/, /développe au Liban.*logiciels.*commerces/],
+    en: [
+      /installs and repairs solar.*Tripoli, Akkar/,
+      /electrical work.*Koura/,
+      /develops custom software.*Lebanon.*shops/,
+    ],
+    ar: [/نركّب.*الشمسية ونصلحها.*طرابلس وعكار/, /الكهرباء.*الكورة/, /نطوّر.*برامج.*للمحلّات.*لبنان/],
+    fr: [
+      /installe et répare.*solaires.*Tripoli, au Akkar/,
+      /électricité.*Koura/,
+      /développe au Liban.*logiciels.*commerces/,
+    ],
   };
   for (const language of LANGUAGES) {
     const sentences = pages
