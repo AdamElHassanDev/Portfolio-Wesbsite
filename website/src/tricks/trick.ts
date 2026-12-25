@@ -12,6 +12,8 @@ export interface Found {
   tap: () => void;
   /** A little of what a tap would do. The mouse has just come over it. */
   lean?: () => void;
+  /** So much of the picture that a tap on it means the day as well. */
+  isLarge?: boolean;
 }
 
 /** One kind of things that answer, with everything somebody has changed about them. */

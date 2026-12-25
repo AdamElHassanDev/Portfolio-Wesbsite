@@ -11,6 +11,7 @@ import { len, lerp, sub, transform, type Vec } from '../../src/world/math.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { RINGS } from '../../src/world/render/shaders/signal.ts';
 import { BOARD, WEST } from '../../src/world/scene/plan.ts';
+import { PANEL, ROOFS } from '../../src/world/scene/solar.ts';
 import { BREAKERS } from '../../src/world/scene/switchboard.ts';
 import { CLOCK, nameOf } from './solar-screens.ts';
 import { LAPTOP, LAPTOPS, PHONES, SCREENS, Visitor, freeIn, lightIn, on, windowAt } from './touching.ts';
@@ -75,11 +76,24 @@ test('most of what a phone shows of the picture belongs to the day, where a tap 
         for (let x = 5; x < place.width; x += 10)
           for (let y = 5; y < seen; y += 10) {
             all++;
-            if (visitor.tricks.find({ x, y, reach: FINGER })) answering++;
+            const found = visitor.tricks.find({ x, y, reach: FINGER });
+            if (found && !found.isLarge) answering++;
           }
         const share = Math.round((100 * answering) / all);
         assert.ok(share < 40, `${chapter} ${t} on ${nameOf(place)}: ${share} %`);
       }
+});
+
+test('light runs over the panels under a tap, and it means the day as well', () => {
+  const visitor = new Visitor(LAPTOP);
+  const see = () => visitor.see('solar', 0.8);
+  const { at, columns } = ROOFS[0];
+  const middle = at((columns / 2) * PANEL.width, PANEL.length / 2);
+  assert.equal(see().touched?.gleam, undefined);
+  assert.ok(visitor.find(see(), middle, MOUSE)?.isLarge);
+  visitor.tap(see(), middle, 'the panel', MOUSE);
+  visitor.wait(0.2);
+  assert.ok(see().touched?.gleam);
 });
 
 test('what one should find stands beside the text and above the control on every screen', () => {
