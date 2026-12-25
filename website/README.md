@@ -36,7 +36,7 @@ A text that is missing in one language stops the build. There is no silent fallb
 A guide answers one question that people really ask: first in a few sentences, then with the reasons, tables and sources. The name of its three files is also its address: `src/content/guides/en/wifi-stone-house.md`, `ar/wifi-stone-house.md` and `fr/wifi-stone-house.md` are `/guides/wifi-stone-house/` in three languages.
 
 1. Copy the three files of a guide that is there, and write your own texts into them. Between the two `---` stand the question, its answer and the sources, each with the limits that `src/content.config.ts` names. Put these texts in 'single quotes'.
-2. Add a line to the list in `src/content/guides.ts`, at the place that the guide should have among the others. It names the service whose page leads to it.
+2. Add a line to the list in `src/content/guides.ts`, at the place that the guide should have among the others. It names the service whose page leads to it, and under `related` the guides that a reader may want next.
 3. Run `pnpm check`. It stops when something is missing or does not fit, and says what.
 
 In the text, `[1]` leads to the first source. A line that begins with `: ` directly below a table is its caption. `{{name}}` on a line of its own is the place of a figure, which is described under `figures`: one of our photos by its name in `src/content/jobs.ts`, or a component from `src/components/figures`. Everything else happens by itself: the list at `/guides/`, the links from the service and from other guides, the first message on WhatsApp, the sitemap and what search engines read. The date on the page is that of the last commit of the text, so commit a text only when it has changed.
