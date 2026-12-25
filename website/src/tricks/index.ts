@@ -15,8 +15,6 @@ import { Things } from './things.ts';
 import type { Found, Trick } from './trick.ts';
 import { Windows } from './windows.ts';
 
-export type { Point } from './aim.ts';
-
 export class Tricks {
   private readonly all: Trick[];
   private readonly ball: Ball;

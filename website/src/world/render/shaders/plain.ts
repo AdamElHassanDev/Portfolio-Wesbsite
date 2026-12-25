@@ -45,7 +45,7 @@ vec3 shade() { return mix(vec3(1.), vec3(.80, .86, 1.), daylight()); }
 bool sunny() { return dot(uSunColour, uSunColour) > 1e-6; }`;
 
 /** By day with one sun and its shadows, without them, or with the rings of the signal. */
-export const TIMES = ['night', 'day', 'wave'] as const;
+const TIMES = ['night', 'day', 'wave'] as const;
 
 /** For each material how dark it is without the noise, how much a fine and a wide look at the noise add, and how large the wide one is. The fine one is nine times as fine. */
 const PAINT = `
