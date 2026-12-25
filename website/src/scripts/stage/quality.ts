@@ -57,24 +57,27 @@ export const GOOD = 11;
 /** Slower than this, scrolling feels broken. */
 const BEARABLE = 33;
 /**
- * A weak card is asked with pictures that wait for each other. While the day plays, the processor and the card work on
- * two pictures at the same time, so the card has more time than that says: so many times the turn of the screen. It is
- * not asked again and again before it may begin. `WeakPace` sees soon enough what it can do.
+ * A weak card is asked only once before it may begin, with its quickest level. While the phone rests, the card runs at
+ * half its speed, and later it can do more than it has said. But when somebody has just unlocked the phone, it has shown
+ * all it can. So a picture may take no longer than the turn of the screen, and `WeakPace` soon finds what else there is
+ * time for.
  */
-export const WEAK = { good: 1.35, bearable: 45, isBrief: true };
+export const WEAK = { good: 0.95, bearable: 45, isBrief: true };
+/** So much of the time for its quickest level goes into the corners, which are the same in any size. */
+export const CORNERS = 0.7;
 /** A processor without a graphics card. Asking it again would only stop the page once more. */
 const HOPELESS = 100;
 
 /**
  * Finds the finest level this graphics card draws in time, or -1 when even the quickest takes too long. A picture costs
- * something in any size (`always`, in milliseconds) and more for every pixel, so one small level tells which one can
- * work. Then that one has to prove it. `time` draws a level and answers with the milliseconds for one picture, which may
- * take `good` of them, or at the very most `bearable`.
+ * something in any size (`always`, in milliseconds, when a level has been drawn) and more for every pixel, so one small
+ * level tells which one can work. Then that one has to prove it. `time` draws a level and answers with the milliseconds
+ * for one picture, which may take `good` of them, or at the very most `bearable`.
  */
 export async function choose(
   list: Quality[],
   area: number,
-  always: number,
+  always: () => number,
   time: (level: Quality) => Promise<number>,
   { good = GOOD, bearable = BEARABLE, isBrief = false } = {},
 ) {
@@ -89,8 +92,8 @@ export async function choose(
   const pixels = ({ ratio }: Quality) => ratio ** 2 * area;
   const quickest = await best(list[last]);
   if (quickest > bearable) return -1;
-  const each = Math.max(0, quickest - always) / pixels(list[last]);
-  let level = list.findIndex((quality) => always + each * pixels(quality) <= good);
+  const each = Math.max(0, quickest - always()) / pixels(list[last]);
+  let level = list.findIndex((quality) => always() + each * pixels(quality) <= good);
   if (level < 0) return last;
   if (isBrief) return level;
   while (level < last && (await best(list[level])) > good) level++;

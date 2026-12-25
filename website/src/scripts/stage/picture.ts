@@ -11,7 +11,7 @@ import type { Name } from './chapters.ts';
 import { split } from './day.ts';
 import type { Box } from './place.ts';
 import { StrongPace, WeakPace, rhythmOf, type Pace } from './pace.ts';
-import { BEAT, GOOD, PLENTY, WEAK, choose, finest, levels, type Quality } from './quality.ts';
+import { BEAT, CORNERS, GOOD, PLENTY, WEAK, choose, finest, levels, type Quality } from './quality.ts';
 import type { Room } from './room.ts';
 import { Stopwatch } from './stopwatch.ts';
 import type { Touch } from './touch.ts';
@@ -356,16 +356,19 @@ export class Picture {
     // The sun moves a little every time, so each picture draws its own shadows, as while scrolling.
     const draw = (i: number) => this.paint(this.frameAt(moment + i / 100, clock));
     const rhythm = rhythmOf(this.beat);
+    const { isPlain } = this.renderer;
     const time = async (quality: Quality) => {
       this.apply(quality);
       this.renderer.leaves = quality.leaves;
       this.taken = await this.time(draw, signal);
+      // The difference between two short measurements says little on a phone that is waking up or falling asleep.
+      if (isPlain) this.always = this.taken * CORNERS;
       this.each = Math.max(0, this.taken - this.always) / (quality.ratio ** 2 * area);
       return this.taken;
     };
-    const limits = this.renderer.isPlain ? { ...WEAK, good: WEAK.good * rhythm } : { good: (GOOD * rhythm) / BEAT };
-    this.always = await this.time(draw, signal);
-    const level = await choose(list, area, this.always, time, limits);
+    const limits = isPlain ? { ...WEAK, good: WEAK.good * rhythm } : { good: (GOOD * rhythm) / BEAT };
+    if (!isPlain) this.always = await this.time(draw, signal);
+    const level = await choose(list, area, () => this.always, time, limits);
     if (level < 0) throw new Error('the graphics card is too slow');
     // Whoever reaches the finest level here can do more in a larger window.
     if (level > 0) this.budget = list[level].ratio ** 2 * area;

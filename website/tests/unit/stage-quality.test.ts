@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { choose, finest, levels, type Quality } from '../../src/scripts/stage/quality.ts';
+import { CORNERS, WEAK, choose, finest, levels, type Quality } from '../../src/scripts/stage/quality.ts';
 
 const SCREENS = [
   { name: 'cheap phone', width: 360, height: 736, density: 2 },
@@ -72,7 +72,7 @@ async function chosen(always: number, million: number, coldPictures = 0) {
     const cold = asked++ < coldPictures ? 2.5 : 1;
     return Promise.resolve((always + (million * area * ratio ** 2) / 1e6) * cold);
   };
-  const level = await choose(list, area, always, time);
+  const level = await choose(list, area, () => always, time);
   const taken = level < 0 ? Infinity : always + (million * area * list[level].ratio ** 2) / 1e6;
   return { level, last: list.length - 1, asked, taken };
 }
@@ -87,6 +87,25 @@ test('the first level follows from what the graphics card can do', async () => {
   const poor = await chosen(5, 13);
   assert.equal(poor.level, poor.last, 'a very weak one the fewest');
 });
+
+/** Milliseconds that an Adreno 610 has needed for the fewest pixels, on a phone with 90 turns of the screen a second. */
+const ANSWERS = { 'has just been unlocked': 9.8, 'was unlocked a moment ago': 10.8, 'rests and is slow': 17.2 };
+for (const [when, fewest] of Object.entries(ANSWERS))
+  test(`a weak card never begins with more than it can move, when the phone ${when}`, async () => {
+    const [area, turn] = [384 * 591, 1000 / 90];
+    const list = levels(384, 591, 2.8125, 0, true);
+    const limits = { ...WEAK, good: WEAK.good * turn };
+    const level = await choose(
+      list,
+      area,
+      () => fewest * CORNERS,
+      () => Promise.resolve(fewest),
+      limits,
+    );
+    // At full speed it needs 7.6 ms for the corners and 2.3 ms for the pixels of its quickest level.
+    const taken = 7.6 + 2.3 * (list[level].ratio / list.at(-1)!.ratio) ** 2;
+    assert.ok(taken < turn, `ratio ${list[level].ratio.toFixed(2)} takes ${taken.toFixed(1)} ms`);
+  });
 
 test('a graphics card that was asleep gets a second chance', async () => {
   const [awake, asleep] = [await chosen(1.5, 7), await chosen(1.5, 7, 1)];
