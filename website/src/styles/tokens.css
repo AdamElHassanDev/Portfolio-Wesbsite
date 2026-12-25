@@ -174,9 +174,10 @@
   }
 }
 
-/* Our work stands on the night, whatever the theme is. */
+/* Our work stands on the night, whatever the theme is, and so does a page that is repainted: see repainted.css. */
 @media screen {
   [data-ground='night'],
+  :root[data-repainted],
   :root[data-theme='dark'] {
     color-scheme: dark;
     --paper: #17191a;

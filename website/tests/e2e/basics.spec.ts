@@ -121,7 +121,7 @@ for (const size of [PHONE, LAPTOP])
           await test.step('nothing in Latin letters except names', async () => {
             const texts = await page.evaluate(() => [
               // Whole lines, because a long address may stand in several parts. The sources of a guide keep their names.
-              ...[...document.querySelectorAll<HTMLElement>('main [lang]')]
+              ...[...document.querySelectorAll<HTMLElement>('main [lang], main [id^="source-"] bdi')]
                 .reduce((text, foreign) => text.replace(foreign.innerText, ''), document.body.innerText)
                 .split('\n'),
               ...['alt', 'title', 'aria-label', 'placeholder'].flatMap((attribute) =>

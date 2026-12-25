@@ -15,6 +15,8 @@ export const BUSINESS = {
 export const SERVICES = ['solar', 'electrical', 'networks', 'software'] as const;
 export type Service = (typeof SERVICES)[number];
 
-/** Opens WhatsApp with the first message already written. */
-export const whatsapp = (message: string) =>
-  `https://wa.me/${BUSINESS.phone.slice(1)}?text=${encodeURIComponent(message)}`;
+/** Our chat on WhatsApp. */
+export const CHAT = `https://wa.me/${BUSINESS.phone.slice(1)}`;
+
+/** Opens it with the first message already written. */
+export const whatsapp = (message: string) => `${CHAT}?text=${encodeURIComponent(message)}`;

@@ -9,6 +9,22 @@
       // Some browsers do not let a page keep anything.
     }
   };
+  // The browser of Samsung phones repaints every page when the phone is dark, and no style and no script is told. Only a
+  // drawing betrays it: its white comes out grey. Then the page wears our own dark colours: see styles/repainted.css.
+  if (/SamsungBrowser/.test(navigator.userAgent)) {
+    if (saved('repainted')) data.repainted = '';
+    var white = new Image();
+    white.onload = function () {
+      var brush = document.createElement('canvas').getContext('2d');
+      brush.drawImage(white, 0, 0);
+      var isGrey = brush.getImageData(0, 0, 1, 1).data[0] < 240;
+      root.toggleAttribute('data-repainted', isGrey);
+      // The next page knows it before its first paint.
+      if (isGrey) sessionStorage.setItem('repainted', 'yes');
+      else sessionStorage.removeItem('repainted');
+    };
+    white.src = '/white.svg';
+  }
   var isFromHere = !document.referrer.indexOf(location.origin);
   var isHome = /^\/((ar|fr)\/)?$/.test(location.pathname);
   // styles/change.css allows the browser to turn one page into the next. Chrome wants to know it before the first style
