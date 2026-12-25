@@ -134,10 +134,10 @@
   }
 }
 
-/* Small phones: the picture needs the height more than the control. */
+/* Small phones: the picture needs the height more than the control. The names in it are still high enough for a finger. */
 @media (max-height: 40rem) {
   :root {
-    --player: 3.5rem;
+    --player: 3.6875rem;
   }
 }
 
