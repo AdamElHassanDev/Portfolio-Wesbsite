@@ -80,8 +80,6 @@ PYTHONDONTWRITEBYTECODE=1 ~/.local/venvs/brand/bin/python identity/logo/source/e
 
 After that, run `stationery.py` and then `visual_identity.py`, both in `private/identity/source/`, so the card, the sticker and the guide use the new drawing.
 
-`../website-header/header.html` is the working header: English, Arabic and French, light and dark. It is a reference for the website, not production code.
-
 ## Tried and dropped
 
 So nobody spends time on them again: joined EH initials, single letters as a sign (H, خ, ت, م), a round seal, arches, spirit-level tiles, three parallel cables, a hole through the card, copper on near-black, dots that count the services.
