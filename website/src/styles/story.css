@@ -358,7 +358,7 @@
       view-timeline: --chapter block;
     }
 
-    [data-mode='live'] [data-chapter='open'] > [data-panel]:not(:focus-within) {
+    [data-mode='live'] [data-chapter='open'] > [data-panel] {
       animation-name: words-away;
       animation-timing-function: linear;
       animation-fill-mode: both;
@@ -368,9 +368,7 @@
   }
 
   @media screen and (min-height: 32rem) and (min-width: 20rem) and (orientation: portrait) {
-    [data-mode='live']
-      [data-chapter]:not([data-chapter='open'], [data-chapter='contact'])
-      > [data-panel]:not(:focus-within) {
+    [data-mode='live'] [data-chapter]:not([data-chapter='open'], [data-chapter='contact']) > [data-panel] {
       animation-name: sheet-down;
       animation-timing-function: linear;
       animation-fill-mode: both;
@@ -383,18 +381,22 @@
 /* The same for browsers that cannot do this alone. scripts/sheets.ts shows them the right moment of the animation. */
 @supports not (animation-timeline: view()) {
   @media screen and (min-height: 32rem) and (min-width: 20rem) {
-    [data-mode='live'] [data-chapter='open'] > [data-panel]:not(:focus-within) {
+    [data-mode='live'] [data-chapter='open'] > [data-panel] {
       animation: words-away 1s linear both paused;
     }
   }
 
   @media screen and (min-height: 32rem) and (min-width: 20rem) and (orientation: portrait) {
-    [data-mode='live']
-      [data-chapter]:not([data-chapter='open'], [data-chapter='contact'])
-      > [data-panel]:not(:focus-within) {
+    [data-mode='live'] [data-chapter]:not([data-chapter='open'], [data-chapter='contact']) > [data-panel] {
       animation: sheet-down 1s linear both paused;
     }
   }
+}
+
+/* Whoever is in a text with the keyboard, or writes in it, keeps it. A button that was only pressed has the focus as well.
+   It must not hold the text, or that stands in the way of the next one when somebody comes back from WhatsApp. */
+[data-mode='live'] [data-chapter] > [data-panel]:has(:focus-visible) {
+  animation: none;
 }
 
 /* At the end both are cut off as well. A sheet would come up again behind the next one, and buttons nobody can see
