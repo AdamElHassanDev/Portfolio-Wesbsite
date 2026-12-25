@@ -112,7 +112,7 @@ async function articleText<From extends Folder>(folder: From, language: Language
         {
           ...figure,
           alt: figure.alt && say(figure.alt),
-          caption: figure.caption && say(figure.caption),
+          caption: say(figure.caption),
           words: sayAll(words),
         },
       ]),

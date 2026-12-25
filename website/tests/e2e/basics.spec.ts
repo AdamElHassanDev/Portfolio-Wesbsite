@@ -4,9 +4,7 @@ import { BUSINESS, SERVICES, whatsapp } from '../../src/content/business.ts';
 import { jobsOf, jobText } from '../../src/content/jobs.ts';
 import { placeOn } from '../../src/content/places.ts';
 import { LANGUAGES, NAMES as LANGUAGE_NAMES, direction, messages, path as pathOf } from '../../src/i18n/index.ts';
-import { report, wordsOf } from '../../src/sizer/say.ts';
-import { example } from '../../src/sizer/starts.ts';
-import { HOOKS, LAPTOP, NAMES, PHONE, WHATSAPP_ADDRESS } from './contract.ts';
+import { LAPTOP, NAMES, PHONE, WHATSAPP_ADDRESS } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { PAGES } from './site.ts';
 
@@ -89,14 +87,12 @@ for (const size of [PHONE, LAPTOP])
           const guide = name.startsWith('guides/') && guides.message((await page.locator('h1').innerText()).trim());
           const place = placeOn(name);
           const local = place && places.message(places.names[place]);
-          const calculates = (await page.locator(HOOKS.sizer).count()) > 0;
           const first = [
             message,
             ...SERVICES.map((service) => services[service].message),
             ...jobsOf().map((job) => jobs.message(jobText(language, job).caption)),
             ...(guide ? [guide] : []),
             ...(local ? [local] : []),
-            ...(calculates ? [report(example('house'), wordsOf(messages(language).sizer), language).message] : []),
           ].map(whatsapp);
           const contact = links.filter((href) =>
             /^(https?:\/\/(wa\.me|\w+\.whatsapp\.com\/send)|whatsapp:|tel:|mailto:)/.test(href),

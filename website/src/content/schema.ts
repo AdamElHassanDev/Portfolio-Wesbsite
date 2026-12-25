@@ -44,8 +44,8 @@ interface Source {
 }
 
 export interface ArticleFacts {
-  /** The service that the guide is about, or nothing where it names prices of others: see subjectOf() in guides.ts. */
-  service?: Service;
+  /** The service that the guide is about. */
+  service: Service;
   /** The question. */
   heading: string;
   /** The text was first there on this day, if that is known. */
@@ -210,7 +210,7 @@ const citations = (sources: Source[]) =>
 function guide(facts: PageFacts, { service, heading, published, sources }: ArticleFacts): Thing[] {
   const { language, page, description, image, photos: [photo = image] = [], modified } = facts;
   const url = address(language, page);
-  const about = service && named(language, service);
+  const about = named(language, service);
   return [
     {
       '@type': 'Article',
@@ -222,13 +222,13 @@ function guide(facts: PageFacts, { service, heading, published, sources }: Artic
       ...(modified && { dateModified: modified }),
       author: { '@id': BUSINESS_ID },
       publisher: { '@id': BUSINESS_ID },
-      ...(about && { about: { '@id': about['@id'] } }),
+      about: { '@id': about['@id'] },
       citation: citations(sources),
       image: photo,
       isPartOf: { '@id': url },
       mainEntityOfPage: { '@id': url },
     },
-    ...(about ? [about] : []),
+    about,
   ];
 }
 

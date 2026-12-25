@@ -15,7 +15,6 @@ const PLACES = [
   '/area/',
   '/area/batroun/',
   '/guides/',
-  '/guides/how-many-solar-panels/',
   '/guides/wifi-stone-house/',
   '/privacy/',
   '/404.html',

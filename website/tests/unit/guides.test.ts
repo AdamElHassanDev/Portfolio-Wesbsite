@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { SERVICES } from '../../src/content/business.ts';
-import { GUIDES, guideOn, guidePage, guidesOf, relatedTo, subjectOf, type Guide } from '../../src/content/guides.ts';
+import { GUIDES, guideOn, guidePage, guidesOf, relatedTo, type Guide } from '../../src/content/guides.ts';
 import {
   cited,
   finish,
@@ -45,18 +45,19 @@ test('an address is made of plain words, and a page knows its guide', () => {
   );
 });
 
-test('in the data a guide leads to its service, unless it says that the prices in it are not ours', () => {
-  const says: Record<Language, RegExp> = {
-    en: /\bnot (our prices|ours)\b/,
-    ar: /ليست (أسعارنا|لنا)/,
-    fr: /pas (nos prix|les nôtres)/,
-  };
-  for (const name of guidesOf())
-    for (const language of LANGUAGES) {
-      const text = readFileSync(join(SRC, 'content/guides', language, `${name}.md`), 'utf8');
-      const service = says[language].test(text) ? undefined : GUIDES[name].service;
-      assert.equal(subjectOf(name), service, `${name} in ${language}: see "othersPrices" in src/content/guides.ts`);
-    }
+test('no text names an amount of money: every price follows from a study of the place', () => {
+  const amount =
+    /[$€]\s?\d|\d[\d.,\s]*(million |mille |ألف |مليون )?([$€]|(USD|LBP|dollars?|cents?|centimes?|livres?)\b|دولار|سنت(ًا|ات)?(?!\p{L})|ليرة|ل\.ل)/iu;
+  const files = ['guides', 'services', 'places', 'pages'].flatMap((folder) =>
+    LANGUAGES.flatMap((language) =>
+      readdirSync(join(SRC, 'content', folder, language)).map((name) => `${folder}/${language}/${name}`),
+    ),
+  );
+  const found = files.flatMap((file) => {
+    const [words] = amount.exec(readFileSync(join(SRC, 'content', file), 'utf8')) ?? [];
+    return words ? [`${file}: ${words}`] : [];
+  });
+  assert.deepEqual(found, []);
 });
 
 test('a guide leads to three others: first the chosen ones, then its own service, never to itself', () => {

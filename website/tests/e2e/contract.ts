@@ -28,9 +28,6 @@ export const HOOKS = {
   answer: '[data-answer]:not([data-work] *)',
   naming: '[data-naming] input',
   whatsapp: 'a[href^="https://wa.me/"]',
-  /** The calculator for panels and batteries, and the link that takes its result along. */
-  sizer: '[data-sizer]',
-  sizerAsk: '[data-sizer-ask]',
   /** Waits above the screen until somebody comes to it with the keyboard. */
   skip: 'a[href="#content"]',
 } as const;
@@ -50,7 +47,7 @@ export const NAMES = [
   'Français',
   'Cloudflare',
   ...['Longi', 'Deye', 'Dyness', 'Felicity', 'Growatt', 'Cudy', 'Voltronic', 'Axpert', 'SPF', 'IVEM'],
-  ...['A4', 'AGM', 'BTU', 'DSL', 'IEC', 'IP', 'LiFePO4', 'Mesh', 'MTV', 'PoE', 'PVWatts', 'RCD', 'SBU'],
+  ...['A4', 'AGM', 'BMS', 'BTU', 'DSL', 'IEC', 'IP', 'LiFePO4', 'Mesh', 'MTV', 'PoE', 'PVWatts', 'RCD', 'SBU'],
   // As it stands on the display of an inverter, in its data sheet and on the label of a battery.
   ...['Solar first', 'Utility first', 'surge', 'peak', 'overload', 'DoD', 'Cycles'],
   // The ends of addresses, the longer one first.

@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { BUSINESS, SERVICES, whatsapp, type Service } from '../../src/content/business.ts';
-import { guidePage, guidesOf, subjectOf, type Guide } from '../../src/content/guides.ts';
+import { guidePage, guidesOf, type Guide } from '../../src/content/guides.ts';
 import { NEAR, placePage, PLACES } from '../../src/content/places.ts';
 import type { Graph, Thing } from '../../src/content/schema.ts';
 import { address, INDEXNOW_KEY, siteName } from '../../src/content/site.ts';
@@ -387,25 +387,12 @@ test('every page says where we are, and leads to the page that names every place
   }
 });
 
-test('the only prices in the data are those of others or of the state, say so and stand beside no offer of ours', () => {
-  const others: Record<Language, RegExp> = {
-    en: /other companies|Ogero|the state|State power|EDL|Alfa/,
-    ar: /شركات أخرى|أوجيرو|الدولة|كهرباء لبنان|ألفا/,
-    fr: /autres entreprises|Ogero|l’État|EDL|Alfa/,
-  };
-  const guides = guidesOf().filter((guide) => !subjectOf(guide));
+test('no page names a price in its data', () => {
   const priced = pages.filter(({ data }) => /\d\s*(dollars|USD|دولار)|[$€]\s?\d|"price/i.test(JSON.stringify(data)));
-  assert.ok(priced.length > 0);
   assert.deepEqual(
-    priced.filter(({ language, place }) => !guides.some((guide) => path(language, guidePage(guide)) === place)),
+    priced.map(({ place }) => place),
     [],
-    'a page names a price in its description and is not marked with "othersPrices"',
   );
-  for (const { place, language, data } of priced)
-    for (const { '@type': type, about, description } of things(data[0]['@graph'])) {
-      assert.ok(type !== 'Service' && type !== 'Offer' && !about, `${place}: ${type}`);
-      if (description) assert.match(String(description), others[language], place);
-    }
 });
 
 test('every page leads to the four services and says so in words', () => {

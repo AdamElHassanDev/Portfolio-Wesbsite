@@ -2,7 +2,7 @@
 // How a page stands elsewhere: in search results, in the answers of assistants and in chats.
 import { SERVICES } from '../content/business.ts';
 import { modified, published } from '../content/dates.ts';
-import { guideOn, subjectOf } from '../content/guides.ts';
+import { guideOn, GUIDES } from '../content/guides.ts';
 import { jobsOf, photoOf } from '../content/jobs.ts';
 import { placeOn } from '../content/places.ts';
 import { graph, toScript, type PageFacts } from '../content/schema.ts';
@@ -51,7 +51,7 @@ const facts: PageFacts = {
   intro: about?.intro,
   work: about?.work,
   photos: files.map((formats) => absolute(formats.at(-1)!.largest)),
-  article: guide && article && { ...article, service: subjectOf(guide), published: published(language, page) },
+  article: guide && article && { ...article, service: GUIDES[guide].service, published: published(language, page) },
   place: place && (await placeText(language, place)),
 };
 

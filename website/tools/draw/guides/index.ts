@@ -4,7 +4,6 @@ import { SOURCES } from './day.ts';
 import { floors } from './floors.ts';
 import { LOADS } from './phases.ts';
 import { SMALL, WIDE, pump } from './pump.ts';
-import { DEEP, rooms } from './rooms.ts';
 
 /** Units of the drawing for one metre. */
 const METRE = 100;
@@ -33,7 +32,6 @@ export const GUIDES: Record<string, () => string> = {
   pump: () => drawn('wide', pump(WIDE), 12.7, [768]) + drawn('small', pump(SMALL), 12.7, [300]),
   day: () => apart(SOURCES, 60, 0.8),
   phases: () => apart(LOADS, 48, 1),
-  rooms: () => drawn('flat', rooms(), DEEP, [768]),
 };
 
 export const guide = (name: string) => `<svg xmlns="http://www.w3.org/2000/svg">${GUIDES[name]()}</svg>\n`;

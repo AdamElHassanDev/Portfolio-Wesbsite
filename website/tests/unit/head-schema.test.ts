@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BUSINESS, SERVICES } from '../../src/content/business.ts';
-import { guidePage, subjectOf } from '../../src/content/guides.ts';
 import { placePage } from '../../src/content/places.ts';
 import { graph, toScript, type Graph, type PageFacts, type Thing } from '../../src/content/schema.ts';
 import { PAGES, type PageName } from '../../src/content/site.ts';
@@ -199,13 +198,6 @@ test('a guide is an article of the business about one of its services, with its 
   );
   const unknown = find(make('ar', page, { article: { ...article, published: undefined } }), 'Article')!;
   assert.ok(!('datePublished' in unknown) && !('dateModified' in unknown));
-});
-
-test('a guide with prices of other companies names no service of ours', () => {
-  const page = guidePage('solar-cost-lebanon');
-  const data = make('en', page, { article: { ...article, service: subjectOf('solar-cost-lebanon') } });
-  assert.ok(!('about' in find(data, 'Article')!));
-  for (const { '@type': type } of things(data)) assert.ok(type !== 'Service' && type !== 'Offer');
 });
 
 test('the page about a district offers our services there, and no second business and no address', () => {

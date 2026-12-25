@@ -49,7 +49,7 @@ const pages = defineCollection({
   schema: z.strictObject({ title: line, description: line.max(170) }),
 });
 
-/** What stands between the paragraphs of a guide: one of our photos, or a component that draws or calculates. */
+/** What stands between the paragraphs of a guide: one of our photos, or a component that draws. */
 const figure = z
   .strictObject({
     /** A photo or a film, by its name in content/jobs.ts. It is described there. */
@@ -58,16 +58,15 @@ const figure = z
     component: line.optional(),
     /** Describes a drawing to somebody who cannot see it. */
     alt: line.optional(),
-    caption: line.optional(),
+    caption: line,
     /** The words in a drawing, by the names that its component has for them. */
     words: z.record(z.string(), line).default({}),
   })
-  .superRefine(({ photo, component, alt, caption, words }, context) => {
+  .superRefine(({ photo, component, alt, words }, context) => {
     const say = (message: string) => context.addIssue({ code: 'custom', message });
     if (!photo === !component) say('A figure is either a "photo" or a "component"');
-    if (photo && !caption) say('A photo needs a "caption"');
     if (photo && (alt || Object.keys(words).length)) say('A photo has only a "caption": jobs.ts describes it');
-    if (component && !alt !== !caption) say('A drawing needs "alt" and "caption"');
+    if (component && !alt) say('A drawing needs an "alt"');
   });
 
 /** Letters that Google shows. */

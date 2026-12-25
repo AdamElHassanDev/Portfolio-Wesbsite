@@ -56,16 +56,8 @@ async function walk(page: Page) {
   return [...faults, ...left];
 }
 
-/** One of each kind, and the calculator, which has the most controls of all. */
-const PLACES = [
-  '',
-  'solar',
-  'software',
-  'area/batroun',
-  'guides/wifi-stone-house',
-  'guides/how-many-solar-panels',
-  '404',
-];
+/** One of each kind. */
+const PLACES = ['', 'solar', 'software', 'area/batroun', 'guides/wifi-stone-house', '404'];
 
 test('whoever takes a name away with a key goes on in its field', async ({ page }) => {
   await page.goto('/');

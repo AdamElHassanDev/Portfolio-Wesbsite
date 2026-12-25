@@ -14,11 +14,10 @@ interface Props {
 const { language, figure } = Astro.props;
 const { photo: job, component, alt, caption, words } = figure;
 
-/** "Floors" is figures/Floors.astro. The calculator has a place of its own. */
-const PARTS = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>(
-  ['./figures/*.astro', './Sizer.astro'],
-  { eager: true },
-);
+/** "Floors" is figures/Floors.astro. */
+const PARTS = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>('./figures/*.astro', {
+  eager: true,
+});
 const Part = component && Object.entries(PARTS).find(([file]) => file.endsWith(`/${component}.astro`))?.[1].default;
 if (component && !Part) throw new Error(`A guide asks for the component "${component}", and there is none.`);
 
@@ -39,17 +38,13 @@ const sizes = tall
   : '(min-width: 90rem) 54vw, (min-width: 60rem) 60vw, 100vw';
 ---
 
-{caption ? (
-  <figure class:list={['figure', { tall }]}>
-    {seen && picture && <Picture src={picture} alt={seen.still ?? seen.alt} {sizes} />}
-    {Part && <Part {language} {alt} words={said} />}
-    <figcaption>
-      <Text text={caption} />
-    </figcaption>
-  </figure>
-) : (
-  <div class="figure">{Part && <Part {language} />}</div>
-)}
+<figure class:list={['figure', { tall }]}>
+  {seen && picture && <Picture src={picture} alt={seen.still ?? seen.alt} {sizes} />}
+  {Part && <Part {language} {alt} words={said} />}
+  <figcaption>
+    <Text text={caption} />
+  </figcaption>
+</figure>
 
 <style>
   .figure {

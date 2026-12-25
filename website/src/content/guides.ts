@@ -8,8 +8,6 @@ interface Entry {
   service: Service;
   /** Where a reader may want to go on, best first. Without this its neighbours in the list are offered. */
   related?: readonly string[];
-  /** It names the prices of other companies. */
-  othersPrices?: true;
 }
 
 export const GUIDES = {
@@ -20,7 +18,6 @@ export const GUIDES = {
   'solar-cost-lebanon': {
     service: 'solar',
     related: ['solar-panel-price-lebanon', 'inverter-price-lebanon', 'lithium-battery-price-lebanon'],
-    othersPrices: true,
   },
   'solar-or-generator': {
     service: 'solar',
@@ -33,12 +30,10 @@ export const GUIDES = {
   'solar-for-business-lebanon': {
     service: 'solar',
     related: ['water-pump-three-phase-solar', 'solar-cost-lebanon', 'three-phase-electricity-lebanon'],
-    othersPrices: true,
   },
   'solar-panel-price-lebanon': {
     service: 'solar',
     related: ['solar-cost-lebanon', 'how-many-solar-panels', 'choose-solar-installer'],
-    othersPrices: true,
   },
   'hybrid-inverter': {
     service: 'solar',
@@ -47,7 +42,6 @@ export const GUIDES = {
   'inverter-price-lebanon': {
     service: 'solar',
     related: ['how-many-solar-panels', 'hybrid-inverter', 'lithium-battery-price-lebanon'],
-    othersPrices: true,
   },
   'lithium-or-lead-acid': {
     service: 'solar',
@@ -56,7 +50,6 @@ export const GUIDES = {
   'lithium-battery-price-lebanon': {
     service: 'solar',
     related: ['how-many-solar-panels', 'lithium-or-lead-acid', 'choose-solar-installer'],
-    othersPrices: true,
   },
   'choose-solar-installer': {
     service: 'solar',
@@ -97,7 +90,6 @@ export const GUIDES = {
   'electrical-wiring-cost-lebanon': {
     service: 'electrical',
     related: ['earthing-voltage-protection', 'how-many-amps', 'three-phase-electricity-lebanon'],
-    othersPrices: true,
   },
   'three-phase-electricity-lebanon': {
     service: 'electrical',
@@ -110,7 +102,6 @@ export const GUIDES = {
   'electric-car-charging-lebanon': {
     service: 'electrical',
     related: ['how-many-amps', 'earthing-voltage-protection', 'solar-or-generator'],
-    othersPrices: true,
   },
   'wifi-stone-house': {
     service: 'networks',
@@ -119,17 +110,14 @@ export const GUIDES = {
   'best-wifi-router-lebanon': {
     service: 'networks',
     related: ['wifi-stone-house', 'fiber-internet-lebanon', 'starlink-lebanon'],
-    othersPrices: true,
   },
   'fiber-internet-lebanon': {
     service: 'networks',
     related: ['best-wifi-router-lebanon', 'starlink-lebanon', 'wifi-stone-house'],
-    othersPrices: true,
   },
   'starlink-lebanon': {
     service: 'networks',
     related: ['fiber-internet-lebanon', 'wifi-stone-house', 'best-wifi-router-lebanon'],
-    othersPrices: true,
   },
   'shop-software-lebanon': {
     service: 'software',
@@ -138,17 +126,14 @@ export const GUIDES = {
   'custom-software-cost-lebanon': {
     service: 'software',
     related: ['shop-software-lebanon', 'website-cost-lebanon', 'online-shop-lebanon'],
-    othersPrices: true,
   },
   'website-cost-lebanon': {
     service: 'software',
     related: ['online-shop-lebanon', 'custom-software-cost-lebanon', 'shop-software-lebanon'],
-    othersPrices: true,
   },
   'online-shop-lebanon': {
     service: 'software',
     related: ['website-cost-lebanon', 'shop-software-lebanon', 'custom-software-cost-lebanon'],
-    othersPrices: true,
   },
 } satisfies Record<string, Entry>;
 
@@ -165,15 +150,6 @@ export const guidePage = (guide: Guide) => `guides/${guide}` as const;
 
 /** The guide that stands on a page, if there is one. */
 export const guideOn = (page: string) => guidesOf().find((name) => guidePage(name) === page);
-
-/**
- * The service that a guide leads to in the structured data. It is none where the guide names the prices of other
- * companies: beside our own service a program could take them for ours.
- */
-export function subjectOf(guide: Guide): Service | undefined {
-  const { service, othersPrices } = entries.find(({ name }) => name === guide)!;
-  return othersPrices ? undefined : service;
-}
 
 /** What the end of a guide offers, at most this many. */
 const OFFERED = 3;
