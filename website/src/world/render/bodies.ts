@@ -16,6 +16,7 @@ import { breathe, compile, mesh, ready, set, texture, type Mesh, type Program, t
 import type { Renderer } from './renderer.ts';
 import { BODY, BODY_DEPTH, JOINTS, PLAIN_BODY } from './shaders/bodies.ts';
 import type { Paint, Shape } from './shapes.ts';
+import { UNIT } from './units.ts';
 
 /**
  * How much something matters: 1 comes always, 2 is small and only comes where the full programs run, not with the simple
@@ -122,8 +123,6 @@ const SPECK: Model = {
 const placeOf = ({ joints: [m] }: Body): Vec => [m[12], m[13], m[14]];
 const sizeOf = ({ joints: [m] }: Body) => Math.hypot(m[0], m[1], m[2]);
 
-/** The texture unit of the table. The renderer uses those before it, and layers.ts one of them. */
-const UNIT = 13;
 /** Three texels for every joint and two more; a row for every body, and so the most that one picture can show. */
 const TABLE = { width: JOINTS * 3 + 2, height: 64 };
 
@@ -143,7 +142,14 @@ export class Bodies {
     this.body = compile(gl, rank > 1 ? BODY : PLAIN_BODY);
     this.depth = compile(gl, BODY_DEPTH);
     this.isReady = ready(gl, [this.body, this.depth]);
-    texture(gl, UNIT, { ...TABLE, inside: gl.RGBA32F, format: gl.RGBA, type: gl.FLOAT, data: null, smooth: false });
+    texture(gl, UNIT.uJoints, {
+      ...TABLE,
+      inside: gl.RGBA32F,
+      format: gl.RGBA,
+      type: gl.FLOAT,
+      data: null,
+      smooth: false,
+    });
   }
 
   async prepare(models: Model[]) {
@@ -207,10 +213,10 @@ export class Bodies {
     for (const body of bodies) models.set(body.model, [...(models.get(body.model) ?? []), body]);
     const list = [...models.values()].flat();
     list.forEach((body, row) => this.write(row * TABLE.width * 4, body, garden));
-    gl.activeTexture(gl.TEXTURE0 + UNIT);
+    gl.activeTexture(gl.TEXTURE0 + UNIT.uJoints);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TABLE.width, list.length, gl.RGBA, gl.FLOAT, table);
     gl.useProgram(program.program);
-    set(gl, program, { ...values, uJoints: UNIT });
+    set(gl, program, { ...values, uJoints: UNIT.uJoints });
     let uFirst = 0;
     for (const [model, { length }] of models) {
       const { vao, count } = this.meshes.get(model)!;

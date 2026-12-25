@@ -67,6 +67,7 @@ import { groupsOf, spilled } from './spill.ts';
 import { strength } from './strength.ts';
 import { Leafage, type Thicket } from './thicket.ts';
 import { moved, touched } from './touched.ts';
+import { UNIT } from './units.ts';
 
 const SHADERS = {
   solid: SOLID,
@@ -109,24 +110,6 @@ const WEAK = 14;
 
 /** The needles and leaves in the mesh of the sign, see lettering/solid.ts. */
 const LEAFY = new Set([66, 67]);
-
-/** Which texture unit each picture lives in. */
-const UNIT = {
-  uSky: 0,
-  uLight0: 1,
-  uLight1: 2,
-  uLight2: 3,
-  uNoise: 4,
-  uShadow: 5,
-  uLeaves: 6,
-  uHalo: 7,
-  uPath: 8,
-  uWord: 9,
-  uGrid: 10,
-  uGrain: 11,
-  uRidges: 12,
-  uBond: 14,
-};
 
 /** Straight lines between points, for values chosen by eye. */
 const curve = (points: [number, number][]) => (x: number) => {

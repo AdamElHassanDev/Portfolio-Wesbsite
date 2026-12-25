@@ -1,8 +1,6 @@
 // The fine surfaces on the graphics card: one picture with a layer for every material, made there from grey pictures.
 import { breathe, compile, ready, set, type Program, type Shader } from './gl.ts';
-
-/** The renderer uses the units before these. */
-const [LAYERS, GREY] = [11, 12];
+import { UNIT } from './units.ts';
 
 /**
  * Turns a grey picture into what a surface needs: how much lighter it is than its paint in red, and how steep it rises
@@ -42,7 +40,7 @@ export class Layers {
     this.picture = gl.createTexture();
     this.frame = gl.createFramebuffer();
     const target = gl.TEXTURE_2D_ARRAY;
-    gl.activeTexture(gl.TEXTURE0 + LAYERS);
+    gl.activeTexture(gl.TEXTURE0 + UNIT.uGrain);
     gl.bindTexture(target, this.picture);
     gl.texStorage3D(target, Math.log2(size) + 1, gl.RGBA8, size, size, count);
     gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -57,7 +55,7 @@ export class Layers {
     const { width, height } = image;
     const grey = gl.createTexture();
     const use = () => {
-      gl.activeTexture(gl.TEXTURE0 + GREY);
+      gl.activeTexture(gl.TEXTURE0 + UNIT.uGrey);
       gl.bindTexture(gl.TEXTURE_2D, grey);
     };
     use();
@@ -71,7 +69,7 @@ export class Layers {
     for (let level = 0, wide = size; wide >= 1; level++, wide /= 2) {
       gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, this.picture, level, layer);
       gl.viewport(0, 0, wide, wide);
-      set(gl, program, { uGrey: GREY, uPixel: 1 / wide });
+      set(gl, program, { uGrey: UNIT.uGrey, uPixel: 1 / wide });
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
