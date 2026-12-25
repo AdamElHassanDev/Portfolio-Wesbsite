@@ -5,7 +5,7 @@ import { joint, limb, type Ring } from './figure.ts';
 
 /** Heights in metres of somebody 1.72 m tall, and where arms and legs are fixed beside the middle. */
 const BODY = { knee: 0.48, hip: 0.92, waist: 1.02, shoulder: 1.42, neck: 1.48, elbow: 1.13, wrist: 0.87 };
-const [LEG, ARM] = [0.095, 0.2];
+const [LEG, ARM] = [0.095, 0.172];
 
 interface Clothes {
   skin: string;
@@ -48,7 +48,7 @@ function person({ skin, hair, shirt, trousers, shoes, long = false, sleeves = 0,
       [0, waist + 0.06, 0.1, 0.145],
       [0.012, waist + 0.24, 0.12, 0.168],
       [0, shoulder - 0.05, 0.11, 0.19],
-      [-0.012, shoulder + 0.015, 0.075, 0.15],
+      [-0.012, shoulder + 0.02, 0.08, 0.16],
       [-0.01, neck, 0.05, 0.06],
       end(-0.008, neck + 0.01),
     ],
@@ -92,8 +92,8 @@ function person({ skin, hair, shirt, trousers, shoes, long = false, sleeves = 0,
     limb(
       s,
       [
-        end(0, shoulder + 0.035),
-        [0, shoulder, 0.055, 0.052],
+        end(0, shoulder + 0.05),
+        [0, shoulder + 0.01, 0.064, 0.06],
         [0, elbow + 0.1, 0.047, 0.045],
         [0, elbow, 0.04, 0.038],
         end(0, elbow - 0.03),
@@ -243,15 +243,15 @@ export function change(a: Posture, b: Posture, t: number): Posture {
   };
 }
 
-/** Somebody on a chair 0.46 m high, with the hands in the lap. */
+/** Somebody on a chair 0.46 m high at a table, with both arms on it. */
 export const SITTING: Posture = {
   down: 0.4,
-  leans: -0.16,
+  leans: 0.15,
   nods: 0.12,
   looks: 0,
   arms: [
-    [0.55, 0.12, 0.95],
-    [0.5, 0.12, 1.0],
+    [0.9, -0.2, 0.75],
+    [0.88, -0.22, 0.78],
   ],
   legs: [
     [1.42, 1.38],

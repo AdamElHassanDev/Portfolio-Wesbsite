@@ -54,20 +54,27 @@ const DOORS = HOMES.filter((h) => Math.hypot(h.x, h.z) < 130).map((h, i) => {
 
 const GOLD: Vec = [1.5, 0.92, 0.4];
 
+/**
+ * How many seconds after the dot has landed each letter gets its light. In the lower word, where it lands, the light runs
+ * outwards from the dot. The upper word follows in one piece, because parts of the name can be words of their own.
+ */
+function lighting({ dots, letters }: Plate) {
+  const [x, y] = dots[0];
+  const lower = Math.min(...letters.map(([, line]) => line));
+  const way = letters.map(([at, line]) => (line === lower ? Math.hypot(at - x, line - y) : Infinity));
+  const first = Math.min(...way);
+  return way.map((far) => (far < Infinity ? (far - first) * 0.034 : 0.4));
+}
+
 export function evening(second: number, plate: Plate) {
   const since = second - EVENING.cut;
   // The battery takes over: everything the house feeds blinks once.
   const blink = since > 0.35 && since < 0.43 ? 0.35 : 1;
   const grid = failing(since);
-  const [x, y] = plate.dots[0];
-  // The dot touches the letter below it first, and the light runs outwards from there.
-  const way = plate.letters.map((letter) => Math.hypot(letter[0] - x, letter[1] - y));
-  const first = Math.min(...way);
+  const wait = lighting(plate);
   return {
     sun: SUN(second),
-    lit: Array.from({ length: 16 }, (_, i) =>
-      i < way.length ? start(second - FLIGHT.lands - (way[i] - first) * 0.034) * blink : 0,
-    ),
+    lit: Array.from({ length: 16 }, (_, i) => (i < wait.length ? start(second - FLIGHT.lands - wait[i]) * blink : 0)),
     lamps: HOME.map((strength, i) => strength * start(second - EVENING.lamps - i * 0.22) * blink),
     village: [HOMES_LIT(second), 1.5 * grid, clamp((since - 0.02) / 0.3) * 1.2],
     doors: DOORS.filter((door) => second > door.from && grid > 0).map(({ at, from }): Flare => ({
