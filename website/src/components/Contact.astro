@@ -198,7 +198,7 @@ const [country, network, ...number] = BUSINESS.phoneShown.split(' ');
   }
 
   /* On a phone without the 3D scene nothing stands above it, and it has the room for two lines too. */
-  @media (orientation: portrait) and (max-width: 47.5rem) and (min-height: 40rem) {
+  @media screen and (orientation: portrait) and (max-width: 47.5rem) and (min-height: 40rem) {
     :global(:root:not([data-mode='live'])) .number {
       font-size: 23vw;
       font-size: max(1.25rem, 27.3cqi - 5 * var(--grown));
