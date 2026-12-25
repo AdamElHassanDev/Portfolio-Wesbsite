@@ -116,7 +116,7 @@ An inverter makes 220 volts itself, also in a power cut. A damaged wire can make
 
 The RCD belongs behind the inverter, on the side of the house. In front of it, it does nothing while the house runs on the battery. What is connected in front of the inverter, for example a water heater that runs only on state power, needs an RCD of its own [3].
 
-An RCD also needs a link between neutral and earth, made by the electrician at the source in use and never at a socket. Without this link it ignores a fault, even if its test button works [3]. Some inverters make the link themselves on battery, others need an extra relay [7].
+An RCD also needs a link between neutral and earth at the source in use. Without this link it ignores a fault, even if its test button works [3]. State power has it at the transformer [2], and the house must not get a second one [3]. On battery some inverters make the link themselves, others need an extra relay, fitted by the electrician [7]. The link never belongs at a socket.
 
 ## What you see, and what the electrician measures
 

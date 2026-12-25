@@ -58,7 +58,7 @@ sources:
 
 ## Si un appareil vous donne une petite décharge
 
-Une décharge au contact d’une machine à laver ou d’un robinet n’est jamais normale, même légère [1]. Ne touchez plus aucun robinet, aucun tuyau ni aucun appareil en métal [1]. Si le tableau électrique est en métal, n’y touchez pas non plus et appelez aussitôt un électricien [1]. Sinon, avec les mains et les chaussures sèches, abaissez toutes les manettes en ne touchant que le plastique. Le disjoncteur principal seul ne suffit pas, car il n’arrête pas un onduleur. Le courant reste coupé tant que le défaut n’est pas trouvé.
+Une décharge au contact d’une machine à laver ou d’un robinet n’est jamais normale, même légère [1]. Ne touchez plus aucun robinet, aucun tuyau ni aucun appareil en métal [1]. Si le tableau électrique est en métal, n’y touchez pas non plus et appelez aussitôt un électricien [1]. S’il est en plastique, abaissez toutes les manettes sans toucher autre chose, avec les mains et les chaussures sèches. Le disjoncteur principal seul ne suffit pas, car il n’arrête pas un onduleur. Le courant reste coupé tant que le défaut n’est pas trouvé.
 
 Le plus souvent, la mise à la terre, l’interrupteur différentiel ou les deux manquent ou sont défectueux. Le défaut peut aussi venir du réseau : là où le fil neutre est relié à la terre, sa rupture met les robinets et les appareils sous tension, et le différentiel ne protège pas contre cela [1].
 
@@ -116,7 +116,7 @@ Un onduleur produit lui-même du 220 volts, même pendant une coupure. Un fil ab
 
 Le différentiel se place après l’onduleur, côté maison. Placé avant, il ne sert à rien tant que la maison fonctionne sur la batterie. Ce qui est raccordé avant l’onduleur, par exemple un chauffe-eau qui ne marche que sur l’électricité de l’État, a besoin de son propre différentiel [3].
 
-Un différentiel a aussi besoin d’une liaison entre le neutre et la terre, faite par l’électricien à la source qui alimente la maison, et jamais dans une prise. Sans cette liaison, il ne réagit pas à un défaut, même si son bouton de test fonctionne [3]. Quand la maison est sur batterie, certains onduleurs l’établissent eux-mêmes, d’autres ont besoin d’un relais supplémentaire [7].
+Pour qu’un différentiel fonctionne, le neutre doit aussi être relié à la terre, à la source même qui alimente la maison. Sans cette liaison, il ne réagit pas à un défaut, même si son bouton de test fonctionne [3]. Pour l’électricité de l’État, cette liaison existe déjà au transformateur [2], et il ne faut pas en ajouter une seconde dans la maison [3]. Quand la maison est sur batterie, certains onduleurs l’établissent eux-mêmes, d’autres ont besoin d’un relais supplémentaire, posé par l’électricien [7]. Cette liaison ne se fait jamais dans une prise.
 
 ## Ce que vous voyez, ce que l’électricien mesure
 
