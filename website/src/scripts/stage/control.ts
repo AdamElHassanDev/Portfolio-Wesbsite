@@ -26,7 +26,6 @@ export class Control {
   private readonly back: HTMLAnchorElement;
   private readonly next: HTMLAnchorElement;
   private readonly button: HTMLElement;
-  private readonly hint: HTMLElement;
   private readonly status: HTMLElement;
   private readonly words: HTMLElement[];
   /** The page after the day: the photos. */
@@ -41,7 +40,6 @@ export class Control {
     this.back = find('back');
     this.next = find('ahead');
     this.button = find('move');
-    this.hint = find('hint');
     this.status = find('status');
     this.words = [...element.querySelectorAll<HTMLElement>('[data-from]')];
     this.after = chapters.sections[chapters.sections.length - 1].nextElementSibling?.id ?? '';
@@ -118,9 +116,11 @@ export class Control {
   }
 
   private update() {
-    const { moment, present, isOver } = this.chapters;
+    const { moment, present, isOver, isPast } = this.chapters;
     const chapter = this.aim ?? present;
     if (chapter !== this.named) this.name(chapter);
+    // On phones the names of the navigation come down from the line to where they are on every other page.
+    root.toggleAttribute('data-past', isPast);
     // The page after the day lies on top of the control.
     if (this.element.inert !== isOver) this.element.inert = isOver;
     this.line.show(secondOf(moment));
@@ -133,9 +133,9 @@ export class Control {
     for (const word of this.words) word.toggleAttribute('data-now', word.dataset.from === names[chapter]);
     // Written as in the page. A changed `hash` would make a whole address of it, and nobody would know it as a chapter.
     this.next.setAttribute('href', `#${sections[chapter + 1]?.id ?? this.after}`);
-    if (chapter) this.back.setAttribute('href', `#${sections[chapter - 1].id}`);
-    else if (document.activeElement === this.back) this.next.focus();
-    this.back.hidden = !chapter;
-    this.hint.hidden = !!chapter;
+    if (chapter) return this.back.setAttribute('href', `#${sections[chapter - 1].id}`);
+    // In the opening nothing lies behind.
+    if (document.activeElement === this.back) this.next.focus();
+    this.back.removeAttribute('href');
   }
 }
