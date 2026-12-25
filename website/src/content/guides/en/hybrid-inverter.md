@@ -16,16 +16,16 @@ figures:
       generator: 'Generator'
       feeds: 'Feeds the house'
 sources:
-  - name: 'Voltronic Power, manual of a hybrid inverter series with 3 and 5 kVA'
+  - name: 'Voltronic Power, manual of a hybrid inverter series'
     url: https://voltronicpower.com/content/download/Manual/AxpertVMII-PF1_manual.pdf
     date: 2026-12-25
-  - name: 'Deye, manual of a hybrid inverter series with 3 to 6 kW'
+  - name: 'Deye, manual of a hybrid inverter series'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
   - name: 'Victron Energy, manual of an inverter with charger, chapter on configuration'
     url: https://www.victronenergy.com/media/pg/MultiPlus-II_230V/en/configuration.html
     date: 2026-12-25
-  - name: 'Deye, data sheet of a three-phase series with 5 to 12 kW'
+  - name: 'Deye, data sheet of a three-phase series'
     url: https://www.deyeinverter.com/deyeinverter/2026/09/15/BDatasheetSUN-5-12K-SG04LP3-EU-AM2-LV20260911en.pdf
     date: 2026-09-11
 ---
@@ -89,10 +89,10 @@ With a subscription this does not work, because the operator decides when the ge
 
 ## What it can carry
 
-The rated power is what it delivers for hours: 5 kW are about 23 A at 220 V. When a motor starts, the inverter gives more for a moment, many models about twice as much for five to ten seconds [1][2]. After that it switches off. In great heat it delivers less, in one model from 45 °C [4]. What inverters from 3 to 12 kW cost is in the guide [Inverter price in Lebanon](/guides/inverter-price-lebanon/).
+The rated power is what it delivers for hours. When a motor starts, the inverter gives more for a moment, many models about twice as much for five to ten seconds [1][2]. After that it switches off. In great heat it delivers less, in one model from 45 °C [4]. What makes one inverter better than another is in the guide to [choosing an inverter](/guides/inverter-price-lebanon/).
 
-Most homes have one phase. With three phases, look at each one: in the same model a single phase carries at most half the rated power [4], so 6 kW with a 12 kW inverter. A single-phase inverter does not run a three-phase pump. See [pumps and solar power](/guides/water-pump-three-phase-solar/).
+Most homes have one phase. With three phases, look at each one: in the same model a single phase carries at most half the rated power [4]. A single-phase inverter does not run a three-phase pump. See [pumps and solar power](/guides/water-pump-three-phase-solar/).
 
 ## Without a battery
 
-Some models also work without one [1]. Then the sun lowers the bill by day, together with state power or generator. If neither is there, every cloud and every starting motor can switch the house off, and at night it is dark. For power cuts you need a battery. [How many panels and which battery](/guides/how-many-solar-panels/) shows the size.
+Some models also work without one [1]. Then the sun lowers the bill by day, together with state power or generator. If neither is there, every cloud and every starting motor can switch the house off, and at night it is dark. For power cuts you need a battery. Its size depends on your house: we study every case and then tell you. What decides it is in the guide to [the size of a solar system](/guides/how-many-solar-panels/).

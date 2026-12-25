@@ -15,7 +15,7 @@ sources:
   - name: 'HSE, the British authority for safety at work, Using electric storage batteries safely'
     url: https://www.hse.gov.uk/pubns/indg139.pdf
     date: 2011-07-01
-  - name: 'Voltronic Power, manual of a hybrid inverter series with 3 and 5 kVA'
+  - name: 'Voltronic Power, manual of a hybrid inverter series'
     url: https://voltronicpower.com/content/download/Manual/AxpertVMII-PF1_manual.pdf
     date: 2026-12-25
   - name: 'Growatt, manual of the inverters SPF 3500 ES and SPF 5000 ES'
@@ -24,10 +24,10 @@ sources:
   - name: 'Felicity Solar, user guide of the inverter IVEM6048-II'
     url: https://doc.felicitysolar.com/manual/Inverter/IVEM6048-II/IVEM6048-II%20User%20Guide%20-EN.pdf
     date: 2025-08-12
-  - name: 'Deye, manual of a hybrid inverter series with 3 to 6 kW'
+  - name: 'Deye, manual of a hybrid inverter series'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
-  - name: 'Deye, manual of a three-phase hybrid inverter series with 5 to 12 kW'
+  - name: 'Deye, manual of a three-phase hybrid inverter series'
     url: https://www.deyeinverter.com/deyeinverter/2022/04/12/manual-sun-(5-12)k-sg04lp3-au-deye-1.pdf
     date: 2022-03-16
   - name: 'Voltronic Power, what the company says about itself'

@@ -1,35 +1,17 @@
 ---
 service: solar
-title: 'Lithium battery price in Lebanon: 5, 10 and 15 kWh, 2026'
-description: 'In shops of other companies, 5 kWh cost 650 to 1,000 dollars, 10 kWh 1,250 to 1,550. Why offers of the same size differ, and what to read on the label.'
+title: 'Lithium battery price in Lebanon: what decides it'
+description: 'Cells, protection electronics, current and warranty make one lithium battery for solar dearer than another. What to read and to ask before you pay.'
 heading: 'How much does a lithium battery for solar cost in Lebanon?'
-answer: 'In five shops in Lebanon, seen on 25 December 2026, a lithium battery for solar costs 650 to 1,000 dollars with 5 kWh, 1,250 to 1,550 with 10 kWh and 1,650 to 2,200 with 14 to 16 kWh, without installation: about 105 to 195 dollars per kWh. 10 kWh carry a house with refrigerator, freezer and one running air conditioner for about nine hours. These are not our prices.'
+answer: 'That depends on your house. What decides it is the energy you use after sunset, the current that the battery must give at once, its cells and protection electronics, and the warranty that holds in Lebanon. We study every case and then tell you the size and the price. Send us on WhatsApp a photo of your electrical board, your state and generator bills and a list of your large appliances.'
 figures:
   wall:
     photo: corner
     caption: 'On the right the lithium battery, beside it the inverter and the breakers. A shop price can be for the battery alone.'
 sources:
-  - name: 'Fakih Energy Plus, shop for panels, inverters and batteries'
-    url: https://www.fakihenergyplus.com/product-category/solar-batteries-lebanon/lithium-battery-solar-lebanon/
-    date: 2026-12-25
-  - name: 'Enora, shop for inverters and lithium batteries'
-    url: https://enoraleb.com/collections/lithium-battery
-    date: 2026-12-25
-  - name: 'Metas, shop for batteries'
-    url: https://metastech.com/collections/battery-accessories
-    date: 2026-12-25
-  - name: 'Ghaddar, shop for solar batteries'
-    url: https://shop.ghaddar.com/product-category/solar-energy/solar-batteries/
-    date: 2026-12-25
-  - name: 'Compuline Technology, Beirut, battery of 16 kWh with price and data'
-    url: https://compuline-lb.com/en/solar/product/crown-16k-lithium-ion-battery-cmlb-51-2-314-batteries
-    date: 2026-12-25
-  - name: 'Deye, data sheet of a battery series with 5 to 16 kWh'
+  - name: 'Deye, data sheet of a battery series'
     url: https://deye.com/wp-content/uploads/2026/09/deye-nept-f_se-f5f5-prof5-plusf12f12-maxf16f16-max-series_brochure_20260909v1.0.pdf
     date: 2026-09-09
-  - name: 'Ghaddar, inverter and battery prices of one brand'
-    url: https://shop.ghaddar.com/sungrow-inverter-prices-sizing-lebanon/
-    date: 2026-12-21
   - name: 'Deye, warranty terms of a battery for Europe'
     url: https://dura-solar.de/media/dc/57/d5/1740497427/410271_Deye-ESS-SE-G5_1-pro-B-Batterie-Garantie.pdf
     date: 2026-12-25
@@ -50,74 +32,54 @@ sources:
     date: 2022-05-24
 ---
 
-## What each size costs
+## What decides the size and the price
 
-| Battery | Dollars | Dollars per kWh | Shops |
-|---|---:|---:|---:|
-| 5 kWh | 650–1,000 | 125–195 | 4 |
-| 10 kWh | 1,250–1,550 | 120–150 | 4 |
-| 14 to 16 kWh | 1,650–2,200 | 105–135 | 5 |
+Both come from a study of your house. They depend on four things:
 
-: In stock on 25 December 2026, without installation [1][2][3][4][5]. The kWh say how much a battery holds. Dollars per kWh are rounded to 5.
+- **What you use after sunset.** Refrigerator and freezer run all night. An air conditioner at night needs a much larger battery.
+- **What runs at the same time.** The battery must give enough current for all of it at once.
+- **How long the power is away.** A battery for short cuts can be smaller than one that has to last the night.
+- **What is already there.** Not every inverter accepts every battery. If you have one, send us a photo of its label too.
 
-These are prices of other companies, from shops in Lebanon. They are not our prices. We write your quote once we have seen your bills and your house.
+## Why two batteries of the same size differ in price
 
-We left out one offer, 14 kWh for 2,650 dollars, because the same shop sells 16 kWh for 2,200 [4].
-
-In these sizes, the same model differed by up to 150 dollars from shop to shop. If your offers of 10 kWh lie further apart, they are probably for different batteries, or something is missing. The price of a whole system is in the guide [Solar system cost in Lebanon](/guides/solar-cost-lebanon/).
-
-## How long each size lasts at night
-
-| Battery | kWh you get | No air conditioner | One air conditioner |
-|---|---:|---:|---:|
-| 5 kWh | 4.4 | 12 hours | 4.5 hours |
-| 10 kWh | 8.8 | 25 hours | 9 hours |
-| 15 kWh | 13 | 37 hours | 14 hours |
-
-: Rule of thumb for a full battery and no sun. Light, television, internet, refrigerator and freezer take about 0.35 kW on average, an air conditioner of 12,000 BTU another 0.6 kW.
-
-About 90% of a lithium battery can be used, and the inverter loses about 5% of that: 5.12 × 0.9 × 0.95 = 4.4 kWh.
-
-So 5 kWh carry a flat with one refrigerator through the night. A house that also has a freezer, and one air conditioner for six hours, needs 10 kWh. With two air conditioners it needs 15. Other sizes are in the guide [Air conditioner on solar](/guides/air-conditioner-on-solar/). The guide [How many solar panels](/guides/how-many-solar-panels/) has a calculator for your home.
-
-## A 5 kW or 10 kW battery: how many ampere-hours is that?
-
-Shops often write kW and mean kWh, the energy that the battery holds. Volts × ampere-hours ÷ 1,000 gives it: at 51.2 V, 100 Ah are 5 kWh, 200 Ah are 10 and 300 Ah are 15.
-
-## Why offers of 10 kWh differ
-
-- **It is not 10 kWh.** At 25.6 V, a battery of “200 amperes” holds only 5.1 kWh and costs 650 to 850 dollars [1][2][3]. And a “15 kW” battery can hold 14.3 [3].
-- **Less is promised.** One maker has two batteries of 5.12 kWh. The first may give 80% of that, and its warranty covers 5 years and 8,000 kWh. The second gives 90%, and covers 5 or 10 years, depending on where it is installed, and 16,000 kWh [6].
-- **It gives less at once.** The protection electronics (BMS) limit the current. Of two batteries with 5 kWh, one gives 50 A continuously [1][3], the other 100 A [6]. At 51.2 V that is 2.6 or 5.1 kW. The first does not carry a washing machine and an air conditioner together.
-- **It works at high voltage.** A stack of modules with 10.24 kWh is listed at 2,800 dollars [7] and needs an inverter made for it.
-- **Something is missing.** Breaker, cables and work can come on top of a shop price [7].
+- **The cells.** They decide how many charges the battery lasts. A good data sheet says how many, how deep each one goes and how much capacity is left at the end.
+- **The usable share.** One maker has two batteries of the same size. The first may give 80% of that, the second 90%, and the warranty of the second covers twice as much energy [1].
+- **The protection electronics (BMS).** They limit the current. Of two batteries of the same size, one may give only half as much current as the other. It may then be too weak for a washing machine and an air conditioner together.
+- **High voltage.** A stack of modules that works at high voltage needs an inverter made for it.
+- **Something is missing.** Breaker, cables and work can come on top of a shop price.
 
 {{wall}}
 
+## kW, kWh and ampere-hours on the label
+
+Shops often write kW and mean kWh, the energy that the battery holds. Volts × ampere-hours ÷ 1,000 gives the kWh. So ampere-hours alone say little: at 25.6 V, a battery holds half of what it holds at 51.2 V with the same ampere-hours. Compare the kWh of two offers, not the names of the models.
+
 ## What the warranty is worth in Lebanon
 
-For the same model, one shop writes 7 years and another 5 [1][2]. The papers of three makers show what to ask:
+The papers of three makers show what to ask:
 
-- **Years or kWh.** One maker promises that a battery of 5.12 kWh keeps 70% of its capacity for 10 years or 16,000 kWh, whichever comes first [8]. If you take 4.6 kWh from it once a day, that is nine and a half years, twice a day less than five.
-- **The last years.** In the ten-year terms of another maker, a faulty battery is repaired or replaced in the first seven years. In the last three only the inspection is free [9].
-- **The data cable.** Without it between battery and inverter, a third maker gives 3 years in place of 7 or 10 [10].
-- **The country.** The first of these papers holds for Europe only [8], the third for Africa only [10]. Ask for the one that holds for Lebanon.
+- **Years or energy.** One maker promises that a battery keeps 70% of its capacity for 10 years or until it has given a stated amount of energy, whichever comes first [2]. Emptied twice a day in place of once, it reaches that amount in half the time.
+- **The last years.** In the ten-year terms of another maker, a faulty battery is repaired or replaced in the first seven years. In the last three only the inspection is free [3].
+- **The data cable.** Without it between battery and inverter, a third maker gives 3 years in place of 7 or 10 [4].
+- **The country.** The first of these papers holds for Europe only [2], the third for Africa only [4]. Ask for the one that holds for Lebanon.
 
 So what counts is who stands behind it here. Have it written on the invoice: who repairs or replaces the battery in Lebanon, and within how many days.
 
-By the consumer protection law of 2005, the seller answers for the details they stated and for those you asked for in writing. After you find a defect, you have one month to start mediation or go to court [11]. Parliament amended the law in July 2026, and we have not found the new text [12].
+By the consumer protection law of 2005, the seller answers for the details they stated and for those you asked for in writing. After you find a defect, you have one month to start mediation or go to court [5]. Parliament amended the law in July 2026, and we have not found the new text [6].
 
 ## What to read before you pay
 
-| Label or data sheet | Usual for 10 kWh | Ask again if |
-|---|---|---|
-| Volts and ampere-hours | 51.2 V, 200 Ah | only “200 A” or “10 kW” is written |
-| Usable share (DoD) | 90% or more [2][6] | it says 80%, or nothing |
-| Cycles | 6,000 or more [2][3] | it does not say how deep each one goes and what is left at the end |
-| Continuous current | 100 to 120 A [2][3] | only the peak is given |
-| Weight | About 70 to 90 kg [2][4] | it is much lighter |
-| Safety standard | IEC 62619 [13] | there is no test report for this model |
-| Serial number, date of manufacture | The same on the invoice | one of them is missing |
+| Label or data sheet | Ask again if |
+|---|---|
+| Volts and ampere-hours | only “A” or “kW” is written |
+| Type of the cells | it does not say lithium iron phosphate (LiFePO4) |
+| Usable share (DoD) | it says 80% and not 90%, or nothing [1] |
+| Charges (cycles) | it does not say how deep each one goes and what is left at the end |
+| Continuous current | only the peak is given |
+| Weight | it is much lighter than another battery of the same size |
+| Safety standard IEC 62619 | there is no test report for this model [7] |
+| Serial number, date of manufacture | one of them is missing on the battery or on the invoice |
 
 Write your offers into such a table, side by side. Where a cell stays empty, ask before you compare prices. Ask too whether the maker of your [inverter](/guides/hybrid-inverter/) lists the battery.
 

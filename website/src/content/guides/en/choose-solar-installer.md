@@ -64,7 +64,7 @@ You need no technical knowledge for the questions below. Put the same ones to ev
 | Work | Mounting, connection, test, explanation | What is not included? |
 | Warranty | Years for every part | Who in Lebanon takes back a broken part? |
 
-Earthing, a safety switch, surge and overcurrent protection are not extras. The Ministry of Energy called them necessary in 2021 [2]. What each of them does is explained in [earthing and voltage protection](/guides/earthing-voltage-protection/). The numbers in the quote must come from your bills and appliances. The guide [How many solar panels](/guides/how-many-solar-panels/) shows how.
+Earthing, a safety switch, surge and overcurrent protection are not extras. The Ministry of Energy called them necessary in 2021 [2]. What each of them does is explained in [earthing and voltage protection](/guides/earthing-voltage-protection/). The sizes in the quote must come from a study of your house: your bills, your appliances and your roof. What decides them is in the guide to [the size of a solar system](/guides/how-many-solar-panels/).
 
 ## Papers of the products
 
@@ -101,9 +101,9 @@ Let the payments follow the work: a part with the order, a part when the goods f
 
 ## The official list
 
-The Lebanese Center for Energy Conservation (LCEC), a government body, publishes a list of recommended solar companies. The one of November 2026 has 51 names. It demands, among other things, a registered electrical engineer, a trained technician, more than 1,200 kWp of installed solar power and two systems above 150 kWp [9].
+The Lebanese Center for Energy Conservation (LCEC), a government body, publishes a list of recommended solar companies. The one of November 2026 has 51 names. It demands, among other things, a registered electrical engineer, a trained technician and a large amount of solar power already installed, some of it in very large systems [9].
 
-The kWp say what the panels give in full sun. Eight panels of 600 W are 4.8 kWp, so 1,200 kWp are the panels of 250 such houses. Small firms are therefore usually not on the list. That is no verdict on their work. With them, the quote, the papers and a finished job tell you more.
+It takes hundreds of homes to reach that amount. Small firms are therefore usually not on the list. That is no verdict on their work. With them, the quote, the papers and a finished job tell you more.
 
 If you have a complaint about a company on the list, the center says that it checks the installation free of charge [9].
 

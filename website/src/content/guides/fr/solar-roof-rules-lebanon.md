@@ -59,7 +59,7 @@ Le 9 septembre 2026, trois ministres ont signé la décision conjointe n° 123
 
 Certains articles parus depuis présentent encore ces conditions comme en vigueur [5]. Nous avons cherché jusqu’au 25 décembre 2026, sans trouver de nouvelle décision de l’Autorité.
 
-1,5 MW, c’est plus de 2 000 panneaux. Les maisons, les commerces et les ateliers en sont très loin.
+1,5 MW, c’est une grande centrale. Les maisons, les commerces et les ateliers en sont très loin.
 
 ## Ce qui s’applique aujourd’hui
 

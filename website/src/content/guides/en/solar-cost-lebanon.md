@@ -1,126 +1,62 @@
 ---
 service: solar
-title: 'Solar system cost in Lebanon: 5, 10 and 15 A, December 2026'
-description: 'A house with 10 A: 2,800 to 4,800 dollars installed, in public offers of other companies. With prices of the parts, and when it has paid for itself.'
+title: 'Solar system cost in Lebanon: what decides it'
+description: 'What makes a solar system in Lebanon cheaper or dearer, what a complete offer lists, how to compare two offers, and where people save in the wrong place.'
 heading: 'How much does a solar system cost in Lebanon?'
-answer: 'Eight public offers of other companies in Lebanon, seen in December 2026, ask about 2,800 to 4,800 dollars, installed, for the solar system of a house with a 10-ampere generator subscription: six to eight panels and mostly a lithium battery of 10 to 16 kWh. A flat with 5 amperes comes to 1,700 to 1,900, a large house with 15 amperes, calculated from such prices, to about 6,000 to 7,500. These are not our prices.'
+answer: 'Nobody can say that seriously before a study of the house or business. The cost depends on what runs by day and by night, the battery, the inverter and their brands, the number of panels, the roof, protection and earthing. Send us on WhatsApp your bills, photos of the breaker box and the roof, and a list of the large appliances. We study every case and then write your quote.'
 sources:
-  - name: 'Compuline Technology, Beirut, complete solar systems with prices'
-    url: https://compuline-lb.com/en/solar
-    date: 2026-12-25
-  - name: 'Active Tech Solutions, solar packages with prices'
-    url: https://active-techs.com/product-category/solar-products/solar-energy-system-packages/
-    date: 2026-12-25
-  - name: 'LCC Solar Energy, Zouk Mosbeh, complete solar systems with prices'
-    url: https://lcc-electric.com/product-category/uncategorized/special-offers/
-    date: 2026-12-25
+  - name: 'An-Nahar, statement of the Ministry of Energy and Water on solar systems (in Arabic)'
+    url: https://www.annahar.com/arabic/section/111-%D8%A3%D8%AD%D8%AF%D8%AB-%D8%A7%D9%84%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1/14102021121100221
+    date: 2021-10-14
+  - name: 'L’Orient Today, Lebanon is turning to solar energy, but are there risks?'
+    url: https://today.lorientlejour.com/article/1311288/lebanon-is-turning-to-solar-energy-but-are-there-risks.html
+    date: 2022-09-13
+  - name: 'LCEC, circular 006/2021 of the Industrial Research Institute on used and damaged solar products'
+    url: https://lcec.org.lb/node/3000
+    date: 2021-10-14
   - name: 'Al-Akhbar, the power crisis revives the solar market (in Arabic)'
     url: https://www.al-akhbar.com/NewspaperArticles/lebanon/910981/%D8%A3%D8%B2%D9%85%D8%A9-%D8%A7%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A1-%D8%AA%D9%86%D8%B9%D8%B4-%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D8%B4%D9%85%D8%B3%D9%8A%D8%A9
     date: 2026-11-20
-  - name: 'Fakih Energy Plus, shop for panels, inverters and batteries'
-    url: https://www.fakihenergyplus.com/
-    date: 2026-12-25
-  - name: 'Enora, shop for inverters and lithium batteries'
-    url: https://enoraleb.com/collections/lithium-battery
-    date: 2026-12-25
-  - name: 'Metas, shop for solar panels'
-    url: https://metastech.com/collections/solar-panels-accessories
-    date: 2026-12-25
-  - name: 'Lebanese Center for Energy Conservation (LCEC), The 2023 Solar PV Status Report for Lebanon, pages 24 and 28'
-    url: https://lcec.org.lb/sites/default/files/2025-10/Solar%20PV%20Status%20Report%202023_VF.pdf
-    date: 2025-04-01
-  - name: 'Ghaddar, inverter and battery prices of one brand'
-    url: https://shop.ghaddar.com/sungrow-inverter-prices-sizing-lebanon/
-    date: 2026-12-21
-  - name: 'Ministry of Energy and Water, current tariff of private generators (in Arabic)'
-    url: https://energyandwater.gov.lb/ar/home
-    date: 2026-11-26
-  - name: 'Ministry of Energy and Water, generator tariff of January 2026 and its rules (in Arabic)'
-    url: https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc
-    date: 2026-01-30
-  - name: 'Metas, shop for batteries'
-    url: https://metastech.com/collections/battery-accessories
-    date: 2026-12-25
-  - name: 'Ghaddar, shop for solar batteries'
-    url: https://shop.ghaddar.com/product-category/solar-energy/solar-batteries/
-    date: 2026-12-25
-  - name: 'Ghaddar, shop for solar inverters'
-    url: https://shop.ghaddar.com/product-category/solar-energy/solar-inverters/
-    date: 2026-12-25
-  - name: 'Active Tech Solutions, shop for solar inverters'
-    url: https://active-techs.com/product-category/solar-products/solar-inverters/
-    date: 2026-12-25
 ---
 
-## Four examples with prices
+## What decides the cost
 
-| Example | What it needs | Dollars, installed | Where the number comes from |
-|---|---|---:|---|
-| Flat, 5 A | 4 panels, 5 kWh | 1,700–1,900 | 3 offers, only one with a lithium battery [1][2] |
-| House, 10 A | 6 to 8 panels, 10 kWh | 2,800–4,800 | 8 offers from three companies [1][3][4] |
-| Small shop, 15 A | 10 to 12 panels, 10 kWh | 4,100–5,200 | Calculated with 12 panels, see below |
-| Large house, 15 A | 12 to 14 panels, 20 kWh | 6,000–7,500 | Calculated with 12 panels, see below |
+- **What you run.** Air conditioners, a water pump or the refrigerators of a shop need more panels, a stronger inverter and a larger battery. The guide [How many solar panels](/guides/how-many-solar-panels/) explains what a study looks at.
+- **The battery, more than the panels.** What runs at night comes out of it. If washing, ironing and pumping move to noon, a smaller one is enough. Why two batteries of the same size do not cost the same is in the guide to [lithium batteries](/guides/lithium-battery-price-lebanon/).
+- **The inverter.** A [hybrid inverter](/guides/hybrid-inverter/) costs more than a simpler off-grid one. It also has to suit the largest motor in the house. More in the guide to [choosing an inverter](/guides/inverter-price-lebanon/).
+- **Three phases.** They need a [three-phase inverter](/guides/water-pump-three-phase-solar/), which costs more.
+- **The brand.** Two devices of the same size can be far apart in price. Ask what you get for the difference: a longer warranty, spare parts, somebody in Lebanon who repairs it.
+- **The roof.** A high frame and long cables cost more.
 
-: Panels of about 600 W. The kWh say how much the battery holds. Rounded to 100 dollars.
+Prices change quickly. Ask until which day an offer is valid.
 
-These are prices of other companies, from public offers and shops in Lebanon that we looked at in December 2026. They are not our prices. We write your quote once we have seen your bills and your house.
+## What a complete offer lists
 
-For the flat, the offer with a lithium battery is 1,850 dollars. The other two contain [lead-acid batteries](/guides/lithium-or-lead-acid/), which last about 2 to 5 years and should only be half emptied.
+- **Panels, inverter and battery:** brand, model, number and size of each.
+- **Frame:** material, height above the roof and how it is fixed.
+- **Cables:** type, thickness, and how many meters are included.
+- **Protection:** breakers for panels, battery and house, surge protection and a safety switch (RCD).
+- **Earthing:** for the frames and for the devices.
+- **Work:** mounting, connection, test and explanation.
+- **Taxes:** included or not.
+- **Warranty:** the years for each part, and who in Lebanon takes back a broken one.
 
-For the house, the offers with six panels are at 2,800 to 3,500 dollars, those with eight at 3,900 to 4,800. With an air conditioner it needs eight. We left out two with lead batteries: 2,250 dollars with six panels, 2,850 with eight [2].
+What to ask about each line is in the guide [How to choose a solar installer](/guides/choose-solar-installer/).
 
-For the shop and the large house we found no ready offer. We took three offers with twelve panels, an inverter of 8 kW and a battery of 16 to 17.5 kWh, which cost 5,100 to 5,850 dollars [1][3]. Then we exchanged inverter and battery for the right size, at shop prices [5][6]. The guide [How many solar panels](/guides/how-many-solar-panels/) explains the sizes.
+## How to compare two offers
 
-## What the parts cost in the shops
+1. **Put the two lists side by side.** Often the lower price comes from a line that is missing: the frame, the cables, the protection, the earthing, the work or the taxes.
+2. **Compare sizes, not only numbers of pieces.** For panels the watts of each one count, for a battery the energy that can really be used.
+3. **Look at the type of the battery.** [Lead-acid batteries](/guides/lithium-or-lead-acid/) are cheaper to buy, but they last about 2 to 5 years and should only be half emptied.
+4. **Ask for brand and model.** “Or similar” cannot be compared with anything.
+5. **Put the same questions to both.** What can run at the same time? How long does the battery last at night with our appliances? What happens in a dark week in January?
 
-| Part | Dollars | Seen in |
-|---|---:|---|
-| Solar panel, 590 to 650 W | 100–130 | 3 shops [1][5][7] |
-| Inverter, 5 to 6.6 kW | 360–990 | 5 shops [1][5][6][14][15] |
-| Inverter, 10 to 12.6 kW | 450–1,850 | 4 shops [1][5][14][15] |
-| Lithium battery, 5 kWh | 650–1,000 | 4 shops [5][6][12][13] |
-| Lithium battery, 10 kWh | 1,250–1,550 | 4 shops [5][6][12][13] |
-| Lithium battery, 14 to 16 kWh | 1,650–2,200 | 5 shops [1][5][6][12][13] |
+## Where people save in the wrong place
 
-: In stock on 25 December 2026, without installation. One shop’s pages from 2024 and before are left out [15].
+- **Protection and earthing.** The Ministry of Energy called earthing, a safety switch, surge and overcurrent protection necessary in 2021 [1]. What each of them does is in the guide to [earthing and voltage protection](/guides/earthing-voltage-protection/).
+- **The frame.** In the middle of Beirut, strong wind has blown badly fixed panels off their frames [2].
+- **Used panels.** The Industrial Research Institute treats every shipment of used panels after 20 October 2021 as not compliant with the Lebanese standards, because nobody can trace or test them [3].
+- **Devices without papers.** In a newspaper, an engineer warns of panels that give clearly less than their label says, and of lithium batteries that failed after one or two years [4].
+- **A battery that is too small.** If it is empty long before morning, the generator has to run again.
 
-What panels of other sizes cost, and what the words on their labels mean, is in the guide [Solar panel price in Lebanon](/guides/solar-panel-price-lebanon/).
-
-None of these shops shows a price for a whole frame or for the work. If you subtract the shop prices of the parts from the offers with eight panels, about 500 to 1,200 dollars are left for frame, cables, protection and work.
-
-The newest official average we found is from 2023: a finished system with batteries cost 1,384 dollars per kW of panels [8]. The ten offers with a list of parts [1][3] come to 660 to 930. To compare your own quote, divide its price by the kW of the panels. Eight panels of 600 W are 4.8 kW.
-
-## What makes it more expensive
-
-- **The battery, more than the panels.** 10 kWh cost at least 1,250 dollars, eight panels 800 to 1,040. The step from 10 to 15 kWh costs only 350 to 550 dollars in the same shop [5][6], and many offers contain the larger battery. Why batteries of the same size cost more or less is in the guide [Lithium battery price in Lebanon](/guides/lithium-battery-price-lebanon/).
-- **The brand.** In one shop, a 6 kW inverter and a 10 kWh battery cost 3,895 dollars together [9]. In another you get both sizes from 1,620, with a simpler inverter [5].
-- **The inverter.** One company asks 350 dollars more for the same system with a [hybrid inverter](/guides/hybrid-inverter/) in place of a simpler off-grid one [3]. What each size costs, and why, is in the guide [Inverter price in Lebanon](/guides/inverter-price-lebanon/).
-- **Three phases.** They need a [three-phase inverter](/guides/water-pump-three-phase-solar/). One of 12 kW costs 1,600 to 1,650 dollars in one shop [5].
-- **The roof.** A high frame and long cables cost more, and none of the offers says how much of them is included.
-
-Prices move quickly. In November one company said that a panel had gone from 105 to 130 dollars since January, and a 16 kWh battery from 1,850 to 2,100 [4]. Ask until which day an offer is valid.
-
-## What a low offer often leaves out
-
-A shop price can be for the equipment only, without frame, cables, protection and installation [9]. Of the ten offers with a list of parts, only two name earthing and surge protection [3]. Only one of the four companies says that taxes are included [1].
-
-So ask for all of it in writing: taxes, frame, protection, earthing, the papers of the products, and the years of warranty for each part. The whole list is in the guide [How to choose a solar installer](/guides/choose-solar-installer/).
-
-In a newspaper, an engineer warns of panels labeled 540 W that gave 450 at most, and of lithium batteries that failed after one or two years [4].
-
-## When it has paid for itself
-
-**Months = price ÷ what your bill falls by each month**
-
-An example with the generator tariff of November 2026, 50,382 LBP per kWh [10]. A house with 10 A takes 200 kWh a month from the generator. With the fixed part of 685,000 LBP that is 10,761,400 LBP, about 120 dollars. With solar, 30 kWh are left: with the fixed part 2,196,460 LBP, about 24.50 dollars. The bill falls by 95.50 dollars a month.
-
-| Price of the system | Tariff of November 2026 | Tariff of January 2026 [11] |
-|---|---:|---:|
-| 2,800 dollars | 2.4 years | 4.3 years |
-| 4,800 dollars | 4.2 years | 7.4 years |
-
-: In January the kWh cost 28,355 LBP. Nobody knows the tariff of the coming years.
-
-This leaves out the next battery, repairs, and what you save on state power. A table for your own bill is in the guide [Solar or generator](/guides/solar-or-generator/).
-
-One installer speaks of one to two years at most [4]. For a system of 3,400 dollars the bill then has to fall by 140 to 280 dollars a month. Compare that with yours.
+Whether solar suits you better than the generator is in the guide [Solar or generator](/guides/solar-or-generator/).

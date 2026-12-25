@@ -59,7 +59,7 @@ Gel and AGM batteries are lead-acid too, but the acid in them does not flow [4].
 | Usable share of the capacity | About 90% [1] | About 50% [1] |
 | Life with one charge a day | About 10 years, often longer | About 2 to 5 years |
 | Lost between charging and use | About 7% [2] | About 15% [2] |
-| For about 5 kWh a night | One battery, about 40 kg [3] | Four blocks of 12 V and 220 Ah, about 260 kg [4] |
+| Weight for the same usable energy | Light [3] | About six times as heavy [4] |
 | Half empty for days | No harm [3] | Wears out early [3] |
 | Below 0 °C | Must not be charged [2] | Much weaker [4] |
 | Gas while charging | None | Hydrogen, most of all from liquid ones [5] |
@@ -88,7 +88,7 @@ In Lebanon, a survey of 2025 asked for the year of the system and the year of th
 - **Heat.** For a gel battery that only stands ready, one data sheet gives 12 years at 20 °C, 6 at 30 °C and 3 at 40 °C [4]. Lithium ages faster too when it is warm [2]. A metal box in the August sun is the worst place for both.
 - **Frost.** Below about 0 °C lithium must not be charged [2]. A good battery refuses by itself and waits until it is warmer. In a mountain village it belongs in a room without frost.
 - **Dark weeks.** A lead-acid battery that is rarely full loses capacity for good [3]. With too few panels this happens every December.
-- **Too small a size.** Then it is emptied to the limit every night. The guide to [panels, inverter and battery](/guides/how-many-solar-panels/) shows how large it should be.
+- **Too small a size.** Then it is emptied to the limit every night. We study every case and then tell you which size fits.
 
 ## Where it may stand
 
@@ -110,11 +110,11 @@ Lithium batteries can often be extended later, but only with the same model. Ask
 
 ## On the label and in the papers
 
-- **Energy in kWh.** Volts × ampere-hours ÷ 1,000. 51.2 V × 100 Ah is 5.1 kWh, of which about 4.6 are usable. 12 V × 220 Ah is 2.6 kWh, of which 1.3 are usable.
+- **Energy in kWh.** Volts × ampere-hours ÷ 1,000. About 90% of that is usable with lithium, about half with lead-acid.
 - **Ampere-hours of lead-acid.** They usually hold for 20 hours of slow use (C20). Emptied in five hours, the battery gives 15 to 20% less [4]. A number for 100 hours (C100) flatters even more.
 - **Safety standard.** For lithium it is IEC 62619 [12]. Ask for the test report with exactly this model in it.
 - **Age.** Date of manufacture and serial number, both also on the invoice.
-- **Warranty in writing.** How many years, how many charges or kWh, how much capacity at the end, and who in Lebanon replaces the battery. What such a warranty is worth in Lebanon, and what batteries cost, is in the guide [Lithium battery price in Lebanon](/guides/lithium-battery-price-lebanon/).
+- **Warranty in writing.** How many years, how many charges or kWh, how much capacity at the end, and who in Lebanon replaces the battery. What such a warranty is worth in Lebanon, and why two offers differ, is in the guide [What to check before you buy a lithium battery](/guides/lithium-battery-price-lebanon/).
 
 ## When it is worn out
 

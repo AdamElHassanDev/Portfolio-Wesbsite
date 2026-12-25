@@ -15,7 +15,7 @@ sources:
   - name: 'HSE, autorité britannique de la sécurité au travail, utiliser les batteries sans danger (en anglais)'
     url: https://www.hse.gov.uk/pubns/indg139.pdf
     date: 2011-07-01
-  - name: 'Voltronic Power, manuel d’une série d’onduleurs hybrides de 3 et 5 kVA (en anglais)'
+  - name: 'Voltronic Power, manuel d’une série d’onduleurs hybrides (en anglais)'
     url: https://voltronicpower.com/content/download/Manual/AxpertVMII-PF1_manual.pdf
     date: 2026-12-25
   - name: 'Growatt, manuel des onduleurs SPF 3500 ES et SPF 5000 ES (en anglais)'
@@ -24,10 +24,10 @@ sources:
   - name: 'Felicity Solar, guide utilisateur de l’onduleur IVEM6048-II'
     url: https://doc.felicitysolar.com/Manual-lang/2.FR/FR-Manual_IVEM6048-II%20Guide%20utilisateur%20-%20Fran%C3%A7ais.pdf
     date: 2025-09-04
-  - name: 'Deye, manuel d’une série d’onduleurs hybrides de 3 à 6 kW (en anglais)'
+  - name: 'Deye, manuel d’une série d’onduleurs hybrides (en anglais)'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
-  - name: 'Deye, manuel d’une série d’onduleurs hybrides triphasés de 5 à 12 kW (en anglais)'
+  - name: 'Deye, manuel d’une série d’onduleurs hybrides triphasés (en anglais)'
     url: https://www.deyeinverter.com/deyeinverter/2022/04/12/manual-sun-(5-12)k-sg04lp3-au-deye-1.pdf
     date: 2022-03-16
   - name: 'Voltronic Power, ce que l’entreprise dit d’elle-même (en anglais)'

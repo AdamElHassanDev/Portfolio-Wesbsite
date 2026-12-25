@@ -1,6 +1,6 @@
 ---
 service: solar
-title: 'Batterie lithium ou plomb pour le solaire au Liban ?'
+title: 'Batterie solaire au Liban : lithium ou plomb ?'
 description: 'Le lithium donne environ 90 % de sa capacité et dure environ 10 ans ou plus, le plomb la moitié et 2 à 5 ans. Ce qui les use, et que vérifier.'
 heading: 'Batterie au lithium ou au plomb pour le solaire au Liban, et combien de temps dure-t-elle ?'
 answer: 'Là où le courant est coupé chaque jour, la batterie au lithium (LiFePO4) est le meilleur choix. Environ 90 % de sa capacité est utilisable et, avec une charge par jour, elle dure environ 10 ans, souvent plus. Une batterie au plomb ne devrait être vidée qu’à moitié, et elle dure alors environ 2 à 5 ans. Elle convient encore à une petite réserve qui sert rarement. La chaleur use les deux plus vite.'
@@ -65,7 +65,7 @@ Les batteries au gel et AGM sont aussi des batteries au plomb, mais leur acide n
 | Part utilisable de la capacité | Environ 90 % [1] | Environ 50 % [1] |
 | Durée de vie avec une charge par jour | Environ 10 ans, souvent plus | Environ 2 à 5 ans |
 | Perte entre la charge et l’usage | Environ 7 % [2] | Environ 15 % [2] |
-| Pour environ 5 kWh par nuit | Une batterie, environ 40 kg [3] | Quatre blocs de 12 V et 220 Ah, environ 260 kg [4] |
+| Poids pour la même énergie utilisable | Léger [3] | Environ six fois plus lourd [4] |
 | À moitié vide pendant des jours | Sans dommage [3] | S’use avant l’heure [3] |
 | Au-dessous de 0 °C | Ne doit pas être chargé [2] | Beaucoup plus faible [4] |
 | Gaz pendant la charge | Aucun | De l’hydrogène, surtout avec les batteries à acide liquide [5] |
@@ -94,7 +94,7 @@ Au Liban, une enquête de 2025 a relevé l’année de l’installation et celle
 - **La chaleur.** Pour une batterie au gel qui reste seulement en réserve, une fiche technique indique 12 ans à 20 °C, 6 ans à 30 °C et 3 ans à 40 °C [4]. Le lithium vieillit lui aussi plus vite à la chaleur [2]. Une armoire en tôle au soleil d’août est le pire endroit pour les deux.
 - **Le froid.** Au-dessous de 0 °C environ, le lithium ne doit pas être chargé [2]. Une bonne batterie refuse d’elle-même et attend qu’il fasse moins froid. Dans un village de montagne, il lui faut une pièce où il ne gèle pas.
 - **Les semaines sombres.** Une batterie au plomb qui est rarement pleine perd définitivement de sa capacité [3]. Avec trop peu de panneaux, cela arrive chaque année en décembre.
-- **Une taille trop juste.** La batterie se vide alors jusqu’à la limite toutes les nuits. Le guide sur [les panneaux, l’onduleur et la batterie](/fr/guides/how-many-solar-panels/) montre quelle taille choisir.
+- **Une taille trop juste.** La batterie se vide alors jusqu’à la limite toutes les nuits. Nous étudions chaque cas, puis nous vous disons quelle taille convient.
 
 ## Où la placer
 
@@ -116,11 +116,11 @@ Une installation au lithium peut souvent être agrandie plus tard, mais seulemen
 
 ## Sur l’étiquette et dans les documents
 
-- **L’énergie en kWh.** Volts × ampères-heures ÷ 1 000. 51,2 V × 100 Ah font 5,1 kWh, dont environ 4,6 utilisables. 12 V × 220 Ah font 2,6 kWh, dont 1,3 utilisable.
+- **L’énergie en kWh.** Volts × ampères-heures ÷ 1 000. Environ 90 % en sont utilisables avec le lithium, environ la moitié avec le plomb.
 - **Les ampères-heures du plomb.** Ils valent d’habitude pour un usage lent, en 20 heures (C20). Vidée en cinq heures, la batterie donne 15 à 20 % de moins [4]. Un chiffre donné pour 100 heures (C100) est encore plus flatteur.
 - **La norme de sécurité.** Pour le lithium, c’est la norme IEC 62619 [12]. Demandez le rapport d’essai où figure exactement ce modèle.
 - **L’âge.** La date de fabrication et le numéro de série, écrits aussi sur la facture.
-- **La garantie par écrit.** Combien d’années, combien de charges ou de kWh, quelle capacité à la fin, et qui remplace la batterie au Liban. Le guide [Prix d’une batterie lithium au Liban](/fr/guides/lithium-battery-price-lebanon/) dit ce que vaut cette garantie au Liban, et combien coûtent les batteries.
+- **La garantie par écrit.** Combien d’années, combien de charges ou de kWh, quelle capacité à la fin, et qui remplace la batterie au Liban. Le guide [Que vérifier avant d’acheter une batterie au lithium](/fr/guides/lithium-battery-price-lebanon/) dit ce que vaut cette garantie au Liban, et pourquoi deux offres diffèrent.
 
 ## Quand elle est usée
 

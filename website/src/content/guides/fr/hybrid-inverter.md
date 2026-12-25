@@ -16,16 +16,16 @@ figures:
       generator: 'Générateur'
       feeds: 'Vers la maison'
 sources:
-  - name: 'Voltronic Power, manuel d’une série d’onduleurs hybrides de 3 et 5 kVA (en anglais)'
+  - name: 'Voltronic Power, manuel d’une série d’onduleurs hybrides (en anglais)'
     url: https://voltronicpower.com/content/download/Manual/AxpertVMII-PF1_manual.pdf
     date: 2026-12-25
-  - name: 'Deye, manuel d’une série d’onduleurs hybrides de 3 à 6 kW (en anglais)'
+  - name: 'Deye, manuel d’une série d’onduleurs hybrides (en anglais)'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
   - name: 'Victron Energy, manuel d’un onduleur chargeur, chapitre sur la configuration (en anglais)'
     url: https://www.victronenergy.com/media/pg/MultiPlus-II_230V/en/configuration.html
     date: 2026-12-25
-  - name: 'Deye, fiche technique d’une série triphasée de 5 à 12 kW (en anglais)'
+  - name: 'Deye, fiche technique d’une série triphasée (en anglais)'
     url: https://www.deyeinverter.com/deyeinverter/2026/09/15/BDatasheetSUN-5-12K-SG04LP3-EU-AM2-LV20260911en.pdf
     date: 2026-09-11
 ---
@@ -89,10 +89,10 @@ Avec un abonnement au générateur, cela ne marche pas : c’est son propriét
 
 ## Ce qu’il peut alimenter
 
-La puissance nominale est celle qu’il fournit pendant des heures : 5 kW font environ 23 A à 220 V. Au démarrage d’un moteur, l’onduleur donne un instant davantage : pour beaucoup de modèles, environ le double pendant cinq à dix secondes [1][2]. Ensuite, il s’arrête. Par forte chaleur, il donne moins : à partir de 45 °C pour l’un des modèles [4]. Les prix des onduleurs de 3 à 12 kW sont dans le guide [Prix d’un onduleur au Liban](/fr/guides/inverter-price-lebanon/).
+La puissance nominale est celle qu’il fournit pendant des heures. Au démarrage d’un moteur, l’onduleur donne un instant davantage : pour beaucoup de modèles, environ le double pendant cinq à dix secondes [1][2]. Ensuite, il s’arrête. Par forte chaleur, il donne moins : à partir de 45 °C pour l’un des modèles [4]. Ce qui distingue un onduleur d’un autre est dans le guide sur [le choix d’un onduleur](/fr/guides/inverter-price-lebanon/).
 
-La plupart des maisons sont en monophasé. En triphasé, regardez chaque phase : sur le même modèle, une phase seule fournit au plus la moitié de la puissance nominale [4], soit 6 kW avec un onduleur de 12 kW. Un onduleur monophasé ne fait pas tourner une pompe triphasée. Voyez le guide sur les [pompes solaires](/fr/guides/water-pump-three-phase-solar/).
+La plupart des maisons sont en monophasé. En triphasé, regardez chaque phase : sur le même modèle, une phase seule fournit au plus la moitié de la puissance nominale [4]. Un onduleur monophasé ne fait pas tourner une pompe triphasée. Voyez le guide sur les [pompes solaires](/fr/guides/water-pump-three-phase-solar/).
 
 ## Sans batterie
 
-Certains modèles fonctionnent aussi sans batterie [1]. Le soleil allège alors la facture pendant la journée, et l’État ou le générateur fournit le reste. Si aucun des deux n’est là, le moindre nuage ou un moteur qui démarre peut éteindre toute la maison, et la nuit, il n’y a pas de courant. Pour les coupures, il faut une batterie. Pour la taille, voyez [combien de panneaux et quelle batterie](/fr/guides/how-many-solar-panels/).
+Certains modèles fonctionnent aussi sans batterie [1]. Le soleil allège alors la facture pendant la journée, et l’État ou le générateur fournit le reste. Si aucun des deux n’est là, le moindre nuage ou un moteur qui démarre peut éteindre toute la maison, et la nuit, il n’y a pas de courant. Pour les coupures, il faut une batterie. Sa taille dépend de votre maison : nous étudions chaque cas, puis nous vous disons ce qu’il faut. Ce qui en décide est dans le guide sur [la taille d’une installation solaire](/fr/guides/how-many-solar-panels/).

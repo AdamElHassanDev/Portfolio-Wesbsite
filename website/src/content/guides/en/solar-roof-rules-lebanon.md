@@ -56,7 +56,7 @@ On 9 September 2026 three ministers signed joint decision no. 1234 on solar syst
 
 Some later reports still describe the conditions as being in force [5]. We looked until 25 December 2026 and found no new decision of the Authority.
 
-1.5 MW means more than 2,000 panels. Every home, shop and workshop is far below that.
+1.5 MW is a large power plant. Every home, shop and workshop is far below that.
 
 ## What holds today
 

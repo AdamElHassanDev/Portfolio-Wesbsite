@@ -15,7 +15,7 @@ sources:
   - name: 'HSE، هيئة السلامة في العمل البريطانية، Using electric storage batteries safely'
     url: https://www.hse.gov.uk/pubns/indg139.pdf
     date: 2011-07-01
-  - name: 'Voltronic Power، كتيّب إنفرترات هجينة بقدرة 3 و5 كيلو فولت أمبير (بالإنكليزية)'
+  - name: 'Voltronic Power، كتيّب إنفرترات هجينة (بالإنكليزية)'
     url: https://voltronicpower.com/content/download/Manual/AxpertVMII-PF1_manual.pdf
     date: 2026-12-25
   - name: 'Growatt، كتيّب الإنفرترين SPF 3500 ES وSPF 5000 ES (بالإنكليزية)'
@@ -24,10 +24,10 @@ sources:
   - name: 'Felicity Solar، دليل استعمال الإنفرتر IVEM6048-II (بالإنكليزية)'
     url: https://doc.felicitysolar.com/manual/Inverter/IVEM6048-II/IVEM6048-II%20User%20Guide%20-EN.pdf
     date: 2025-08-12
-  - name: 'Deye، كتيّب إنفرترات هجينة من 3 إلى 6 كيلوواط (بالإنكليزية)'
+  - name: 'Deye، كتيّب إنفرترات هجينة (بالإنكليزية)'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
-  - name: 'Deye، كتيّب إنفرترات هجينة 3 فاز من 5 إلى 12 كيلوواط (بالإنكليزية)'
+  - name: 'Deye، كتيّب إنفرترات هجينة 3 فاز (بالإنكليزية)'
     url: https://www.deyeinverter.com/deyeinverter/2022/04/12/manual-sun-(5-12)k-sg04lp3-au-deye-1.pdf
     date: 2022-03-16
   - name: 'Voltronic Power، ما تقوله الشركة عن نفسها (بالإنكليزية)'

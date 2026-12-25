@@ -67,7 +67,7 @@ Les questions qui suivent ne demandent aucune connaissance technique. Posez les 
 | Travaux | Pose, raccordement, essai, explications | Qu’est-ce qui n’est pas compris ? |
 | Garantie | Durée pour chaque élément | Au Liban, qui reprend une pièce en panne ? |
 
-La mise à la terre, l’interrupteur différentiel, le parafoudre et la protection contre les surintensités ne sont pas des options. Le ministère de l’Énergie les jugeait nécessaires dès 2021 [2]. Le guide [prise de terre et protection des appareils](/fr/guides/earthing-voltage-protection/) explique à quoi sert chacune de ces protections. Quant aux chiffres du devis, ils doivent être calculés d’après vos factures et vos appareils. Le guide [Combien de panneaux solaires ?](/fr/guides/how-many-solar-panels/) montre le calcul.
+La mise à la terre, l’interrupteur différentiel, le parafoudre et la protection contre les surintensités ne sont pas des options. Le ministère de l’Énergie les jugeait nécessaires dès 2021 [2]. Le guide [prise de terre et protection des appareils](/fr/guides/earthing-voltage-protection/) explique à quoi sert chacune de ces protections. Quant aux tailles indiquées dans le devis, elles doivent venir d’une étude de votre maison : vos factures, vos appareils et votre toit. Ce qui en décide est dans le guide sur [la taille d’une installation solaire](/fr/guides/how-many-solar-panels/).
 
 ## Fiches techniques et certificats
 
@@ -104,9 +104,9 @@ Les paiements doivent suivre les travaux : une partie à la commande, une part
 
 ## La liste officielle
 
-Le Centre libanais pour la conservation de l’énergie (LCEC), un organisme public, publie une liste d’entreprises solaires recommandées. Celle de novembre 2026 compte 51 noms. Pour y figurer, il faut notamment un ingénieur électricien inscrit à l’Ordre, un technicien formé, plus de 1 200 kWc (kilowatts de panneaux) déjà installés et deux installations de plus de 150 kWc [9].
+Le Centre libanais pour la conservation de l’énergie (LCEC), un organisme public, publie une liste d’entreprises solaires recommandées. Celle de novembre 2026 compte 51 noms. Pour y figurer, il faut notamment un ingénieur électricien inscrit à l’Ordre, un technicien formé et une grande puissance solaire déjà installée, en partie dans de très grandes installations [9].
 
-Huit panneaux de 600 W font 4,8 kWc : les 1 200 kWc demandés représentent donc les panneaux de 250 maisons ainsi équipées. C’est pourquoi les petites entreprises ne sont généralement pas sur la liste. Cela ne dit rien de leur travail. Le devis, les documents et une installation terminée vous en apprendront davantage.
+Pour atteindre cette puissance, il faut équiper des centaines de maisons. C’est pourquoi les petites entreprises ne sont généralement pas sur la liste. Cela ne dit rien de leur travail. Le devis, les documents et une installation terminée vous en apprendront davantage.
 
 Si vous avez une réclamation contre une entreprise de la liste, le centre annonce qu’il contrôle l’installation gratuitement [9].
 
