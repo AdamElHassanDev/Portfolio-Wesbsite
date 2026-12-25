@@ -24,7 +24,7 @@ The tests need Google Chrome. Of the tools, the films need ffmpeg, the pictures 
 | Short texts and buttons    | `src/i18n/en.ts`, `ar.ts`, `fr.ts`                               |
 | Pages about a service      | `src/content/services/<language>/<service>.yaml`                 |
 | Guides                     | `src/content/guides/<language>/<guide>.md`, see below            |
-| Privacy page               | `src/content/pages/<language>/privacy.md`                        |
+| Where we work, privacy     | `src/content/pages/<language>/area.md` and `privacy.md`          |
 | Colours, type, spacing     | `src/styles/tokens.css`                                          |
 | Photos and films of jobs   | `src/content/jobs.ts`, see below                                 |
 | Goods of the shop to try   | `src/content/shop.ts`, see "How the shop to try works"           |
@@ -37,7 +37,8 @@ A guide answers one question that people really ask: first in a few sentences, t
 
 1. Copy the three files of a guide that is there, and write your own texts into them. Between the two `---` stand the question, its answer and the sources, each with the limits that `src/content.config.ts` names. Put these texts in 'single quotes'.
 2. Add a line to the list in `src/content/guides.ts`, at the place that the guide should have among the others. It names the service whose page leads to it.
-3. Run `pnpm check`. It stops when something is missing or does not fit, and says what.
+3. If the page about a service has a question that your guide answers, write `guide:` and the name of the guide below the answer, in all three languages. The question then leads to it.
+4. Run `pnpm check`. It stops when something is missing or does not fit, and says what.
 
 In the text, `[1]` leads to the first source. A line that begins with `: ` directly below a table is its caption. `{{name}}` on a line of its own is the place of a figure, which is described under `figures`: one of our photos by its name in `src/content/jobs.ts`, or a component from `src/components/figures`. Everything else happens by itself: the list at `/guides/`, the links from the service and from other guides, the first message on WhatsApp, the sitemap and what search engines read. The date on the page is that of the last commit of the text, so commit a text only when it has changed.
 
