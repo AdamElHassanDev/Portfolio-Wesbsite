@@ -89,6 +89,8 @@ for (const { name, size, column } of [
         expect(parts).toEqual(expect.arrayContaining(names.map((one) => `::view-transition-${one}`)));
         expect(parts).not.toContain('::view-transition-new(opening)');
       } finally {
+        // Files are still on their way, and nobody may miss them.
+        await page.goto('about:blank');
         slow.close();
       }
     });
