@@ -16,7 +16,8 @@ const { language, alt, words } = Astro.props;
 type Word = keyof Props['words'];
 type Anchor = 'start' | 'middle' | 'end';
 
-/** The edges of each drawing in metres, as in tools/draw/guides/pump.ts, and the middle of each word in it. */
+/** The edges of each drawing in metres, as in tools/draw/guides/pump.ts, and the place of each word in it. The height is
+    the middle of its first line. */
 const FORMS: { name: string; left: number; right: number; labels: [Word, x: number, y: number, Anchor][] }[] = [
   {
     name: 'wide',
@@ -26,9 +27,9 @@ const FORMS: { name: string; left: number; right: number; labels: [Word, x: numb
       ['panels', -5.9, 2.7, 'start'],
       ['drive', -1.1, 2.7, 'middle'],
       ['sensor', 1.75, -2.77, 'start'],
-      ['pump', -0.15, -4.02, 'end'],
+      ['pump', -0.15, -3.74, 'end'],
       ['tank', 7.5, 7.3, 'start'],
-      ['use', 10, 2, 'end'],
+      ['use', 10, 2.55, 'end'],
     ],
   },
   {
@@ -39,9 +40,9 @@ const FORMS: { name: string; left: number; right: number; labels: [Word, x: numb
       ['panels', -4.9, -0.65, 'start'],
       ['drive', -1.4, 2.7, 'middle'],
       ['sensor', 1.1, -3, 'start'],
-      ['pump', -0.8, -4.02, 'end'],
+      ['pump', -0.8, -3.67, 'end'],
       ['tank', 3.05, 7.25, 'start'],
-      ['use', 5.5, -1.5, 'end'],
+      ['use', 5.5, -0.65, 'end'],
     ],
   },
 ];
@@ -64,7 +65,7 @@ const sheets = FORMS.map(({ name, left, right, labels }) => ({
 
 <div role="img" aria-label={alt}>
   {sheets.map(({ name, width, labels }) => (
-    <div class={name}>
+    <div class={name} aria-hidden="true">
       <svg viewBox={`0 0 ${width} ${HIGH * METRE}`}>
         <g transform={mirrored ? `translate(${width} 0)scale(-1 1)` : undefined}>
           <use href={`${file}#${name}`} />
@@ -75,7 +76,7 @@ const sheets = FORMS.map(({ name, left, right, labels }) => ({
         {labels.map(({ lines, x, y, anchor }) => (
           <text y={y} text-anchor={anchor}>
             {lines.map((line, i) => (
-              <tspan x={x} dy={i ? '1.25em' : `${0.35 - (lines.length - 1) * 0.625}em`}>
+              <tspan x={x} dy={i ? '1.25em' : '0.35em'}>
                 {line}
               </tspan>
             ))}
