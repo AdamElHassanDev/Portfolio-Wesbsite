@@ -63,7 +63,8 @@ function generator(m: Model) {
   );
 }
 
-const thing = (left: number, right: number, bottom: number, draw: (m: Model) => void): Section => {
+/** Something that stands alone, and the part of the paper that belongs to it. */
+export const thing = (left: number, right: number, bottom: number, draw: (m: Model) => void): Section => {
   const model = new Model({ weight: 'detail' });
   draw(model);
   return { model, frame: { left, right, bottom }, cuts: [], ways: [] };
