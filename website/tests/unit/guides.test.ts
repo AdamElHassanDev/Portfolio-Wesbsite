@@ -204,9 +204,17 @@ test('a table stays a table on a phone when it is narrow enough', () => {
       ['Battery', 'Dollars', 'Per kWh', 'Shops'],
       [size, price, '105–135', '5'],
     ]);
-  assert.equal(battery('14 to 16 kWh', 'about two'), 'small');
+  assert.equal(battery('14 to 16 kWh', 'a few'), 'small');
   assert.equal(battery('14 to 16 kWh', '1,650–2,200'), 'phone');
   assert.equal(battery('<span class="amount">14 to 16\u00A0kWh</span>', '1,650–2,200'), 'tablet');
+  assert.equal(
+    fits([
+      ['GB per month', 'Mbps up to', 'LBP with VAT', 'Dollars'],
+      ['1,000', '300', '3,885,000', '43.40'],
+      ['Unlimited', '50', '2,497,500', '27.90'],
+    ]),
+    'phone',
+  );
   // The place and the range stay whole, the last column may break between its words.
   const prices = (source: string) =>
     fits([
