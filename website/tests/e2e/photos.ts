@@ -8,7 +8,10 @@ import { down } from './visit.ts';
 const hideWords = (page: Page, hide: boolean) =>
   page.evaluate((now) => {
     const sheet = new CSSStyleSheet();
-    sheet.replaceSync('* { color: transparent !important; transition: none !important }');
+    sheet.replaceSync(`
+      * { color: transparent !important; transition: none !important }
+      text { fill: transparent !important }
+    `);
     if (now) document.adoptedStyleSheets.push(sheet);
     else document.adoptedStyleSheets.pop();
   }, hide);
