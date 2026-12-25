@@ -17,7 +17,7 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
 <section id="top" data-chapter="open" aria-labelledby="title">
   <div data-still>
     {/* At night the sign shines: this is the picture for everybody who gets no living scene. */}
-    <div class="night">
+    <div class="night" data-night>
       <Still name="open" {language} alt={open.picture} />
     </div>
     {/* The first moment of the film, until the living scene goes on from there. */}
@@ -105,10 +105,12 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
   /* The film begins at sunset. It does not run for somebody who has stopped the scene before, and it runs only once:
      when the scene has to be opened again, it is night. Its end changes nothing as long as the scene hides both. */
   @media screen and (min-height: 32rem) and (min-width: 20rem) {
+    :global([data-dusk]) .night,
     :global([data-mode='live']:not([data-play='paused']):is(:not([data-lit]), [data-ready])) .night {
       display: none;
     }
 
+    :global([data-dusk]) .sunset,
     :global([data-mode='live']:not([data-play='paused']):is(:not([data-lit]), [data-ready])) .sunset {
       display: block;
     }

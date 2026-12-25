@@ -6,9 +6,8 @@ export const moment = (page: Page) =>
   page.evaluate(() => {
     const line = document.querySelector<HTMLElement>('[data-stage]')!.offsetTop;
     const boxes = [...document.querySelectorAll('[data-chapter]')].map((section) => section.getBoundingClientRect());
-    const bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockEnd);
     const rest = document.documentElement.scrollHeight - innerHeight - scrollY;
-    const tops = [...boxes.map(({ top }) => top), Math.min(boxes.at(-1)!.bottom - innerHeight + bar, rest) + line];
+    const tops = [...boxes.map(({ top }) => top), Math.min(boxes.at(-1)!.bottom - innerHeight, rest) + line];
     const now = boxes.findLastIndex(({ top }) => top <= line + 1);
     return now + Math.min(1, (line - tops[now]) / (tops[now + 1] - tops[now]));
   });

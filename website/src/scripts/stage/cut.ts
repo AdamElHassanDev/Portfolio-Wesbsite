@@ -25,7 +25,11 @@ function fade(canvas: HTMLCanvasElement, { left, top, right, bottom }: Box, grou
     inside(paint, x, y, width, height);
   }
   canvas.after(old);
-  old.animate({ opacity: [1, 0] }, { ...SOFTLY, fill: 'forwards' }).onfinish = () => old.remove();
+  old.animate({ opacity: [1, 0] }, { ...SOFTLY, fill: 'forwards' }).onfinish = () => {
+    old.remove();
+    // Safari would keep its memory for a while, and has little for all canvases together.
+    old.width = 0;
+  };
 }
 
 /** The ground of a text goes away softly. The picture is as it was. */

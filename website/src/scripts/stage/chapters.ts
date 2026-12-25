@@ -168,11 +168,10 @@ export class Chapters {
     return Math.max(0, this.windows.small - parseFloat(bottom) - panel.offsetHeight - this.line);
   }
 
-  /** The last moment at which the last chapter fills the window down to the bar. */
+  /** The last moment at which nothing of what follows has come into the window. */
   private end() {
     const { small, large } = this.windows;
-    const bar = parseFloat(getComputedStyle(root).scrollPaddingBlockEnd) || 0;
-    return Math.min(this.bottom - small + bar, root.scrollHeight - large) + this.line;
+    return Math.min(this.bottom - small, root.scrollHeight - large) + this.line;
   }
 
   /** After a change of the window the page shows what it showed before. */
