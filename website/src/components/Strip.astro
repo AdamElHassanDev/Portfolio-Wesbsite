@@ -136,7 +136,8 @@ const isSaid = ahead ? 'true' : undefined;
     grid-area: 1 / 1 / 2 / -1;
     position: relative;
     display: grid;
-    grid-template-columns: var(--parts);
+    /* The day has them from the beginning, our work gets them from its script. */
+    grid-template-columns: var(--parts, none);
     block-size: 0.5rem;
     margin-inline: var(--inset);
     cursor: pointer;
