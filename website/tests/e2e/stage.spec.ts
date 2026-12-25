@@ -104,6 +104,26 @@ test('the scene does not wait for a picture that never comes', async ({ page }) 
   await openPlaying(page);
 });
 
+// Firefox cannot keep for a while what is no longer displayed: a blurred picture stood there until the scene had come.
+test('the still picture stays until the scene has come up over it', async ({ page }) => {
+  const picture = `#solar ${HOOKS.still} picture:last-child img`;
+  await page.addInitScript((where) => {
+    const seen: boolean[] = [];
+    const look = () => {
+      const stage = document.querySelector('[data-ready] [data-stage]');
+      if (stage && getComputedStyle(stage).opacity < '1') seen.push(document.querySelector(where)!.checkVisibility());
+      requestAnimationFrame(look);
+    };
+    look();
+    Object.assign(window, { seen });
+  }, picture);
+  await open(page, '/#solar');
+  await expect(page.locator(picture)).toBeHidden();
+  const seen = await page.evaluate(() => (window as unknown as { seen: boolean[] }).seen);
+  expect(seen.length).toBeGreaterThan(5);
+  expect(seen).not.toContain(false);
+});
+
 test('the still pictures behind the scene are not loaded, and come when it goes', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (request) => asked.push(new URL(request.url()).pathname));

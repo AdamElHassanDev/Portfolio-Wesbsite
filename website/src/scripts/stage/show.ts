@@ -69,6 +69,7 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
       isFirst = false;
       arrange();
       root.dataset.ready = '';
+      void covered(mine);
       wake();
       touch.equip(picture.renderer, mine.signal).catch(() => {});
       // Who comes to life takes a little time too, so the scene becomes sharper afterwards.
@@ -81,12 +82,19 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
     }
   }
 
+  /** When the scene has faded in, nobody sees the still pictures behind it: see components/Still.astro. */
+  async function covered({ signal }: AbortController) {
+    await Promise.allSettled(chapters.stage.getAnimations().map(({ finished }) => finished));
+    if (!signal.aborted) root.dataset.covered = '';
+  }
+
   function close() {
     life?.abort();
     scene?.loop.sleep();
     scene?.picture.close();
     life = scene = null;
     delete root.dataset.ready;
+    delete root.dataset.covered;
   }
 
   /** Measures the page and draws at once, because a changed canvas is empty. */
