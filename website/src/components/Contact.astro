@@ -144,7 +144,7 @@ const [country, network, ...number] = BUSINESS.phoneShown.split(' ');
 
   /* Phones: the number in the windows is the last picture of the day. It needs the room more than a line that the opening
      has as well, and low phones have none for the other one either. */
-  @media (orientation: portrait) and (min-width: 20rem) and (max-width: 39.99rem) and (min-height: 32rem) {
+  @media screen and (orientation: portrait) and (min-width: 20rem) and (max-width: 39.99rem) and (min-height: 32rem) {
     :global([data-mode='live']) li:nth-child(2) {
       display: none;
     }

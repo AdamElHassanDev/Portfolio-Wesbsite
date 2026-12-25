@@ -157,7 +157,7 @@ const hasJobs = jobsOf(service).length > 0;
   }
 
   /* Phones: the living picture needs the room more than the list, which stands on the page of the service too. */
-  @media (orientation: portrait) and (min-width: 20rem) and (max-width: 39.99rem) and (min-height: 32rem) {
+  @media screen and (orientation: portrait) and (min-width: 20rem) and (max-width: 39.99rem) and (min-height: 32rem) {
     :global([data-mode='live']) .how > div {
       display: none;
     }
