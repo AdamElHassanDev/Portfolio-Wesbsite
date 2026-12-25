@@ -13,8 +13,7 @@ vec3 shade() { return mix(vec3(1.), vec3(.80, .86, 1.), daylight()); }`;
 
 /** 1 where a pixel is small enough for the finest grain, 0 from far, where one would only see that its pattern repeats. */
 const CLOSE = `
-float close(vec2 p) { return smoothstep(.014, .004, fwidth(p.x) + fwidth(p.y)); }
-bool isStone() { return vM == 5 || vM == 16 || vM == 18; }`;
+float close(vec2 p) { return smoothstep(.014, .004, fwidth(p.x) + fwidth(p.y)); }`;
 
 /** The layers of the picture with photo scans, in the order in which they are loaded: what fills most of the screen first. */
 export const LAYERS = ['meadow', 'plaster', 'stone', 'earth', 'wood'] as const;
@@ -40,6 +39,8 @@ vec3 grain(vec4 k, vec2 q, vec4 pixel, mat2 turn, vec2 piece) {
 }
 
 bool isFine() { float sum = 0.; for (int i = 0; i < ${LAYERS.length}; i++) sum += uFine[i]; return sum > 0.; }
+
+bool isStone() { return vM == 5 || vM == 16 || vM == 18; }
 
 /** piece: every stone has its own piece of the picture. */
 void refine(vec2 q, vec3 a, bool upright, vec2 piece, float strength, inout vec3 base, inout vec3 relief) {
@@ -68,9 +69,8 @@ export const SOLID: Shader = {
   vertex: `
 in vec3 aPosition; in vec4 aNormal, aColour; in vec2 aLight; uniform mat4 uView; out vec3 vP, vN, vC; out vec2 vL; flat out int vM; out float vE;
 void main() { vP = aPosition; vN = aNormal.xyz / 127.; vM = int(aNormal.w + .5); vC = pow(aColour.rgb, vec3(2.2)); vE = aColour.a * 255.; vL = aLight; gl_Position = uView * vec4(aPosition, 1.); }`,
-  fragment: `${COMMON}${LIGHTING}${LINE}${SHADE}
+  fragment: `${COMMON}${LIGHTING}${LINE}${SHADE}${CLOSE}
 in vec3 vP, vN, vC; in vec2 vL; flat in int vM; in float vE; out vec4 o; uniform float uBoard; uniform vec4 uTown;
-${CLOSE}
 ${GRAIN}
 ${STONE}
 
@@ -149,16 +149,17 @@ void main() {
   else if (vM == 8) base *= .72 + .5 * texture(uNoise, vec2(q.x * 3., q.y * .25)).r; // wood
   else if (vM == 13) base *= .8 + .3 * mix(.5, fine.r, 1. - .6 * uFine[2]) + .1 * wide.g; // asphalt, whose stones take over from the noise
   if (isFine()) refine(q, a, upright, cell, scan, base, relief);
+  if (isStone()) gWarm = vec3(1.5, 1.34, 1.14); // rough stone catches the light of a lamp beside it
   if (vM == 10 || vM == 14) { // lamps
     int g = int(vE + .5); float on = g == 0 ? uLamps.x : g == 1 ? uLamps.y : g == 2 ? uLamps.z : uLamps.w;
     o = finish(base * (uAmbient * .5 + uSunColour * .2 * daylight() + uLampColour * on * (vM == 14 ? 3.2 : 1.9)), 1.); return;
   }
   if (vM == 15) { o = finish(base * uAmbient * .4 + base * uBoard * vec3(2.6, 2.2, 2.2), 1.); return; } // signal lamps in the board
-  if (isStone()) gWarm = vec3(1.5, 1.34, 1.14); // rough stone catches the light of a lamp beside it
   // What leans up sees more of the sky. A flat sun does not reach the far side of the smallest hill, so there relief counts less.
   vec3 light = gathered(vL) * shade() * (1. + .6 * relief.y); float d = max(dot(n, uSunDir), 0.); d = max(d + dot(relief, uSunDir) * d / (d + .25), 0.); d -= d * joint * max(.8 - .8 * d, 0.);
   if (d > 0. && sunny()) light += uSunColour * d * lit(vP, face);
-  c = base * light; vec3 v = normalize(uEye - vP);
+  c = base * light;
+  vec3 v = normalize(uEye - vP);
   if (vM == 11) { // a neighbour's window: dark glass, or somebody is home
     c = base * light * .3 + skyLight(reflect(-v, n)) * (.12 + .96 * fresnel(dot(n, v))); float k = vE / 255.;
     if (k < uTown.x) c += uLampColour * mix(vec3(1., .95, .8), vec3(.62, .98, 1.75), step(.72, hash(vec2(k, 7.)))) * uTown.y * (.12 + .5 * pow(hash(vec2(k, 1.)), 2.));
