@@ -1,11 +1,14 @@
 ---
+// The control of the day.
 import { SERVICES } from '../content/business.ts';
 import { messages, type Language } from '../i18n/index.ts';
+import Strip from './Strip.astro';
 
 interface Props {
   language: Language;
 }
-const { actions, player, services, contact } = messages(Astro.props.language);
+const { language } = Astro.props;
+const { actions, player, services, contact } = messages(language);
 /** The chapters of the day, as `data-chapter` names them. */
 const chapters = [
   { chapter: 'open', name: player.start },
@@ -14,380 +17,41 @@ const chapters = [
 ];
 /** What comes after each of them. */
 const ahead = [...chapters.slice(1).map(({ name }) => name), actions.photos];
-/** The word that is seen. Which chapter it is, the line shows. */
-const [next] = actions.next('').split(/\s?:/);
 ---
 
 {/* The page starts in the opening. scripts/stage/control.ts changes everything here with the day. All the words of the
     buttons stand here at once and in front of the headline, so search engines are asked not to quote them. */}
-<div data-player data-nosnippet role="group" aria-label={player.label}>
-  {/* A finger pulls the handle to any place. A keyboard and a screen reader have the links of the navigation for that. */}
-  <div class="line" data-line aria-hidden="true">
-    {chapters.map(({ chapter, name }, i) => (
-      <span class="part">
-        <span class="name" data-from={chapter} data-now={i === 0}>
-          {name}
-        </span>
-      </span>
-    ))}
-    <span class="way">
-      <span class="handle" data-dot></span>
-    </span>
-  </div>
-  {/* Without an address while nothing lies behind. */}
-  <a class="back" data-back>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M21 12H4m7-7-7 7 7 7"></path>
-    </svg>
-    <span class="word" aria-hidden="true">
-      {player.back}
-    </span>{' '}
+<Strip {language} data-player label={player.label} parts={chapters} ahead="#solar">
+  <Fragment slot="back">
     {chapters.slice(1).map(({ chapter }, i) => (
       <span class="unseen" data-from={chapter}>
         {`${player.backTo(chapters[i].name)} `}
       </span>
     ))}
-  </a>{' '}
-  {/* Both words share one place, so the button keeps its size. */}
-  <button type="button" data-move="on">
-    <span data-when="on">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M5 4h5v16H5zM14 4h5v16h-5z"></path>
-      </svg>
-      {player.pause}
-    </span>{' '}
-    <span data-when="off">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="m6 3.5 15 8.5-15 8.5z"></path>
-      </svg>
-      {player.play}
-    </span>
-  </button>{' '}
-  <a class="ahead" data-ahead href="#solar">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M3 12h17m-7-7 7 7-7 7"></path>
-    </svg>
-    <span class="word" aria-hidden="true">
-      {next}
-    </span>{' '}
+  </Fragment>
+  <Fragment slot="ahead">
     {ahead.map((name, i) => (
       <span class="unseen" data-from={chapters[i].chapter} data-now={i === 0}>
         {`${actions.next(name)} `}
       </span>
     ))}
-  </a>
-  <span class="unseen" role="status" data-status></span>
-</div>
+  </Fragment>
+</Strip>
 
 <style>
-  /* Flush with the edge of the window, as the bars are. styles/story.css says where. */
-  [data-player] {
-    /* The row is never higher than the strip, whatever the words need: the bar below would hide the buttons. */
-    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr);
-    background: var(--paper);
-    font-size: calc(0.9375rem - 0.25 * var(--grown));
-    font-weight: var(--bold);
-    line-height: 1.2;
-    /* Two quick presses are two wishes, not a selection. */
-    user-select: none;
-    --inset: var(--edge);
-  }
-
-  /* Its place is there from the beginning, the buttons only when the script that they need has arrived. */
-  [data-player]:not([data-works]) > * {
+  /* styles/story.css says where it stands. The page after the day lies on top of it. */
+  :global([data-player][inert]) {
     visibility: hidden;
-  }
-
-  /* The page after the day lies on top of it. */
-  [data-player][inert] {
-    visibility: hidden;
-  }
-
-  a,
-  button {
-    grid-row: 2;
-    min-inline-size: 3rem;
-    text-decoration: none;
-  }
-
-  a,
-  [data-when] {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.625rem;
-  }
-
-  .ahead {
-    flex-direction: row-reverse;
-  }
-
-  a:focus-visible,
-  button:focus-visible {
-    outline-offset: -0.1875rem;
-    box-shadow: none;
-  }
-
-  svg {
-    flex: none;
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.25;
-  }
-
-  /* --- The line. What has passed is dark, and between two chapters there is a gap --- */
-
-  .line {
-    grid-area: 1 / 1 / 2 / -1;
-    position: relative;
-    display: grid;
-    grid-template-columns: var(--parts);
-    block-size: 0.5rem;
-    margin-inline: var(--inset);
-    background: linear-gradient(to right, var(--ink) calc(100% * (var(--at, 0) + var(--behind, 0))), var(--line) 0);
-    cursor: pointer;
-    /* It is pulled sideways. The page must not take the finger away from it. */
-    touch-action: none;
-  }
-
-  :global([dir='rtl']) .line {
-    background: linear-gradient(to left, var(--ink) calc(100% * (var(--at, 0) + var(--behind, 0))), var(--line) 0);
-  }
-
-  /* Higher than it looks, and as long as the strip. It reaches up, away from the buttons. */
-  .line::after {
-    content: '';
-    position: absolute;
-    inset: -0.75rem calc(-1 * var(--inset)) -0.25rem;
-  }
-
-  .part {
-    position: relative;
-  }
-
-  .part + .part {
-    border-inline-start: 0.125rem solid var(--paper);
-  }
-
-  /* On upright phones the names of the navigation stand below the line, see styles/story.css. */
-  .name {
-    display: none;
-    position: absolute;
-    inset-block-end: calc(100% + 0.4375rem);
-    inset-inline-start: 0;
-    color: var(--soft);
-    font-size: calc(clamp(0.8125rem, 1.05vw, 1rem) - 0.5 * var(--grown));
-    font-weight: 400;
-    white-space: nowrap;
-  }
-
-  .name[data-now] {
-    color: var(--ink);
-    font-weight: var(--bold);
-  }
-
-  /* As long as the line without the handle, so its own length is the way, and the handle never leaves the window. */
-  .way {
-    position: absolute;
-    z-index: 1;
-    inset-block: 0;
-    inset-inline: 0 calc(1.125rem * var(--pebble));
-    translate: calc(100% * (var(--at, 0) + var(--behind, 0)));
-    pointer-events: none;
-    will-change: translate;
-  }
-
-  :global([dir='rtl']) .way {
-    translate: calc(-100% * (var(--at, 0) + var(--behind, 0)));
-  }
-
-  /* The dot of the logo. */
-  .handle {
-    position: absolute;
-    inset-block-start: -0.3125rem;
-    inset-inline-start: 0;
-    inline-size: calc(1.125rem * var(--pebble));
-    block-size: 1.125rem;
-  }
-
-  .handle::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 0.5625rem;
-    background: var(--dot);
-    outline: 0.125rem solid var(--paper);
-    transition: transform 0.15s;
-  }
-
-  .line[data-pulled] .handle::before {
-    transform: scale(1.3);
-  }
-
-  /* --- Back, Pause or Play, Next --- */
-
-  .back {
-    grid-column: 1;
-  }
-
-  .back:not([href]) {
-    color: var(--soft);
-    font-weight: 400;
-  }
-
-  .back:not([href]) svg {
-    color: var(--idle);
-  }
-
-  .unseen[data-from]:not([data-now]) {
-    display: none;
-  }
-
-  button {
-    grid-column: 2;
-    display: grid;
-    /* Many versions of Chrome put what is in a button at its upper edge. */
-    align-items: stretch;
-    padding-inline: 1.375rem;
-    background: var(--play);
-    color: var(--play-ink);
-    font-size: 1.0625em;
-    font-weight: inherit;
-    --focus: var(--play-ink);
-  }
-
-  [data-when] {
-    grid-area: 1 / 1;
-  }
-
-  button svg {
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
-    fill: currentColor;
-    stroke: none;
-  }
-
-  [data-move='on'] [data-when='off'],
-  [data-move='off'] [data-when='on'] {
-    visibility: hidden;
-  }
-
-  .ahead {
-    grid-column: 3;
-  }
-
-  :global([dir='rtl']) a svg {
-    transform: scaleX(-1);
-  }
-
-  @media (hover: hover) {
-    button:hover {
-      background: color-mix(in srgb, var(--play), var(--play-ink) 18%);
-    }
-
-    a[href]:hover .word {
-      text-decoration: underline;
-      text-decoration-thickness: 0.0625em;
-      text-underline-offset: 0.25em;
-    }
-  }
-
-  /* Upright phones: the line, room for the names of the navigation, and the buttons beside the one for WhatsApp. */
-  @media (orientation: portrait) and (max-width: 47.5rem) {
-    [data-player] {
-      grid-template:
-        auto minmax(0, 1fr) calc(var(--bar) - env(safe-area-inset-bottom))
-        / minmax(0, 1fr) auto minmax(0, 1fr) var(--write);
-      padding-block-end: env(safe-area-inset-bottom);
-    }
-
-    .line {
-      margin-block-start: 0.3125rem;
-    }
-
-    a,
-    button {
-      grid-row: 3;
-    }
-
-    a,
-    .ahead,
-    [data-when] {
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-
-    a svg {
-      inline-size: 1.75rem;
-      block-size: 1.75rem;
-      stroke-width: 2;
-    }
-  }
-
-  /* A strip with room for the names: beside the buttons stands the line, and on it every chapter. */
-  @media (orientation: portrait) and (min-width: 47.51rem), (orientation: landscape) and (min-width: 62.5rem) {
-    [data-player] {
-      grid-template: minmax(0, 1fr) / auto auto auto minmax(0, 1fr);
-    }
-
-    a,
-    button {
-      grid-row: 1;
-    }
-
-    a,
-    .ahead,
-    [data-when] {
-      flex-direction: column;
-      gap: 0.1875rem;
-    }
-
-    a {
-      min-inline-size: 4.75rem;
-      padding-inline: 0.75rem;
-    }
-
-    .line {
-      grid-area: 1 / 4;
-      align-self: center;
-      margin-block-start: 1.5625rem;
-      margin-inline: 1.25rem 1.5rem;
-    }
-
-    .line::after {
-      inset: -2.25rem -1.25rem -0.75rem;
-    }
-
-    .name {
-      display: block;
-    }
-
-    /* The opening and the contact are the shortest parts. */
-    .part:is(:first-child, :nth-child(6)) > .name {
-      display: none;
-    }
-  }
-
-  @media (orientation: landscape) and (min-width: 80rem) {
-    button {
-      padding-inline: 2.25rem;
-    }
-
-    .part:is(:first-child, :nth-child(6)) > .name {
-      display: block;
-    }
-
-    .part:nth-child(6) > .name {
-      inset-inline: auto 0;
-    }
   }
 
   /* Beside the text it lies on the picture, which stays whole until it works. */
   @media (orientation: landscape) {
-    [data-player]:not([data-works]) {
+    :global([data-player]:not([data-works])) {
       visibility: hidden;
     }
+  }
+
+  .unseen[data-from]:not([data-now]) {
+    display: none;
   }
 </style>

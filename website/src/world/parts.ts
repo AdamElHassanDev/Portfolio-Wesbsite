@@ -6,9 +6,12 @@ import { createCable, type Cable } from './lettering/cable.ts';
 import { createSign, type Sign } from './lettering/sign.ts';
 import { pebble, thinWord, type Solid } from './lettering/solid.ts';
 import { RAD, add, cross, mul, norm, random } from './math.ts';
+import type { Shape } from './render/shapes.ts';
 import { haloPicture, leafPicture, noisePicture, wordPicture, type Box, type Picture } from './render/pictures.ts';
 import { createScene } from './scene/index.ts';
+import { bondPicture } from './scene/masonry.ts';
 import { GROUP, SPRITE, type Card, type Glow, type Quad, type Scene } from './scene/scene.ts';
+import { packed } from './scene/wind.ts';
 import { createSky, type Sky } from './sky.ts';
 
 export type { Language };
@@ -46,6 +49,10 @@ export interface Parts {
   glass: QuadArrays;
   leaves: CardArrays;
   glows: { at: Float32Array<ArrayBuffer>; style: Float32Array<ArrayBuffer>; count: number };
+  /** Place and power of the lamps in the garden and on the terrace, for what moves there. */
+  lamps: Float32Array<ArrayBuffer>;
+  /** The family car around its own origin, for the cars on the road. */
+  car: Shape;
   sign: Sign;
   shadowWord: Solid & { width: number };
   dot: Solid;
@@ -54,6 +61,8 @@ export interface Parts {
   sky: Sky;
   noise: Picture;
   leafPicture: Picture;
+  /** Which stone covers which piece of the house. */
+  bond: Picture;
   halo: Picture;
   haloBox: Box;
   lightSize: [number, number];
@@ -62,38 +71,51 @@ export interface Parts {
 
 export const LIGHT_WIDTH = 768;
 
-/** What needs nothing of the base, so a second worker can make it at the same time. It is about half of the work. */
-export type Rest = Pick<Parts, 'cable' | 'sky' | 'noise' | 'leafPicture'>;
-/** The scene itself, with everything the light falls on. */
-export type Base = Omit<Parts, keyof Rest>;
+/**
+ * The scene itself, with everything the light falls on. It is the same for every page and every screen, so a worker can
+ * begin with it before anybody has asked.
+ */
+export type Base = Pick<
+  Parts,
+  'solid' | 'panels' | 'glass' | 'leaves' | 'glows' | 'lamps' | 'car' | 'lightSize' | 'exactRows'
+>;
+/** Words, sky and small pictures. They need nothing of the base, so a second worker makes them at the same time. */
+export type Rest = Omit<Parts, keyof Base>;
 
-export const createParts = (language: Language): Parts => ({ ...createBase(language), ...createRest(language) });
+export const createParts = (language: Language): Parts => ({ ...createBase(), ...createRest(language) });
 
-export const createRest = (language: Language): Rest => ({
-  cable: createCable(WORDS[language].cable),
-  sky: createSky(),
-  noise: noisePicture(),
-  leafPicture: leafPicture(),
-});
-
-export function createBase(language: Language): Base {
-  const scene = createScene();
-  const b = scene.solid.pack(LIGHT_WIDTH);
+export function createRest(language: Language): Rest {
   const words = WORDS[language];
   const sign = createSign(language === 'ar' ? 'arabic' : 'latin');
   const haloBox: Box = [-6.4, -6, sign.width + 6.4, sign.height + 5];
+  return {
+    sign,
+    shadowWord: thinWord(spell(words.shadow, 120)),
+    dot: pebble(),
+    cable: createCable(words.cable),
+    rings: wordPicture(spell(words.rings, 92)),
+    sky: createSky(),
+    noise: noisePicture(),
+    leafPicture: leafPicture(),
+    bond: bondPicture(),
+    halo: haloPicture(sign.outlines, haloBox),
+    haloBox,
+  };
+}
+
+export function createBase(): Base {
+  const scene = createScene();
+  const b = scene.solid.pack(LIGHT_WIDTH);
   return {
     solid: b.arrays(),
     panels: quads(scene, scene.panels),
     glass: quads(scene, scene.glass),
     leaves: cards(scene),
     glows: glows(scene.glows),
-    sign,
-    shadowWord: thinWord(spell(words.shadow, 120)),
-    dot: pebble(),
-    rings: wordPicture(spell(words.rings, 92)),
-    halo: haloPicture(sign.outlines, haloBox),
-    haloBox,
+    lamps: new Float32Array(
+      scene.lamps.filter(({ group }) => group === GROUP.garden).flatMap(({ at, power }) => [...at, power]),
+    ),
+    car: scene.car,
     lightSize: [b.width, b.height],
     exactRows: b.exactRows,
   };
@@ -148,11 +170,8 @@ function cards(scene: Scene): CardArrays {
     out.centre.set([...c.at, c.sway], i * 4);
     out.right.set(c.right, i * 3);
     out.up.set(c.up, i * 3);
-    out.normal.set(
-      c.normal.map((x) => x * 127),
-      i * 4,
-    );
-    out.colour.set([...c.colour, c.sprite], i * 4);
+    out.normal.set([c.normal[0] * 127, c.normal[1] * 127, c.normal[2] * 127, packed(c.bend ?? 0, 127)], i * 4);
+    out.colour.set([...c.colour, c.sprite + 8 * (c.rhythm ?? 0)], i * 4);
     out.light.set(scene.solid.lightPosition(c.chart, 0, 0), i * 2);
   });
   return out;
@@ -164,7 +183,7 @@ function glows(lamps: Glow[]) {
   const style: number[] = [];
   for (const g of lamps) {
     at.push(...g.at, g.size);
-    style.push(g.group, g.seed);
+    style.push(g.group, Math.sqrt(g.bend));
   }
   const r = random(77);
   for (let village = 0; village < 24; village++) {

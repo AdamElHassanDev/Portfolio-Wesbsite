@@ -2,6 +2,7 @@ import { TAU, add, lerp, mix, random, sub, len, type Vec } from '../../math.ts';
 import { ground } from '../terrain.ts';
 import { BARK } from '../materials.ts';
 import { SPRITE, type Scene } from '../scene.ts';
+import { bending } from '../wind.ts';
 import { clump, tint, tones, type Twig } from './foliage.ts';
 
 export interface Tree {
@@ -16,7 +17,9 @@ export interface Tree {
 const NEEDLES = tones('#27331f', '#6c7850');
 
 /** An umbrella pine: a bare trunk, limbs that open like a hand, and flat cushions of needles on top of them. */
-export function pine(scene: Scene, { x, z, tall, spread, seed, fine = false }: Tree & { spread: number }) {
+export const pine = bending(grow, 0.062, 1.7);
+
+function grow(scene: Scene, { x, z, tall, spread, seed, fine = false }: Tree & { spread: number }) {
   const b = scene.solid;
   const r = random(seed);
   const base = ground(x, z) - 0.3;

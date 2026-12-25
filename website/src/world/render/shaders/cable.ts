@@ -6,12 +6,12 @@ import { COMMON, LIGHTING } from './common.ts';
  * Reads the rings of the three cables from a small table: the place of each with its bend, the direction away from the
  * wall with the metres along the live cable beside it, and the direction across with a 1 where it is laid.
  */
-const TUBE = `
+export const TUBE = `
 in vec3 aRing; uniform highp sampler2D uPath; uniform float uRadius; uniform mat4 uView;
 vec4 row(int r) { return texelFetch(uPath, ivec2(int(aRing.x + .5), int(aRing.z + .5) * 3 + r), 0); }`;
 
 /** Light of the live cable: a bright head with a tail, the glow that stays behind it, and quiet waves for as long as it runs. */
-const CURRENT = `
+export const CURRENT = `
 uniform vec4 uCurrent;
 float current(float metres) {
   float behind = uCurrent.x - metres, wave = fract(metres * .05 - uTime * .22);

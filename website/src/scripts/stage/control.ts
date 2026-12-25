@@ -1,9 +1,12 @@
 // The control of the day: Back, Pause or Play, Next, and the line with its handle.
-import { momentAfter, secondOf } from '../../story/pace.ts';
+import { LENGTHS, momentAfter, secondOf } from '../../story/pace.ts';
 import type { Chapters } from './chapters.ts';
 import { Line } from './line.ts';
 
 export type State = 'playing' | 'paused' | 'ended';
+
+/** When the day leaves something out, the handle goes its way for so many milliseconds: about as long as the camera flies. */
+const FLIGHT = 1200;
 
 const root = document.documentElement;
 
@@ -22,6 +25,8 @@ export class Control {
   readonly line: Line;
   /** Called when somebody has pressed Pause or Play. */
   onpress: (() => void) | null = null;
+  /** Called when the day begins to play or stops, for whatever reason. */
+  onstate: (() => void) | null = null;
   private readonly chapters: Chapters;
   private readonly back: HTMLAnchorElement;
   private readonly next: HTMLAnchorElement;
@@ -42,7 +47,7 @@ export class Control {
     this.status = find('status');
     this.words = [...element.querySelectorAll<HTMLElement>('[data-from]')];
     this.after = chapters.sections[chapters.sections.length - 1].nextElementSibling?.id ?? '';
-    this.line = new Line(find('line'), signal);
+    this.line = new Line(find('line'), { lengths: LENGTHS, jump: FLIGHT }, signal);
     this.line.onpull = (second) => chapters.go(momentAfter(second));
     // A pause from an earlier visit is over.
     remember(this.isPaused);
@@ -67,6 +72,7 @@ export class Control {
   set state(state: State | undefined) {
     if (state) root.dataset.play = state;
     else delete root.dataset.play;
+    this.onstate?.();
     this.show(state !== 'paused' && state !== 'ended');
   }
 

@@ -22,6 +22,16 @@ const DOOR = 0.178;
 /** The middle of the display that shows voltage and current. */
 export const METER: Vec = [WEST - DOOR - 0.02, up(1022), across(864)];
 
+const roomOf = ([left, top, right, bottom]: Area): [Vec, Vec] => [
+  [WEST - FRONT - 0.03, up(bottom), across(left)],
+  [WEST - FRONT, up(top), across(right)],
+];
+/** The breakers that can be switched, from the left, and then the small one below them: the room that each takes up, and the height of the axis around which its lever turns. */
+export const BREAKERS = [
+  ...[492, 700, 908].map((x) => ({ room: roomOf([x, 620, x + 100, 748]), axis: up(694) })),
+  { room: roomOf([702, 968, 801, 1104]), axis: up(1056) },
+];
+
 const LID: Style = { colour: '#e6e2d8' };
 const HOUSING: Style = { colour: '#8c9091' };
 const SHELL: Style = { colour: '#9a9e9f' };
@@ -66,11 +76,11 @@ export function switchboard(scene: Scene) {
   for (let i = 0; i < 12; i++)
     part(scene, [410 + i * 50.6, 790, 414 + i * 50.6, 797], PLATE, PLATE + 0.0045, { colour: '#d9cfc0' });
 
-  breaker(scene, 492);
+  breaker(scene, 492, 0);
   meter(scene, 596, 620);
-  breaker(scene, 700);
+  breaker(scene, 700, 1);
   meter(scene, 804, 620);
-  breaker(scene, 908);
+  breaker(scene, 908, 2);
 
   part(scene, [490, 968, 644, 1104], PLATE, FRONT + 0.01, BREAKER);
   for (const area of [
@@ -86,7 +96,7 @@ export function switchboard(scene: Scene) {
   part(scene, [645, 968, 700, 1104], PLATE, FRONT + 0.008, RED);
   part(scene, [662, 1000, 666, 1086], FRONT + 0.008, FRONT + 0.0095, { colour: '#8f4a40' });
   part(scene, [674, 1010, 678, 1074], FRONT + 0.008, FRONT + 0.0095, { colour: '#8f4a40' });
-  smallBreaker(scene, 702);
+  smallBreaker(scene, 702, 3);
   meter(scene, 804, 968, ['231', '2.4']);
 
   for (const x of [361, 1039]) for (const y of [558, 1168]) screw(scene, x, y);
@@ -141,26 +151,28 @@ function lid(scene: Scene, top: number, bottom: number) {
   }
 }
 
-/** A breaker for two lines, switched on. */
-function breaker(scene: Scene, x: number) {
+/** A breaker for two lines, switched on. Its number says which lever of the shader it is. */
+function breaker(scene: Scene, x: number, extra: number) {
+  const lever: Style = { ...DARK, material: MATERIAL.lever, extra };
   part(scene, [x, 620, x + 100, 748], PLATE, FRONT, BREAKER);
   part(scene, [x + 3, 624, x + 97, 634], FRONT, FRONT + 0.002, { colour: '#8b4a3c' });
   part(scene, [x + 3, 660, x + 97, 700], FRONT, FRONT + 0.008, BREAKER);
-  part(scene, [x + 2, 662, x + 98, 684], FRONT, FRONT + 0.026, DARK);
+  part(scene, [x + 2, 662, x + 98, 684], FRONT, FRONT + 0.026, lever);
   for (const left of [x + 10, x + 58]) {
-    part(scene, [left, 684, left + 32, 700], FRONT, FRONT + 0.014, DARK);
+    part(scene, [left, 684, left + 32, 700], FRONT, FRONT + 0.014, lever);
     part(scene, [left + 4, 716, left + 26, 720], FRONT, FRONT + 0.0015, PRINT);
     part(scene, [left + 4, 726, left + 18, 729], FRONT, FRONT + 0.0015, PRINT);
   }
 }
 
 /** The narrow kind with grey levers. */
-function smallBreaker(scene: Scene, x: number) {
+function smallBreaker(scene: Scene, x: number, extra: number) {
   part(scene, [x, 968, x + 101, 1104], PLATE, FRONT, { colour: '#b2b9c0' });
   part(scene, [x + 4, 985, x + 97, 988], FRONT, FRONT + 0.002, { colour: '#3a4250' });
   for (const left of [x + 1, x + 52]) {
     part(scene, [left, 1018, left + 48, 1072], FRONT, FRONT + 0.009, { colour: '#c4c9cd' });
-    part(scene, [left + 12, 1042, left + 34, 1054], FRONT + 0.009, FRONT + 0.02, { colour: '#6a7076' });
+    const lever: Style = { colour: '#6a7076', material: MATERIAL.lever, extra };
+    part(scene, [left + 12, 1042, left + 34, 1054], FRONT + 0.009, FRONT + 0.02, lever);
     part(scene, [left + 6, 998, left + 28, 1001], FRONT, FRONT + 0.0015, PRINT);
   }
 }

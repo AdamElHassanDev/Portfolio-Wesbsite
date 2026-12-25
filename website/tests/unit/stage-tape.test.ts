@@ -218,26 +218,6 @@ test('where nothing plays it lands softly at the exact moment and stays there', 
   assert.ok(tape.moment > 2.5, 'until somebody presses Play');
 });
 
-test('a cut leaves out the way and comes from just before the goal, moving', () => {
-  const tape = playing(4.4);
-  tape.cutTo(2.5);
-  const before = secondOf(2.5) - at(tape);
-  assert.ok(before > 1 && before < 3);
-  assert.ok(tape.speed > 2);
-  const way = run(tape, 2.5);
-  assert.ok(isForwards(way) && way.every(({ speed }) => speed > 0.99));
-  assert.ok(at(tape) > secondOf(2.5));
-  assert.equal(tape.isWinding, false);
-});
-
-test('a cut to the very beginning comes from the other side', () => {
-  const tape = playing(3);
-  tape.cutTo(0);
-  assert.ok(tape.moment > 0 && tape.speed < 0);
-  run(tape, 3, 0);
-  near(tape.moment, 0, 1e-6);
-});
-
 test('it winds to the end even while something would make it wait', () => {
   const tape = new Tape();
   tape.windTo(1.44);

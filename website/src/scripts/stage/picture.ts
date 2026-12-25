@@ -1,20 +1,26 @@
 // Draws any moment of the day, as finely as the graphics card of this device can do it in time.
 import type { Language } from '../../i18n/languages.ts';
 import { CHAPTERS, type Clock, type Place } from '../../story/index.ts';
-import { clamp } from '../../world/math.ts';
+import { journey, swingOf, type Journey } from '../../story/journey.ts';
+import type { Inhabit } from '../../story/life/index.ts';
+import { clamp, mix } from '../../world/math.ts';
 import { breathe, openWorld, settled, type Renderer } from '../../world/index.ts';
 import type { Frame } from '../../world/render/frame.ts';
+import { beatOf } from './beat.ts';
 import type { Name } from './chapters.ts';
 import { split } from './day.ts';
 import type { Box } from './place.ts';
-import { Pace, PLENTY, choose, levels, type Quality } from './quality.ts';
+import { BEAT, GOOD, Pace, PLENTY, WEAK, choose, levels, type Quality } from './quality.ts';
 import type { Room } from './room.ts';
 import { Stopwatch } from './stopwatch.ts';
+import type { Touch } from './touch.ts';
 
 const language = document.documentElement.lang as Language;
 
 /** Milliseconds for the rehearsal. A device that needs more is not made for this. */
 const PATIENCE = 6000;
+/** With more milliseconds between its pictures, a flight would only be a row of jumps. */
+const JERKY = 45;
 
 const placeAt = (room: Room, moment: number): Place => ({
   width: room.width,
@@ -28,6 +34,8 @@ export class Picture {
   private readonly room: Room;
   private readonly names: Name[];
   private readonly watch: Stopwatch;
+  /** Milliseconds that this screen shows one picture. */
+  private readonly beat: number;
   private list: Quality[] = [];
   private pace = new Pace(0, 0);
   private present: Quality = { ratio: 1, shadow: 2048, leaves: 1 };
@@ -38,8 +46,20 @@ export class Picture {
   /** Milliseconds for a picture at the beginning. */
   private taken = Infinity;
   private measured = '';
+  /** Adds what lives in the scene, once it is there. */
+  private inhabit: Inhabit = (frame) => frame;
+  /** Milliseconds from one picture to the next while something moves, on average. */
+  private interval = 0;
   /** Draws what was drawn last. */
   private repeat = () => {};
+  /** The picture that was drawn last, the one before it, and the seconds between them. 0 when they did not follow each other. */
+  private last: Frame | null = null;
+  private before: Frame | null = null;
+  private passed = 0;
+  /** The camera flies to the moment that is drawn, for so many seconds already. */
+  private flight: { way: Journey; second: number } | null = null;
+  /** What the visitor can touch: it changes the pictures of the story, and gets each one as it is drawn. */
+  touch: Touch | null = null;
 
   /** Rejects when something is missing, when the graphics card is too slow, and when `signal` says stop. */
   static async open(
@@ -49,12 +69,13 @@ export class Picture {
     now: { moment: number; clock: Clock },
     signal: AbortSignal,
   ) {
+    const beat = beatOf(signal);
     await breathe();
     // Early in its chapter the block writes only one text, so asking for it is quick.
     const { block } = CHAPTERS.software(0.3, placeAt(room, now.moment), now.clock);
-    const renderer = await openWorld(canvas, { language, block }, signal);
+    const renderer = await openWorld(canvas, block, signal);
     try {
-      const picture = new Picture(renderer, room, names);
+      const picture = new Picture(renderer, room, names, await beat);
       await picture.rehearse(now.clock, signal);
       await picture.choose(now.moment, now.clock, signal);
       return picture;
@@ -64,17 +85,55 @@ export class Picture {
     }
   }
 
-  private constructor(renderer: Renderer, room: Room, names: Name[]) {
+  private constructor(renderer: Renderer, room: Room, names: Name[], beat: number) {
     this.renderer = renderer;
     this.room = room;
     this.names = names;
+    this.beat = beat;
     this.watch = new Stopwatch(renderer.gl);
   }
 
-  /** Draws the part `seen` of the stage, or all of it. */
-  draw(moment: number, clock: Clock, seen?: Box) {
-    this.repeat = () => this.paint(this.frameAt(moment, clock), seen);
+  /** Draws the part `seen` of the stage, or all of it, so many seconds after the picture before. */
+  draw(moment: number, clock: Clock, seen?: Box, seconds = 0) {
+    const { flight } = this;
+    if (flight) flight.second += seconds;
+    [this.before, this.passed] = [this.last, seconds];
+    this.repeat = () => {
+      const goal = this.frameAt(moment, clock);
+      // The next flight starts from this one, so nothing is added to it.
+      this.last = flight ? flight.way.at(flight.second, goal) : goal;
+      const touched = this.touch?.dress(this.last) ?? this.last;
+      // Whoever lives there goes by what the finished picture shows: its light, the sign, the windows.
+      this.paint(this.inhabit(touched, placeAt(this.room, moment), clock), seen);
+    };
     this.watch.measure(this.repeat);
+    if (flight && flight.second >= flight.way.seconds) this.flight = null;
+  }
+
+  /** The camera leaves for another moment of the day, from wherever it is. Returns how many seconds it takes. */
+  fly(moment: number, clock: Clock) {
+    const { before, last, passed } = this;
+    if (!last) return 0;
+    const swing = before && passed ? swingOf(before, last, passed) : undefined;
+    // The cursor in the windows blinks, but the red dot that flies there always shines.
+    const steady = { ...clock, writing: { ...clock.writing, since: 0 } };
+    const way = journey(last, this.frameAt(moment, steady), placeAt(this.room, moment), swing);
+    this.flight = { way, second: 0 };
+    return way.seconds;
+  }
+
+  /** Forgets where the camera was going. */
+  land() {
+    this.flight = null;
+  }
+
+  get isFlying() {
+    return !!this.flight;
+  }
+
+  /** Whether this device draws quickly enough for a flight. */
+  get canFly() {
+    return this.interval < JERKY;
   }
 
   private frameAt(moment: number, clock: Clock) {
@@ -85,6 +144,16 @@ export class Picture {
     return name === 'contact' ? CHAPTERS.software(1 + t, place, clock) : CHAPTERS[name](t, place, clock);
   }
 
+  /** Brings the animals, the cars and the people. The first picture does not wait for them. */
+  async enliven(clock: Clock, signal: AbortSignal) {
+    const { settle } = await import('../../story/life/index.ts');
+    signal.throwIfAborted();
+    // They appear softly. For whoever has stopped the day before, no second passes, so they are there at once.
+    const inhabit = await settle(this.renderer, () => (clock.lively ? clock.time : -Infinity));
+    signal.throwIfAborted();
+    this.inhabit = inhabit;
+  }
+
   private paint(frame: Frame, seen?: Box) {
     const { renderer, present } = this;
     // Leaves go and come one after the other, so nobody sees it happen.
@@ -92,12 +161,19 @@ export class Picture {
     // The same for the edges of the shadows on a finer map.
     renderer.softest = Math.max(renderer.softest - 1.5e-5, 2 / present.shadow);
     renderer.window = seen ? this.pixels(seen) : null;
+    this.touch?.show(frame);
     renderer.draw(frame);
+  }
+
+  /** Shortest time from one picture to the next. Half a turn less than wanted, because the clocks of screens are not exact. */
+  get rest() {
+    return this.pace.rhythm - this.beat / 2;
   }
 
   /** Milliseconds between two pictures that followed each other. When they come too late, the next one is coarser. */
   note(interval: number) {
     const { level } = this.pace;
+    this.interval = mix(this.interval, interval, 0.1);
     this.pace.note(interval, this.watch.taken);
     if (this.pace.level !== level) this.apply(this.list[this.pace.level]);
   }
@@ -108,11 +184,15 @@ export class Picture {
     const size = [width, height, devicePixelRatio, this.plenty].join();
     if (size === this.measured) return;
     this.measured = size;
-    this.list = levels(width, height, devicePixelRatio, this.plenty);
+    this.list = this.levelsWith(this.plenty);
     const last = this.list.length - 1;
     const level = this.list.findIndex(({ ratio }) => ratio ** 2 * width * height <= this.budget);
-    this.pace = new Pace(level < 0 ? last : level, last);
+    this.pace = new Pace(level < 0 ? last : level, last, { beat: this.beat, isWeak: this.renderer.isPlain });
     this.apply(this.list[this.pace.level]);
+  }
+
+  private levelsWith(plenty: number) {
+    return levels(this.room.width, this.room.height, devicePixelRatio, plenty, this.renderer.isPlain);
   }
 
   /** Whether this graphics card draws the scene as finely as the screen can show it. */
@@ -124,7 +204,7 @@ export class Picture {
   async enrich(signal: AbortSignal) {
     const { ratio, shadow } = this.present;
     const { width, height } = this.room;
-    const [best] = levels(width, height, devicePixelRatio, Infinity);
+    const [best] = this.levelsWith(Infinity);
     const hasMore = best.ratio > ratio || best.shadow > shadow;
     if (!this.isFinest || !hasMore || Math.min(this.taken, this.watch.taken) > PLENTY) return;
     let taken = Infinity;
@@ -186,14 +266,17 @@ export class Picture {
   private async choose(moment: number, clock: Clock, signal: AbortSignal) {
     const { width, height } = this.room;
     const area = width * height;
-    const list = levels(width, height, devicePixelRatio);
+    const list = this.levelsWith(0);
     // The sun moves a little every time, so each picture draws its own shadows, as while scrolling.
     const draw = (i: number) => this.paint(this.frameAt(moment + i / 100, clock));
-    const level = await choose(list, area, await this.time(draw, signal), async (quality) => {
+    const { rhythm } = new Pace(0, 0, { beat: this.beat });
+    const time = async (quality: Quality) => {
       this.apply(quality);
       this.renderer.leaves = quality.leaves;
       return (this.taken = await this.time(draw, signal));
-    });
+    };
+    const limits = this.renderer.isPlain ? { ...WEAK, good: WEAK.good * rhythm } : { good: (GOOD * rhythm) / BEAT };
+    const level = await choose(list, area, await this.time(draw, signal), time, limits);
     if (level < 0) throw new Error('the graphics card is too slow');
     // Whoever reaches the finest level here can do more in a larger window.
     if (level > 0) this.budget = list[level].ratio ** 2 * area;

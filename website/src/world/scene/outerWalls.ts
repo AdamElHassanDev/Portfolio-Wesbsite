@@ -8,7 +8,7 @@ import type { Scene } from './scene.ts';
 export function outerWalls(scene: Scene) {
   coolingUnit(scene, 4.9, -2.8);
   coolingUnit(scene, 1.35, 5);
-  for (const z of [1.8, -7.6]) rainPipe(scene, z);
+  for (const z of [0.8, -7.6]) rainPipe(scene, z);
 }
 
 /** A white box with a fan behind a round grille, on two brackets, with its pipe going into the wall. */

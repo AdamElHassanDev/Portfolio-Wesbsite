@@ -148,7 +148,7 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --paper: #17191a;
     --ink: #eef0f1;
@@ -171,26 +171,40 @@
   }
 }
 
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --paper: #17191a;
-  --ink: #eef0f1;
-  --soft: #a9afb2;
-  --idle: #747b7f;
-  --line: #747b7f;
-  --dot: #d6a18e;
-  --band: #8e3b22;
-  --band-ink: #fff;
-  --band-soft: #f3dcd3;
-  --band-idle: #d6a18e;
-  --band-dot: #fff;
-  --band-rule: #8e3b22;
-  --band-button: #fff;
-  --band-button-ink: #15120f;
-  --band-button-down: #f3dcd3;
-  --play: #464c50;
-  --focus: #fff;
-  --focus-gap: #15120f;
+/* Our work stands on the night, whatever the theme is. */
+@media screen {
+  [data-ground='night'],
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --paper: #17191a;
+    --ink: #eef0f1;
+    --soft: #a9afb2;
+    --idle: #747b7f;
+    --line: #747b7f;
+    --dot: #d6a18e;
+    --band: #8e3b22;
+    --band-ink: #fff;
+    --band-soft: #f3dcd3;
+    --band-idle: #d6a18e;
+    --band-dot: #fff;
+    --band-rule: #8e3b22;
+    --band-button: #fff;
+    --band-button-ink: #15120f;
+    --band-button-down: #f3dcd3;
+    --play: #464c50;
+    --focus: #fff;
+    --focus-gap: #15120f;
+  }
+}
+
+/* Paper is white, and a browser prints no grounds: all words are ink. */
+@media print {
+  :root {
+    color-scheme: light;
+    --on-red: var(--ink);
+    --on-red-soft: var(--line);
+    --on-picture: var(--ink);
+  }
 }
 
 /* Whoever has chosen the light does not want the browser to darken it. Older browsers do not know "only". */

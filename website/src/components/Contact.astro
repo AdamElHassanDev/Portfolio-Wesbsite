@@ -2,6 +2,7 @@
 import { BUSINESS } from '../content/business.ts';
 import { messages, type Language } from '../i18n/index.ts';
 import Call from './Call.astro';
+import Text from './Text.astro';
 import WhatsApp from './WhatsApp.astro';
 
 interface Props {
@@ -35,7 +36,9 @@ const [country, network, ...number] = BUSINESS.phoneShown.split(' ');
       </div>
       <ul role="list">
         {[...contact.text, contact.photo].map((line) => (
-          <li>{line}</li>
+          <li>
+            <Text text={line} />
+          </li>
         ))}
       </ul>
     </div>
@@ -143,11 +146,17 @@ const [country, network, ...number] = BUSINESS.phoneShown.split(' ');
     margin-block-start: 0.25rem;
   }
 
-  /* Low phones: the number in the windows is the last picture of the day. It needs the room more than two lines that the
-     opening and the pages of the services have as well. */
-  @media (orientation: portrait) and (min-width: 20rem) and (max-width: 39.99rem) and (min-height: 32rem) and (max-height: 40.5rem) {
-    :global([data-mode='live']) li:not(:last-child) {
+  /* Phones: the number in the windows is the last picture of the day. It needs the room more than a line that the opening
+     has as well, and low phones have none for the other one either. */
+  @media screen and (orientation: portrait) and (min-width: 20rem) and (max-width: 39.99rem) and (min-height: 32rem) {
+    :global([data-mode='live']) li:nth-child(2) {
       display: none;
+    }
+
+    @media (max-height: 47rem) {
+      :global([data-mode='live']) li:first-child {
+        display: none;
+      }
     }
   }
 

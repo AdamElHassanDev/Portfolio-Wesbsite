@@ -1,192 +1,154 @@
-// One film: its states and its button. How each state looks is up to components/Film.astro.
+// One film of our work. Its picture is always there: the last one of the film, because that shows the finished work. The
+// film comes up softly over it, and at its end only the picture is left, which looks the same. So it can begin again
+// without a jump. How that looks is up to components/Film.astro.
 import { FILMS, type FilmName, type Shape } from '../../content/films.ts';
 import { begin, type Beginning } from './beginning.ts';
-import { isRefusal, open, preparePlayer } from './player.ts';
+import { open, preparePlayer } from './player.ts';
 
-type State = 'poster' | 'loading' | 'playing' | 'paused' | 'ended' | 'failed';
+/**
+ * still: only the picture. loading: still the picture, but the film is on its way. moving: the film, also while it is
+ * paused. over: the picture again, after the end. broken: the film cannot be shown here, or not now.
+ */
+type State = 'still' | 'loading' | 'moving' | 'over' | 'broken';
 
-export interface Film {
-  readonly element: HTMLElement;
-  /** It moves, or it will as soon as enough of it has arrived. */
-  readonly isMoving: boolean;
-  /** It may start by itself. */
-  readonly isFree: boolean;
-  /** From now on only its button starts it. */
-  hold(): void;
-  /** Loads a small beginning, so that the film can start quickly. */
-  prepare(): void;
-  play(): void;
-  pause(): void;
-}
+/** When the film has faded out, after so many milliseconds, its memory goes back to the device. */
+const FADED = 900;
 
-interface Listener {
-  /** Somebody pressed the button or the picture. */
-  onPress(): void;
-  /** The film has come to a stop, for whatever reason. */
-  onStop(): void;
-}
+export class Film {
+  private readonly element: HTMLElement;
+  private readonly video: HTMLVideoElement;
+  private readonly pictures: HTMLImageElement[];
+  /** What the last picture shows, for somebody who cannot see it. While the film plays, it says what the film shows. */
+  private readonly still: string;
+  private now: State = 'still';
+  /** The film has the shape of the picture that the styles show. */
+  private shape: Shape | undefined;
+  private beginning: (Beginning & { shape: Shape }) | undefined;
+  private player = new AbortController();
+  private timer = 0;
 
-export function film(
-  element: HTMLElement,
-  video: HTMLVideoElement,
-  button: HTMLButtonElement,
-  { onPress, onStop }: Listener,
-): Film {
-  const shapes = FILMS[element.dataset.film as FilmName];
-  const message = element.querySelector<HTMLElement>('[role="status"]')!;
-  let state: State = 'poster';
-  let isMoving = false;
-  let isFree = true;
-  let beginning: (Beginning & { shape: Shape }) | undefined;
-  let player = new AbortController();
-
-  function show(next: State) {
-    state = next;
-    element.dataset.state = next;
-    message.textContent = next === 'failed' ? message.dataset.failed! : '';
+  constructor(element: HTMLElement, video: HTMLVideoElement) {
+    this.element = element;
+    this.video = video;
+    this.pictures = [...element.querySelectorAll<HTMLImageElement>('picture img')];
+    this.still = this.pictures[0].alt;
+    video.addEventListener('ended', () => this.now === 'moving' && this.show('over'));
+    video.addEventListener('error', () => {
+      if (this.now === 'moving' || this.now === 'over') this.empty('broken');
+    });
+    this.fit();
   }
 
-  /** The film has the shape of the picture that the styles show at this moment. */
-  const pictureNow = () =>
-    [...element.querySelectorAll<HTMLElement>('[data-shape]')].find((picture) => picture.getClientRects().length);
-  const shapeNow = () => pictureNow()?.dataset.shape as Shape | undefined;
+  get state() {
+    return this.now;
+  }
 
-  function getBeginning() {
-    const shape = shapeNow();
-    if (beginning || !shape) return beginning;
+  /** In seconds. */
+  get length() {
+    return this.film?.seconds ?? 0;
+  }
+
+  /** Seconds since its beginning. */
+  get second() {
+    return this.now === 'moving' ? this.video.currentTime : 0;
+  }
+
+  /** Loads a small beginning, so that the film can start quickly. */
+  prepare() {
+    this.load();
+  }
+
+  /** Starts it, or lets it go on. */
+  play() {
+    if (this.now === 'still' || this.now === 'broken') void this.start();
+    else if (this.now === 'moving' && this.video.paused) this.video.play().catch(() => {});
+  }
+
+  /** From the beginning, after its end. The picture stays until the first moment is on the screen. */
+  again() {
+    if (this.now !== 'over') return;
+    this.show('loading');
+    this.video.currentTime = 0;
+    void this.follow(this.video.play());
+  }
+
+  /** Stops it where it is. */
+  pause() {
+    if (this.now === 'loading') this.empty('still');
+    else this.video.pause();
+  }
+
+  /** It fades, and only the picture is left. What has arrived stays in the memory of the browser. */
+  leave() {
+    if (this.now === 'loading') this.empty('still');
+    if (this.now === 'still') return;
+    this.video.pause();
+    this.show('still');
+    this.timer = window.setTimeout(() => this.empty('still'), FADED);
+  }
+
+  /** The window has changed. A film in another shape is another film: then this is true. */
+  fit() {
+    const pictures = [...this.element.querySelectorAll<HTMLElement>('[data-shape]')];
+    const shape = pictures.find((picture) => picture.getClientRects().length)?.dataset.shape as Shape | undefined;
+    if (!shape || shape === this.shape) return false;
+    this.shape = shape;
+    this.beginning?.cancel();
+    this.beginning = undefined;
+    this.empty('still');
+    return true;
+  }
+
+  private get film() {
+    return this.shape && FILMS[this.element.dataset.film as FilmName][this.shape];
+  }
+
+  private show(state: State) {
+    clearTimeout(this.timer);
+    this.now = state;
+    this.element.dataset.state = state;
+    const words = state === 'moving' || state === 'over' ? this.element.dataset.label! : this.still;
+    for (const picture of this.pictures) picture.alt = words;
+  }
+
+  private load() {
+    const { film, shape } = this;
+    if (this.beginning || !film || !shape) return this.beginning;
     preparePlayer();
-    const made = { ...begin(shapes[shape]!, element.getBoundingClientRect()), shape };
+    const made = { ...begin(film, this.element.getBoundingClientRect()), shape };
     // After a failure, the next attempt starts from new.
     made.ready.catch(() => {
-      if (beginning === made) beginning = undefined;
+      if (this.beginning === made) this.beginning = undefined;
     });
-    return (beginning = made);
+    return (this.beginning = made);
   }
 
-  /**
-   * Browsers load nothing inside a <template>, so the sharp picture for the end is only asked for when it is taken out.
-   * It waits until the whole film is here, so that they never share a slow line.
-   */
-  function takeOutLastPicture() {
-    const { buffered, duration, ended } = video;
-    const isHere = buffered.length > 0 && buffered.end(buffered.length - 1) > duration - 0.1;
-    const template = isHere || ended ? pictureNow()?.querySelector('template') : undefined;
-    template?.replaceWith(template.content);
+  private async start() {
+    const made = this.load();
+    if (!made) return;
+    // An iPhone with little battery leaves the start to a finger. If this is one, the video has to hear of it at once.
+    this.empty('loading');
+    this.player = new AbortController();
+    const { signal } = this.player;
+    await this.follow(made.list().then((list) => (signal.aborted ? undefined : open(this.video, list, signal))));
+  }
+
+  /** Shows the film as soon as it moves. */
+  private async follow(starting: Promise<void>) {
+    const { signal } = this.player;
+    try {
+      await starting;
+      if (!signal.aborted) this.show('moving');
+    } catch {
+      if (!signal.aborted) this.empty('broken');
+    }
   }
 
   /** Back to the picture. */
-  function empty(next: State) {
-    player.abort();
-    video.removeAttribute('src');
-    video.load();
-    show(next);
+  private empty(state: State) {
+    this.player.abort();
+    this.video.removeAttribute('src');
+    this.video.load();
+    this.show(state);
   }
-
-  /** After its end or an error it does not start by itself again. */
-  function finish() {
-    isMoving = false;
-    isFree = false;
-    onStop();
-  }
-
-  async function start() {
-    const made = getBeginning();
-    if (!made) return;
-    player = new AbortController();
-    const { signal } = player;
-    show('loading');
-    try {
-      const list = await made.list();
-      if (!signal.aborted) await open(video, list, signal);
-      if (!signal.aborted) show('playing');
-    } catch (error) {
-      if (signal.aborted) return;
-      finish();
-      // An iPhone with little battery leaves the start to a finger. That is no failure.
-      empty(isRefusal(error) ? 'poster' : 'failed');
-    }
-  }
-
-  /** Brings the film in line with what is wanted. */
-  function update() {
-    if (state === 'loading') {
-      if (!isMoving) empty('poster');
-      return;
-    }
-    if (state === 'poster' || state === 'failed') {
-      if (isMoving) void start();
-      return;
-    }
-    // Asks the video, because its events come later than a pause that is followed by a start.
-    if (!isMoving) video.pause();
-    else if (video.paused) video.play().catch(() => (isMoving = !video.paused));
-  }
-
-  /** Until the film moves, every press means "play": some people press twice. */
-  function press() {
-    onPress();
-    isFree = false;
-    isMoving = state !== 'playing';
-    // Inside the press, so that an iPhone counts what follows as asked for by a finger.
-    if (state === 'poster' || state === 'failed') video.load();
-    update();
-  }
-
-  button.addEventListener('click', press);
-  element.querySelector('[data-press]')!.addEventListener('click', press);
-  video.addEventListener('playing', () => {
-    if (state === 'paused' || state === 'ended') show('playing');
-  });
-  video.addEventListener('pause', () => {
-    // The end has an event of its own, and by now somebody may have started the film again.
-    if (state !== 'playing' || video.ended || !video.paused) return;
-    isMoving = false;
-    show('paused');
-  });
-  video.addEventListener('timeupdate', takeOutLastPicture);
-  video.addEventListener('ended', () => {
-    finish();
-    show('ended');
-  });
-  video.addEventListener('error', () => {
-    if (state !== 'playing' && state !== 'paused' && state !== 'ended') return;
-    finish();
-    empty('failed');
-  });
-  // On a phone that is turned, a film may have another shape.
-  new ResizeObserver(() => {
-    const shape = shapeNow();
-    if (!beginning || !shape || beginning.shape === shape) return;
-    beginning.cancel();
-    beginning = undefined;
-    empty('poster');
-    update();
-  }).observe(element);
-
-  show('poster');
-  return {
-    element,
-    get isMoving() {
-      return isMoving;
-    },
-    get isFree() {
-      return isFree;
-    },
-    hold() {
-      isFree = false;
-    },
-    prepare() {
-      if (state === 'poster') getBeginning();
-    },
-    play() {
-      isMoving = true;
-      update();
-    },
-    pause() {
-      if (!isMoving) return;
-      isMoving = false;
-      update();
-      onStop();
-    },
-  };
 }

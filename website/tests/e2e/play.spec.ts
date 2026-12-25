@@ -306,8 +306,10 @@ for (const { name, size, use } of DEVICES)
 
     for (const [i, service] of SERVICES.entries())
       test(`whoever comes from a search to a sentence about ${service} reads it in peace`, async ({ page }) => {
-        const sentence = messages('en').services[service].needs.at(-1)!;
-        await open(page, `/#:~:text=${encodeURIComponent(sentence)}`);
+        const { sentence: first, needs } = messages('en').services[service];
+        // Phones leave out the list.
+        const sentence = size.touch ? first : needs.at(-1)!;
+        await open(page, `/#:~:text=${encodeURIComponent(sentence).replaceAll('-', '%2D')}`);
         await expectMoment(page, i + 1 + READABLE[service]);
         // On a slow phone Chrome goes to the sentence once more, and again stops anywhere in the chapter.
         await page.evaluate(() => scrollBy({ top: 0.5 * innerHeight, behavior: 'instant' }));
@@ -399,6 +401,35 @@ test.describe('with a mouse', () => {
     const speed = (from: number) => way[Math.round((from + 0.3) * perSecond)] - way[Math.round(from * perSecond)];
     expect(speed(0)).toBeGreaterThan(speed(2.5) * 1.3);
     expect(speed(2.5)).toBeGreaterThan(20);
+  });
+
+  test('the page waits for a script before it moves with the wheel only while the day plays', async ({ page }) => {
+    await play(page, '/#solar');
+    /** Chrome says with the first turn after a rest whether the page waits for an answer. */
+    const waits = async () => {
+      await page.mouse.move(1000, 500);
+      await page.waitForTimeout(1000);
+      const answer = page.evaluate(
+        () =>
+          new Promise<boolean>((done) =>
+            addEventListener('wheel', ({ cancelable }) => done(cancelable), { passive: true, once: true }),
+          ),
+      );
+      // When this one is back, the page listens.
+      await page.evaluate(() => undefined);
+      await page.mouse.wheel(0, 40);
+      return answer;
+    };
+    expect(await waits(), 'while it plays').toBe(true);
+    await page.locator(HOOKS.move).click();
+    await expectState(page, 'paused');
+    expect(await waits(), 'while it is stopped').toBe(false);
+    await page.locator(HOOKS.move).click();
+    await expectState(page, 'playing');
+    expect(await waits(), 'when it plays again').toBe(true);
+    await page.locator(HOOKS.work).evaluate((work) => work.scrollIntoView({ behavior: 'instant' }));
+    await expectState(page, 'ended');
+    expect(await waits(), 'below the day').toBe(false);
   });
 
   test('a click beside the words of the opening stops the day, and one on the words does not', async ({ page }) => {

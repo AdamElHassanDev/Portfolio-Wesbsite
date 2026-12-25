@@ -46,7 +46,7 @@ export class Chapters {
   readonly onmove = new Set<() => void>();
   readonly onlayout = new Set<() => void>();
   private readonly links = [...document.querySelectorAll<HTMLElement>('[data-to]')];
-  private marked = -1;
+  private marked = '';
   /** The chapter somebody is on the way to. */
   private aim: number | null = null;
   /** The heights on the page at which the texts have arrived, and the end of the day. */
@@ -218,12 +218,17 @@ export class Chapters {
     for (const tell of this.onmove) tell();
   }
 
-  /** Shows in the navigation which chapter this is. */
+  /** Shows in the navigation which chapter this is, and tells styles/change.css what is in the window. */
   private mark() {
-    if (this.named === this.marked) return;
-    this.marked = this.named;
-    for (const link of this.links)
-      if (link.dataset.to === this.names[this.named]) link.setAttribute('aria-current', 'true');
+    const { isPast, links, named, names, present, sections, stage } = this;
+    const now = `${named} ${present} ${isPast}`;
+    if (now === this.marked) return;
+    this.marked = now;
+    for (const link of links)
+      if (link.dataset.to === names[named]) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
+    // What follows the day goes over the stage and over the last text.
+    for (const part of [stage, ...sections])
+      part.toggleAttribute('data-present', !isPast && (part === stage || part === sections[present]));
   }
 }

@@ -1,0 +1,48 @@
+---
+// Asks about one of our works on WhatsApp. Its sign stands for the name of the app, which is only read aloud.
+import type { HTMLAttributes } from 'astro/types';
+import Glyph from '../assets/icons/whatsapp.svg';
+import { whatsapp } from '../content/business.ts';
+import { messages, type Language } from '../i18n/index.ts';
+
+interface Props extends HTMLAttributes<'a'> {
+  language: Language;
+  /** The first message names the work with it. */
+  caption: string;
+}
+const { language, caption, ...rest } = Astro.props;
+const { ask, on, message } = messages(language).jobs;
+---
+
+<a {...rest} href={whatsapp(message(caption))}>
+  <Glyph aria-hidden="true" />
+  <span>
+    {ask} <span class="unseen">{on}</span>
+  </span>
+</a>
+
+<style>
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: var(--touch);
+    font-weight: var(--bold);
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  a :global(svg) {
+    flex: none;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+  }
+
+  @media (hover: hover) {
+    a:hover > span {
+      text-decoration: underline;
+      text-decoration-thickness: 0.0625em;
+      text-underline-offset: 0.25em;
+    }
+  }
+</style>

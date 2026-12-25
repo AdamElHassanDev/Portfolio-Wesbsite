@@ -1,16 +1,13 @@
-// Decides when a picture is drawn: quickly while something moves, calmly for the wind, and never without a reason.
+// Decides when a picture is drawn: in an even rhythm while anything moves, and never without a reason.
 import type { Chapters } from './chapters.ts';
 import type { Movement } from './clock.ts';
-import { DISSOLVE, dissolve, rise } from './cut.ts';
+import { DISSOLVE, cover, dissolve, rise } from './cut.ts';
 import { follow, heightOf, isJump, split } from './day.ts';
 import type { Picture } from './picture.ts';
 import type { Player } from './player.ts';
 import { groundOf, isClear, panelOf, type Room } from './room.ts';
+import type { Touch } from './touch.ts';
 
-/** Shortest time between two pictures in milliseconds. A little less than at 60 a second, for screens that are not exact. */
-const QUICK = 10;
-/** Rest after a picture when only the wind blows. With the wait for the screen this makes about 30 a second. */
-const REST = 25;
 /** The longest time between two pictures that counts. After a pause nothing leaps. */
 const LONGEST = 50;
 
@@ -21,6 +18,7 @@ export interface Scene {
   movement: Movement;
   picture: Picture;
   player: Player;
+  touch: Touch;
 }
 
 export class Loop {
@@ -28,10 +26,9 @@ export class Loop {
   /** The moment in the picture. It follows the page softly. */
   private shown: number;
   private frame = 0;
-  private timer = 0;
   private last = 0;
-  /** The picture before was drawn, and this one follows it directly. */
-  private wasQuick = false;
+  /** Something moved in the picture before, so this one follows it directly. */
+  private wasMoving = false;
   /** Until this time the ground of a text comes up, and the picture still shines through it. */
   private bare = 0;
 
@@ -43,46 +40,47 @@ export class Loop {
   /** Something has changed. */
   wake() {
     if (this.frame) return;
-    clearTimeout(this.timer);
     this.frame = requestAnimationFrame((now) => this.next(now));
   }
 
   /** Nobody can see the stage. */
   sleep() {
     cancelAnimationFrame(this.frame);
-    clearTimeout(this.timer);
     this.frame = 0;
-    this.wasQuick = false;
+    this.wasMoving = false;
   }
 
-  draw() {
+  draw(seconds = 0) {
     const { chapters, room, movement, picture } = this.scene;
-    picture.draw(this.shown, movement, performance.now() < this.bare ? undefined : room.seenAt(chapters.y));
+    picture.draw(this.shown, movement, performance.now() < this.bare ? undefined : room.seenAt(chapters.y), seconds);
   }
 
   private next(now: number) {
-    const { chapters, movement, picture, player } = this.scene;
+    const { chapters, movement, picture, player, touch } = this.scene;
     this.frame = 0;
     const passed = now - this.last;
-    if (passed < QUICK) return this.wake();
+    // It is not our turn yet.
+    if (passed < picture.rest) return this.wake();
     this.last = now;
     const seconds = Math.min(passed, LONGEST) / 1000;
 
     player.advance(seconds);
     movement.advance(seconds);
-    if (player.hasCut || isJump(this.shown, chapters.moment)) this.cut();
+    touch.advance(seconds);
+    const isLate = picture.isFlying && player.isPulling;
+    if (player.hasCut || isLate || isJump(this.shown, chapters.moment)) this.cut();
     // While everything is stopped, the picture belongs to the place of the page and to nothing else.
     else if (movement.isStopped && !player.isMoving) this.shown = chapters.moment;
     else this.shown = follow(this.shown, chapters.moment, seconds);
 
-    if (this.wasQuick) picture.note(passed);
-    this.wasQuick = player.isMoving || movement.isQuick || this.shown !== chapters.moment;
-    this.draw();
-    if (this.wasQuick) this.wake();
-    else if (movement.runs) this.timer = window.setTimeout(() => this.wake(), REST);
+    if (this.wasMoving) picture.note(passed);
+    this.draw(this.wasMoving ? seconds : 0);
+    const moves = player.isMoving || movement.isQuick || movement.runs || touch.isMoving || picture.isFlying;
+    this.wasMoving = moves || this.shown !== chapters.moment;
+    if (this.wasMoving) this.wake();
   }
 
-  /** Too far to follow. The last picture is drawn once more, because a canvas forgets it when it has been shown. */
+  /** Too far to follow: the camera flies there. Under a hand, and on a slow device, the old picture dissolves. */
   private cut() {
     const { canvas, chapters, movement, picture, player, room } = this.scene;
     const { sections, present, tops } = chapters;
@@ -90,8 +88,15 @@ export class Loop {
     const ground = groundOf(panelOf(sections[from]));
     const isBare = isClear(ground);
     const seen = room.seenAt(heightOf(this.shown, tops));
-    picture.draw(this.shown, movement, seen);
-    dissolve(canvas, seen, ground);
+    if (player.hasCut && !player.isPulling && picture.canFly) {
+      if (!isBare && isClear(groundOf(panelOf(sections[present])))) cover(canvas, seen, ground);
+      picture.fly(player.landing, movement);
+    } else {
+      // The last picture is drawn once more, because a canvas forgets it when it has been shown.
+      picture.draw(this.shown, movement, seen);
+      dissolve(canvas, seen, ground);
+      picture.land();
+    }
     this.shown = chapters.moment;
     if (present !== from) rise(panelOf(sections[present]), isBare);
     if (isBare) this.bare = performance.now() + DISSOLVE;

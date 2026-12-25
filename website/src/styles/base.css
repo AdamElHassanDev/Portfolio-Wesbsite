@@ -137,8 +137,9 @@ body::after {
   pointer-events: none;
 }
 
+/* For links on the page. Whoever comes from elsewhere, or loads the page again, does not see all of it pass by. */
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html[data-arrived] {
     scroll-behavior: smooth;
   }
 }

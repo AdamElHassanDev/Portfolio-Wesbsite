@@ -1,0 +1,67 @@
+---
+// A photo of our work, or the picture of a film. A tiny one stands there first, out of focus, and the real one comes
+// over it. By itself it is as wide as its place and as high as its shape says. The styles of the place may give it a
+// height, too: then it fills the place.
+import type { HTMLAttributes } from 'astro/types';
+import { preview, sources } from './photo.ts';
+
+interface Props extends HTMLAttributes<'div'> {
+  src: ImageMetadata;
+  /** Describes the picture to somebody who cannot see it. */
+  alt: string;
+  /** How wide it stands on the page. */
+  sizes: string;
+}
+const { src, alt, sizes, class: className, ...rest } = Astro.props;
+const [avif, webp] = await sources(src);
+---
+
+<div {...rest} class:list={['picture', className]} data-picture>
+  <img class="preview" src={await preview(src)} width="32" height="32" alt="" loading="lazy" decoding="async" />
+  <picture>
+    <source type={avif.type} srcset={avif.srcset} {sizes} />
+    <img
+      src={webp.largest}
+      srcset={webp.srcset}
+      {sizes}
+      width={src.width}
+      height={src.height}
+      {alt}
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+    />
+  </picture>
+</div>
+
+<style>
+  .picture {
+    position: relative;
+    overflow: hidden;
+    background: var(--night);
+  }
+
+  picture {
+    display: contents;
+  }
+
+  img {
+    position: relative;
+    inline-size: 100%;
+    block-size: auto;
+    object-fit: cover;
+  }
+
+  .preview {
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
+    transform: scale(1.08);
+    filter: blur(1rem);
+  }
+
+  /* Out of focus it is work for a weak phone, whenever something near it moves. */
+  .picture[data-there] > .preview {
+    display: none;
+  }
+</style>

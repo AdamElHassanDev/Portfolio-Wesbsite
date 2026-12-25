@@ -29,6 +29,18 @@ for (const { name, width, height, density } of SCREENS)
       }
     });
 
+test('the plain programs save on shadows and leaves from the first level', () => {
+  for (const { width, height, density } of SCREENS) {
+    const [full, plain] = [levels(width, height, density), levels(width, height, density, 0, true)];
+    assert.deepEqual(
+      plain.map(({ ratio }) => ratio),
+      full.map(({ ratio }) => ratio),
+    );
+    assert.ok(plain.every(({ shadow, leaves }) => shadow === 1024 && leaves <= 0.6));
+    assert.ok(plain.at(-1)!.leaves < 0.6);
+  }
+});
+
 test('only the time that is left makes the picture finer than the screen', () => {
   const [width, height] = [2048, 996];
   const best = (plenty: number) => levels(width, height, 1, plenty)[0];
@@ -91,7 +103,7 @@ function play(
   let [now, last, before] = [0, 0, 0];
   for (let i = 0; i < pictures; i++) {
     let next = now + refresh;
-    while (before > next) next += refresh;
+    while (next - now < pace.rhythm - refresh / 2 || before > next) next += refresh;
     pace.note(next - now, isKnown ? cost(pace.level) : undefined);
     now = next;
     [before, last] = [last, Math.max(last, now) + cost(pace.level)];
@@ -177,4 +189,67 @@ test('when a quicker level does not help, the quality comes back', () => {
   const levels = play(pace, 6000, () => 25);
   assert.equal(pace.level, 0);
   assert.ok(levels.length < 10, `${levels.length} changes`);
+});
+
+const at = (hertz: number) => 1000 / hertz;
+/** How often each distance between two pictures came, in turns of the screen, once the pace has settled. */
+function rhythm(pace: Pace, cost: (level: number) => number, refresh: number) {
+  play(pace, 3000, cost, { refresh });
+  const { note } = pace;
+  const gaps = new Map<number, number>();
+  pace.note = (interval, work) => {
+    const turns = Math.round(interval / refresh);
+    gaps.set(turns, (gaps.get(turns) ?? 0) + 1);
+    note.call(pace, interval, work);
+  };
+  play(pace, 400, cost, { refresh });
+  return [...gaps.keys()];
+}
+
+test('on a screen with 90 pictures a second a card has to be quicker, or the pictures come unevenly', () => {
+  const pace = new Pace(0, 6, { beat: at(90), isWeak: true });
+  play(pace, 400, (level) => 15 * 0.75 ** level, { refresh: at(90) });
+  assert.ok(pace.level > 0, 'it gets less to do');
+  assert.equal(pace.every, 1);
+});
+
+test('a screen that shows more than anybody needs gets the same picture several times', () => {
+  for (const [hertz, every] of [
+    [60, 1],
+    [75, 1],
+    [90, 1],
+    [100, 1],
+    [120, 2],
+    [144, 2],
+    [165, 2],
+    [240, 3],
+  ]) {
+    const pace = new Pace(0, 6, { beat: at(hertz) });
+    assert.equal(pace.every, every, `${hertz} a second`);
+    assert.ok(1000 / pace.rhythm > 59.9);
+  }
+});
+
+test('a card that is too weak for every turn of the screen takes every second one, and never one now and then', () => {
+  for (const hertz of [60, 90]) {
+    const pace = new Pace(3, 6, { beat: at(hertz), isWeak: true });
+    const cost = (level: number) => at(hertz) * (1.2 + 0.1 * (6 - level));
+    play(pace, 400, cost, { refresh: at(hertz) });
+    assert.ok(pace.level < 6, 'there is time for a finer picture');
+    assert.deepEqual(rhythm(pace, cost, at(hertz)), [2], `${hertz} a second`);
+  }
+});
+
+test('when the hard part is over a weak card comes back to every turn of the screen', () => {
+  const pace = new Pace(0, 6, { beat: at(90), isWeak: true });
+  play(pace, 1000, () => 20, { refresh: at(90) });
+  assert.equal(pace.every, 2);
+  play(pace, 4000, () => 6, { refresh: at(90) });
+  assert.equal(pace.every, 1);
+});
+
+test('a strong card never gives up turns of the screen', () => {
+  const pace = new Pace(0, 6);
+  play(pace, 3000, () => 25);
+  assert.equal(pace.every, 1);
 });

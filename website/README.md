@@ -32,14 +32,14 @@ A text that is missing in one language stops the build. There is no silent fallb
 ### Add a photo of our work
 
 1. Put the photo into the folder `Solar` beside `website`, as it comes from the camera.
-2. Write its entry into `src/content/jobs.ts`, at the place it should have in the row: a name, its services and its file. `frame` leaves out what stands at the edge, and `upright` chooses the part that phones show. Both can be left away.
+2. Write its entry into `src/content/jobs.ts`, at the place it should have in the row: a name, its services and its file. `frame` leaves out what stands at the edge, and `begins` says where a photo that is larger than its place shows the work best. Both can be left away.
 3. Run `node tools/jobs.ts`. It makes the files for the site, without the place and the time that the camera wrote into the photo, and says which words are missing.
-4. Write these words under `jobs.items` in `src/i18n/en.ts`, `ar.ts` and `fr.ts`: a caption that says what to notice, and a description for people who do not see the photo.
-5. Run `pnpm check`. It stops when something is missing.
+4. Write these words under `jobs.items` in `src/i18n/en.ts`, `ar.ts` and `fr.ts`: a caption that names the work, a short line of detail that says what was installed, and a description for people who do not see the photo.
+5. Run `pnpm check`. It stops when something is missing, and when the photo and its neighbours do not fill the window well together. Then another place in the list helps.
 
 To take a photo away, delete its entry and its words, then run `node tools/jobs.ts`.
 
-A film stands in the same list, with `film` instead of `photo`, and needs the same words. Its name comes from `src/content/films.ts`, and `node tools/films.ts` makes its files. Until then the page leaves it out.
+A film stands in the same list, with `film` instead of `photo`, and needs the same words, and with `still` a description of its last picture, which people see where the film cannot play. So let a film end with the finished work. Its name comes from `src/content/films.ts`, and `node tools/films.ts` makes its files. Until then the page leaves it out.
 
 ## Where things are
 
@@ -49,19 +49,20 @@ media/            films as HLS and DASH, made by tools/films.ts, kept outside of
 src/
   content/        facts about the business and the longer pages
   i18n/           every short text, one file per language, all of the same type
-  styles/         tokens.css (all colours and sizes), base.css, fonts.css, and story.css for the home page
+  styles/         tokens.css (all colours and sizes), base.css, fonts.css, change.css, print.css, and story.css for the home page
   layouts/        the frame around every page
   components/     one job each; styles stand in the component they belong to
   pages/[...lang] one file per page, built once for each language
   scripts/        what runs in the browser, except the 3D scene; boot.js runs first
   story/          which picture belongs to which scroll position; pure functions, no page
+  tricks/         things in the scene that answer a touch: each changes a finished picture of the story; no page
   world/          the 3D scene: shapes, letters, light and shaders; no page, no text
   assets/         fonts, photos, drawings, stills, baked light, surfaces
 tools/            programs run by hand: light, stills, drawings, photos, films, preview, size limits
 tests/            unit/ for functions, built/ for the files of a build, e2e/ for the site in a browser
 ```
 
-No page waits for `world/` and `story/`: `scripts/stage.ts` loads them when everything else is there. Where they do not arrive, the site shows its still pictures.
+No page waits for `world/`, `story/` and `tricks/`: `scripts/stage.ts` loads them when everything else is there. Where they do not arrive, the site shows its still pictures.
 
 ## How the home page works
 
@@ -71,11 +72,26 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 - **Two modes.** `<html data-mode="live">` has tall chapters that move the story. `data-mode="still"` has short chapters with one still each. `scripts/boot.js` chooses before the first paint: still for reduced motion, data saver, very slow lines, old graphics, much enlarged letters, and whenever anything fails.
 - **Two pictures of the opening.** At sunset its film begins, so that picture stands there until the scene goes on from it. Without the scene there is the night, when the sign shines. Only the one that is seen is loaded.
 - **The day.** `scripts/stage.ts` turns the scroll position into a chapter and its progress from 0 to 1. `story/` turns that into a `Frame`, and `world/` draws it.
+- **Life.** What moves by itself, from the pigeons to the cars, comes with a script of its own when the scene stands: `story/life/` says who does what, `world/life/` how they are built. It follows a clock instead of the scroll position, so the same second always shows the same picture, and after Pause everything comes to rest within a second. The `rank` of a shape says how much it matters: weak graphics cards leave out the small things first.
 - **Playing.** The day plays by itself, because the script moves the page: `story/pace.ts` says at which second it reaches which picture. Links, the address and a reload work as on every page. Only Pause, or a tap on the picture, stops it: after scrolling, a link or a press on the line it goes on from there. Whoever holds a side of the picture runs ahead or back. It waits while somebody writes, chooses, or reads with the keyboard, and a text whose button is under the mouse stays until the mouse leaves. `components/Player.astro` has a line to pull it to any moment, Back, Pause or Play, and Next.
-- **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen.
+- **Things that answer.** The breakers, the windows of the block, the letters of the sign, the panels, the net and some things around the house answer a tap themselves (`tricks/`), and the day goes on meanwhile. A tap beside them stops it. No text says so: over such a thing the mouse is a hand, and on a phone one thing in a chapter moves once by itself. After a while everything is as it was. `src/tricks/aim.ts` finds what lies under a finger.
+- **Flights.** Next winds through the day to the chapter that follows. To every other moment the camera flies directly: `story/journey.ts` takes it over whatever stands in between, and `story/meanwhile.ts` turns the hour here into the hour there. Another press on the way bends the flight to the new goal. Under a pulling finger the picture follows at once, and where a device is too slow for a flight, the old picture dissolves into the new one.
+- **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen. Before a sheet comes up, the picture has the whole stage. Phones leave out the list of a service, which stands on its page too.
 - **Loading.** Text first, then a tiny picture out of focus, then the still, then the 3D scene. Each step is optional.
+- **From page to page.** `styles/change.css` lets the picture and the text of one page turn into those of the next while the bars stand still. `scripts/boot.js` marks the page as long as that takes (`<html data-change>`). Browsers that do not know `@view-transition` open the next page as always.
 
 Once the scene stands and the browser has time, photo scans of grass, plaster, stone, earth and wood make its surfaces clearer, and a strong graphics card draws finer shadows and edges (`scripts/stage/sharpen.ts`). Slow lines, data savers and busy graphics cards go without. `assets/surfaces/sources.json` names the scans, and `tools/surfaces.ts` makes the pictures from them.
+
+The house is clad in limestone. `world/scene/masonry.ts` lays its stones as a mason does: corners first, then the frames of windows and doors, then the stones between them, and no joint above a joint. The shader (`render/shaders/stone.ts`, and `stonePlain.ts` for weak graphics cards) reads this plan from a small picture made in the browser, so the walls are no download.
+
+## How our work works
+
+`components/Jobs.astro` stands on the home page and on the pages of the services. Without scripts it is a list of whole pictures with their words. It stays that list for everybody who wants less movement or less data, on very slow lines and in very small windows: `<html data-films="still">`.
+
+- **The show.** For everybody else `scripts/work.ts` turns the list into a row of windows, as soon as somebody comes near it. `scripts/work/compose.ts` puts up to four neighbours together so that they fill a window of any shape from edge to edge, and hide as little of the pictures as possible.
+- **The light.** One work after the other has the light, and all others wait in half of it. A film plays once or twice, and a photo that is larger than its place passes by slowly. After the last work the first one comes again.
+- **Taking over.** A swipe, Back, Next, the arrow keys, the line, a link such as `/#work-solar` or a press on a waiting picture bring the light to a work, and it goes on from there. Only Pause stops it, or a press on the picture in the light, and then every picture has its full light. It waits while a finger lies on it, while somebody looks at an enlarged photo, and while the mouse or the keyboard is on the question about this work.
+- **One control.** `components/Strip.astro` with `scripts/stage/line.ts` is the same strip that leads through the day.
 
 ## Rules of the code
 

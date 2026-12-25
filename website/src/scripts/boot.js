@@ -10,6 +10,13 @@
     }
   };
   var isFromHere = !document.referrer.indexOf(location.origin);
+  // styles/change.css allows the browser to turn one page into the next. Chrome wants to know it before the first style
+  // sheet has arrived, or it often refuses.
+  if ('onpagereveal' in window) {
+    var early = new CSSStyleSheet();
+    early.replaceSync('@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }');
+    document.adoptedStyleSheets = [early];
+  }
   try {
     var theme = saved('theme');
     if (theme) data.theme = theme;
@@ -30,23 +37,71 @@
     root.style.outlineOffset = '1rem';
     var alone = parseFloat(style.outlineOffset) > letters + 1;
     root.style.outlineOffset = '';
-    var still =
-      !window.WebGL2RenderingContext ||
+    var isFinger = matchMedia('(pointer: coarse)').matches;
+    var calm =
       !CSS.supports('height', '1svh') ||
-      // Its pictures are prepared beside the page. Safari can do that since version 16.4.
-      !window.OffscreenCanvas ||
       matchMedia('(prefers-reduced-motion: reduce)').matches ||
       line.saveData ||
       line.effectiveType === 'slow-2g' ||
-      // The scene finds out itself whether a phone is quick enough. This is for those that would run out of memory.
-      navigator.deviceMemory < 2 ||
       // The texts beside the picture have no room to grow.
       alone ||
-      // On low phones the bars of the browser would switch the layout. Letters that the device enlarges need more room:
-      // above 130 % the words would leave none for the picture.
-      (matchMedia('(pointer: coarse)').matches && (innerHeight < 32 * letters || letters > 21));
+      // Letters that the device enlarges need more room: above 130 % the words would leave none for the picture.
+      (isFinger && letters > 21);
+    // The films of our work: scripts/work.ts.
+    data.films = calm || line.effectiveType === '2g' ? 'still' : 'play';
+    var still =
+      calm ||
+      !window.WebGL2RenderingContext ||
+      // Its pictures are prepared beside the page. Safari can do that since version 16.4.
+      !window.OffscreenCanvas ||
+      // The scene finds out itself whether a phone is quick enough. This is for those that would run out of memory.
+      navigator.deviceMemory < 2 ||
+      // On low phones the bars of the browser would switch the layout.
+      (isFinger && innerHeight < 32 * letters);
     data.mode = still ? 'still' : 'live';
   } catch {
     // An old browser: the page stays as it is.
   }
+
+  // Until now the browser has looked for the place in the address, or the one from before: see styles/base.css.
+  addEventListener('load', function () {
+    requestAnimationFrame(function () {
+      data.arrived = '';
+    });
+  });
+
+  // While this page turns into another one, or the other way round: see styles/change.css.
+  var change = function (event) {
+    var turn = event.viewTransition;
+    var press = function (event) {
+      turn.skipTransition();
+      var there = document.elementFromPoint(event.clientX, event.clientY);
+      var ask = there && there.closest('body > :is(header, .bar) a[href^="https://wa.me/"]');
+      if (ask) ask.click();
+    };
+    var leave = function () {
+      delete data.change;
+      removeEventListener('click', press);
+    };
+    leave();
+    if (!turn) return;
+    data.change = '';
+    // The browser shows nothing but pictures of the two pages meanwhile, and nobody can press a picture. WhatsApp has to
+    // answer at every moment, and in the bars it stands still.
+    addEventListener('click', press);
+    turn.ready.then(
+      function () {
+        // The column has a text on both pages. Only then there may be paper behind the two.
+        var texts = document.getAnimations().filter(function (one) {
+          return /(old|new)\(column/.test(one.effect.pseudoElement);
+        });
+        if (texts.length > 1) data.change = 'text';
+      },
+      // A reader who is faster skips it, and that is no mistake.
+      function () {},
+    );
+    turn.finished.then(leave, leave);
+  };
+  addEventListener('pageswap', change);
+  addEventListener('pagereveal', change);
 })();

@@ -5,19 +5,22 @@ import { EAST, SOUTH, TERRACE, WEST } from './plan.ts';
 import { GREENS, shrub } from './plants/shrubs.ts';
 import type { Scene } from './scene.ts';
 
+export const TABLE: Vec = [4.85, TERRACE, 4.3];
+/** Where the chairs stand around it, and how each is turned. */
+export const CHAIRS = [
+  [0.3, 1],
+  [1.9, 1.02],
+  [3.5, 1.05],
+  [5, 1],
+].map(([angle, distance]) => ({
+  at: add(TABLE, [Math.sin(angle) * distance, 0, Math.cos(angle) * distance]),
+  angle: angle + Math.PI,
+}));
+
 /** Table, chairs and pots: where the family sits in the evening. They leave the middle free, where the sun writes a word. */
 export function terrace(scene: Scene) {
-  const middle: Vec = [4.85, TERRACE, 4.3];
-  scene.solid.within(middle, 0, () => table(scene));
-  for (const [angle, distance] of [
-    [0.3, 1],
-    [1.9, 1.02],
-    [3.5, 1.05],
-    [5, 1],
-  ]) {
-    const at = add(middle, [Math.sin(angle) * distance, 0, Math.cos(angle) * distance]);
-    scene.solid.within(at, angle + Math.PI, () => chair(scene));
-  }
+  scene.solid.within(TABLE, 0, () => table(scene));
+  for (const { at, angle } of CHAIRS) scene.solid.within(at, angle, () => chair(scene));
   pots(scene);
 }
 
@@ -128,7 +131,7 @@ function chair(scene: Scene) {
 
 /** x, y, z and size: some on the floor, some on the parapet. */
 const RAIL = 4.13;
-const POTS = [
+export const POTS = [
   [WEST + 0.55, TERRACE, 4.6, 1.2],
   [WEST + 0.55, TERRACE, 5.5, 0.8],
   [6.6, TERRACE, 6.7, 1.1],

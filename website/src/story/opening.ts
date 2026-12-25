@@ -95,12 +95,15 @@ function lifted(from: Frame, to: Frame, t: number): Pick<Frame, 'eye' | 'target'
   };
 }
 
+/** From here on nobody sees the sign any more, and the part of the screen without text may change. */
+export const LEAVES = 0.4;
+
 export function opening(t: number, place: Place, clock: Clock): Frame {
   if (t >= 1) return night(place, clock);
   const last = night(place, clock, beforeEnd('open', 0, t));
   const intro = Math.min(clock.intro, EVENING.end);
   // Who scrolls early sees the rest of the film on the way.
-  const first = film(intro + (EVENING.end - intro) * ease(t / 0.35), place, clock, t > 0.4);
+  const first = film(intro + (EVENING.end - intro) * ease(t / 0.35), place, clock, t > LEAVES);
   const frame = { ...blend(first, { ...last, village: [0, 0, 0] }, ease(t)), ...lifted(first, last, t) };
   return { ...frame, ...leaving(first, frame, place) };
 }

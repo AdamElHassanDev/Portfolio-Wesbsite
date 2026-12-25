@@ -87,7 +87,8 @@ function begin(stage: HTMLElement, player: HTMLElement, sections: HTMLElement[])
     .then(watch)
     .then(() => {
       if (signal.aborted) return undefined;
-      hireAhead(signal);
+      // Somebody who arrives below the day may never come up to it.
+      if (!chapters.isOver) hireAhead(signal);
       return import('./stage/show.ts');
     })
     .then((module) => module?.show(chapters, control, fail, signal))

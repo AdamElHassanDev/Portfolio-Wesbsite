@@ -33,7 +33,9 @@ export async function readPictures(page: Page, themes: ('light' | 'dark')[] = ['
       await page.waitForFunction(() =>
         [...document.images].every((image) => {
           const { top, bottom, left, right, width } = image.getBoundingClientRect();
-          const isHidden = !width || bottom < 0 || top > innerHeight || right < 0 || left > innerWidth;
+          const { clientWidth } = document.documentElement;
+          // The next picture of our work waits just beside the window, on a laptop below the scroll bar.
+          const isHidden = !width || bottom < 1 || top > innerHeight - 1 || right < 1 || left > clientWidth - 1;
           return isHidden || image.complete;
         }),
       );

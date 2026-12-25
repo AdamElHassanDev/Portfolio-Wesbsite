@@ -5,6 +5,8 @@ export interface Uniform {
   at: WebGLUniformLocation | null;
   type: number;
   size: number;
+  /** What the program knows already. */
+  last?: number | number[];
 }
 
 export interface Program {
@@ -98,11 +100,34 @@ export async function ready(gl: GL, programs: Program[]) {
   }
 }
 
+/** Whether a program has this value already. If not, it is noted. */
+function isKnown(uniform: Uniform, value: Value) {
+  const { last } = uniform;
+  if (typeof value === 'number') {
+    uniform.last = value;
+    return last === value;
+  }
+  if (typeof last !== 'object' || last.length !== value.length) {
+    uniform.last = Array.from(value);
+    return false;
+  }
+  let isSame = true;
+  for (let i = 0; i < value.length; i++)
+    if (last[i] !== value[i]) {
+      last[i] = value[i];
+      isSame = false;
+    }
+  return isSame;
+}
+
 /** Sets the uniforms a program has; the others are ignored, so one list can serve many programs. */
-export function set(gl: GL, program: Program, values: Record<string, Value>) {
-  for (const [name, { at, type, size }] of Object.entries(program.uniforms)) {
+export function set(gl: GL, { uniforms }: Program, values: Record<string, Value>) {
+  for (const name in uniforms) {
     const v = values[name];
     if (v === undefined) continue;
+    const uniform = uniforms[name];
+    if (isKnown(uniform, v)) continue;
+    const { at, type, size } = uniform;
     const list = v as number[];
     if (type === gl.FLOAT && size > 1) gl.uniform1fv(at, list);
     else if (type === gl.FLOAT) gl.uniform1f(at, v as number);
@@ -159,6 +184,19 @@ export function mesh(gl: GL, attributes: Attribute[], index?: Uint32Array<ArrayB
   if (index) fill(gl.ELEMENT_ARRAY_BUFFER, index);
   gl.bindVertexArray(null);
   return made;
+}
+
+/** The corners of a mesh once more, for another index. */
+export function sibling(gl: GL, { buffers }: Mesh, attributes: Omit<Attribute, 'data'>[]) {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  attributes.forEach(({ size, type = gl.FLOAT, normalized = false }, location) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffers[location]);
+    gl.enableVertexAttribArray(location);
+    gl.vertexAttribPointer(location, size, type, normalized, 0, 0);
+  });
+  gl.bindVertexArray(null);
+  return vao;
 }
 
 /** Gives everything back at once. Waiting for the garbage collector would keep the memory for minutes. */

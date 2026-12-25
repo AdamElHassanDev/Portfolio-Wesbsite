@@ -94,7 +94,9 @@ for (const place of PLACES)
 test('the browser knows every other value', async () => {
   const files = readdirSync(join(DIST, '_astro')).filter((name) => name.endsWith('.css'));
   const styles = files.map((name) => readFileSync(join(DIST, '_astro', name), 'utf8')).join('');
-  const values = [...styles.replace(/@font-face\{[^}]*\}/g, '').matchAll(/(?<=[{;])([a-z-]+):([^;{}]+)(?=[;}])/g)]
+  // These two hold no properties.
+  const rules = styles.replace(/@(font-face|view-transition)\{[^}]*\}/g, '');
+  const values = [...rules.matchAll(/(?<=[{;])([a-z-]+):([^;{}]+)(?=[;}])/g)]
     // A name that starts with "-webkit-" or "-moz-" is for other browsers.
     .filter(([, name, value]) => !name.startsWith('-') && !value.includes('var('))
     .map(([, name, value]) => [name, value.replace('!important', '')]);

@@ -47,9 +47,9 @@ export function plants(scene: Scene) {
   ].map(([x, z, tall], i) => ({ x, z, tall, seed: Math.round(x * 31 + z * 7), fine: i < 7 }));
   for (const tree of olives) olive(scene, tree);
 
-  citrus(scene, [11.3, 8, 2.7], '#c7772c', 1);
-  citrus(scene, [11.4, 2.6, 2.4], '#c9a03a', 2);
-  citrus(scene, [11.2, -3.5, 2.6], '#c7772c', 3);
+  citrus(scene, { x: 11.3, z: 8, tall: 2.7, fruit: '#c7772c', seed: 1 });
+  citrus(scene, { x: 11.4, z: 2.6, tall: 2.4, fruit: '#c9a03a', seed: 2 });
+  citrus(scene, { x: 11.2, z: -3.5, tall: 2.6, fruit: '#c7772c', seed: 3 });
   bougainvillea(scene, [WEST + 0.5, 0, SOUTH + 0.08], 4.25, 4.4, 5);
 
   slopes(scene);

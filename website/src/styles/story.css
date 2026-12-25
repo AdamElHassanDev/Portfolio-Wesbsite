@@ -77,11 +77,10 @@
   }
 }
 
-/* What follows the last chapter, such as the photos, goes over the stage and its control. */
+/* What follows the last chapter goes over the stage and its control. Our work has a ground of its own. */
 [data-chapter] ~ :not([data-chapter]) {
   position: relative;
   z-index: 3;
-  background: var(--paper);
 }
 
 /* Every chapter takes as much of the line as of the day: these are the seconds in story/pace.ts. */
@@ -96,7 +95,7 @@
 
 /* --- Live: long chapters. Pictures and texts stay in place while the day passes behind them. --- */
 
-@media (min-height: 32rem) and (min-width: 20rem) {
+@media screen and (min-height: 32rem) and (min-width: 20rem) {
   /* What stands below the pictures. On upright screens the control has a strip of its own there. */
   [data-mode='live'] {
     --foot: calc(var(--bar) + var(--player));
@@ -226,7 +225,7 @@
 /* Upright phones: the control takes the foot of the window. As long as the day lasts, the names of the navigation stand
    up there, each of them below its part of the line, and Back, Pause and Next in their place beside the button for
    WhatsApp. */
-@media (min-height: 32rem) and (min-width: 20rem) and (max-width: 47.5rem) and (orientation: portrait) {
+@media screen and (min-height: 32rem) and (min-width: 20rem) and (max-width: 47.5rem) and (orientation: portrait) {
   [data-mode='live'] [data-player] {
     inset-block-end: 0;
     block-size: var(--foot);
@@ -279,9 +278,15 @@
     font-weight: 400;
   }
 
-  /* After the day the names come down again. */
+  /* After the day the names come down again, and with them the rest of the control goes down behind the bar. */
   [data-mode='live'][data-past] .bar > .services {
     animation: settle 0.25s ease-out;
+  }
+
+  [data-mode='live'][data-past] [data-player] {
+    /* The handle is a little higher than the strip. */
+    transform: translateY(calc(var(--player) + 0.25rem));
+    transition: transform 0.25s ease-out;
   }
 
   [data-mode='live'][data-past] [data-player] > :is(a, button) {
@@ -297,7 +302,7 @@
 }
 
 /* Beside the pictures: a column from the bar to the bottom of the window. The control stands on the edge of the picture. */
-@media (min-height: 32rem) and (min-width: 20rem) and (orientation: landscape) {
+@media screen and (min-height: 32rem) and (min-width: 20rem) and (orientation: landscape) {
   [data-mode='live'] {
     --foot: var(--bar);
   }
@@ -319,19 +324,13 @@
 }
 
 /* Below the pictures: a sheet that stands on the bottom bar. */
-@media (min-height: 32rem) and (min-width: 20rem) and (orientation: portrait) {
+@media screen and (min-height: 32rem) and (min-width: 20rem) and (orientation: portrait) {
+  /* Phones leave out the list of a service, see components/Chapter.astro. */
   [data-mode='live'] [data-chapter] {
-    --sheet: 42svh;
+    --sheet: 30svh;
   }
 
-  /* Low phones show less text, see components/Chapter.astro. */
-  @media (max-width: 39.99rem) and (max-height: 36rem) {
-    [data-mode='live'] [data-chapter] {
-      --sheet: 34svh;
-    }
-  }
-
-  /* Tablets have two halves of text side by side and need less height for them. */
+  /* Tablets have two halves of text side by side. */
   @media (min-width: 40rem) {
     [data-mode='live'] [data-chapter] {
       --sheet: min(34svh, 21.5rem);
@@ -354,7 +353,7 @@
    fade, and a sheet goes down. A column beside the picture hides nothing and stays. The animation has single properties
    because the build would write its timeline into "animation", which browsers do not understand. */
 @supports (animation-timeline: view()) {
-  @media (min-height: 32rem) and (min-width: 20rem) {
+  @media screen and (min-height: 32rem) and (min-width: 20rem) {
     [data-mode='live'] [data-chapter]:not([data-chapter='contact']) {
       view-timeline: --chapter block;
     }
@@ -368,7 +367,7 @@
     }
   }
 
-  @media (min-height: 32rem) and (min-width: 20rem) and (orientation: portrait) {
+  @media screen and (min-height: 32rem) and (min-width: 20rem) and (orientation: portrait) {
     [data-mode='live']
       [data-chapter]:not([data-chapter='open'], [data-chapter='contact'])
       > [data-panel]:not(:focus-within) {
@@ -383,13 +382,13 @@
 
 /* The same for browsers that cannot do this alone. scripts/sheets.ts shows them the right moment of the animation. */
 @supports not (animation-timeline: view()) {
-  @media (min-height: 32rem) and (min-width: 20rem) {
+  @media screen and (min-height: 32rem) and (min-width: 20rem) {
     [data-mode='live'] [data-chapter='open'] > [data-panel]:not(:focus-within) {
       animation: words-away 1s linear both paused;
     }
   }
 
-  @media (min-height: 32rem) and (min-width: 20rem) and (orientation: portrait) {
+  @media screen and (min-height: 32rem) and (min-width: 20rem) and (orientation: portrait) {
     [data-mode='live']
       [data-chapter]:not([data-chapter='open'], [data-chapter='contact'])
       > [data-panel]:not(:focus-within) {
