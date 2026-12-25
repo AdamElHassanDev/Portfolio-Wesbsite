@@ -281,6 +281,32 @@ test('whoever moves with the Tab key sees the chapter of the link that has the f
   await expect.poll(() => moment(page)).toBeCloseTo(2 + READABLE.electrical, 2);
 });
 
+for (const { device, others } of Object.values(DEVICES))
+  test.describe(others[2], () => {
+    test.use(device);
+
+    test('a text goes before the next one also when its button was pressed, but not from under the keyboard', async ({
+      page,
+    }) => {
+      await open(page);
+      const text = page.locator('[data-chapter="open"] > [data-panel]');
+      const isGone = () => text.evaluate((panel) => getComputedStyle(panel).clipPath !== 'none');
+      const write = text.locator(HOOKS.whatsapp);
+      await write.evaluate((link) => link.addEventListener('click', (event) => event.preventDefault()));
+      await write.click();
+      await expect(write).toBeFocused();
+      await scrollToMoment(page, 'open', 0.9);
+      await settle(page);
+      expect(await isGone()).toBe(true);
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
+      await expect(write).toBeFocused();
+      await scrollToMoment(page, 'open', 0.9);
+      await settle(page);
+      expect(await isGone()).toBe(false);
+    });
+  });
+
 test('when less movement is wanted while the page is open, the text stays where it is', async ({ page }) => {
   await open(page);
   await scrollToMoment(page, 'networks', 0.4);
