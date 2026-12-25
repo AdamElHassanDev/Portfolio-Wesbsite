@@ -134,7 +134,7 @@ Only needed again for a new account or another domain.
    | Caching > Configuration          | Browser Cache TTL: Respect Existing Headers                                    |
    | Analytics & logs > Web Analytics | Manage site > Disable. It is on from the first day                             |
 
-   What is off here would put code of Cloudflare into our pages, set a cookie although the privacy page promises none, or make pages slower.
+   What is off here would put code of Cloudflare into our pages, set a cookie although the privacy page promises none, or make pages slower. One small script against bots stays in every page on the free plan, whatever the switches say. Our security policy does not let it run, and `pnpm live` does not count it.
 
 4. **Check.** Run `pnpm live`. It says which switch is still wrong. A new domain may need some minutes before it answers.
 5. **Be found.** Go on with [LAUNCH.md](LAUNCH.md). It says how search engines and the map get to know the site.

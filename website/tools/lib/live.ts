@@ -21,10 +21,14 @@ const HEADERS = [
 ];
 /** What a switch at Cloudflare puts into our pages, and where that switch is. */
 const SWITCHES: [trace: string, place: string][] = [
-  ['/cdn-cgi/challenge-platform/', 'Security > Settings > Bot fight mode: off'],
   ['static.cloudflareinsights.com', 'Analytics & logs > Web Analytics > Manage site: Disable'],
   ['/cdn-cgi/l/email-protection', 'Security > Settings > Email Address Obfuscation: off'],
 ];
+/**
+ * On the free plan Cloudflare puts this script into every page, with "Bot fight mode" switched off, too. Our security
+ * policy does not let it run, so it changes nothing for visitors.
+ */
+const DETECTION = /<script>\(function\(\)\{(?:(?!<\/script>).)*\/cdn-cgi\/challenge-platform\/.*?<\/script>/s;
 const LANES = 8;
 const PATIENCE = 20_000;
 /** Some of what Cloudflare adds comes only to those who ask like a browser. */
@@ -37,6 +41,13 @@ const reason = (error: unknown) => {
   const { cause, message } = error as Error & { cause?: { code?: string } };
   return `cannot be reached (${cause?.code ?? message})`;
 };
+
+/** The content of an answer, without what no switch at Cloudflare takes away. */
+async function contentOf(answer: Response) {
+  const content = Buffer.from(await answer.arrayBuffer());
+  const isPage = answer.headers.get('content-type')?.startsWith('text/html');
+  return isPage ? Buffer.from(content.toString().replace(DETECTION, '')) : content;
+}
 
 /** Why the content of an answer is not the one of this computer. */
 function strange(headers: Headers, body: string) {
@@ -61,7 +72,7 @@ async function differences(url: URL, wanted: Answer, real: Response) {
   });
   // Nobody needs to load whole films for this.
   if (url.pathname.startsWith('/media/')) return found;
-  const body = Buffer.from(await real.arrayBuffer());
+  const body = await contentOf(real);
   return body.equals(wanted.body) ? found : [...found, ...strange(real.headers, body.toString())];
 }
 
@@ -95,11 +106,8 @@ export async function compare(folder: string, origin: string) {
 /** Whether the home page on the internet is already the one of this computer. */
 export async function hasArrived(folder: string, origin: string) {
   const { body } = openPages(folder)(new URL(origin));
-  const real = await ask(origin).then(
-    (response) => response.arrayBuffer(),
-    () => new ArrayBuffer(0),
-  );
-  return body.equals(Buffer.from(real));
+  const real = await ask(origin).then(contentOf, () => Buffer.alloc(0));
+  return body.equals(real);
 }
 
 /** What only the real domain has: https everywhere, no www, pages fetched ahead, and the email that arrives there. */

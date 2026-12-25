@@ -45,6 +45,16 @@ test('a site that arrived as it is has no differences', async () => {
   close();
 });
 
+test('the script that Cloudflare puts into every page does not count', async () => {
+  const script = "<script>(function(){var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js';})();</script>";
+  const origin = await internet((answer) => {
+    if (answer.headers.get('content-type')?.startsWith('text/html'))
+      answer.body = Buffer.from(`${answer.body}`.replace('</title>', `</title>${script}`));
+  });
+  assert.deepEqual((await compare(folder, origin)).faults, []);
+  assert.equal(await hasArrived(folder, origin), true);
+});
+
 const FAULTS: Record<string, [change: (answer: Answer, path: string) => void, fault: RegExp]> = {
   'an older version': [
     (answer, path) => {
