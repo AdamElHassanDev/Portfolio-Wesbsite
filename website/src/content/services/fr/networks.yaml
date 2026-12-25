@@ -36,6 +36,7 @@ questions:
   items:
     - question: Pourquoi le Wi-Fi est-il faible dans certaines pièces ?
       answer: Les murs et les plafonds affaiblissent le signal, surtout s’ils sont en pierre ou en béton. Nous posons une borne Wi-Fi près de ces pièces, reliée par câble. C’est plus efficace qu’un répéteur ou qu’un routeur plus puissant.
+      guide: wifi-stone-house
     - question: Pouvez-vous rendre ma connexion plus rapide ?
       answer: À l’intérieur du bâtiment, souvent. La vitesse de la ligne elle-même dépend de votre fournisseur.
     - question: Faut-il ouvrir les murs ?

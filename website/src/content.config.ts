@@ -2,6 +2,7 @@ import { glob } from 'astro/loaders';
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { SERVICES } from './content/business.ts';
+import { GUIDES, type Guide } from './content/guides.ts';
 import { JOBS, type Job } from './content/jobs.ts';
 import { LANGUAGES } from './i18n/languages.ts';
 
@@ -25,7 +26,19 @@ const services = defineCollection({
       text: line,
       items: z.array(z.strictObject({ title: line, text: line })).min(3),
     }),
-    questions: z.strictObject({ title: line, items: z.array(z.strictObject({ question: line, answer: line })).min(4) }),
+    questions: z.strictObject({
+      title: line,
+      items: z
+        .array(
+          z.strictObject({
+            question: line,
+            answer: line,
+            /** The guide that says more, by its name in content/guides.ts. The question leads there. */
+            guide: z.enum(Object.keys(GUIDES) as [Guide, ...Guide[]]).optional(),
+          }),
+        )
+        .min(4),
+    }),
   }),
 });
 

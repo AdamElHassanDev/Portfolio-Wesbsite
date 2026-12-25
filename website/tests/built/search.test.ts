@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { BUSINESS, SERVICES } from '../../src/content/business.ts';
-import { guidePage, guidesOf } from '../../src/content/guides.ts';
+import { BUSINESS, SERVICES, type Service } from '../../src/content/business.ts';
+import { guidePage, guidesOf, type Guide } from '../../src/content/guides.ts';
 import type { Graph, Thing } from '../../src/content/schema.ts';
 import { address, INDEXNOW_KEY, siteName } from '../../src/content/site.ts';
-import { DEFAULT, direction, LANGUAGES, messages, path } from '../../src/i18n/index.ts';
+import { DEFAULT, direction, LANGUAGES, messages, path, type Language } from '../../src/i18n/index.ts';
 import { find, readPages, words, type Element } from '../../tools/lib/document.ts';
 import { readSitemap } from '../../tools/lib/indexnow.ts';
 
@@ -227,6 +227,32 @@ test('every guide can be reached from the list, from the page of its service and
         const near = guidesOf().filter((other) => other !== guide && leads(path(language, guidePage(other)), to));
         assert.ok(near.length || guidesOf().length === 1, `no other guide leads to ${to}`);
       }
+});
+
+test('a question leads to the guide that says more, and to the same one in every language', () => {
+  /** The questions of a service as their file has them. */
+  const asked = (language: Language, service: Service) =>
+    readFileSync(join(import.meta.dirname, `../../src/content/services/${language}/${service}.yaml`), 'utf8')
+      .split(/^ +- question: /m)
+      .slice(1)
+      .map((item) => ({
+        question: item.split('\n')[0].replace(/^'(.*)'$/, '$1'),
+        guide: /^ +guide: (.+)$/m.exec(item)?.[1] as Guide | undefined,
+      }));
+  for (const service of SERVICES) {
+    const [named, ...others] = LANGUAGES.map((language) => asked(language, service).map(({ guide }) => guide));
+    for (const other of others) assert.deepEqual(other, named, service);
+    for (const language of LANGUAGES) {
+      const { place, document } = pages.find((page) => page.place === path(language, service))!;
+      const links = find(document, 'h3')
+        .flatMap((title) => find(title, 'a'))
+        .map((link) => [words(link), link.attributes.href]);
+      const wanted = asked(language, service).flatMap(({ question, guide }) =>
+        guide ? [[question.replace(/\s+/g, ' '), path(language, guidePage(guide))]] : [],
+      );
+      assert.deepEqual(links, wanted, place);
+    }
+  }
 });
 
 test('every page says where we are and where we work', () => {
