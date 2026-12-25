@@ -89,7 +89,10 @@ export class Loop {
     this.draw(this.wasMoving ? seconds : 0);
     this.wasMoving = this.moves || this.shown !== chapters.moment;
     if (this.wasMoving) this.wake();
-    else this.calm = window.setTimeout(() => this.sharpen(), CALM);
+    else {
+      clearTimeout(this.calm);
+      this.calm = window.setTimeout(() => this.sharpen(), CALM);
+    }
   }
 
   /** The next picture will be another one than this, also when the page stands still. */
