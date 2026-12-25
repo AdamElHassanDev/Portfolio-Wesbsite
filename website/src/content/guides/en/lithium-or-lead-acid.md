@@ -114,7 +114,7 @@ Lithium batteries can often be extended later, but only with the same model. Ask
 - **Ampere-hours of lead-acid.** They usually hold for 20 hours of slow use (C20). Emptied in five hours, the battery gives 15 to 20% less [4]. A number for 100 hours (C100) flatters even more.
 - **Safety standard.** For lithium it is IEC 62619 [12]. Ask for the test report with exactly this model in it.
 - **Age.** Date of manufacture and serial number, both also on the invoice.
-- **Warranty in writing.** How many years, how many charges or kWh, how much capacity at the end, and who in Lebanon replaces the battery.
+- **Warranty in writing.** How many years, how many charges or kWh, how much capacity at the end, and who in Lebanon replaces the battery. What such a warranty is worth in Lebanon, and what batteries cost, is in the guide [Lithium battery price in Lebanon](/guides/lithium-battery-price-lebanon/).
 
 ## When it is worn out
 

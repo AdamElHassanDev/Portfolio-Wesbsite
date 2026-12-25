@@ -15,11 +15,11 @@ interface Entry {
 export const GUIDES = {
   'how-many-solar-panels': {
     service: 'solar',
-    related: ['solar-cost-lebanon', 'lithium-or-lead-acid', 'hybrid-inverter'],
+    related: ['solar-cost-lebanon', 'lithium-battery-price-lebanon', 'lithium-or-lead-acid'],
   },
   'solar-cost-lebanon': {
     service: 'solar',
-    related: ['choose-solar-installer', 'how-many-solar-panels', 'solar-or-generator'],
+    related: ['lithium-battery-price-lebanon', 'choose-solar-installer', 'how-many-solar-panels'],
     othersPrices: true,
   },
   'solar-or-generator': {
@@ -32,7 +32,12 @@ export const GUIDES = {
   },
   'lithium-or-lead-acid': {
     service: 'solar',
-    related: ['hybrid-inverter', 'choose-solar-installer', 'how-many-solar-panels'],
+    related: ['lithium-battery-price-lebanon', 'hybrid-inverter', 'choose-solar-installer'],
+  },
+  'lithium-battery-price-lebanon': {
+    service: 'solar',
+    related: ['how-many-solar-panels', 'lithium-or-lead-acid', 'choose-solar-installer'],
+    othersPrices: true,
   },
   'choose-solar-installer': {
     service: 'solar',

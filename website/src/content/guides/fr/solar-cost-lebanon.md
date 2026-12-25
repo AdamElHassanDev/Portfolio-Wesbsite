@@ -79,7 +79,7 @@ La moyenne officielle la plus récente que nous ayons trouvée date de 2023 : 
 
 ## Ce qui fait monter le prix
 
-- **La batterie, plus que les panneaux.** Une batterie de 10 kWh coûte au moins 1 250 dollars, huit panneaux 800 à 1 040. Passer de 10 à 15 kWh ne coûte que 350 à 550 dollars de plus dans le même magasin [5][6], et beaucoup d’offres contiennent la plus grande des deux.
+- **La batterie, plus que les panneaux.** Une batterie de 10 kWh coûte au moins 1 250 dollars, huit panneaux 800 à 1 040. Passer de 10 à 15 kWh ne coûte que 350 à 550 dollars de plus dans le même magasin [5][6], et beaucoup d’offres contiennent la plus grande des deux. Le guide [Prix d’une batterie lithium au Liban](/fr/guides/lithium-battery-price-lebanon/) explique pourquoi deux batteries de même taille n’ont pas le même prix.
 - **La marque.** Dans un magasin, un onduleur de 6 kW et une batterie de 10 kWh coûtent ensemble 3 895 dollars [9]. Dans un autre, un ensemble de même taille se trouve à partir de 1 620 dollars, avec un onduleur plus simple [5].
 - **Le type d’onduleur.** Pour la même installation, une entreprise demande 350 dollars de plus avec un [onduleur hybride](/fr/guides/hybrid-inverter/) qu’avec un modèle « off-grid » (hors réseau) [3].
 - **Le triphasé.** Il demande un [onduleur triphasé](/fr/guides/water-pump-three-phase-solar/). Un modèle de 12 kW coûte 1 600 à 1 650 dollars dans un magasin [5].
