@@ -63,6 +63,14 @@
     // An old browser: the page stays as it is.
   }
 
+  // Until somebody touches the page only the browser can have moved it: see scripts/stage/quote.ts.
+  var touch = function () {
+    data.touched = '';
+  };
+  ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (name) {
+    addEventListener(name, touch, { capture: true, once: true, passive: true });
+  });
+
   // Until now the browser has looked for the place in the address, or the one from before: see styles/base.css.
   addEventListener('load', function () {
     requestAnimationFrame(function () {
