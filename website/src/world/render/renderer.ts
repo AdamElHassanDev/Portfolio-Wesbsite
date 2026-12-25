@@ -24,6 +24,7 @@ import { SKY, skyAt } from '../sky.ts';
 import { createBlock, spread, type BlockShape } from './block.ts';
 import type { Bodies, Body, Rank } from './bodies.ts';
 import { sidesOf, type Aim, type Part } from './choice.ts';
+import { Dome, type Moment } from './dome.ts';
 import type { Camera, Frame } from './frame.ts';
 import {
   breathe,
@@ -47,6 +48,7 @@ import { RIDGES, highest, ridges, summits } from './ridges.ts';
 import { FLARE, GLOW, SKYDOME } from './shaders/air.ts';
 import { BLOCK, BLOCK_CARDS, BLOCK_GLOW } from './shaders/block.ts';
 import { CABLE, CABLE_DEPTH, CABLE_SHADE } from './shaders/cable.ts';
+import { lighter } from './shaders/common.ts';
 import { DEPTH, LEAVES, LEAVES_DEPTH } from './shaders/leaves.ts';
 import {
   PLAIN_BLOCK,
@@ -264,8 +266,9 @@ export class Renderer {
   private readonly seen?: Selection;
   /** The same of the leaves. */
   private foliage?: { seen: Leafage; shaded: Leafage };
-  /** Then too: how high the hills on the horizon are, all the way round. */
+  /** Then too: how high the hills on the horizon are, all the way round, and the sky at a height of the sun. */
   private summits?: number[];
+  private readonly dome?: { sky: Dome; sun: number };
   private readonly shaded?: Selection;
 
   private constructor(
@@ -285,6 +288,7 @@ export class Renderer {
       const room = new Uint32Array(pieces.index.length);
       this.seen = new Selection(gl, pieces, sibling(gl, this.meshes.solid, layoutOf(gl)), room);
       this.shaded = new Selection(gl, pieces, sibling(gl, this.meshes.solid, layoutOf(gl)), room);
+      this.dome = { sky: new Dome(parts.sky), sun: NaN };
       later.push(
         () => Object.assign(this.meshes, simpler(gl, parts, this.meshes)),
         () => this.raise(ridges(parts.noise)),
@@ -325,7 +329,7 @@ export class Renderer {
       for (const [name, shader] of Object.entries(isWeak ? PLAIN : SHADERS)) {
         if (!shader) continue;
         await breathe();
-        programs[name as Name] = compile(gl, shader);
+        programs[name as Name] = compile(gl, isWeak ? lighter(shader) : shader);
         // Otherwise the browser only sends the orders on when the parts are there, and the driver waits for nothing. Sent
         // one by one they leave room for others: the workers cannot open a canvas while the driver is busy.
         gl.flush();
@@ -546,6 +550,16 @@ export class Renderer {
     gl.drawElements(gl.TRIANGLES, isFlat ? flat : round, gl.UNSIGNED_INT, isFlat ? round * 4 : 0);
   }
 
+  /** Paints the sky of a weak card, when the sun has moved since the last picture. */
+  private setDome(sun: number, moment: Moment) {
+    const { gl, dome } = this;
+    if (!dome || Math.abs(dome.sun - sun) < 0.01) return;
+    dome.sun = sun;
+    const { width, height } = SKY;
+    gl.activeTexture(gl.TEXTURE0 + UNIT.uSky);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, gl.RGBA, gl.FLOAT, dome.sky.paint(moment));
+  }
+
   /** Moves the cables, when the work on them has gone on since the last picture. */
   private setCable(pull: number) {
     const { gl, cable } = this;
@@ -621,9 +635,19 @@ export class Renderer {
     const lightDir = moon ? compass(moon.azimuth, moon.height) : sunDir;
     if (sunPower > 0 || moon) this.drawShadow(lightDir, f);
 
+    const moment: Moment = {
+      uSlice: sky.slice,
+      uSkyPower: power,
+      uSqueeze: 0.44 * smooth(11, -2, height),
+      uMute: mix(0.84, 0.7, smooth(4, 16, height)),
+      uNight: night,
+    };
+    this.setDome(height, moment);
+
     const look = lookAt(f.eye, f.target);
     return {
       ...UNIT,
+      ...moment,
       uView: multiply(projection(f, aspect), look),
       uRight: [look[0], look[4], look[8]],
       uUp: [look[1], look[5], look[9]],
@@ -631,11 +655,6 @@ export class Renderer {
       uTime: f.time,
       uExposure: EXPOSURE(height) * (f.exposure ?? 1),
       uSunSide: [side[0], side[2]],
-      uSlice: sky.slice,
-      uSkyPower: power,
-      uSqueeze: 0.44 * smooth(11, -2, height),
-      uMute: mix(0.84, 0.7, smooth(4, 16, height)),
-      uNight: night,
       uSunDir: lightDir,
       uSunColour: direct,
       uAmbient: ambient,
@@ -1074,7 +1093,9 @@ function createBlockMeshes(
 }
 
 function createTextures(gl: WebGL2RenderingContext, parts: Parts) {
-  texture(gl, UNIT.uSky, { ...SKY, inside: gl.RGBA16F, format: gl.RGBA, type: gl.FLOAT, data: parts.sky.data });
+  // A weak card gets one sky at a time, see dome.ts.
+  const sky = parts.sorted ? { ...SKY, depth: 0, data: null } : { ...SKY, data: parts.sky.data };
+  texture(gl, UNIT.uSky, { ...sky, inside: gl.RGBA16F, format: gl.RGBA, type: gl.FLOAT });
   texture(gl, UNIT.uNoise, { ...parts.noise, inside: gl.RGBA8, format: gl.RGBA, mip: true, repeat: true });
   texture(gl, UNIT.uLeaves, { ...parts.leafPicture, inside: gl.RGBA8, format: gl.RGBA, mip: true });
   texture(gl, UNIT.uHalo, { ...parts.halo, inside: gl.R8, format: gl.RED });

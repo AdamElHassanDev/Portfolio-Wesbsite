@@ -1,12 +1,9 @@
+import type { Shader } from '../gl.ts';
 import { SIGNAL } from './signal.ts';
 
-/** What every shader shares: the calculated sky, the film-like tone curve and the haze of distance. */
-export const COMMON = `
-uniform highp sampler3D uSky; uniform vec2 uSunSide; uniform float uSlice, uSkyPower, uSqueeze, uMute, uExposure, uTime;
-uniform vec3 uNight, uSunDir, uSunColour, uHaze, uHazeColour, uEye;
-const float PI = 3.14159265;
-const vec3 LUMA = vec3(.2126, .7152, .0722);
-float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+/** The colour of the sky in a direction, from the picture that sky.ts has calculated. */
+const SKY = `
+uniform highp sampler3D uSky; uniform float uSkyPower, uSqueeze, uMute; uniform vec3 uNight;
 vec3 muted(vec3 c) {
   c.g += max(0., min(c.r, c.b) - c.g) * .85;
   c.r = mix(c.r, min(c.r, c.g * .74), smoothstep(1.05, 1.6, c.b / max(c.g, 1e-4)));
@@ -18,7 +15,23 @@ vec3 skyLight(vec3 d) {
   vec3 c = muted(texture(uSky, vec3(u * (47. / 48.) + .5 / 48., v * (31. / 32.) + .5 / 32., uSlice)).rgb);
   c *= pow(max(dot(c, LUMA), .05), -uSqueeze);
   return c * uSkyPower + uNight * mix(vec3(1.7, 1.55, 1.4), vec3(.8, .92, 1.05), smoothstep(0., .5, d.y));
-}
+}`;
+/** The same for weak cards. They get a picture that is finished for the light of the moment, see dome.ts. */
+const DOME = `
+uniform highp sampler2D uSky;
+vec3 skyLight(vec3 d) { return texture(uSky, sqrt(clamp(vec2(.5 - .5 * dot(normalize(d.xz + 1e-5), uSunSide), d.y), 0., 1.)) * vec2(47. / 48., 31. / 32.) + vec2(.5 / 48., .5 / 32.)).rgb; }`;
+export const lighter = ({ attributes, vertex, fragment }: Shader): Shader => ({
+  attributes,
+  vertex: vertex.replace(SKY, DOME),
+  fragment: fragment.replace(SKY, DOME),
+});
+
+/** What every shader shares: the calculated sky, the film-like tone curve and the haze of distance. */
+export const COMMON = `
+uniform vec2 uSunSide; uniform float uSlice, uExposure, uTime; uniform vec3 uSunDir, uSunColour, uHaze, uHazeColour, uEye;
+const float PI = 3.14159265;
+const vec3 LUMA = vec3(.2126, .7152, .0722);
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }${SKY}
 // 0 at dawn, dusk and night, 1 by day. The slice of the sky picture follows the height of the sun: this begins at 3 degrees and ends at 12.
 float daylight() { return smoothstep(.685, .8, uSlice); }
 // Like film: deep in the shadows, soft in the lights. By day white walls keep their texture and colours are fuller.
