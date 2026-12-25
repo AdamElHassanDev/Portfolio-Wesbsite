@@ -64,7 +64,7 @@ async function walk(page: Page) {
 for (const size of [PHONE, LAPTOP])
   test.describe(`${size.width} x ${size.height}`, () => {
     test.use({ viewport: size });
-    const some = PAGES.filter(({ page }) => ['', 'solar', '404'].includes(page));
+    const some = PAGES.filter(({ page }) => ['', 'solar', 'software', '404'].includes(page));
 
     test('reaching what stands in the bars does not move the page', async ({ page }) => {
       await page.goto('/solar/');
