@@ -252,10 +252,12 @@ export class Picture {
   private async rehearse(clock: Clock, signal: AbortSignal) {
     const { names, renderer } = this;
     const start = performance.now();
+    const speck = await renderer.bodies?.speck();
     renderer.resize(64, 64);
     for (const [chapter, name] of names.entries()) {
       for (const t of renderer.isPlain ? FEW[name] : QUARTERS) {
         const frame = this.frameAt(chapter + t, clock);
+        if (speck) frame.bodies = [...(frame.bodies ?? []), speck(frame.target)];
         await breathe();
         this.paint(frame);
         // While a weak card draws one moment, the processor prepares the next one.
