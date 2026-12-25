@@ -122,8 +122,6 @@ const FEW = 30;
 /** So many milliseconds with half of the turns, and then all of them are tried again. After a failure it takes longer. */
 const AGAIN = 3000;
 const LATER = 2;
-/** A new chapter is another picture. So long it may settle before the card has to show what it can do with it. */
-const ARRIVAL = 1000;
 
 /**
  * Watches the pictures while the page moves. Late ones lead to a quicker level, a long time without them back to a finer
@@ -198,10 +196,10 @@ export class Pace {
     this.work = Infinity;
   }
 
-  /** Another chapter: whatever was too much before may be easy now. */
+  /** Another chapter: whatever was too much before may be easy now, so the card gets all turns of the screen at once. */
   renew() {
-    this.falls = 0;
-    this.wait = Math.min(this.wait, ARRIVAL);
+    this.falls = this.wait = 0;
+    this.missed = [];
   }
 
   /** So many late pictures of a group are too many. A weak card is the reason more often than anything else. */

@@ -303,7 +303,7 @@ test('a new chapter is a new chance, and a success stays', () => {
   pace.renew();
   assert.deepEqual(
     halves(pace, 20, () => 6, at(90)),
-    [1],
+    [0],
   );
   assert.equal(pace.every, 1);
 });
