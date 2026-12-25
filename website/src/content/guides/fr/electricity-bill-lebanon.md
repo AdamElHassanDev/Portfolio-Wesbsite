@@ -74,7 +74,7 @@ La plupart des logements ont 15 à 20 A chez EDL, 72 % en 2024 [7]. Avec 20 A,
 | Ligne | Calcul | En livres |
 |---|---|---:|
 | Part fixe | Pour 10 A | 685 000 |
-| Électricité | 150 kWh × 50 382 livres | 7 557 300 |
+| 150 kWh | 150 × 50 382 | 7 557 300 |
 | Total | Environ 92 dollars | 8 242 300 |
 
 Le prix du kWh change chaque mois. En janvier 2026, il était de 28 355 livres, à peine plus de la moitié [5]. Le propriétaire ne peut rien ajouter pour l’entretien du générateur ou des câbles, ni parce que vous utilisez aussi le solaire [5]. Le ministère de l’Économie reçoit les plaintes au 1739 [9].

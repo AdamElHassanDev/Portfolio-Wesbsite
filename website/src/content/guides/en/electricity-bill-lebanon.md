@@ -71,11 +71,11 @@ Most homes have 15 to 20 A from the state, 72% in 2024 [7]. With 20 A the same m
 
 ## A generator bill, line by line
 
-| Line | How it is calculated | Amount |
+| Line | How it is calculated | In LBP |
 |---|---|---:|
-| Fixed part | For 10 A | 685,000 LBP |
-| Electricity | 150 kWh × 50,382 LBP | 7,557,300 LBP |
-| Total | About 92 dollars | 8,242,300 LBP |
+| Fixed part | For 10 A | 685,000 |
+| 150 kWh | 150 × 50,382 | 7,557,300 |
+| Total | About 92 dollars | 8,242,300 |
 
 The price of the kWh changes every month. In January 2026 it was 28,355 LBP, little more than half [5]. The owner may add nothing for the maintenance of the generator or its cables, and nothing because you also use solar [5]. The Ministry of Economy takes complaints on 1739 [9].
 
