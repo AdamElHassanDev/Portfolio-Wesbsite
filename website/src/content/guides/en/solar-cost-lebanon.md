@@ -70,7 +70,7 @@ For the shop and the large house we found no ready offer. We took three offers w
 | Lithium battery, 10 kWh | 1,250–1,300 | 2 shops [5][6] |
 | Lithium battery, 14 to 16 kWh | 1,650–2,100 | 3 shops [1][5][6] |
 
-: In stock on December 25, 2026, without installation.
+: In stock on 25 December 2026, without installation.
 
 None of these shops shows a price for a whole frame or for the work. If you subtract the shop prices of the parts from the offers with eight panels, about 500 to 1,200 dollars are left for frame, cables, protection and work.
 
