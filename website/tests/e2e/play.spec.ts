@@ -366,6 +366,13 @@ for (const { name, size, use } of DEVICES)
       await keeps('after turning the screen');
     });
 
+    test('Next leads to the photos also while the day still plays', async ({ page }) => {
+      await play(page, '/#contact');
+      await page.locator(HOOKS.ahead).click();
+      await expect(page.locator(HOOKS.work)).toBeInViewport({ ratio: 0.3 });
+      await expectWaiting(page);
+    });
+
     test('at the end only the visitor moves the page, and Play begins once more', async ({ page }) => {
       await open(page, '/#contact');
       await expectMoment(page, 6);

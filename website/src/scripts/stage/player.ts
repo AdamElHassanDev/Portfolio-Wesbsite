@@ -82,6 +82,8 @@ export class Player {
   /** The visitor moves the page themselves. The last sign of it came at this second. */
   private isHeld = false;
   private turned = 0;
+  /** It is the browser that moves the page. It sets off slowly, and that is not the end of a swing. */
+  private isCarried = false;
   /** The day has last moved at this second, and nothing has held it at that one. */
   private moved = 0;
   private free = 0;
@@ -205,7 +207,7 @@ export class Player {
     const isPlaying = control.state === 'playing';
     awake.want(isPlaying && time - this.moved < PATIENCE);
     if (this.isHeld) {
-      if (attention.isPressed || !hand.isOver(time, isPlaying)) return;
+      if (attention.isPressed || !hand.isOver(time, isPlaying && !this.isCarried)) return;
       this.isHeld = false;
       tape.letGo(chapters.moment, isPlaying ? hand.speed(time) : 0);
     }
@@ -329,7 +331,7 @@ export class Player {
     wake();
   }
 
-  private take() {
+  private take(isCarried = false) {
     const { attention, hand, parts, tape } = this;
     const { moment } = parts.chapters;
     this.turned = now();
@@ -337,6 +339,7 @@ export class Player {
     attention.release();
     if (this.isHeld) return;
     this.isHeld = true;
+    this.isCarried = isCarried;
     hand.take(this.turned, moment);
     tape.start(moment);
     this.leave();
@@ -363,7 +366,17 @@ export class Player {
     this.follow();
   }
 
-  // --- Ways to a chapter, or to any place on the line ---
+  // --- Ways to a chapter, to any place on the line, or out of the day ---
+
+  /**
+   * The browser is about to go to a place below the day, for a link or for `scrollIntoView()`. When that is near, it
+   * scrolls there softly, and until the page rests the day leaves it alone: a step of its own would end that way.
+   */
+  private giveWay(place: Element) {
+    const isNear = place.getBoundingClientRect().top < 2 * innerHeight;
+    root.style.scrollBehavior = isNear ? '' : 'auto';
+    if (isNear) this.take(true);
+  }
 
   /** The way to a chapter ends, wherever it has come. */
   private leave() {
@@ -404,10 +417,12 @@ export class Player {
     const chapter = chapters.sections.findIndex(({ id }) => hash === `#${id}`);
     // Without a picture there is nothing to fly through.
     if (!('ready' in root.dataset)) return;
-    // What comes after the day is an ordinary page, and the browser scrolls there softly when it is near.
-    const { top = Infinity } = document.getElementById(hash.slice(1))?.getBoundingClientRect() ?? {};
-    root.style.scrollBehavior = chapter < 0 && top < 2 * innerHeight ? '' : 'auto';
-    if (chapter < 0) return;
+    if (chapter < 0) {
+      const place = document.getElementById(hash.slice(1));
+      if (place) this.giveWay(place);
+      return;
+    }
+    root.style.scrollBehavior = 'auto';
     // The focus stays on the control, so it can be pressed again. It says where the day has come.
     const isControl = control.has(link);
     // `detail` is 0 for a key and for a screen reader: links in the text arrive at once.
