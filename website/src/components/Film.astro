@@ -3,6 +3,7 @@
 // scripts/film/control.ts moves it. The styles of the place decide how large it is.
 import type { HTMLAttributes } from 'astro/types';
 import { FILMS, type FilmName } from '../content/films.ts';
+import { poster } from './photo.ts';
 import Picture from './Picture.astro';
 
 interface Props extends HTMLAttributes<'div'> {
@@ -15,15 +16,9 @@ interface Props extends HTMLAttributes<'div'> {
 }
 const { name, label, still, sizes, class: className, ...rest } = Astro.props;
 
-const POSTERS = import.meta.glob<{ default: ImageMetadata }>('../assets/posters/*-last.webp', { eager: true });
-
 const pictures = (['tall', 'wide'] as const)
   .filter((shape) => FILMS[name][shape])
-  .map((shape) => {
-    const found = POSTERS[`../assets/posters/${name}-${shape}-last.webp`];
-    if (!found) throw new Error(`There is no picture of the film "${name}" yet. Run: node tools/films.ts`);
-    return { shape, src: found.default };
-  });
+  .map((shape) => ({ shape, src: poster(name, shape) }));
 // tools/media.ts knows which films are on this computer.
 const media: string[] = import.meta.env.MEDIA;
 const plays = pictures.every(({ shape }) => media.includes(FILMS[name][shape]!.folder));

@@ -14,11 +14,9 @@ import { WORDS } from '../../src/world/parts.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
 import { EAST, LIVING_SOUTH, SOUTH, TERRACE, WEST } from '../../src/world/scene/plan.ts';
 import { covered } from './covered.ts';
-import { CLOCK, PLACES, nameOf } from './solar-screens.ts';
+import { CLOCK, PLACES, nameOf, steps } from './screens.ts';
 
 const at = (t: number, place: Place) => solar(t, place, CLOCK);
-const steps = (from: number, to: number, count: number) =>
-  Array.from({ length: count + 1 }, (_, i) => from + ((to - from) * i) / count);
 /** While these moments pass, anybody must be able to read the word. */
 const READABLE = steps(0.36, 0.58, 22);
 

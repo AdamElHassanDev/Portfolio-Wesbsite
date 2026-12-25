@@ -2,7 +2,7 @@ import type { Shader } from '../gl.ts';
 import { COMMON } from './common.ts';
 
 /** Light from every letter at a point of the sign. Each letter is a small lamp that shines forward, and a little backwards. */
-export const SPILL = `
+const SPILL = `
 uniform vec3 uLetters[16]; uniform float uLit[16];
 float spill(vec3 at, vec3 n, float round) {
   float sum = 0.;

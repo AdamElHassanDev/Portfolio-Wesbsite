@@ -197,10 +197,10 @@ void main() {
 }`,
 };
 
-/** A solar panel, 1.134 by 2.278 m with half-cut cells: six columns, two halves of twelve rows. */
 /** Light that runs over the glass lies across it: so many metres to the side for every metre down. */
 export const SLANT = 0.55;
 
+/** A solar panel, 1.134 by 2.278 m with half-cut cells: six columns, two halves of twelve rows. */
 export const PANEL: Shader = {
   attributes: ['aPosition', 'aNormal', 'aPlace', 'aLight'],
   vertex: `

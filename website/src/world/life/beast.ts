@@ -118,11 +118,11 @@ interface Gait {
 }
 
 /** One foot after the other, first both on one side. */
-export const WALK: Gait = { after: [0.25, 0.75, 0, 0.5], stands: 0.62, long: 2.1 };
+const WALK: Gait = { after: [0.25, 0.75, 0, 0.5], stands: 0.62, long: 2.1 };
 /** Two feet at a time, those that stand across from each other. */
 export const TROT: Gait = { after: [0, 0.5, 0.5, 0], stands: 0.48, long: 2.6 };
 
-export class Beast {
+class Beast {
   readonly model: Model;
   private readonly breed: Breed;
 

@@ -2,7 +2,7 @@
 
 ElHassan Services, خدمات الحسن. Approved by the owner on 2026-12-24.
 
-The full guide is `private/identity/ElHassan-Services-visual-identity.pdf`. It stays out of the repository because it shows the phone number and email.
+The full guide, the business card and the sticker are kept by the owner.
 
 ## The idea: the last dot
 
@@ -75,19 +75,11 @@ Below 5 mm in height, use `solar-small` for the panel icon. Keep empty space aro
 `source/lettering.svg` is the one drawing behind every file. Open it in Inkscape, keep the names of the shapes, then run:
 
 ```
-PYTHONDONTWRITEBYTECODE=1 ~/.local/venvs/brand/bin/python identity/logo/source/export.py
+python identity/logo/source/export.py
 ```
 
-After that, run `stationery.py` and then `visual_identity.py`, both in `private/identity/source/`, so the card, the sticker and the guide use the new drawing.
-
-`../website-header/header.html` is the working header: English, Arabic and French, light and dark. It is a reference for the website, not production code.
+It needs Inkscape as a Flatpak, and Python with fontTools and uharfbuzz. Afterwards the card, the sticker and the guide have to be made again, and the icons of the site with `node website/tools/icons.ts`.
 
 ## Tried and dropped
 
 So nobody spends time on them again: joined EH initials, single letters as a sign (H, خ, ت, م), a round seal, arches, spirit-level tiles, three parallel cables, a hole through the card, copper on near-black, dots that count the services.
-
-## Still open
-
-- No trademark search has been done, only a web search.
-- Nothing has been printed yet. The small sizes were tested on screen and in a print simulation.
-- It has not been shown to people who don't know the business. Ask a few of them to read it before a large print run.

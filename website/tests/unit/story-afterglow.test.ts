@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { electrical } from '../../src/story/electrical.ts';
 import { dusk, late } from '../../src/story/handover.ts';
 import { networks } from '../../src/story/networks.ts';
-import { CLOCK, PLACES, nameOf } from './solar-screens.ts';
+import { CLOCK, PLACES, nameOf } from './screens.ts';
 
 test('the word of the cables glows on just as its chapter leaves it', () => {
   for (const place of PLACES) {

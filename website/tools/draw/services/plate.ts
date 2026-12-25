@@ -3,8 +3,6 @@ import type { Point } from '../model.ts';
 import type { Sheet } from '../view.ts';
 import { pen, section, type Section } from './section.ts';
 
-export type { Layer } from './section.ts';
-
 /** Every drawing is 4 wide and 3 high, and shows the same part of the house. */
 export interface Plate extends Omit<Section, 'frame'> {
   /** Where the numbers lie on the paper, in their order. */

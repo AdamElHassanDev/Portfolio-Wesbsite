@@ -266,12 +266,12 @@ export class Renderer {
   readonly isPlain: boolean;
   /** Then: what the camera sees of the solid things, and what the light sees of them. */
   private readonly seen?: Selection;
+  private readonly shaded?: Selection;
   /** The same of the leaves. */
   private foliage?: { seen: Leafage; shaded: Leafage };
   /** Then too: how high the hills on the horizon are, all the way round, and the sky at a height of the sun. */
   private summits?: number[];
   private readonly dome?: { sky: Dome; sun: number };
-  private readonly shaded?: Selection;
 
   private constructor(
     gl: WebGL2RenderingContext,
@@ -302,9 +302,9 @@ export class Renderer {
 
   /**
    * Returns null where WebGL2 or the graphics card is missing. Rejects when the graphics driver refuses a program.
-   * Parts that still have to be made are asked for only when there is a graphics card for them.
+   * `parts` can be a function that makes them. It is called only when there is a graphics card for them, and told whether
+   * that is a weak one, which needs them `sorted` too.
    */
-  /** `parts` can be a function that makes them. It is told whether this is a weak card, which needs them `sorted` too. */
   static async create(
     canvas: HTMLCanvasElement,
     parts: Parts | ((isWeak: boolean) => Promise<Parts>),

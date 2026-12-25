@@ -17,6 +17,7 @@ import {
   type Shop,
 } from '../../src/scripts/shop/stock.ts';
 import { openWeights } from '../../tools/budget/weight.ts';
+import { countShifts } from './browser.ts';
 import { LAPTOP, SIZES, type Size } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { site } from './site.ts';
@@ -143,13 +144,7 @@ for (const size of [SMALL, LAPTOP])
       });
 
     test('nothing on the page changes its place', async ({ page }) => {
-      await page.addInitScript(() => {
-        let moved = 0;
-        new PerformanceObserver((list) => {
-          for (const entry of list.getEntries() as (PerformanceEntry & { value: number })[]) moved += entry.value;
-        }).observe({ type: 'layout-shift', buffered: true });
-        Object.assign(window, { shifts: () => moved });
-      });
+      const shifts = await countShifts(page);
       // Until the script has come, the shop is already as high as afterwards.
       await page.route(/\/open\.[^/]*\.js$/, async (route) => {
         await new Promise((done) => setTimeout(done, 700));
@@ -167,7 +162,7 @@ for (const size of [SMALL, LAPTOP])
         await agrees(press.name);
         expect(await height()).toBeCloseTo(before, 1);
       }
-      expect(await page.evaluate(() => (window as unknown as { shifts: () => number }).shifts())).toBeLessThan(0.001);
+      expect(await shifts()).toBeLessThan(0.001);
     });
   });
 

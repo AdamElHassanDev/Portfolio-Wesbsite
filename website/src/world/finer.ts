@@ -1,4 +1,4 @@
-// What makes the picture clearer once it stands: photo scans of grass, sand, stone, earth and wood for its surfaces.
+// What makes the picture clearer once it stands: photo scans of grass, plaster, stone, earth and wood for its surfaces.
 // It comes as a script of its own with its own pictures, so the first picture does not wait for any of it.
 import { Layers } from './render/layers.ts';
 import type { Renderer } from './render/renderer.ts';

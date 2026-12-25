@@ -6,7 +6,7 @@ A static site in English, Arabic and French, in a light and a dark theme. Built 
 
 | Command         | What it does                                                                                               |
 | --------------- | ---------------------------------------------------------------------------------------------------------- |
-| `pnpm install`  | Installs the tools. Needs Node 22.23 or newer and pnpm 12.                                                 |
+| `pnpm install`  | Installs the tools. Needs Node 22.23.4 or newer and pnpm 12.                                               |
 | `pnpm dev`      | Shows the site while you edit it.                                                                          |
 | `pnpm format`   | Brings every file into the form that `pnpm check` asks for.                                                |
 | `pnpm check`    | Format, lint, types, unit tests, build and size limits in one go. Must pass before every commit.           |
@@ -14,7 +14,14 @@ A static site in English, Arabic and French, in a light and a dark theme. Built 
 | `pnpm e2e:full` | The same for every page on 14 sizes of screen, from an old phone to a 4K monitor.                          |
 | `pnpm preview`  | Serves the built site with the same headers as Cloudflare. `--rate 80` slows it down to 80 kB a second.    |
 
-The tests need Google Chrome. Of the tools, the films need ffmpeg, the pictures of the scene ImageMagick, and the fonts Python with fontTools.
+The tests need Google Chrome. What the tools need stands [below](#tools).
+
+## Why it is built this way
+
+- **Finished pages.** Every page is made once, when the site is built. Nothing runs on a server, so there is none to pay or to look after.
+- **Page first, scene last.** The site is made for a phone on a poor line. Text, pictures and buttons come first, and everything after them may stay away.
+- **Our own 3D code.** The whole scene may weigh 300 kB. A 3D library would take a good part of that for itself, and this scene needs little of what one can do.
+- **Rules apart from the page.** The story, the things that answer a touch, the rules of the calculator and the books of the shop are functions that know nothing of a page. The same input always gives the same answer, so tests can try any moment of the day without a browser.
 
 ## Change something
 
@@ -44,7 +51,7 @@ In the text, `[1]` leads to the first source. A line that begins with `: ` direc
 
 ### Add a photo of our work
 
-1. Put the photo into the folder `Solar` beside `website`, as it comes from the camera.
+1. Put the photo into the folder `Solar` beside `website`, as it comes from the camera. This folder is not in git, because cameras write into a photo where it was taken.
 2. Write its entry into `src/content/jobs.ts`, at the place it should have in the row: a name, its services and its file. `frame` leaves out what stands at the edge, and `begins` says where a photo that is larger than its place shows the work best. Both can be left away.
 3. Run `node tools/jobs.ts`. It makes the files for the site, without the place and the time that the camera wrote into the photo, and says which words are missing.
 4. Write these words under `jobs.items` in `src/i18n/en.ts`, `ar.ts` and `fr.ts`: a caption that names the work, a short line of detail that says what was installed, and a description for people who do not see the photo.
@@ -52,7 +59,7 @@ In the text, `[1]` leads to the first source. A line that begins with `: ` direc
 
 To take a photo away, delete its entry and its words, then run `node tools/jobs.ts`.
 
-A film stands in the same list, with `film` instead of `photo`, and needs the same words, and with `still` a description of its last picture, which people see where the film cannot play. So let a film end with the finished work. Its name comes from `src/content/films.ts`, and `node tools/films.ts` makes its files. Until then the page leaves it out.
+A film stands in the same list, with `film` instead of `photo`, and needs the same words, and with `still` a description of its last picture, which people see where the film cannot play. So let a film end with the finished work. Its name comes from `src/content/films.ts`, and `node tools/films.ts --from <folder>` makes its files. Until then the page leaves it out.
 
 ## Where things are
 
@@ -60,9 +67,9 @@ A film stands in the same list, with `film` instead of `photo`, and needs the sa
 public/           files that are copied as they are: headers, icons and robots.txt
 media/            films as HLS and DASH, made by tools/films.ts, kept outside of git by tools/store.ts
 src/
-  content/        facts about the business, the longer pages and the guides
+  content/        facts about the business, the longer pages, the guides, and the lists of jobs, films and goods
   i18n/           every short text, one file per language, all of the same type
-  styles/         tokens.css (all colours and sizes), base.css, fonts.css, change.css, print.css, repainted.css, and story.css for the home page
+  styles/         tokens.css (all colours and sizes), base.css, fonts.css, change.css, print.css, repainted.css, story.css for the home page, and work.css for the show of our work
   layouts/        the frame around every page
   components/     one job each; styles stand in the component they belong to
   pages/[...lang] one file per page, built once for each language
@@ -72,7 +79,7 @@ src/
   tricks/         things in the scene that answer a touch: each changes a finished picture of the story; no page
   world/          the 3D scene: shapes, letters, light and shaders; no page, no text
   assets/         fonts, photos, drawings, stills, baked light, surfaces
-tools/            programs run by hand: light, stills, drawings, photos, films, preview, size limits
+tools/            programs run by hand, listed below, and what they share
 tests/            unit/ for functions, built/ for the files of a build, e2e/ for the site in a browser
 ```
 
@@ -129,6 +136,27 @@ The house is clad in limestone. `world/scene/masonry.ts` lays its stones as a ma
 - **The words.** `sizer/say.ts` puts a result into sentences. They stand under `sizer` in `src/i18n`.
 - **The page.** `sizer/page.ts` reads what somebody chooses. `sizer/picture.ts` says what of it stands in `components/House.astro`.
 
+## Tools
+
+Programs in `tools/` that are run by hand. Each says at its top how, for example `node tools/look.ts solar 0,0.5,1 --lang ar`.
+
+| Tool          | What it does                                                              | Needs                                |
+| ------------- | ------------------------------------------------------------------------- | ------------------------------------ |
+| `look.ts`     | Takes pictures of any moment of the story, to look at a change.           | Google Chrome                        |
+| `bake.ts`     | Calculates the soft light on the walls after a change of the shapes.      | Google Chrome, ImageMagick           |
+| `stills.ts`   | Takes the still pictures of the home page after a change of the scene.    | Google Chrome, ImageMagick           |
+| `share.ts`    | Draws the pictures that a chat shows with a link to the site.             | Google Chrome                        |
+| `draw.ts`     | Makes the line drawings from the 3D model: services, guides, shop.        |                                      |
+| `surfaces.ts` | Makes the fine surfaces of the scene from photo scans.                    | ImageMagick                          |
+| `jobs.ts`     | Makes the photos of our work from the originals, without place and time.  |                                      |
+| `films.ts`    | Makes the films of our work in several sizes, cut into pieces.            | ffmpeg                               |
+| `store.ts`    | Fetches the films before a build. `--send` keeps new ones.                | tar; to send also gh                 |
+| `fonts.py`    | Cuts the typefaces down to the letters that the site needs.               | Python: fontTools, uharfbuzz, brotli |
+| `icons.ts`    | Makes the icons for browsers and phones from the logo.                    | Google Chrome                        |
+| `read.ts`     | Shows the built pages as search engines and assistants read them.         |                                      |
+| `budget.ts`   | Weighs the built site and looks for mistakes in it. Part of `pnpm check`. |                                      |
+| `announce.ts` | Tells search engines about new and changed pages.                         |                                      |
+
 ## Rules of the code
 
 - No visible text in components, no colours outside `tokens.css`, no code or style inside the page. The security policy in `public/_headers` allows none.
@@ -165,11 +193,12 @@ Only needed again for a new account or another domain.
    | SSL/TLS > Edge Certificates      | Always Use HTTPS: on                                                           |
    | Rules > Overview                 | Create rule > Redirect Rule, template "Redirect from WWW to root", then Deploy |
    | Security > Settings              | Email Address Obfuscation: off. Bot fight mode: off                            |
+   | Security > Settings, Bot traffic | AI Crawler and Agent access policies: allow all. Bot Preference Sync: off      |
    | Speed > Settings                 | Speed Brain: off. Rocket Loader: off                                           |
    | Caching > Configuration          | Browser Cache TTL: Respect Existing Headers                                    |
    | Analytics & logs > Web Analytics | Manage site > Disable. It is on from the first day                             |
 
-   What is off here would put code of Cloudflare into our pages, set a cookie although the privacy page promises none, or make pages slower. One small script against bots stays in every page on the free plan, whatever the switches say. Our security policy does not let it run, and `pnpm live` does not count it.
+   What is off here would put code of Cloudflare into our pages or lines into our robots.txt, set a cookie although the privacy page promises none, or make pages slower. One small script against bots stays in every page on the free plan, whatever the switches say. Our security policy does not let it run, and `pnpm live` does not count it.
 
 4. **Check.** Run `pnpm live`. It says which switch is still wrong. A new domain may need some minutes before it answers.
-5. **Be found.** Go on with [LAUNCH.md](LAUNCH.md). It says how search engines and the map get to know the site.
+5. **Be found.** Run `node tools/announce.ts --send`, and hand in `https://elhassanservices.com/sitemap.xml` at the [Google Search Console](https://search.google.com/search-console).

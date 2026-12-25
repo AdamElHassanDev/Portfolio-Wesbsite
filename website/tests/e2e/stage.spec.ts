@@ -1,6 +1,7 @@
 // The moving day behind the home page: it starts late, follows the page, and goes away without a trace when it must.
 import { expect, test, type Page } from '@playwright/test';
 import { READABLE } from '../../src/story/readable.ts';
+import { isReady, setHidden } from './browser.ts';
 import { HOOKS } from './contract.ts';
 import { expectPlaying, moment, scrollToMoment } from './day.ts';
 import { arrive, pause, settle } from './visit.ts';
@@ -15,7 +16,6 @@ const DEVICES = {
 // The server chooses a free port. playwright.config.ts reads it from its first line.
 test.use({ baseURL: `http://127.0.0.1:${process.env.SITE_PORT}`, ...LAPTOP });
 
-const isReady = (page: Page) => expect(page.locator('html')).toHaveAttribute('data-ready', '', { timeout: 30_000 });
 const isStill = (page: Page) => expect(page.locator('html')).toHaveAttribute('data-mode', 'still', { timeout: 30_000 });
 
 /** Opens the page as somebody who has pressed Pause before. Then only the test moves it. */
@@ -91,13 +91,6 @@ async function watchBehind(page: Page, what: string, press?: string) {
     return seen;
   };
 }
-
-/** Tells the page that nobody looks at its tab, or that somebody does again. */
-const setHidden = (page: Page, hidden: boolean) =>
-  page.evaluate((hidden) => {
-    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
-    document.dispatchEvent(new Event('visibilitychange'));
-  }, hidden);
 
 test('nothing of the scene is asked for before the page is complete', async ({ page }) => {
   let loaded = false;
