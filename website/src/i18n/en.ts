@@ -183,7 +183,6 @@ export const en: Messages = {
     title: 'Guides to solar, electricity and Wi-Fi in Lebanon',
     description:
       'Short answers to everyday questions about solar power, electricity, Wi-Fi and software in Lebanon, with numbers, tables and sources.',
-    intro: 'Each page answers one question in its first lines. The calculation and the sources come after it.',
     way: 'You are here',
     home: 'Home',
     short: 'In short',

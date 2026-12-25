@@ -214,6 +214,17 @@ test('every heading of a guide can be linked to, and its name stays the same', (
   }
 });
 
+test('the list of the guides begins with the questions and says nothing about itself', () => {
+  for (const language of LANGUAGES) {
+    const { guides, services } = messages(language);
+    const { document } = everything.find(({ place }) => place === path(language, 'guides'))!;
+    const main = find(document, 'main')[0];
+    const [first] = find(main, 'a').map(words);
+    const title = guides.title.replaceAll('\u202F', ' ');
+    assert.equal(words(main).split(first)[0].trim(), `${title} ${services[SERVICES[0]].name}`, language);
+  }
+});
+
 test('every guide can be reached from the list, from the page of its service and from other guides', () => {
   const leads = (from: string, to: string) =>
     find(everything.find(({ place }) => place === from)!.document, 'a').some(
