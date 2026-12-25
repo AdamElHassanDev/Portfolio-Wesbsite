@@ -58,8 +58,9 @@ const sizes = '(min-width: 78rem) 31vw, (min-width: 52rem) 46vw, 100vw';
           ))}
         </ul>
       </div>
-      {/* Only in the show: the words of the work in the light, and the control with the question about it. */}
-      <div data-words aria-hidden="true">
+      {/* Only in the show: the words of the work in the light, and the control with the question about it.
+          They stand below their pictures too, so search engines quote those. */}
+      <div data-words data-nosnippet aria-hidden="true">
         {works.map(({ caption, detail }) => (
           <p data-word>
             <strong>{caption}</strong> <span>{detail}</span>
