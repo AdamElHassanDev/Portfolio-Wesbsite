@@ -156,17 +156,9 @@ const hasJobs = jobsOf(service).length > 0;
     font-size: clamp(0.875rem, 4.1cqi, 0.9375rem);
   }
 
-  /* Low phones: the picture needs the room more than the list, which stands on the page of the service too. */
-  @media (orientation: portrait) and (min-width: 20rem) and (max-width: 39.99rem) and (min-height: 32rem) and (max-height: 36rem) {
+  /* Phones: the living picture needs the room more than the list, which stands on the page of the service too. */
+  @media (orientation: portrait) and (min-width: 20rem) and (max-width: 39.99rem) and (min-height: 32rem) {
     :global([data-mode='live']) .how > div {
-      display: none;
-    }
-  }
-
-  /* Software asks for a name, which is a line more than the others have. Its building would become the lowest picture
-     of all on phones that are a little higher too. */
-  @media (orientation: portrait) and (min-width: 20rem) and (max-width: 39.99rem) and (min-height: 32rem) and (max-height: 40rem) {
-    :global([data-mode='live'] [data-chapter='software']) .how > div {
       display: none;
     }
   }
