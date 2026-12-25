@@ -299,7 +299,7 @@ export const en: Messages = {
       note: 'What runs at once needs about {a}\u00A0kW, that is {b}\u00A0A.',
       supply:
         'The inverter gives this from the battery. The {c}\u00A0A of your subscription are the limit only when it is empty.',
-      larger: 'But so many panels need an inverter of more than {a}\u00A0kW.',
+      larger: 'So many panels need an inverter of more than {a}\u00A0kW in any case.',
     },
     generator: {
       name: 'Generator',
@@ -324,7 +324,7 @@ export const en: Messages = {
     heater: 'About {a} of the panels work for it alone. Let it heat at noon, when the sun is strong, and not at night.',
     cooker:
       'It needs little energy in a month, but 2 to 2.5\u00A0kW at once. Use it by day, and not together with the water heater or the washing machine.',
-    first: 'This is a first estimate. The real size follows from your bills and a look at the house.',
+    first: 'This is a first estimate. The real size follows from your bills and a visit.',
     ask: 'Send the result on WhatsApp',
     message: 'Hello, I used the calculator on your website. Is this right for me?',
     beyond: {

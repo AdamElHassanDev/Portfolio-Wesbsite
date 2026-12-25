@@ -305,7 +305,7 @@ export const fr: Messages = {
     panels: {
       name: 'Panneaux',
       unit: 'de 600\u00A0W',
-      note: '{n} demandent {a}\u00A0m² de toit sans ombre sur une seule structure surélevée, ou {b}\u00A0m² en rangées.',
+      note: 'Sur une seule structure surélevée, {n} demandent {a}\u00A0m² de toit sans ombre, et en rangées {b}\u00A0m².',
     },
     battery: { name: 'Batterie', unit: 'kWh', note: 'Au lithium, pour la nuit la plus chargée\u202F: {a}\u00A0kWh.' },
     inverter: {
@@ -313,8 +313,8 @@ export const fr: Messages = {
       unit: 'kW',
       note: 'Ce qui marche en même temps demande environ {a}\u00A0kW, soit {b}\u00A0A.',
       supply:
-        'L’onduleur les prend dans la batterie. Les {c}\u00A0A de votre abonnement ne vous limitent que si elle est vide.',
-      larger: 'Mais avec autant de panneaux, il faut un onduleur de plus de {a}\u00A0kW.',
+        'L’onduleur tire ce courant de la batterie. Votre abonnement de {c}\u00A0A ne vous limite que lorsqu’elle est vide.',
+      larger: 'Avec autant de panneaux, il faut de toute façon un onduleur de plus de {a}\u00A0kW.',
     },
     generator: {
       name: 'Générateur',
@@ -341,12 +341,12 @@ export const fr: Messages = {
       'Environ {a} de ces panneaux ne servent qu’à lui. Faites-le chauffer à midi, quand le soleil est fort, et pas la nuit.',
     cooker:
       'Il consomme peu sur un mois, mais il demande 2 à 2,5\u00A0kW d’un coup. Servez-vous-en le jour, et pas en même temps que le chauffe-eau ou la machine à laver.',
-    first: 'C’est une première estimation. La vraie taille dépend de vos factures et d’une visite de la maison.',
+    first: 'C’est une première estimation. La vraie taille dépend de vos factures et d’une visite sur place.',
     ask: 'Envoyer le résultat sur WhatsApp',
-    message: 'Bonjour, j’ai utilisé le calculateur de votre site. Est-ce que cela me convient\u202F?',
+    message: 'Bonjour, j’ai utilisé le calculateur de votre site. Est-ce bien ce qu’il me faut\u202F?',
     beyond: {
-      more: 'C’est plus que ce que consomme une maison ou un petit commerce.',
-      less: 'C’est moins que ce que consomme une maison en un mois.',
+      more: 'Cela dépasse les besoins d’une maison ou d’un petit commerce.',
+      less: 'Une maison consomme plus que cela en un mois.',
       send: 'Envoyez-nous vos factures sur WhatsApp, et nous ferons le calcul.',
       ask: 'Envoyer les factures sur WhatsApp',
       message:
@@ -354,7 +354,7 @@ export const fr: Messages = {
     },
     examples: {
       title: 'Quatre exemples',
-      note: 'À Tripoli, avec 4 heures d’électricité de l’État par jour. En été, un climatiseur fonctionne 4 heures le jour et 6 heures la nuit\u202F; dans le commerce, 8 heures, le jour seulement. En hiver, il chauffe 4 heures, sauf dans le commerce. L’éclairage, la télévision, internet et les petits appareils sont toujours compris. La surface de toit vaut pour le plus grand nombre de panneaux.',
+      note: 'À Tripoli, avec 4 heures d’électricité de l’État par jour. En été, un climatiseur fonctionne 4 heures le jour et 6 heures la nuit\u202F; dans le commerce, 8 heures, le jour seulement. En hiver, il chauffe 4 heures, sauf dans le commerce. L’éclairage, la télévision, internet et les petits appareils sont toujours compris. La surface de toit correspond au plus grand nombre de panneaux.',
       home: 'Lieu',
       runs: 'Appareils',
       roof: { name: 'Toit, sur une structure ou en rangées', unit: 'm²', value: '{a} ou {b}' },
@@ -365,7 +365,7 @@ export const fr: Messages = {
       mountains:
         'En montagne, nous comptons le soleil d’hiver de la côte. C’est ce qu’ont mesuré [des instruments à Laqlouq]. Les satellites en montrent davantage, car ils distinguent mal un nuage au-dessus de la neige. La neige sur les panneaux fait perdre des jours en plus.',
       losses:
-        'La poussière, les câbles et les petites pertes prennent 14\u00A0%. L’ombre des arbres ou des maisons n’est pas comptée.',
+        'Nous retirons 14\u00A0% de la production pour la poussière, les câbles et les autres petites pertes. L’ombre des arbres ou des maisons n’est pas comptée.',
       small:
         'L’éclairage, la télévision, internet et les petits appareils consomment 2,5\u00A0kWh par jour dans un appartement, 3,5 dans une maison, 5 dans une grande maison et 3 dans un commerce.',
       things:

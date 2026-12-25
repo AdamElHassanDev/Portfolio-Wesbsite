@@ -33,10 +33,10 @@ Les ampères d’un abonnement indiquent ce qui peut marcher au même instant. L
 Prenons la maison à 10 A, à Tripoli, au Liban-Nord. Elle a un réfrigérateur, un congélateur, une machine à laver, une pompe à eau et un climatiseur de 12 000 BTU.
 
 1. **Additionnez une journée d’hiver.** L’éclairage, la télévision, internet et les petits appareils consomment 3,5 kWh, le réfrigérateur et le congélateur 3, une lessive 0,8, la pompe 1, quatre heures de chauffage avec le climatiseur 2,4 et l’onduleur lui-même 1. Cela fait 11,7 kWh.
-2. **Ajoutez les pertes.** Environ 7,3 de ces kWh servent quand il n’y a pas de soleil et passent par la batterie. À la charge et à la décharge, 0,8 kWh se perd, soit environ un dixième : la batterie elle-même perd environ 7 %, l’onduleur le reste. On arrive à 12,5 kWh.
+2. **Ajoutez les pertes.** Environ 7,3 de ces kWh servent quand il n’y a pas de soleil et passent par la batterie. À la charge et à la décharge, 0,8 kWh se perd, soit environ un dixième : la batterie elle-même perd environ 7 %, l’onduleur le reste. On arrive à 12,5 kWh.
 3. **Divisez par le soleil.** Un jour de décembre ou de janvier, 1 kW de panneaux donne environ 2,5 kWh à Tripoli [1]. 12,5 ÷ 2,5 = 5 kW.
 4. **Divisez par la puissance d’un panneau.** Aujourd’hui, un panneau courant fait 600 W. 5 ÷ 0,6 = 8,3, donc 8 panneaux.
-5. **Pour la batterie, prenez la nuit la plus chargée.** C’est une nuit chaude : éclairage et petits appareils 2,5 kWh, réfrigérateur et congélateur 1,8, onduleur 0,6, six heures de climatisation 3,6, en tout 8,5 kWh. Une batterie au lithium donne 90 % de sa capacité, et une petite partie se perd à la sortie. 8,5 ÷ 0,9 ÷ 0,95 = 9,9, donc 10 kWh.
+5. **Pour la batterie, prenez la nuit la plus chargée.** C’est une nuit chaude : éclairage et petits appareils 2,5 kWh, réfrigérateur et congélateur 1,8, onduleur 0,6, six heures de climatisation 3,6, en tout 8,5 kWh. Une batterie au lithium donne 90 % de sa capacité, et une petite partie se perd à la décharge. 8,5 ÷ 0,9 ÷ 0,95 = 9,9, donc 10 kWh.
 6. **Pour l’onduleur, additionnez ce qui marche en même temps.** Petits appareils 0,6 kW, réfrigérateur et congélateur 0,3, climatiseur 1,1, machine à laver 2, pompe 1,1, en tout 5,1 kW. Un onduleur de 5 kW suffit si la pompe attend que la machine à laver ait chauffé son eau.
 
 Ce sont des ordres de grandeur. Vos factures sont plus précises : additionnez les kWh de janvier, État et générateur, divisez par 31, ajoutez 1 pour l’onduleur et prenez ce résultat à la place de celui de l’étape 1.
@@ -47,7 +47,7 @@ Les maisons réelles n’en sont pas loin. Dans une enquête de 2025, la valeur 
 
 ## Ce que cette installation ne peut pas alimenter
 
-- **Un chauffe-eau électrique.** Pour que 80 litres d’eau gagnent 45 °C, il faut 80 × 45 × 1,163 ÷ 1 000 = 4,2 kWh, et le ballon en perd encore un peu. C’est pourquoi il faut alors 10 à 12 panneaux. Faites-le chauffer à midi, pas la nuit.
+- **Un chauffe-eau électrique.** Pour que 80 litres d’eau gagnent 45 °C, il faut 80 × 45 × 1,163 ÷ 1 000 = 4,2 kWh, et le chauffe-eau en perd encore un peu. C’est pourquoi il faut alors 10 à 12 panneaux. Faites-le chauffer à midi, pas la nuit.
 - **Un four à toute heure.** Il demande 2 à 2,5 kW d’un coup. Servez-vous-en le jour, et pas pendant que la machine à laver chauffe son eau.
 - **La climatisation toute la nuit dans toutes les pièces.** Un climatiseur consomme environ 0,6 kWh en une heure, donc 4,8 kWh en huit heures. À lui seul, il vide une batterie de 5 kWh.
 - **Des radiateurs électriques.** Un seul consomme autant que trois climatiseurs en mode chauffage.
