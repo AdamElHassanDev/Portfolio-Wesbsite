@@ -5,4 +5,4 @@
  * and a French verb keeps its pronoun: faut-il, passe-t-il.
  */
 export const WHOLE =
-  /(Wi-Fi|three-phase|Liban-Nord|El[ -]Mina|Minieh-\p{L}+|\S*واي فاي|3 فاز|[\p{L}’]+-(?:t-)?(?:ils?|elles?|on|ce|je|mêmes?)(?![\p{L}-]))/u;
+  /(Wi-Fi|three-phase|Liban-Nord|El[ -]Mina|Minieh-\p{L}+|IEC \d+|\S*واي فاي|3 فاز|[\p{L}’]+-(?:t-)?(?:ils?|elles?|on|ce|je|mêmes?)(?![\p{L}-]))/u;
