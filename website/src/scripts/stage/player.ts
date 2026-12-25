@@ -143,7 +143,11 @@ export class Player {
     if (QUOTE) return this.quote(QUOTE);
     const { moment, present } = chapters;
     const isLink = Math.abs(moment - chapters.readable(present)) < TOP && !chapters.isPast;
-    if (isLink && !control.isPaused) return this.cut(() => this.land(chapters.landing(present)));
+    if (isLink && !control.isPaused) {
+      this.cut(() => this.land(chapters.landing(present)));
+      control.goal = present;
+      return;
+    }
     this.follow();
   }
 

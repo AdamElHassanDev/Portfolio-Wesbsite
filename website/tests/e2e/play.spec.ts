@@ -149,6 +149,19 @@ test.describe('the names on the line', () => {
         await expect(page.locator(HOOKS.move)).toHaveText(new RegExp(player.pause));
       });
 
+  test('at once the strong one is where somebody wants to go', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await openLiving(page, '/#solar', { plays: true });
+    const strong = page.locator(`.bar ${HOOKS.tab}[aria-current]`);
+    await expect(strong).toHaveText('Solar', { timeout: 100 });
+    // The day comes from a little before it. That is still on the way.
+    await expect(page.locator(HOOKS.back)).toHaveAttribute('href', '#top', { timeout: 100 });
+    await page.locator(`.bar ${HOOKS.tab}`, { hasText: 'Software' }).click();
+    await expect(strong).toHaveText('Software', { timeout: 100 });
+    await expect.poll(async () => Math.floor(await moment(page))).toBe(4);
+    await expect(strong).toHaveText('Software');
+  });
+
   test('after the day they come down to the bar, and go up again with it', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await openLiving(page, '/#contact');
@@ -495,6 +508,18 @@ test.describe('with a finger', () => {
     expect(way.filter((y) => isNear(y, least)).length, 'it turns round without a stop').toBeLessThan(40);
     expect(way.at(-1)).toBeGreaterThan(least + 100);
     await expectOffer(page, 'Pause');
+  });
+
+  test('the day goes on after a touch that begins while one picture turns into another', async ({ page }) => {
+    await play(page, '/#solar');
+    const touch = await takeFinger(page);
+    await page.locator('.bar [data-to="software"]').click();
+    await expect(page.locator('[data-stage] canvas')).toHaveCount(2);
+    await touch('touchStart', 150);
+    for (let y = 150; y <= 420; y += 15) await touch('touchMove', y);
+    await expect(page.locator('[data-stage] canvas')).toHaveCount(1);
+    await touch('touchEnd');
+    await expectPlaying(page);
   });
 
   test('a tap on the picture or on a text stops the day, and the next one lets it go on', async ({ page }) => {
