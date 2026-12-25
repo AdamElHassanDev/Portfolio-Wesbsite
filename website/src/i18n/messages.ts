@@ -1,4 +1,5 @@
 import type { Service } from '../content/business.ts';
+import type { Good } from '../content/shop.ts';
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -54,6 +55,26 @@ export interface Messages {
   needs: string;
   services: Record<Service, ServiceMessages>;
   naming: { label: string; clear: string };
+  /** The small shop to try on the page about software. */
+  shop: {
+    /** Stands below the title as long as there is something to press. */
+    text: string;
+    goods: Record<Good, string>;
+    price: (dollars: number) => string;
+    /** The signs + and - beside the goods, for a screen reader. */
+    more: (good: string) => string;
+    fewer: (good: string) => string;
+    /** The button on the phone, and what stands there until the invoice is made. */
+    send: string;
+    sent: string;
+    /** The button at the counter, and the word on the paper. */
+    create: string;
+    invoice: string;
+    /** The button in the storeroom, and the signs on its shelves. */
+    refill: string;
+    low: string;
+    out: string;
+  };
   /** `name` is the word after "Next". `phone` and `email` stand only in llms.txt. */
   contact: { name: string; title: string; text: string[]; photo: string; phone: string; email: string };
   jobs: {

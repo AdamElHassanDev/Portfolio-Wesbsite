@@ -66,6 +66,32 @@ async function countPictures(page: Page) {
   };
 }
 
+/** Notes for every picture, while the scene comes up, whether something is still there behind it. */
+async function watchBehind(page: Page, what: string, press?: string) {
+  await page.addInitScript(
+    ({ what, press }) => {
+      const seen: boolean[] = [];
+      const look = () => {
+        const stage = document.querySelector('[data-ready] [data-stage]');
+        if (stage && getComputedStyle(stage).opacity < '1') {
+          if (press && !seen.length) document.querySelector<HTMLElement>(press)!.click();
+          seen.push(document.querySelector(what)!.checkVisibility());
+        }
+        requestAnimationFrame(look);
+      };
+      look();
+      Object.assign(window, { seen });
+    },
+    { what, press },
+  );
+  return async () => {
+    await expect(page.locator('html')).toHaveAttribute('data-covered', '', { timeout: 30_000 });
+    const seen = await page.evaluate(() => (window as unknown as { seen: boolean[] }).seen);
+    expect(seen.length).toBeGreaterThan(5);
+    return seen;
+  };
+}
+
 /** Tells the page that nobody looks at its tab, or that somebody does again. */
 const setHidden = (page: Page, hidden: boolean) =>
   page.evaluate((hidden) => {
@@ -108,21 +134,17 @@ test('the scene does not wait for a picture that never comes', async ({ page }) 
 // Firefox cannot keep for a while what is no longer displayed: a blurred picture stood there until the scene had come.
 test('the still picture stays until the scene has come up over it', async ({ page }) => {
   const picture = `#solar ${HOOKS.still} picture:last-child img`;
-  await page.addInitScript((where) => {
-    const seen: boolean[] = [];
-    const look = () => {
-      const stage = document.querySelector('[data-ready] [data-stage]');
-      if (stage && getComputedStyle(stage).opacity < '1') seen.push(document.querySelector(where)!.checkVisibility());
-      requestAnimationFrame(look);
-    };
-    look();
-    Object.assign(window, { seen });
-  }, picture);
+  const seen = await watchBehind(page, picture);
   await open(page, '/#solar');
   await expect(page.locator(picture)).toBeHidden();
-  const seen = await page.evaluate(() => (window as unknown as { seen: boolean[] }).seen);
-  expect(seen.length).toBeGreaterThan(5);
-  expect(seen).not.toContain(false);
+  expect(await seen()).not.toContain(false);
+});
+
+test('the sunset stays behind the scene that comes up, also for whoever presses Pause then', async ({ page }) => {
+  const seen = await watchBehind(page, '[data-nearer]', HOOKS.move);
+  await openPlaying(page);
+  expect(await seen()).not.toContain(false);
+  await expect(page.locator('html')).toHaveAttribute('data-play', 'paused');
 });
 
 test('the still pictures behind the scene are not loaded, and come when it goes', async ({ page }) => {

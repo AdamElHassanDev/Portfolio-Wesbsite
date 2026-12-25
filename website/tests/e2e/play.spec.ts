@@ -40,6 +40,14 @@ async function expectArrival(page: Page, chapter: number, readable: number) {
   await expectPlaying(page);
 }
 
+/** The film of the opening plays from its beginning, and then the day goes on. */
+async function expectFilm(page: Page) {
+  await expectMoment(page, 0);
+  await expectRest(page, 2, 'the film is seen in peace');
+  await expectOffer(page, 'Pause');
+  await expect.poll(() => moment(page), { timeout: 20_000 }).toBeGreaterThan(0.05);
+}
+
 /** The day comes to a stop, although nobody has pressed Pause. */
 async function expectWaiting(page: Page) {
   await expect.poll(async () => new Set(await watch(page, 0.5)).size, { timeout: 10_000 }).toBe(1);
@@ -260,10 +268,21 @@ for (const { name, size, use } of DEVICES)
     test('from the first chapter Back leads to the film of the opening', async ({ page }) => {
       await play(page, '/#solar');
       await page.locator(HOOKS.back).click();
+      await expectFilm(page);
+    });
+
+    test('a press on the opening on the line leads to its beginning, also after Pause', async ({ page }) => {
+      await play(page, '/#networks');
+      const { x, y, width, height } = await boxOf(page.locator(`${HOOKS.line} .part`).first());
+      const press = () => page.mouse.click(x + width / 2, y + height / 2);
+      await press();
+      await expectFilm(page);
+      await page.locator(HOOKS.move).click();
+      await page.locator(HOOKS.ahead).click();
+      await expectMoment(page, 1 + READABLE.solar);
+      await press();
       await expectMoment(page, 0);
-      await expectRest(page, 2, 'the film is seen in peace');
-      await expectOffer(page, 'Pause');
-      await expect.poll(() => moment(page), { timeout: 20_000 }).toBeGreaterThan(0.05);
+      await expectState(page, 'paused');
     });
 
     test('a press on the line goes there, and the handle can be pulled', async ({ page }) => {
@@ -512,6 +531,20 @@ test.describe('with a mouse', () => {
     await expectOffer(page, 'Pause');
   });
 
+  test('whoever comes back to the beginning with the wheel or the handle sees its film again', async ({ page }) => {
+    await play(page, '/#solar');
+    await page.mouse.move(1000, 500);
+    for (let i = 0; i < 30; i++) await page.mouse.wheel(0, -120);
+    await expectFilm(page);
+    const { x, y, width } = await boxOf(page.locator(HOOKS.line));
+    await page.mouse.move(x + 0.4 * width, y);
+    await page.mouse.down();
+    // Nobody hits it exactly.
+    await page.mouse.move(x + 5, y, { steps: 5 });
+    await page.mouse.up();
+    await expectFilm(page);
+  });
+
   test('turning the wheel makes the day quicker for a moment', async ({ page }) => {
     await open(page, '/#electrical');
     await page.mouse.move(1000, 500);
@@ -650,17 +683,40 @@ test.describe('with a mouse', () => {
     await expectState(page, 'playing');
   });
 
-  test('it waits while somebody writes, and goes on after Enter', async ({ page }) => {
+  /** Writes a name in the windows after the lights have written that of the service. The day waits. */
+  async function writeName(page: Page) {
     await open(page, '/#software');
+    await expect.poll(() => moment(page)).toBeGreaterThan(4 + READABLE.software);
     const input = page.locator(HOOKS.naming);
     await input.click();
     await page.mouse.move(1000, 500);
     await input.pressSequentially('Hotel');
     await expectWaiting(page);
+    return input;
+  }
+
+  test('it waits while somebody writes, and after Enter the lights write the name once more', async ({ page }) => {
+    const input = await writeName(page);
     await input.press('Enter');
     await expect(input).not.toBeFocused();
-    await expectPlaying(page);
+    await expect.poll(() => moment(page)).toBeLessThan(4 + READABLE.software);
+    await expectArrival(page, 4, READABLE.software);
   });
+
+  for (const way of ['Next', 'the line'])
+    test(`whoever leaves a name with ${way} does not have to see it once more`, async ({ page }) => {
+      await writeName(page);
+      const from = await page.evaluate(() => scrollY);
+      const { x, y, width, height } = await boxOf(page.locator(way === 'Next' ? HOOKS.ahead : HOOKS.line));
+      const place = way === 'Next' ? 0.5 : secondOf(5.2) / LENGTH;
+      await page.mouse.move(x + width * place, y + height / 2);
+      const seen = watch(page, 1);
+      await page.mouse.down();
+      await page.waitForTimeout(TAP);
+      await page.mouse.up();
+      expect(Math.min(...(await seen))).toBeGreaterThanOrEqual(from - 1);
+      await expect.poll(() => moment(page)).toBeGreaterThan(5);
+    });
 
   test('it waits while the choice of the theme is open', async ({ page }) => {
     await open(page, '/#networks');
@@ -705,6 +761,17 @@ test.describe('with a finger', () => {
     expect(way.filter((y) => isNear(y, least)).length, 'it turns round without a stop').toBeLessThan(40);
     expect(way.at(-1)).toBeGreaterThan(least + 100);
     await expectOffer(page, 'Pause');
+  });
+
+  test('whoever pushes the page back to the beginning sees its film again', async ({ page }) => {
+    await play(page, '/#solar');
+    const touch = await takeFinger(page);
+    for (let push = 0; push < 6; push++) {
+      await touch('touchStart', 120);
+      for (let y = 120; y <= 620; y += 25) await touch('touchMove', y);
+      await touch('touchEnd');
+    }
+    await expectFilm(page);
   });
 
   test('the day goes on after a touch that begins while one picture turns into another', async ({ page }) => {

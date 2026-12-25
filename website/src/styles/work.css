@@ -1,4 +1,4 @@
-/* The show of our work: pictures fill the window, one of them has the light, and the others wait at half of it.
+/* The show of our work: pictures fill the window, one of them has the light, and the others wait in two thirds of it.
    What the list looks like that everybody else gets is up to components/Jobs.astro. */
 
 [data-work] :is([data-words], [data-control], [data-answer]) {
@@ -11,18 +11,18 @@
      so a turn of the wheel that is a little too long does not carry anybody past it. */
   [data-films='play'] [data-work] {
     /* So much light is missing on a picture that waits. */
-    --shade: 0.5;
-    min-block-size: calc(140svh - var(--header) - var(--bar));
+    --shade: 0.32;
+    min-block-size: calc(140svh - var(--covered) - var(--bar));
   }
 
   [data-films='play'] [data-frame] {
     position: sticky;
-    inset-block-start: var(--header);
+    inset-block-start: var(--covered);
     display: grid;
     /* The pictures, below them a band for the words, and then the control. */
     grid-template: minmax(0, 1fr) auto var(--player) / minmax(0, 1fr);
-    block-size: calc(100svh - var(--header) - var(--bar));
-    block-size: calc(100dvh - var(--header) - var(--bar));
+    block-size: calc(100svh - var(--covered) - var(--bar));
+    block-size: calc(100dvh - var(--covered) - var(--bar));
     /* The handle moves with a piece as long as its line, which would make the page wider. */
     contain: paint;
   }
@@ -123,7 +123,7 @@
      while the pictures fill the window, whatever place their own picture has. */
   [data-films='play'] [data-work] figcaption {
     position: absolute;
-    inset-block-start: calc((100svh - var(--header) - var(--bar)) / 2 - 100% * var(--y, 0) / var(--height, 1));
+    inset-block-start: calc((100svh - var(--covered) - var(--bar)) / 2 - 100% * var(--y, 0) / var(--height, 1));
     inline-size: 1px;
     block-size: 1px;
     padding: 0;
@@ -165,8 +165,9 @@
     opacity: 0;
   }
 
+  /* Dark enough for the title, also where a wall behind it is white. */
   [data-films='play'] [data-work][data-titled] {
-    --shade: 0.68;
+    --shade: 0.62;
   }
 
   /* Until the script has come, there is only the title on the night. Then the pictures come out of the dark, each of them

@@ -71,7 +71,7 @@ export const en: Messages = {
     software: {
       name: 'Software',
       sentence: 'Custom software, websites and apps, developed for the way your business works.',
-      needs: ['Orders and invoices on paper', 'Stock counted by hand', 'A missing or outdated website'],
+      needs: ['Orders and invoices still on paper', 'Stock still counted by hand', 'A missing or outdated website'],
       ask: 'Ask about software on WhatsApp',
       message: 'Hello, I have a question about software for my business.',
       more: 'More about software',
@@ -81,6 +81,20 @@ export const en: Messages = {
   naming: {
     label: 'Write your business name in lights',
     clear: 'Clear',
+  },
+  shop: {
+    text: 'Try it yourself in this small shop.',
+    goods: { coffee: 'Coffee', oil: 'Olive oil', rice: 'Rice' },
+    price: (dollars) => `$${dollars}`,
+    more: (good) => `Add: ${good}`,
+    fewer: (good) => `Remove: ${good}`,
+    send: 'Send order',
+    sent: 'Order sent',
+    create: 'Create invoice',
+    invoice: 'Invoice',
+    refill: 'Refill the shelves',
+    low: 'Running low',
+    out: 'Sold out',
   },
   contact: {
     name: 'Contact',

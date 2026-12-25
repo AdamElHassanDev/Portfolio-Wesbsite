@@ -4,7 +4,7 @@ import { seen } from './eye.ts';
 import { breakerBox, lamp, panels, pump, socket, tank } from './gear.ts';
 import { HOME, cuts, home } from './home.ts';
 import { sitting, standing } from './people.ts';
-import { FRAME, type Plate } from './plate.ts';
+import type { Plate } from './plate.ts';
 import { pole } from './street.ts';
 import { chair, kitchen, table } from './things.ts';
 import { pine } from './trees.ts';
@@ -48,7 +48,6 @@ export function electrical(): Plate {
     model: m,
     flats: (view) => pine(view, [-2.15, 0], 8.35, 3.9),
     cuts: cuts(),
-    frame: FRAME,
     pipe: {
       points: [pipe, [pipe[0], roof + 0.28], [aside, roof + 0.28], [aside, inlet[1]], [inlet[0] + 0.42, inlet[1]]],
     },

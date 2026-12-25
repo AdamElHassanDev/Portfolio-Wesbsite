@@ -123,8 +123,11 @@ async function takeFingers(page: Page) {
   };
 }
 
+/** A small phone on its side. Its bar at the top goes away with the page. */
+const ON_ITS_SIDE: Size = { width: 740, height: 360, touch: true };
+
 test.describe('the pictures fill the window from bar to bar', () => {
-  for (const size of SIZES.filter(({ height }) => height >= 320))
+  for (const size of [...SIZES.filter(({ height }) => height >= 320), ON_ITS_SIDE])
     test.describe(`${size.width} x ${size.height}`, () => {
       test.use(use(size));
 
@@ -168,7 +171,7 @@ test.describe('the words are whole', () => {
     for (const size of [
       { width: 320, height: 568, touch: true },
       { width: 360, height: 640, touch: true },
-      { width: 740, height: 360, touch: true },
+      ON_ITS_SIDE,
       { width: 1024, height: 768 },
       LAPTOP,
     ])

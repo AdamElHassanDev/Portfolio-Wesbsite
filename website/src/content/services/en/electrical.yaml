@@ -43,4 +43,4 @@ questions:
     - question: Can the house switch to the generator automatically?
       answer: Yes, with an automatic transfer switch. It changes to the generator when state electricity fails, and back when it returns.
     - question: Do I need three-phase power?
-      answer: Most homes do not. It is meant for large motors, such as well pumps, elevators and workshop machines.
+      answer: Most homes do not. It is meant for large machines, such as well pumps, elevators and bakery ovens.

@@ -71,6 +71,11 @@ const phrases = heading.split(/(?<=[,،.])\s+/);
     padding: clamp(1rem, 2.8vh, 1.5rem) var(--edge) 0;
   }
 
+  /* The photos of our work begin in the dark. The button must not stand on them. */
+  header:has(+ :global([data-work])) .text {
+    padding-block-end: var(--space-5);
+  }
+
   h1 {
     margin: 0;
     font-weight: 600;

@@ -61,9 +61,16 @@ const { language, page } = Astro.props;
       flex: 1;
       min-inline-size: 0;
       padding-inline: clamp(0.5625rem, 9vw - 1.25rem, 1.25rem);
-      font-size: max(0.34rem, clamp(0.6875rem, 3.05vw, 0.9375rem) - 0.6 * var(--grown));
+      --size: 3.05vw;
+      font-size: max(0.34rem, clamp(0.6875rem, var(--size), 0.9375rem) - 0.6 * var(--grown));
       --icon: clamp(1.25rem, 5.8vw, 1.5rem);
       --between: 0.5rem;
+    }
+
+    /* The Arabic names are shorter, so they are larger. Their gaps are wide and shrink for a reader who sets wider letters. */
+    :global([dir='rtl']) .services {
+      --size: 3.6vw;
+      --between: 0.25rem;
     }
 
     /* Whatever has no room in the bar, this button always does. */

@@ -15,6 +15,7 @@ import type { Matrix, Vec } from '../math.ts';
 import { breathe, compile, mesh, ready, set, texture, type Mesh, type Program, type Value } from './gl.ts';
 import type { Renderer } from './renderer.ts';
 import { BODY, BODY_DEPTH, JOINTS, PLAIN_BODY } from './shaders/bodies.ts';
+import { lighter } from './shaders/common.ts';
 import type { Paint, Shape } from './shapes.ts';
 import { UNIT } from './units.ts';
 
@@ -139,7 +140,7 @@ export class Bodies {
     const { gl, rank } = renderer;
     this.renderer = renderer;
     this.gl = gl;
-    this.body = compile(gl, rank > 1 ? BODY : PLAIN_BODY);
+    this.body = compile(gl, rank > 1 ? BODY : lighter(PLAIN_BODY));
     this.depth = compile(gl, BODY_DEPTH);
     this.isReady = ready(gl, [this.body, this.depth]);
     texture(gl, UNIT.uJoints, {
