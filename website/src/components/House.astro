@@ -17,17 +17,16 @@ const part = (name: string, nth = 1) => ({
   'data-shown': shown(name, nth, home, result),
 });
 
-/** The window of the drawing. What lies beside it shows only where the page is wide enough. */
-const [WIDE, HIGH] = [460, 284];
+const WIDE = 460;
 const [ROOF, FLOOR] = [190, 290];
 
 /** A pair of panels, one above the other, seen a little from the side. So many pairs stand on a frame. */
 const PAIR = { wide: 34, high: 32, lean: 17 };
 const ON_FRAME = 11;
-/** The second frame stands behind the first and higher. */
+/** The second frame stands behind the first and higher. It is the only thing that reaches above the drawing. */
 const FRAMES = [
   { x: 32, y: 164 },
-  { x: 54, y: 88 },
+  { x: 56, y: 136 },
 ];
 const field = ({ x, y }: (typeof FRAMES)[number]) =>
   `M${x} ${y}h${PAIR.wide}l${2 * PAIR.lean} ${-2 * PAIR.high}h${-PAIR.wide}z`;
@@ -54,13 +53,9 @@ const MODULES = Array.from({ length: 8 }, (_, i) => ({ x: 42 + 42 * Math.floor(i
 ---
 
 <div class="house" aria-hidden="true">
-  <svg viewBox={`0 22 ${WIDE} ${HIGH}`}>
+  <svg viewBox={`0 88 ${WIDE} 218`}>
     <g transform={direction(language) === 'rtl' ? `translate(${WIDE} 0)scale(-1 1)` : undefined}>
-      <path d="M498 296c-9-36-5-84 7-112 12 28 17 76 8 112M548 296c-13-48-8-116 9-152 17 36 23 104 11 152M604 296c-8-30-4-66 6-88 10 22 14 58 7 88M-44 296c-9-34-5-78 6-104 12 26 16 70 8 104" />
-      <path
-        class="far"
-        d="M-400 178l46-22 40 10 52-38 34 14 58-46 30 18 44-34 38 26 40-18 36 24 30-6 40 34 32-10 34 20 40-34 26 12 44-36 32 22 36-14 42 30 38-8 60 38 50-12 44 22 56-10 80 26"
-      />
+      <path class="far" d="M0 100l18 12 30-6 40 34 32-10 34 20 40-34 26 12 44-36 32 22 36-14 42 30 38-8 48 30" />
       {pairs.map(({ nth, at, legs }) => (
         <g {...part('panels', nth)}>
           <path d={legs} />
@@ -71,7 +66,7 @@ const MODULES = Array.from({ length: 8 }, (_, i) => ({ x: 42 + 42 * Math.floor(i
       ))}
       <path
         class="cut"
-        d="M-400 298H14V174h10v16h412v-16h10v124h454v6H446v2H14v-2h-414zM24 200v96h104v-96zm111 0v96h301v-96z"
+        d="M0 298H14V174h10v16h412v-16h10v124h14v6H446v2H14v-2H0zM24 200v96h104v-96zm111 0v96h301v-96z"
         fill-rule="evenodd"
       />
       <path d="M24 296l16-14v-82M40 282h88M135 296l16-14v-82M151 282h285" />
@@ -133,7 +128,6 @@ const MODULES = Array.from({ length: 8 }, (_, i) => ({ x: 42 + 42 * Math.floor(i
 
 <style>
   .house {
-    overflow: hidden;
     color-scheme: only light;
   }
 

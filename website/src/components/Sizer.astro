@@ -98,6 +98,9 @@ const table = {
           </div>
         ))}
       </dl>
+      <p class="why" data-say="why">
+        {said.why}
+      </p>
     </div>
     <form method="dialog">
       <fieldset>
@@ -488,15 +491,23 @@ const table = {
     display: grid;
     grid-template-columns: 4fr 3fr 2.4fr;
     column-gap: var(--space-2);
-    margin: 0 0 var(--space-5);
-    padding-block: var(--space-2);
-    border-block-end: 1px solid var(--line);
+    margin: 0;
+    padding-block-start: var(--space-2);
     line-height: 1.3;
   }
 
-  .numbers :is(dt, span) {
+  .numbers :is(dt, span),
+  .why {
     color: var(--soft);
     font-size: var(--text-small);
+  }
+
+  .why {
+    margin-block-end: var(--space-4);
+    padding-block: var(--space-2);
+    border-block-end: 1px solid var(--line);
+    line-height: 1.4;
+    text-wrap: pretty;
   }
 
   .numbers dd {

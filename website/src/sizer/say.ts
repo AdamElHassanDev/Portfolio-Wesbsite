@@ -66,8 +66,9 @@ export function report(home: Home, words: Words, language: Language, result = si
     /** The large numbers, which stand above their units. */
     stored: number(result.battery),
     carried: number(result.inverter),
+    /** Stands beside the number of panels, because everybody asks why there are so many. */
+    why: reasons[result.season],
     aboutPanels: sentences(
-      reasons[result.season],
       least < most && fill(reasons.range, { a: number(least), b: number(most) }),
       result.mean < least && fill(reasons.mean, { a: number(result.mean) }),
       fill(words.panels.note, { a: number(result.roof[0]), b: number(result.roof[1]) }),
