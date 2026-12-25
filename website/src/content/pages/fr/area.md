@@ -7,13 +7,13 @@ Depuis le Liban-Nord, ElHassan Services vient chez vous pour le [solaire](/fr/so
 
 | Caza | Villes principales |
 |---|---|
-| [Tripoli](/fr/area/tripoli/) | Tripoli, El-Mina |
-| [Akkar](/fr/area/akkar/) | Halba |
-| [Minieh-Denniyé](/fr/area/minieh-danniyeh/) | Minieh, Sir Denniyé |
+| Tripoli | Tripoli, El-Mina |
+| Akkar | Halba |
+| Minieh-Denniyé | Minieh, Sir Denniyé |
 | [Zghorta](/fr/area/zgharta/) | Zghorta, Ehden |
 | [Koura](/fr/area/koura/) | Amioun |
 | [Batroun](/fr/area/batroun/) | Batroun |
-| [Bcharré](/fr/area/bsharri/) | Bcharré |
+| Bcharré | Bcharré |
 
 Nous travaillons aussi dans le reste du Liban, de Jbeil et Beyrouth à la Békaa et au Sud.
 

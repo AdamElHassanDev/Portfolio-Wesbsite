@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { BUSINESS, SERVICES, whatsapp, type Service } from '../../src/content/business.ts';
 import { guidePage, guidesOf, subjectOf, type Guide } from '../../src/content/guides.ts';
-import { NEAR, placePage, PLACES } from '../../src/content/places.ts';
+import { near, placePage, PLACES } from '../../src/content/places.ts';
 import type { Graph, Thing } from '../../src/content/schema.ts';
 import { address, INDEXNOW_KEY, siteName } from '../../src/content/site.ts';
 import { DEFAULT, direction, LANGUAGES, messages, path, type Language } from '../../src/i18n/index.ts';
@@ -249,7 +249,7 @@ test('every district can be reached from the page about the area, from the servi
     for (const place of PLACES) {
       const { document } = pages.find((page) => page.place === path(language, placePage(place)))!;
       const links = find(find(document, 'main')[0], 'a').map(({ attributes }) => attributes.href);
-      for (const to of ['', 'area', ...SERVICES, ...NEAR[place].map(placePage)])
+      for (const to of ['', 'area', ...SERVICES, ...near(place).map(placePage)])
         assert.ok(links.includes(path(language, to)), `${placePage(place)} to ${to} in ${language}`);
 
       const leads = pages.filter((page) =>

@@ -3,7 +3,7 @@
 // on the page about the area, to which every page leads.
 import { LANGUAGES, messages, type Language } from '../i18n/index.ts';
 import { BUSINESS, SERVICES, whatsapp, type Service } from './business.ts';
-import { placePage, PLACES, type Place } from './places.ts';
+import { placePage, DISTRICTS, type Place } from './places.ts';
 import { absolute, address, siteName, type PageName } from './site.ts';
 
 export interface Thing {
@@ -119,7 +119,7 @@ function business(language: Language): Thing {
     address: { '@type': 'PostalAddress', addressRegion: REGION[language], addressCountry: 'LB' },
     areaServed: area(language, [
       ...TOWNS[language].map(town),
-      ...PLACES.filter((place) => place !== 'tripoli').map((place) => district(language, place)),
+      ...DISTRICTS.filter((place) => place !== 'tripoli').map((place) => district(language, place)),
     ]),
     // As the navigation of every page names them.
     knowsAbout: SERVICES.map((name) => messages(language).services[name].name),

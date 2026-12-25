@@ -5,7 +5,7 @@ import Places from '../../../components/Places.astro';
 import Question from '../../../components/Question.astro';
 import Sources from '../../../components/Sources.astro';
 import { modified } from '../../../content/dates.ts';
-import { NEAR, placePage, PLACES, type Place } from '../../../content/places.ts';
+import { near, placePage, PLACES, type Place } from '../../../content/places.ts';
 import { placeText } from '../../../content/texts.ts';
 import { languagePaths, messages, type Language } from '../../../i18n/index.ts';
 import Page from '../../../layouts/Page.astro';
@@ -34,7 +34,7 @@ const { names, others, message } = messages(language).places;
       ))}
       <Sources {language} {sources} reviewed={modified(language, page)} />
     </article>
-    <Places {language} title={others} places={NEAR[place]} />
+    <Places {language} title={others} places={near(place)} />
     <AskAgain {language} first={message(names[place])} />
   </main>
 </Page>

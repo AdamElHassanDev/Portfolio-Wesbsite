@@ -7,13 +7,13 @@ ElHassan Services is based in North Lebanon and comes to you for [solar](/solar/
 
 | District | Main towns |
 |---|---|
-| [Tripoli](/area/tripoli/) | Tripoli, El Mina |
-| [Akkar](/area/akkar/) | Halba |
-| [Minieh-Danniyeh](/area/minieh-danniyeh/) | Minieh, Sir ed-Danniyeh |
+| Tripoli | Tripoli, El Mina |
+| Akkar | Halba |
+| Minieh-Danniyeh | Minieh, Sir ed-Danniyeh |
 | [Zgharta](/area/zgharta/) | Zgharta, Ehden |
 | [Koura](/area/koura/) | Amioun |
 | [Batroun](/area/batroun/) | Batroun |
-| [Bsharri](/area/bsharri/) | Bsharri |
+| Bsharri | Bsharri |
 
 We also work in the rest of Lebanon, from Jbeil and Beirut to the Bekaa and the South.
 

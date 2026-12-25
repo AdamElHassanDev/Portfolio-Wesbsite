@@ -4,7 +4,7 @@ import { z } from 'astro/zod';
 import { SERVICES } from './content/business.ts';
 import { GUIDES, type Guide } from './content/guides.ts';
 import { JOBS, type Job } from './content/jobs.ts';
-import { PLACES } from './content/places.ts';
+import { DISTRICTS } from './content/places.ts';
 import { LANGUAGES } from './i18n/languages.ts';
 
 const line = z.string().trim().min(1);
@@ -115,7 +115,7 @@ const guides = defineCollection({
 /** What we do in one district: src/content/places/en/akkar.md. The list stands in content/places.ts. */
 const places = defineCollection({
   loader: glob({ pattern: '*/*.md', base: './src/content/places' }),
-  schema: z.strictObject({ place: z.enum(PLACES), ...article, answer: answer(60) }),
+  schema: z.strictObject({ place: z.enum(DISTRICTS), ...article, answer: answer(60) }),
 });
 
 export const collections = { services, pages, guides, places };
