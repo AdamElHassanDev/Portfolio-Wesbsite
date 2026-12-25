@@ -7,7 +7,7 @@ import { unfold } from '../../src/world/light.ts';
 import { createParts } from '../../src/world/parts.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { Renderer } from '../../src/world/render/renderer.ts';
-import { settle } from '../../src/story/life/index.ts';
+import { settle, type Inhabit } from '../../src/story/life/index.ts';
 
 export interface Shot {
   chapter: keyof typeof CHAPTERS;
@@ -69,7 +69,7 @@ if (!isFirst)
     rest: () => Promise.resolve(),
     arrived: (show) => show(1),
   });
-const inhabit = await settle(renderer, () => -Infinity);
+const inhabit: Inhabit = isFirst ? (frame) => frame : await settle(renderer, () => -Infinity);
 console.log(`parts ${Math.round(made - start)} ms, graphics ${Math.round(performance.now() - made)} ms`);
 
 function draw({ chapter, t, clock, frame, text: shown }: Shot) {
