@@ -39,6 +39,12 @@ sources:
   - name: 'Ministère de l’Énergie et de l’Eau, tarif des générateurs de janvier 2026 et ses règles (en arabe)'
     url: https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc
     date: 2026-01-30
+  - name: 'Metas, magasin de batteries (en anglais)'
+    url: https://metastech.com/collections/battery-accessories
+    date: 2026-12-25
+  - name: 'Ghaddar, magasin de batteries solaires (en anglais)'
+    url: https://shop.ghaddar.com/product-category/solar-energy/solar-batteries/
+    date: 2026-12-25
 ---
 
 ## Quatre exemples de prix
@@ -67,9 +73,9 @@ Pour le petit commerce et la grande maison, nous n’avons trouvé aucune offre 
 | Panneau solaire, 590 à 650 W | 100–130 | 3 magasins [1][5][7] |
 | Onduleur, 5 à 6,6 kW | 370–990 | 3 magasins [1][5][6] |
 | Onduleur, 10 à 12,6 kW | 850–1 850 | 2 magasins [1][5] |
-| Batterie au lithium, 5 kWh | 700–990 | 2 magasins [5][6] |
-| Batterie au lithium, 10 kWh | 1 250–1 300 | 2 magasins [5][6] |
-| Batterie au lithium, 14 à 16 kWh | 1 650–2 100 | 3 magasins [1][5][6] |
+| Batterie au lithium, 5 kWh | 650–1 000 | 4 magasins [5][6][12][13] |
+| Batterie au lithium, 10 kWh | 1 250–1 550 | 4 magasins [5][6][12][13] |
+| Batterie au lithium, 14 à 16 kWh | 1 650–2 200 | 5 magasins [1][5][6][12][13] |
 
 : Matériel en stock le 25 décembre 2026, sans la pose.
 

@@ -38,6 +38,12 @@ sources:
   - name: 'Ministry of Energy and Water, generator tariff of January 2026 and its rules (in Arabic)'
     url: https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc
     date: 2026-01-30
+  - name: 'Metas, shop for batteries'
+    url: https://metastech.com/collections/battery-accessories
+    date: 2026-12-25
+  - name: 'Ghaddar, shop for solar batteries'
+    url: https://shop.ghaddar.com/product-category/solar-energy/solar-batteries/
+    date: 2026-12-25
 ---
 
 ## Four examples with prices
@@ -66,9 +72,9 @@ For the shop and the large house we found no ready offer. We took three offers w
 | Solar panel, 590 to 650 W | 100–130 | 3 shops [1][5][7] |
 | Inverter, 5 to 6.6 kW | 370–990 | 3 shops [1][5][6] |
 | Inverter, 10 to 12.6 kW | 850–1,850 | 2 shops [1][5] |
-| Lithium battery, 5 kWh | 700–990 | 2 shops [5][6] |
-| Lithium battery, 10 kWh | 1,250–1,300 | 2 shops [5][6] |
-| Lithium battery, 14 to 16 kWh | 1,650–2,100 | 3 shops [1][5][6] |
+| Lithium battery, 5 kWh | 650–1,000 | 4 shops [5][6][12][13] |
+| Lithium battery, 10 kWh | 1,250–1,550 | 4 shops [5][6][12][13] |
+| Lithium battery, 14 to 16 kWh | 1,650–2,200 | 5 shops [1][5][6][12][13] |
 
 : In stock on 25 December 2026, without installation.
 
