@@ -41,6 +41,8 @@ export interface Size {
   battery: number;
   /** kW. */
   inverter: number;
+  /** What runs together would do with a smaller one, but not the panels. */
+  larger: boolean;
   /** m² for the most panels: on one raised frame, and in rows of which none shades the next. */
   roof: [frame: number, rows: number];
   /** Days of a year on which it is not enough: with the least panels and the state power, and with the most and none. */
@@ -97,6 +99,9 @@ export function darkDays(share: number) {
   const [below, above] = [DARK[Math.floor(at)], DARK[Math.ceil(at)]];
   return below + (above - below) * (at % 1);
 }
+
+/** The smallest inverter with this power, or the largest there is. */
+const inverterFor = (kilowatts: number) => INVERTERS.find((it) => it >= kilowatts) ?? INVERTERS.at(-1)!;
 
 /** The next larger number of panels that can be had in pairs. */
 const inPairs = (kilowatts: number) => Math.max(FEWEST, 2 * Math.ceil((kilowatts / PANEL.power - LEFT_OUT.panel) / 2));
@@ -166,6 +171,8 @@ export function size(home: Home): Size {
 
   const night = Math.max(hot.night, cold.night);
   const stored = night / USABLE / KEPT;
+  const carries = inverterFor(power * (1 - LEFT_OUT.inverter));
+  const charges = inverterFor((most * PANEL.power) / OVERSIZED);
   const area = most * PANEL.area;
   const winter = (panels: number) => panels * PANEL.power * sun.dark;
   return {
@@ -176,9 +183,8 @@ export function size(home: Home): Size {
     season,
     mean: inPairs(mean * rest),
     battery: BATTERY * Math.ceil((stored * (1 - LEFT_OUT.battery)) / BATTERY),
-    inverter:
-      INVERTERS.find((it) => it >= power * (1 - LEFT_OUT.inverter) && it * OVERSIZED >= most * PANEL.power) ??
-      INVERTERS.at(-1)!,
+    inverter: Math.max(carries, charges),
+    larger: charges > carries,
     roof: [Math.ceil(area), Math.ceil(area * ROWS)],
     dark: [darkDays((needOf(cold) - bought) / winter(least)), darkDays(needOf(cold) / winter(most))],
   };

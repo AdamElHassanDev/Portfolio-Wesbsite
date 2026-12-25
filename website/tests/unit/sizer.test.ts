@@ -186,6 +186,18 @@ test('in every language it says a whole result', () => {
   }
 });
 
+test('where the panels need a larger inverter than the home, it says so', () => {
+  const { sizer } = messages('en');
+  for (const home of homes()) {
+    const { inverter, larger, power } = size(home);
+    if (larger) assert.ok(inverter > power, JSON.stringify(home));
+  }
+  const said = KINDS.filter((kind) =>
+    report(example(kind), wordsOf(sizer), 'en').aboutInverter.endsWith(sizer.inverter.larger),
+  );
+  assert.deepEqual(said, ['shop']);
+});
+
 test('whoever lives in the mountains reads about the snow', () => {
   const { sizer } = messages('en');
   const note = (town: Town) => report({ ...example('house'), town }, wordsOf(sizer), 'en').aboutGenerator;

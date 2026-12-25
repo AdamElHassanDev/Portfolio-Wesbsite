@@ -305,6 +305,7 @@ export const fr: Messages = {
       name: 'Onduleur',
       unit: 'kW',
       note: 'Environ {a}\u00A0kW peuvent fonctionner en même temps, soit {b}\u00A0A.',
+      larger: 'Mais autant de panneaux demandent un onduleur plus grand.',
     },
     generator: {
       name: 'Générateur',

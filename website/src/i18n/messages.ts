@@ -51,7 +51,8 @@ export interface SizerMessages {
   /** The three large numbers, what stands below them, and what they mean. */
   panels: Record<'name' | 'unit' | 'note', string>;
   battery: Record<'name' | 'unit' | 'note', string>;
-  inverter: Record<'name' | 'unit' | 'note', string>;
+  /** `larger` is for homes with many panels, of which little runs at once. */
+  inverter: Record<'name' | 'unit' | 'note' | 'larger', string>;
   /** `few` is for up to ten days, which Arabic counts in another way. `snow` is for the mountains. */
   generator: Record<'name' | 'few' | 'many' | 'note' | 'alone' | 'never' | 'snow', string>;
   energy: { name: string; value: string; note: string };

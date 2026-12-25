@@ -286,7 +286,12 @@ export const en: Messages = {
     kW: '{a}\u00A0kW',
     panels: { name: 'Panels', unit: 'of 600\u00A0W', note: 'They take {a} to {b}\u00A0m² of roof without shade.' },
     battery: { name: 'Battery', unit: 'kWh', note: 'Lithium, for the {a}\u00A0kWh of the hardest night.' },
-    inverter: { name: 'Inverter', unit: 'kW', note: 'About {a}\u00A0kW can run at once, that is {b}\u00A0A.' },
+    inverter: {
+      name: 'Inverter',
+      unit: 'kW',
+      note: 'About {a}\u00A0kW can run at once, that is {b}\u00A0A.',
+      larger: 'But so many panels need a larger inverter.',
+    },
     generator: {
       name: 'Generator',
       few: 'Needed on about {a} days a year.',

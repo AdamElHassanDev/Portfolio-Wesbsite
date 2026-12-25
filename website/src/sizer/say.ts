@@ -77,10 +77,13 @@ export function report(home: Home, words: Words, language: Language, result = si
     ),
     // In full, because it stands beside the size of the battery: 10.4 is too much for one of 10.
     aboutBattery: fill(words.battery.note, { a: format.format(result.night) }),
-    aboutInverter: fill(words.inverter.note, {
-      a: number(Math.round(result.power * 2) / 2),
-      b: number(Math.round(result.power / AMPERE)),
-    }),
+    aboutInverter: sentences(
+      fill(words.inverter.note, {
+        a: number(Math.round(result.power * 2) / 2),
+        b: number(Math.round(result.power / AMPERE)),
+      }),
+      result.larger && words.inverter.larger,
+    ),
     aboutGenerator: sentences(
       helped > 0 && fill(helped > 10 ? generator.many : generator.few, { a: number(helped) }),
       fill(helped ? (home.state ? generator.note : generator.alone) : generator.never, { b: number(alone) }),
