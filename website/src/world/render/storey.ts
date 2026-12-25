@@ -44,8 +44,12 @@ export const STEEL = '#5d5a56';
 export const BALCONY = 1.35;
 const OUT = 0.95;
 
-/** The wall stands at z = 0 and faces south; x = 0 is the middle of the building and y = 0 the floor. */
+/**
+ * The wall stands at z = 0 and faces south; x = 0 is the middle of the building and y = 0 the floor. The walls with the
+ * windows come apart from what is around them, because a weak card has a program for each.
+ */
 export function createStorey(columns: number, width: number) {
+  const fronts = new Shapes();
   const s = new Shapes();
   const plaster = { kind: KIND.front, colour: PLASTER };
   const bay = { kind: KIND.front, colour: BAY };
@@ -54,7 +58,7 @@ export function createStorey(columns: number, width: number) {
   const [w, h] = CELL;
 
   const balcony = (x0: number, x1: number) => {
-    s.quad([x0, 0, 0], [x1 - x0, 0, 0], [0, h, 0], plaster);
+    fronts.quad([x0, 0, 0], [x1 - x0, 0, 0], [0, h, 0], plaster);
     s.box([x0, -0.22, 0], [x1, 0, BALCONY], concrete, ['top', 'bottom']);
     s.box([x0, -0.24, BALCONY - 0.12], [x1, 0.24, BALCONY], concrete, ['front', 'top', 'back', 'bottom']);
   };
@@ -65,7 +69,7 @@ export function createStorey(columns: number, width: number) {
     balcony(x, a);
     balcony(b, c);
     s.box([a, 0, 0], [b, h, OUT], { kind: KIND.plain, colour: BAY }, ['left', 'right']);
-    s.quad([a, 0, OUT], [b - a, 0, 0], [0, h, 0], bay);
+    fronts.quad([a, 0, OUT], [b - a, 0, 0], [0, h, 0], bay);
     s.box([a - 0.1, -0.2, 0], [b + 0.1, 0.06, OUT + 0.32], concrete, ['front', 'top', 'bottom', 'left', 'right']);
     // The wall between two neighbours, and the one in the middle of the bay.
     s.box([x - 0.11, 0, 0], [x + 0.11, h, BALCONY + 0.02], plain, ['front', 'left', 'right']);
@@ -73,7 +77,7 @@ export function createStorey(columns: number, width: number) {
     things(s, x, c);
   }
   s.box([width / 2 - 0.11, 0, 0], [width / 2 + 0.11, h, BALCONY + 0.02], plain, ['front', 'left', 'right']);
-  return s.finish();
+  return { fronts: fronts.finish(), storey: s.finish() };
 }
 
 /** What people keep on their balconies. */
