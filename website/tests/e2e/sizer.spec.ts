@@ -95,6 +95,24 @@ for (const { path, language } of PLACES) {
         await expectResult(page, { ...example('house'), state: 24, bill: 450 });
       });
 
+      test('what the Tab key reaches does not lie behind the numbers at the bottom', async ({ page }) => {
+        await page.goto(path);
+        await page.locator('summary', { hasText: sizer.uses }).focus();
+        await page.keyboard.press('Enter');
+        for (let i = 0; i < 24; i++) {
+          await page.keyboard.press('Tab');
+          const covered = await page.evaluate(() => {
+            const it = document.activeElement!;
+            const [{ top, bottom }, strip] = [it, document.querySelector('.short')!].map(
+              (element) => element.getBoundingClientRect(),
+            );
+            const isBehind = it.closest('details') && bottom > strip.top && top < strip.bottom;
+            return isBehind ? it.getAttribute('aria-label') || it.id : '';
+          });
+          expect(covered).toBe('');
+        }
+      });
+
       test('a town in the mountains, and nothing leaves the page', async ({ page }) => {
         await page.goto(path, { waitUntil: 'networkidle' });
         const sent: string[] = [];

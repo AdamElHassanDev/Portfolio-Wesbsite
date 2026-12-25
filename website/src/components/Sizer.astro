@@ -478,6 +478,11 @@ const table = {
     text-align: center;
   }
 
+  /* What the Tab key reaches must not lie behind the numbers below. */
+  [open] :global(:is(input, button)) {
+    scroll-margin-block-end: calc(5rem + 4 * var(--grown));
+  }
+
   /* While somebody changes the list, the large numbers above it are out of sight. Its letters grow less than the others,
      because it covers a part of the list. */
   .short {
