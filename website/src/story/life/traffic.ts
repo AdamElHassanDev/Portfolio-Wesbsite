@@ -1,10 +1,11 @@
 // Now and then a car comes along the road past the house. In the dark its lamps light the way.
-import { compass, dot, mul, norm, placed, smooth, sub, transform, type Vec } from '../../world/math.ts';
+import { compass, dot, norm, placed, smooth, sub, transform, type Vec } from '../../world/math.ts';
 import { SHADE, cars, fallen, rolling, type Car, type Lent } from '../../world/life/cars.ts';
 import { drive } from '../../world/life/road.ts';
 import { joint } from '../../world/life/figure.ts';
 import type { Beam, Flare } from '../../world/render/frame.ts';
 import type { Body } from '../../world/render/bodies.ts';
+import { shine } from '../lamps.ts';
 import { since, type Life, type Now } from './now.ts';
 
 /**
@@ -55,24 +56,11 @@ export function createTraffic(lent: Lent) {
       const on = (p: Vec) => transform(body, p).slice(0, 3);
       const ahead = norm(sub(on([1, 0, 0]), on([0, 0, 0])));
       const seen = dot(norm(sub(frame.eye, place)), ahead);
-      for (const side of [-0.62, 0.62]) {
-        const white = dark * smooth(-0.1, 0.55, seen);
-        const red = dark * smooth(0.1, -0.5, seen);
-        if (white > 0)
-          glints.push({
-            at: on([nose + 0.1, 0.7, side]),
-            reach: 1.5,
-            colour: mul([1, 0.86, 0.62], 0.85 * white),
-            horizon: -2,
-          });
-        if (red > 0)
-          glints.push({
-            at: on([tail - 0.1, 0.8, side]),
-            reach: 0.7,
-            colour: mul([1, 0.09, 0.03], 0.5 * red),
-            horizon: -2,
-          });
-      }
+      for (const side of [-0.62, 0.62])
+        glints.push(
+          ...shine(frame.eye, on([nose, 0.7, side]), 1.5, [0.85, 0.73, 0.53], dark * smooth(-0.1, 0.55, seen)),
+          ...shine(frame.eye, on([tail, 0.8, side]), 0.7, [0.5, 0.045, 0.015], dark * smooth(0.1, -0.5, seen)),
+        );
       beams.push({ at: on([nose, 0.7, 0]), aim: norm(sub(on([1, -0.05, 0]), on([0, 0, 0]))), power: dark });
     }
     return { bodies, glints, beams };

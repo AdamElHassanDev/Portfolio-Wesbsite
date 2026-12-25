@@ -4,7 +4,7 @@ import { CAT, DOG } from '../../world/life/beast.ts';
 import { HENS } from '../../world/life/hen.ts';
 import { PIGEONS } from '../../world/life/pigeon.ts';
 import { WASHING } from '../../world/life/washing.ts';
-import { mul, smooth } from '../../world/math.ts';
+import { len, mul, smooth, sub } from '../../world/math.ts';
 import { prepare } from '../../world/render/bodies.ts';
 import type { Frame } from '../../world/render/frame.ts';
 import type { Renderer } from '../../world/render/renderer.ts';
@@ -53,7 +53,9 @@ export async function settle(renderer: Renderer, born: () => number): Promise<In
       beams: [
         ...(frame.beams ?? []),
         ...life.flatMap(({ beams = [] }) => beams.map((one) => ({ ...one, power: one.power * here }))),
-      ].slice(0, 2),
+      ]
+        .sort((a, b) => len(sub(a.at, frame.eye)) - len(sub(b.at, frame.eye)))
+        .slice(0, 2),
     };
   };
 }

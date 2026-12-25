@@ -2,11 +2,12 @@
 // between the two, so there is always somebody on the way.
 import type { Car } from '../../world/life/cars.ts';
 import { rolling } from '../../world/life/cars.ts';
-import { add, mul, placed, smooth, type Vec } from '../../world/math.ts';
+import { add, placed, smooth, type Vec } from '../../world/math.ts';
 import type { Body } from '../../world/render/bodies.ts';
 import type { Flare } from '../../world/render/frame.ts';
 import { CELL } from '../../world/render/storey.ts';
 import { AT, windows } from '../apartments.ts';
+import { shine } from '../lamps.ts';
 import type { Life, Now } from './now.ts';
 
 /** Measures of the street as in world/render/street.ts, seen from the middle of the block. */
@@ -56,8 +57,8 @@ export function street(cars: Car[], { chapter, frame, place, time }: Now): Life 
       for (const side of [-0.6, 0.6]) {
         const on = (ahead: number, high: number): Vec => add(at, [way * ahead, high, side]);
         glints.push(
-          { at: on(nose + 0.15, 0.7), reach: 1.1, colour: mul([1, 0.86, 0.66], 0.55 * lit), horizon: -2 },
-          { at: on(tail - 0.15, 0.8), reach: 0.55, colour: mul([1, 0.07, 0.03], 0.35 * lit), horizon: -2 },
+          ...shine(frame.eye, on(nose, 0.7), 1.1, [0.55, 0.47, 0.36], lit),
+          ...shine(frame.eye, on(tail, 0.8), 0.55, [0.35, 0.025, 0.01], lit),
         );
       }
     }

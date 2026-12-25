@@ -53,7 +53,7 @@ export interface Frame extends Camera {
   sign?: { matrix: Matrix; front: Vec; lit: number[] };
   dots: Dot[];
   flares: Flare[];
-  /** Shapes that move, the glow of their lamps, and the light in front of cars: two of them at most. */
+  /** Shapes that move, the glow of their lamps, and the light in front of cars, of which the first two are drawn. */
   bodies?: Body[];
   glints?: Flare[];
   beams?: Beam[];
