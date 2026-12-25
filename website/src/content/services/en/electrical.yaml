@@ -36,6 +36,7 @@ questions:
   items:
     - question: Why does my breaker keep tripping?
       answer: 'The circuit is overloaded, or something on it is faulty. Leave the breaker off and call us. Do not fit a larger one: the cable can overheat and catch fire.'
+      guide: breaker-keeps-tripping
     - question: When should I call an electrician?
       answer: When a socket is warm or smells burnt, or an appliance gives a slight shock. Do not touch it again. Switch off its breaker and call us. If the smell comes from the breaker box itself, touch nothing and call us.
     - question: How can I protect my appliances when the power returns?
@@ -44,3 +45,4 @@ questions:
       answer: Yes, with an automatic transfer switch. It changes to the generator when state electricity fails, and back when it returns.
     - question: Do I need three-phase power?
       answer: Most homes do not. It is meant for large machines, such as well pumps, elevators and bakery ovens.
+      guide: water-pump-three-phase-solar

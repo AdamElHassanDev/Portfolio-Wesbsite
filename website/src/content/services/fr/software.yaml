@@ -48,5 +48,6 @@ questions:
       answer: Non. Montrez-nous le cahier ou la liste que vous utilisez aujourd’hui, et nous établirons le plan.
     - question: Le logiciel peut-il gérer les dollars et les livres ?
       answer: Oui. Chaque montant est enregistré avec sa devise et le taux de change du jour.
+      guide: shop-software-lebanon
     - question: Que se passe-t-il si internet est coupé ?
       answer: Si cela est prévu dès le départ, la caisse continue de fonctionner et envoie ses données au retour de la connexion.

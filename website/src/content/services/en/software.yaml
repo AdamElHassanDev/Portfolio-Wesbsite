@@ -48,5 +48,6 @@ questions:
       answer: No. Show us the notebook or list you use today, and we will draw up the plan.
     - question: Can the program handle dollars and lira?
       answer: Yes. Every amount is stored with its currency and that day’s exchange rate.
+      guide: shop-software-lebanon
     - question: What if the internet goes down?
       answer: If this is planned from the start, the counter keeps working and sends its data once the connection is back.

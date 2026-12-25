@@ -42,10 +42,13 @@ questions:
       answer: Le prix dépend du nombre de panneaux et de la taille de la batterie. Envoyez-nous vos dernières factures d’électricité et de générateur, et nous vous préparerons un devis.
     - question: Puis-je résilier mon abonnement au générateur ?
       answer: Oui, si l’installation est assez puissante. Un petit abonnement reste utile en hiver, par temps couvert.
+      guide: solar-or-generator
     - question: La batterie peut-elle alimenter la climatisation la nuit ?
       answer: Oui, si sa capacité est prévue pour cela. Un climatiseur consomme plus que l’éclairage, le réfrigérateur et la télévision réunis.
+      guide: how-many-solar-panels
     - question: Que se passe-t-il pendant une coupure de courant ?
       answer: La batterie prend le relais en une fraction de seconde. La plupart des appareils continuent de fonctionner.
+      guide: hybrid-inverter
     - question: Le matériel est-il garanti ?
       answer: Oui, chaque élément bénéficie de la garantie de son fabricant. S’il tombe en panne pendant la période de garantie, il est remplacé.
     - question: Réparez-vous les installations solaires posées par d’autres ?

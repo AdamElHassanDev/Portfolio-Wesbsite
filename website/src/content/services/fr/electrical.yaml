@@ -36,6 +36,7 @@ questions:
   items:
     - question: Pourquoi mon disjoncteur saute-t-il sans cesse ?
       answer: 'Soit le circuit est surchargé, soit un appareil ou un câble est défectueux. Laissez le disjoncteur coupé et appelez-nous. Ne le remplacez pas par un modèle plus fort : le câble pourrait surchauffer et prendre feu.'
+      guide: breaker-keeps-tripping
     - question: Quand faut-il appeler un électricien ?
       answer: Quand une prise est chaude ou sent le brûlé, ou qu’un appareil donne de petites décharges. N’y touchez plus, coupez son disjoncteur et appelez-nous. Si l’odeur vient du tableau lui-même, ne touchez à rien et appelez-nous.
     - question: Comment protéger mes appareils au retour du courant ?
@@ -44,3 +45,4 @@ questions:
       answer: Oui, avec un commutateur automatique. Il bascule sur le générateur à chaque coupure, et revient à l’électricité de l’État dès qu’elle est rétablie.
     - question: Ai-je besoin du triphasé ?
       answer: 'La plupart des maisons n’en ont pas besoin. Le triphasé sert aux grosses machines : pompes de puits, ascenseurs, fours de boulangerie.'
+      guide: water-pump-three-phase-solar
