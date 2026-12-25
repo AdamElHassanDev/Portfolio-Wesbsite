@@ -499,7 +499,7 @@ export class Renderer {
       ...this.signal(f),
       uBeamAt: [...(f.beams ?? []).flatMap(({ at, power }) => [...at, power]), ...Array<number>(8).fill(0)].slice(0, 8),
       uBeamAim: [...(f.beams ?? []).flatMap(({ aim }) => aim), ...Array<number>(6).fill(0)].slice(0, 6),
-      // The simple programs bend nothing, so the glow of a lamp on a string has to stay with its bulb.
+      // The simple programs bend nothing. There the glow of a lamp on a string has to stay with its bulb.
       uWind: this.rank > 1 ? 1 : 0,
       uPixel: (2 * Math.tan((f.fov * RAD) / 2) * this.samples) / this.gl.drawingBufferHeight,
     };
@@ -576,7 +576,7 @@ export class Renderer {
     const garden = parts.lamps.map((x, i) => (i % 4 < 3 ? x : x * f.lamps[3]));
     if (f.bodies) this.bodies?.show(f.bodies, common, garden);
     gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-    use('leaves', { uCalm: 3 });
+    use('leaves', { uCalm: 3, uWind: 1 });
     this.cards(meshes.leaves, Math.ceil(parts.leaves.count * this.leaves));
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
 
