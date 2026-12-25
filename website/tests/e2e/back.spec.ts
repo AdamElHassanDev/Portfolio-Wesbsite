@@ -25,7 +25,7 @@ test('the home page still knows its place when the browser has forgotten it', as
   const place = () => page.evaluate(() => Math.round(scrollY));
   // As Safari does it with a page that was left by its own buttons, and not by a link.
   await page.addInitScript(() => {
-    addEventListener('pageshow', ({ persisted }) => {
+    window.addEventListener('pageshow', ({ persisted }) => {
       if (persisted) scrollTo({ top: 0, behavior: 'instant' });
     });
   });
