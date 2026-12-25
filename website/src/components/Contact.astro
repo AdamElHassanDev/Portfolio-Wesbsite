@@ -175,6 +175,15 @@ const [country, network, ...number] = BUSINESS.phoneShown.split(' ');
       font-size: var(--title);
       font-size: min(8.2cqi, var(--title));
     }
+
+    li + li {
+      margin-block-start: var(--space-2);
+    }
+
+    /* Before a text has no room, they move together again: see scripts/stage.ts. */
+    [data-tight] li + li {
+      margin-block-start: 0.25rem;
+    }
   }
 
   @media screen and (orientation: landscape) and (min-width: 40rem) and (max-height: 40rem) {
