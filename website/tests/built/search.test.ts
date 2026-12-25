@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { BUSINESS, SERVICES, type Service } from '../../src/content/business.ts';
+import { BUSINESS, SERVICES, whatsapp, type Service } from '../../src/content/business.ts';
 import { guidePage, guidesOf, subjectOf, type Guide } from '../../src/content/guides.ts';
+import { NEAR, placePage, PLACES } from '../../src/content/places.ts';
 import type { Graph, Thing } from '../../src/content/schema.ts';
 import { address, INDEXNOW_KEY, siteName } from '../../src/content/site.ts';
 import { DEFAULT, direction, LANGUAGES, messages, path, type Language } from '../../src/i18n/index.ts';
@@ -241,6 +242,64 @@ test('every guide can be reached from the list, from the page of its service and
         const near = guidesOf().filter((other) => other !== guide && leads(path(language, guidePage(other)), to));
         assert.ok(near.length || guidesOf().length === 1, `no other guide leads to ${to}`);
       }
+});
+
+test('every district can be reached from the page about the area, from the services and from the districts nearby', () => {
+  for (const language of LANGUAGES)
+    for (const place of PLACES) {
+      const { document } = pages.find((page) => page.place === path(language, placePage(place)))!;
+      const links = find(find(document, 'main')[0], 'a').map(({ attributes }) => attributes.href);
+      for (const to of ['', 'area', ...SERVICES, ...NEAR[place].map(placePage)])
+        assert.ok(links.includes(path(language, to)), `${placePage(place)} to ${to} in ${language}`);
+
+      const leads = pages.filter((page) =>
+        find(find(page.document, 'main')[0], 'a').some(
+          ({ attributes }) => attributes.href === path(language, placePage(place)),
+        ),
+      );
+      const from = leads.map((page) => page.place);
+      for (const other of ['area', ...SERVICES])
+        assert.ok(from.includes(path(language, other)), `${other} to ${place}`);
+      assert.ok(leads.every((page) => page.language === language));
+    }
+});
+
+test('the page about a district says to programs what its reader sees, and its message on WhatsApp names the place', () => {
+  for (const language of LANGUAGES) {
+    const { footer, places } = messages(language);
+    for (const place of PLACES) {
+      const { document, data, url } = pages.find((page) => page.place === path(language, placePage(place)))!;
+      const [heading, answer] = [find(document, 'h1')[0], find(document, 'p')[0]].map(words);
+      const all = data[0]['@graph'];
+      const service = all.find(({ '@type': type }) => type === 'Service')!;
+      assert.deepEqual(
+        [service.name, service.description].map((text) => String(text).replace(/\s+/g, ' ')),
+        [heading, answer],
+      );
+      assert.deepEqual(
+        (service.areaServed as Thing[]).map(({ name }) => name),
+        [places.names[place]],
+      );
+      const page = all.find(({ '@type': type }) => type === 'WebPage')!;
+      assert.deepEqual(page.mainEntity, { '@id': service['@id'] });
+
+      const cited = (page.citation as Thing[]).map((source) => source.url);
+      const listed = find(document, 'li').filter(({ attributes }) => attributes.id?.startsWith('source-'));
+      assert.deepEqual(
+        listed.map((source) => find(source, 'a')[0].attributes.href),
+        cited,
+        url,
+      );
+
+      const way = all.find(({ '@type': type }) => type === 'BreadcrumbList')!.itemListElement as Thing[];
+      assert.deepEqual(
+        way.map(({ name }) => name),
+        [siteName(language), footer.area, places.names[place]],
+      );
+      const links = find(document, 'a').map(({ attributes }) => attributes.href);
+      assert.ok(links.includes(whatsapp(places.message(places.names[place]))), url);
+    }
+  }
 });
 
 test('a question leads to the guide that says more, and to the same one in every language', () => {

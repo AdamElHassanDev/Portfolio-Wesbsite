@@ -2,6 +2,7 @@
 import type { Page } from '@playwright/test';
 import { BUSINESS, SERVICES, whatsapp } from '../../src/content/business.ts';
 import { jobsOf, jobText } from '../../src/content/jobs.ts';
+import { placeOn } from '../../src/content/places.ts';
 import { LANGUAGES, NAMES as LANGUAGE_NAMES, direction, messages, path as pathOf } from '../../src/i18n/index.ts';
 import { report, wordsOf } from '../../src/sizer/say.ts';
 import { example } from '../../src/sizer/starts.ts';
@@ -84,14 +85,17 @@ for (const size of [PHONE, LAPTOP])
 
         await test.step('contact links', async () => {
           const links = await page.locator('a[href]').evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
-          const { message, services, jobs, guides } = messages(language);
+          const { message, services, jobs, guides, places } = messages(language);
           const guide = name.startsWith('guides/') && guides.message((await page.locator('h1').innerText()).trim());
+          const place = placeOn(name);
+          const local = place && places.message(places.names[place]);
           const calculates = (await page.locator(HOOKS.sizer).count()) > 0;
           const first = [
             message,
             ...SERVICES.map((service) => services[service].message),
             ...jobsOf().map((job) => jobs.message(jobText(language, job).caption)),
             ...(guide ? [guide] : []),
+            ...(local ? [local] : []),
             ...(calculates ? [report(example('house'), wordsOf(messages(language).sizer), language).message] : []),
           ].map(whatsapp);
           const contact = links.filter((href) =>
@@ -106,6 +110,7 @@ for (const size of [PHONE, LAPTOP])
           const service = SERVICES.find((one) => one === name);
           if (service) expect(contact, 'asks about this service').toContain(whatsapp(services[service].message));
           if (guide) expect(contact, 'asks about this guide').toContain(whatsapp(guide));
+          if (local) expect(contact, 'names this district').toContain(whatsapp(local));
         });
 
         await test.step('the other languages', async () => {
