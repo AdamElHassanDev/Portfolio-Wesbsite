@@ -1,5 +1,5 @@
 ---
-// One film in an ordinary page, with more than a screen of nothing above and below it.
+// One film in an ordinary page. A test moves it: see driver.ts.
 import Film from '../../../../src/components/Film.astro';
 import { FILMS, type FilmName } from '../../../../src/content/films.ts';
 import '../../../../src/styles/tokens.css';
@@ -18,20 +18,21 @@ const name = Astro.params.name as FilmName;
     <title>A film</title>
   </head>
   <body>
-    <div class="empty"></div>
     <div class="place">
-      <Film {name} label={name} language="en" height="60vh" />
+      <Film {name} label={name} still={`The end of ${name}`} sizes="100vw" />
     </div>
-    <div class="empty"></div>
+    <script>
+      import '../scripts/driver.ts';
+    </script>
   </body>
 </html>
 
 <style>
-  .empty {
-    block-size: 250vh;
-  }
-
   .place {
     block-size: 60vh;
+  }
+
+  .place :global(:is([data-film], [data-picture], [data-picture] img)) {
+    block-size: 100%;
   }
 </style>
