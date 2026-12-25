@@ -14,5 +14,5 @@ vec3 ashlarPlain(vec2 where, vec2 pixel, float side, vec4 noise) {
   vec2 to = vec2(min(left, abs(right)), min(low + float(stone.x & 64), .225 - low + float(stone.x & 128))), joint = clamp((min(to + pixel * .5, .0055) - max(to - pixel * .5, -.0055)) / pixel, 0., 1.);
   float blue = ${SHORT.warm} + ${SHORT.blue} * float(stone.y >> 4), near = clamp(1.5 - 9. * max(pixel.x, pixel.y), 0., 1.);
   vec3 tone = mix(vec3(1.), (${SHORT.dark} + ${SHORT.light} * float(stone.y & 15)) * vec3(1. + ${SHORT.red} * blue, 1., 1. + blue), near);
-  return tone * (1. - (.22 + .32 * daylight()) * near * max(joint.x, joint.y)) * (.985 - vec3(.24, .29, .38) * max(1. - 1.25 * where.y, 0.) * noise.b); // earth splashes against the foot of the wall
+  return tone * (1. - (.22 + .32 * daylight()) * near * max(joint.x, joint.y)) * (1. - vec3(.24, .29, .38) * max(1. - 1.25 * where.y, 0.) * noise.b); // earth splashes against the foot of the wall
 }`;
