@@ -26,7 +26,7 @@ sources:
   - name: 'HSE، هيئة السلامة في العمل البريطانية، Using electric storage batteries safely'
     url: https://www.hse.gov.uk/pubns/indg139.pdf
     date: 2011-07-01
-  - name: 'Nature Energy، Multi-year field measurements of home storage systems (Figgener وآخرون)'
+  - name: 'Nature Energy، دراسة Figgener وآخرين، Multi-year field measurements of home storage systems'
     url: https://doi.org/10.1038/s41560-024-01620-9
     date: 2024-09-16
   - name: 'Zenodo، Survey on household electricity demand patterns in Lebanon (بيانات أحصيناها بأنفسنا)'
