@@ -15,6 +15,7 @@ export const GUIDES = {
   'solar-or-generator': { service: 'solar' },
   'hybrid-inverter': { service: 'solar' },
   'lithium-or-lead-acid': { service: 'solar' },
+  'choose-solar-installer': { service: 'solar' },
   'wifi-stone-house': { service: 'networks' },
 } satisfies Record<string, Entry>;
 
