@@ -111,6 +111,12 @@ const sheets = FORMS.map(({ name, left, right, labels }) => ({
 
   .words {
     block-size: 100%;
+    font-size: var(--text-small);
+  }
+
+  /* Very large letters end where they would cover each other. */
+  .small .words {
+    font-size: min(var(--text-small), 5.5cqi);
   }
 
   /* The paper around the letters keeps lines away from them. */
@@ -120,7 +126,6 @@ const sheets = FORMS.map(({ name, left, right, labels }) => ({
     stroke-width: 0.35em;
     stroke-linejoin: round;
     paint-order: stroke;
-    font-size: var(--text-small);
   }
 
   @container (min-width: 34rem) {

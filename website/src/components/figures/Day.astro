@@ -224,11 +224,16 @@ const sheets = FORMS.map(({ name, width, left, row, air, step, radius }) => {
   .words {
     block-size: 100%;
     overflow: visible;
+    font-size: var(--text-small);
+  }
+
+  /* Very large letters end where they would cover each other. */
+  .small .words {
+    font-size: min(var(--text-small), 5.5cqi);
   }
 
   text {
     fill: currentColor;
-    font-size: var(--text-small);
   }
 
   .feeds,
