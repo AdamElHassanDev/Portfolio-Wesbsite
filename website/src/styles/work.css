@@ -238,13 +238,14 @@
     inset-block-start: 0;
   }
 
-  /* The keyboard brings the light, and there stands its mark. */
+  /* The keyboard brings the light, and there stands its mark. While the title is there it is the first picture. */
   [data-films='play'] [data-row]:focus-visible {
     outline: none;
     box-shadow: none;
   }
 
-  [data-films='play'] [data-row]:focus-visible [data-lit] figure::before {
+  [data-films='play'] [data-row]:focus-visible [data-lit] figure::before,
+  [data-films='play'] [data-titled] [data-row]:focus-visible li:first-child figure::before {
     content: '';
     position: absolute;
     z-index: 1;

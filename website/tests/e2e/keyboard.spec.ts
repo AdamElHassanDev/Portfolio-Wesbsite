@@ -37,8 +37,8 @@ async function walk(page: Page) {
         const { left, right, top, bottom } = here.getBoundingClientRect();
         const front = look.openly(() => look.hides(here, (left + right) / 2, (top + bottom) / 2));
         if (front && !here.matches(skip)) wrong.push(`${name} has the focus behind ${look.describe(front)}`);
-        // The row of our work marks the picture in the light.
-        const picture = here.querySelector('[data-lit] figure');
+        // The row of our work marks the picture in the light, or the first one while the title is there.
+        const picture = here.querySelector('[data-lit] figure') ?? here.querySelector('[data-job] figure');
         const { outlineStyle, outlineWidth, boxShadow } = picture
           ? getComputedStyle(picture, '::before')
           : getComputedStyle(here);
