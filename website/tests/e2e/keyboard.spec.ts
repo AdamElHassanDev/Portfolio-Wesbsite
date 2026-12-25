@@ -62,10 +62,13 @@ async function walk(page: Page) {
   return [...faults, ...left];
 }
 
+/** One of each kind, and the calculator, which has the most controls of all. */
+const PLACES = ['', 'solar', 'software', 'guides/wifi-stone-house', 'guides/how-many-solar-panels', '404'];
+
 for (const size of [PHONE, LAPTOP])
   test.describe(`${size.width} x ${size.height}`, () => {
     test.use({ viewport: size });
-    const some = PAGES.filter(({ page }) => ['', 'solar', 'software', 'guides/wifi-stone-house', '404'].includes(page));
+    const some = PAGES.filter(({ page }) => PLACES.includes(page));
 
     test('reaching what stands in the bars does not move the page', async ({ page }) => {
       await page.goto('/solar/');
