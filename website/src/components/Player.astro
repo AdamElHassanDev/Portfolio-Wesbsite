@@ -1,4 +1,5 @@
 ---
+// The control of the day.
 import { SERVICES } from '../content/business.ts';
 import { messages, type Language } from '../i18n/index.ts';
 import Strip from './Strip.astro';
@@ -16,17 +17,11 @@ const chapters = [
 ];
 /** What comes after each of them. */
 const ahead = [...chapters.slice(1).map(({ name }) => name), actions.photos];
-/** Stands in a line of its own above the name, as on the buttons for WhatsApp. */
-const [next] = actions.next('').split(/\s?:/);
 ---
 
 {/* The page starts in the opening. scripts/stage/control.ts changes everything here with the day. All the words of the
     buttons stand here at once and in front of the headline, so search engines are asked not to quote them. */}
-<Strip {language} data-player label={player.label} pieces={chapters.length} ways={{ back: '#top', ahead: '#solar' }}>
-  <p slot="hint" data-hint>
-    <span class="mouse">{player.hint.mouse}</span>
-    <span class="touch">{player.hint.touch}</span>
-  </p>
+<Strip {language} data-player label={player.label} parts={chapters} ahead="#solar">
   <Fragment slot="back">
     {chapters.slice(1).map(({ chapter }, i) => (
       <span class="unseen" data-from={chapter}>
@@ -35,15 +30,6 @@ const [next] = actions.next('').split(/\s?:/);
     ))}
   </Fragment>
   <Fragment slot="ahead">
-    {/* All names share one place, so nothing moves when they change. */}
-    <span class="names" aria-hidden="true">
-      <span class="next">{next} </span>
-      {ahead.map((name, i) => (
-        <span data-from={chapters[i].chapter} data-now={i === 0}>
-          {`${name} `}
-        </span>
-      ))}
-    </span>
     {ahead.map((name, i) => (
       <span class="unseen" data-from={chapters[i].chapter} data-now={i === 0}>
         {`${actions.next(name)} `}
@@ -53,102 +39,19 @@ const [next] = actions.next('').split(/\s?:/);
 </Strip>
 
 <style>
-  /* Flush with the edge of the window, as the bars are: styles/story.css says where. The page after the day lies on top
-     of it. */
+  /* styles/story.css says where it stands. The page after the day lies on top of it. */
   :global([data-player][inert]) {
     visibility: hidden;
   }
 
-  /* --- A word of help where nothing lies behind --- */
-
-  [data-hint] {
-    grid-area: 2 / 1;
-    align-self: center;
-    max-block-size: 100%;
-    padding-inline: var(--inset) 0.75rem;
-    overflow: clip;
-    color: var(--soft);
-    font-size: max(0rem, 0.875rem - 99 * var(--grown));
-    white-space: pre-line;
-  }
-
-  .touch {
-    display: none;
-  }
-
-  @media (hover: none) and (pointer: coarse) {
-    .touch {
-      display: inline;
-    }
-
-    .mouse {
-      display: none;
+  /* Beside the text it lies on the picture, which stays whole until it works. */
+  @media (orientation: landscape) {
+    :global([data-player]:not([data-works])) {
+      visibility: hidden;
     }
   }
 
-  [data-hint][hidden],
   .unseen[data-from]:not([data-now]) {
     display: none;
-  }
-
-  /* --- Next --- */
-
-  .names {
-    display: grid;
-    justify-items: end;
-    font-size: 1.0625em;
-    white-space: nowrap;
-  }
-
-  .names > .next {
-    color: var(--soft);
-    font-size: 0.875rem;
-    font-weight: 400;
-  }
-
-  .names > [data-from] {
-    grid-area: 2 / 1;
-  }
-
-  .names > [data-from]:not([data-now]) {
-    visibility: hidden;
-  }
-
-  @media (hover: hover) {
-    :global([data-ahead]:hover) .names > [data-from] {
-      text-decoration: underline;
-      text-decoration-thickness: 0.0625em;
-      text-underline-offset: 0.25em;
-    }
-  }
-
-  /* On the picture it needs a ground, as high as the buttons beside it. */
-  @media (orientation: landscape) and (min-width: 64rem) {
-    [data-hint] {
-      display: grid;
-      align-self: stretch;
-      align-content: center;
-      background: var(--paper);
-    }
-  }
-
-  @container strip (min-width: 34rem) {
-    [data-hint] {
-      justify-self: end;
-      padding-inline: 1rem;
-    }
-  }
-
-  @container strip (max-width: 24.2rem) {
-    [data-hint] {
-      display: none;
-    }
-  }
-
-  /* The strip is lower here, see styles/tokens.css. Three lines have no room. */
-  @media (max-width: 40rem) and (max-height: 40rem) {
-    [data-hint] {
-      display: none;
-    }
   }
 </style>

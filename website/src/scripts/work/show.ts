@@ -48,7 +48,6 @@ export class Show {
   private readonly works: Work[];
   private readonly row: Row;
   private readonly line: Line;
-  private readonly control: HTMLElement;
   private readonly button: HTMLElement;
   private readonly ask: HTMLAnchorElement;
   private readonly status: HTMLElement;
@@ -82,8 +81,8 @@ export class Show {
     this.at = this.works.findIndex(({ item }) => 'lit' in item.dataset);
     if (this.at < 0) this.at = 0;
     else this.title = 0;
-    [this.control, this.button] = [find('control'), find('move')];
-    [this.ask, this.status, this.sign] = [find<HTMLAnchorElement>('ask'), find('status'), new Sign(find('answer'))];
+    [this.button, this.ask, this.status] = [find('move'), find<HTMLAnchorElement>('ask'), find('status')];
+    this.sign = new Sign(find('answer'));
     this.line = new Line(find('line'), this.lengths, signal);
     this.line.onpull = (second, isOver) => this.pull(second, isOver);
 
@@ -98,7 +97,7 @@ export class Show {
     this.watch(find('row'), find('frame'));
 
     // Until here nobody has seen the buttons, because nothing would have happened.
-    this.control.dataset.works = section.dataset.works = '';
+    find('control').dataset.works = section.dataset.works = '';
     this.row.arrange();
     this.follow();
     signal.addEventListener('abort', () => this.end());
@@ -241,10 +240,9 @@ export class Show {
     for (const { item, words } of works)
       for (const part of [item, words]) part.toggleAttribute('data-lit', !title && item === work.item);
     this.ask.href = work.item.querySelector('a')!.href;
-    // Wide windows show the words on the picture itself, above the control.
+    // Wide windows show the words on the picture itself.
     const { x, y, width, height } = this.row.placeOf(at);
-    const below = 1 - ((y + height) * section.querySelector('[data-row]')!.clientHeight) / this.control.offsetTop;
-    for (const [name, value] of Object.entries({ from: x, across: width, below: Math.max(0, below) }))
+    for (const [name, value] of Object.entries({ from: x, across: width, below: 1 - y - height }))
       work.words.style.setProperty(`--${name}`, String(value));
     this.load();
     this.update();

@@ -52,7 +52,7 @@ export class Line {
   /** Every piece gets as much of the line as it has seconds. */
   cut(lengths: number[]) {
     this.length = lengths.reduce((sum, length) => sum + length, 0);
-    this.element.style.gridTemplateColumns = lengths.map((length) => `minmax(0, ${length}fr)`).join(' ');
+    this.element.style.setProperty('--parts', lengths.map((length) => `minmax(0, ${length}fr)`).join(' '));
   }
 
   /** Shows a second. While somebody pulls the handle it stays under the finger. */

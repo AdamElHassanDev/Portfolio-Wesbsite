@@ -28,7 +28,6 @@
   --on-picture: #fff;
   --picture-dot: #e8623a;
   --picture-shade: 23 25 26;
-  --picture-line: #747b7f;
 
   /* The house without power on the page for wrong addresses. One window has light. */
   --night-wall: #2a2e30;
@@ -91,7 +90,7 @@
   --header: 5rem;
   --bar: 0rem;
   /* The control of the 3D scene: a strip above the bottom bar, or below the picture on wide screens. */
-  --player: 4.25rem;
+  --player: 3.75rem;
   /* How much of the window the bar at the top hides while the page moves. */
   --covered: var(--header);
   --column: clamp(20rem, 34%, 34rem);
@@ -129,6 +128,9 @@
 @media (max-width: 47.5rem) {
   :root {
     --bar: calc(4rem + env(safe-area-inset-bottom));
+    /* The button for WhatsApp in it. */
+    --write: clamp(5.5rem, 50vw - 4.5rem, 31vw);
+    --player: 4.25rem;
   }
 }
 

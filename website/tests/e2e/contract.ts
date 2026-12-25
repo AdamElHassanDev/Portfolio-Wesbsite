@@ -15,7 +15,6 @@ export const HOOKS = {
   /** Its line, and the handle on it. */
   line: '[data-player] [data-line]',
   handle: '[data-player] [data-dot]',
-  hint: '[data-player] [data-hint]',
   ahead: '[data-player] [data-ahead]',
   back: '[data-player] [data-back]',
   /** Leads from the bar to a chapter: data-to="solar". */

@@ -56,7 +56,7 @@ const sizes = '(min-width: 78rem) 31vw, (min-width: 52rem) 46vw, 100vw';
           ))}
         </ul>
       </div>
-      {/* Only in the show: the words of the work in the light, the question about it, and the control. */}
+      {/* Only in the show: the words of the work in the light, and the control with the question about it. */}
       <div data-words aria-hidden="true">
         {works.map(({ caption, detail }) => (
           <p data-word>
@@ -64,8 +64,9 @@ const sizes = '(min-width: 78rem) 31vw, (min-width: 52rem) 46vw, 100vw';
           </p>
         ))}
       </div>
-      <Ask {language} caption={works[0].caption} data-ask />
-      <Strip {language} data-control label={title} pieces={works.length} />
+      <Strip {language} data-control label={title} parts={works.map(() => ({}))}>
+        <Ask {language} caption={works[0].caption} data-ask />
+      </Strip>
       <Answer />
     </div>
     <script>

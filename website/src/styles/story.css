@@ -83,6 +83,11 @@
   z-index: 3;
 }
 
+/* Every chapter takes as much of the line as of the day: these are the seconds in story/pace.ts. */
+:root {
+  --parts: minmax(0, 5.5fr) minmax(0, 14fr) minmax(0, 16fr) minmax(0, 12.5fr) minmax(0, 12.6fr) minmax(0, 5fr);
+}
+
 /* Only the 3D scene needs these. */
 :where([data-stage], [data-player], [data-naming], [data-chapter='contact'] > [data-still]) {
   display: none;
@@ -212,6 +217,79 @@
   }
 }
 
+/* Upright phones: the control takes the foot of the window. As long as the day lasts, the names of the navigation stand
+   up there, each of them below its part of the line, and Back, Pause and Next in their place beside the button for
+   WhatsApp. */
+@media (min-height: 32rem) and (min-width: 20rem) and (max-width: 47.5rem) and (orientation: portrait) {
+  [data-mode='live'] [data-player] {
+    inset-block-end: 0;
+    block-size: var(--foot);
+  }
+
+  [data-mode='live']:not([data-past]) .bar {
+    background: none;
+    pointer-events: none;
+    --band-idle: var(--idle);
+    --band-dot: var(--dot);
+  }
+
+  [data-mode='live']:not([data-past]) .bar::before {
+    display: none;
+  }
+
+  [data-mode='live']:not([data-past]) .bar > * {
+    pointer-events: auto;
+  }
+
+  [data-mode='live']:not([data-past]) .bar > .write {
+    margin-inline-start: auto;
+  }
+
+  [data-mode='live']:not([data-past]) .bar > .services {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline: 0;
+    block-size: calc(var(--player) - 0.9375rem);
+    padding-inline: var(--edge);
+    color: var(--ink);
+  }
+
+  [data-mode='live']:not([data-past]) .bar nav {
+    display: grid;
+    grid-template-columns: var(--parts);
+    gap: 0;
+  }
+
+  [data-mode='live']:not([data-past]) .bar nav > a {
+    gap: 0.25rem;
+  }
+
+  /* The first part is the opening. */
+  [data-mode='live']:not([data-past]) .bar nav > a:first-child {
+    grid-column: 2;
+  }
+
+  [data-mode='live']:not([data-past]) .bar nav > a:not([aria-current]) {
+    font-weight: 400;
+  }
+
+  /* After the day the names come down again. */
+  [data-mode='live'][data-past] .bar > .services {
+    animation: settle 0.25s ease-out;
+  }
+
+  [data-mode='live'][data-past] [data-player] > :is(a, button) {
+    visibility: hidden;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(-1.5rem);
+  }
+}
+
 /* Beside the pictures: a column from the bar to the bottom of the window. The control stands on the edge of the picture. */
 @media (min-height: 32rem) and (min-width: 20rem) and (orientation: landscape) {
   [data-mode='live'] {
@@ -258,8 +336,11 @@
     block-size: calc(var(--room) - var(--sheet));
   }
 
+  /* The sheet goes on below the control and the bar. In Safari on iOS 26 it can stand higher than they expect, and the
+     picture would show in between. */
   [data-mode='live'] [data-chapter]:not([data-chapter='open']) > [data-panel] {
     min-block-size: var(--sheet);
+    box-shadow: 0 6rem var(--ground);
   }
 }
 

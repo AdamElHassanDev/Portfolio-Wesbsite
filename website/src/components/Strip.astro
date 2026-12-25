@@ -1,6 +1,6 @@
 ---
 // The control of whatever plays by itself: a line to pull, Back, a large Pause or Play, and Next. The day has one, see
-// Player.astro, and so has our work. Their scripts bring it to life.
+// Player.astro, and so has our work. Their scripts bring it to life. Whatever else it needs stands behind these.
 import type { HTMLAttributes } from 'astro/types';
 import { messages, type Language } from '../i18n/index.ts';
 
@@ -8,38 +8,49 @@ interface Props extends HTMLAttributes<'div'> {
   language: Language;
   /** What it controls, for a screen reader. */
   label: string;
-  /** So many pieces make the line. */
-  pieces: number;
-  /** Where Back and Next lead to when the page has just come. Nothing lies behind yet. Without them both are buttons. */
-  ways?: { back: string; ahead: string };
+  /** The pieces of the line. The chapters of the day have names. */
+  parts: { chapter?: string; name?: string }[];
+  /** Where Next leads to when the page has just come. Nothing lies behind yet. Without it both are buttons. */
+  ahead?: string;
 }
-const { language, label, pieces, ways, class: className, ...rest } = Astro.props;
+const { language, label, parts, ahead, class: className, ...rest } = Astro.props;
 const { actions, player } = messages(language);
+const isNamed = parts.some(({ name }) => name);
+/** The word that is seen. Which chapter it is, the line shows. */
 const [next] = actions.next('').split(/\s?:/);
-const Way = ways ? 'a' : 'button';
-const type = ways ? undefined : 'button';
+const Step = ahead ? 'a' : 'button';
+const type = ahead ? undefined : 'button';
+/** The day says in whole sentences where its buttons lead. */
+const isSaid = ahead ? 'true' : undefined;
 ---
 
-<div {...rest} class:list={['strip', className]} data-nosnippet role="group" aria-label={label}>
-  {/* A finger pulls the handle to any place. For a keyboard and a screen reader there are the buttons. */}
+<div {...rest} class:list={['strip', { named: isNamed }, className]} data-nosnippet role="group" aria-label={label}>
+  {/* A finger pulls the handle to any place. For a keyboard and a screen reader there are the buttons, and in the day
+      the links of the navigation. */}
   <div class="line" data-line aria-hidden="true">
-    {Array.from({ length: pieces }, () => (
-      <span class="part"></span>
+    {parts.map(({ chapter, name }, i) => (
+      <span class="part">
+        {name && (
+          <span class="name" data-from={chapter} data-now={i === 0}>
+            {name}
+          </span>
+        )}
+      </span>
     ))}
     <span class="way">
       <span class="handle" data-dot></span>
     </span>
   </div>
-  <slot name="hint" />
-  <Way class="step back" data-back href={ways?.back} {type} hidden={!!ways}>
+  {/* Without an address while nothing lies behind. */}
+  <Step class="step back" data-back {type}>
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M21 12H4m7-7-7 7 7 7"></path>
     </svg>
-    <span class="word" aria-hidden={Astro.slots.has('back') ? 'true' : undefined}>
+    <span class="word" aria-hidden={isSaid}>
       {player.back}
     </span>{' '}
     <slot name="back" />
-  </Way>{' '}
+  </Step>{' '}
   {/* Both words share one place, so the button keeps its size. */}
   <button class="move" type="button" data-move="on">
     <span data-when="on">
@@ -55,25 +66,28 @@ const type = ways ? undefined : 'button';
       {player.play}
     </span>
   </button>{' '}
-  <Way class="step ahead" data-ahead href={ways?.ahead} {type}>
-    <slot name="ahead">
-      <span class="word">{next}</span>
-    </slot>
+  <Step class="step ahead" data-ahead href={ahead} {type}>
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M3 12h17m-7-7 7 7-7 7"></path>
     </svg>
-  </Way>
+    <span class="word" aria-hidden={isSaid}>
+      {next}
+    </span>{' '}
+    <slot name="ahead" />
+  </Step>{' '}
+  <slot />
   <span class="unseen" role="status" data-status></span>
 </div>
 
 <style>
+  /* Flush with the edge of the window, as the bars are. Every button is built like the one for WhatsApp: a sign, and
+     below it the word. */
   .strip {
-    container: strip / inline-size;
     /* The row is never higher than the strip, whatever the words need: the bar below would hide the buttons. */
-    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto minmax(max-content, 1fr);
-    row-gap: 0.125rem;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr) auto;
     background: var(--paper);
-    font-size: calc(var(--text-small) - 0.5 * var(--grown));
+    font-size: calc(0.9375rem - 0.25 * var(--grown));
+    font-weight: var(--bold);
     line-height: 1.2;
     /* Two quick presses are two wishes, not a selection. */
     user-select: none;
@@ -88,14 +102,17 @@ const type = ways ? undefined : 'button';
   .step,
   .move {
     grid-row: 2;
-    display: flex;
-    align-items: center;
+    min-inline-size: 3rem;
     text-decoration: none;
   }
 
-  .step {
-    gap: 0.5rem;
-    min-inline-size: 3rem;
+  .step,
+  [data-when] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1875rem;
   }
 
   .step:focus-visible,
@@ -106,11 +123,11 @@ const type = ways ? undefined : 'button';
 
   svg {
     flex: none;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2;
+    stroke-width: 2.25;
   }
 
   /* --- The line. What has passed is dark, and between two pieces there is a gap --- */
@@ -119,6 +136,7 @@ const type = ways ? undefined : 'button';
     grid-area: 1 / 1 / 2 / -1;
     position: relative;
     display: grid;
+    grid-template-columns: var(--parts);
     block-size: 0.5rem;
     margin-inline: var(--inset);
     background: linear-gradient(to right, var(--ink) calc(100% * (var(--at, 0) + var(--behind, 0))), var(--line) 0);
@@ -138,8 +156,29 @@ const type = ways ? undefined : 'button';
     inset: -0.75rem calc(-1 * var(--inset)) -0.25rem;
   }
 
+  .part {
+    position: relative;
+  }
+
   .part + .part {
     border-inline-start: 0.125rem solid var(--paper);
+  }
+
+  /* On upright phones the names of the navigation stand below the line, see styles/story.css. */
+  .name {
+    display: none;
+    position: absolute;
+    inset-block-end: calc(100% + 0.4375rem);
+    inset-inline-start: 0;
+    color: var(--soft);
+    font-size: calc(clamp(0.8125rem, 1.05vw, 1rem) - 0.5 * var(--grown));
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .name[data-now] {
+    color: var(--ink);
+    font-weight: var(--bold);
   }
 
   /* As long as the line without the handle, so its own length is the way, and the handle never leaves the window. */
@@ -180,42 +219,29 @@ const type = ways ? undefined : 'button';
     transform: scale(1.3);
   }
 
-  /* --- Back --- */
+  /* --- Back, Pause or Play, Next --- */
 
   .back {
     grid-column: 1;
-    justify-self: start;
-    padding-inline: var(--inset) 0.75rem;
   }
 
-  .back[hidden] {
-    display: none;
+  a.back:not([href]) {
+    color: var(--idle);
   }
-
-  /* Where a device enlarges the letters there is no room for this word. The arrow says it too. */
-  .word {
-    font-size: max(0em, 1em - 99 * var(--grown));
-  }
-
-  /* --- Pause or Play --- */
 
   .move {
     grid-column: 2;
     display: grid;
-    padding-inline: 1rem;
+    padding-inline: 1.375rem;
     background: var(--play);
     color: var(--play-ink);
-    font-size: 1.1875em;
-    font-weight: var(--bold);
+    font-size: 1.0625em;
+    font-weight: inherit;
     --focus: var(--play-ink);
   }
 
   [data-when] {
     grid-area: 1 / 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
   }
 
   .move svg {
@@ -230,19 +256,8 @@ const type = ways ? undefined : 'button';
     visibility: hidden;
   }
 
-  @media (hover: hover) {
-    .move:hover {
-      background: color-mix(in srgb, var(--play), var(--play-ink) 18%);
-    }
-  }
-
-  /* --- Next --- */
-
   .ahead {
     grid-column: 3;
-    justify-content: end;
-    padding-inline: 0.75rem var(--inset);
-    font-weight: var(--bold);
   }
 
   :global([dir='rtl']) .step svg {
@@ -250,72 +265,104 @@ const type = ways ? undefined : 'button';
   }
 
   @media (hover: hover) {
-    .step:hover .word {
+    .move:hover {
+      background: color-mix(in srgb, var(--play), var(--play-ink) 18%);
+    }
+
+    .step:is([href], button):hover .word {
       text-decoration: underline;
       text-decoration-thickness: 0.0625em;
       text-underline-offset: 0.25em;
     }
   }
 
-  /* On wide screens the strip lies on the picture. What it says has a ground, and the rest of it shows what is behind. */
-  @media (orientation: landscape) and (min-width: 64rem) {
-    .strip {
-      background: none;
-      pointer-events: none;
+  /* The day on upright phones: the line, room for the names of the navigation, and the buttons beside the one for
+     WhatsApp. */
+  @media (orientation: portrait) and (max-width: 47.5rem) {
+    .named {
+      grid-template:
+        auto minmax(0, 1fr) calc(var(--bar) - env(safe-area-inset-bottom))
+        / minmax(0, 1fr) auto minmax(0, 1fr) var(--write);
+      padding-block-end: env(safe-area-inset-bottom);
     }
 
-    .strip > :global(*) {
-      pointer-events: auto;
+    .named > .line {
+      margin-block-start: 0.3125rem;
+    }
+
+    .named > .step,
+    .named > .move {
+      grid-row: 3;
+    }
+
+    .named > .step,
+    .named [data-when] {
+      gap: 0.25rem;
+    }
+
+    .named > .step svg {
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+      stroke-width: 2;
+    }
+  }
+
+  /* A strip with more room: the line stands beside the buttons. */
+  @media (orientation: portrait) and (min-width: 47.51rem), (orientation: landscape) and (min-width: 62.5rem) {
+    .strip {
+      grid-template: minmax(0, 1fr) / auto auto auto minmax(0, 1fr) auto;
+    }
+
+    .step,
+    .move {
+      grid-row: 1;
     }
 
     .step {
-      background: var(--paper);
+      min-inline-size: 4.75rem;
+      padding-inline: 0.75rem;
     }
 
     .line {
-      --ink: var(--on-picture);
-      --line: var(--picture-line);
-      --paper: var(--night);
-      outline: 0.125rem solid var(--night);
-    }
-
-    .handle {
-      --paper: var(--on-picture);
-    }
-  }
-
-  /* The three buttons stay together, however long the line is. */
-  @container strip (min-width: 34rem) {
-    .line {
-      margin-inline: 0;
+      grid-area: 1 / 4;
+      align-self: center;
+      margin-inline: 1.25rem 1.5rem;
     }
 
     .line::after {
-      inset-inline: 0;
+      inset: -1.5rem -1.25rem;
     }
 
-    .back {
-      justify-self: end;
-      padding-inline: 1rem;
+    /* Above it stand the names. */
+    .named > .line {
+      margin-block-start: 1.5625rem;
     }
 
-    .ahead {
-      justify-self: start;
-      padding-inline: 1rem;
+    .named > .line::after {
+      inset: -2.25rem -1.25rem -0.75rem;
     }
 
-    .move {
-      padding-inline: 1.75rem;
+    .name {
+      display: block;
+    }
+
+    /* The opening and the contact are the shortest parts. */
+    .part:is(:first-child, :nth-child(6)) > .name {
+      display: none;
     }
   }
 
-  @container strip (max-width: 22.4rem) {
-    .word {
-      display: none;
+  @media (orientation: landscape) and (min-width: 80rem) {
+    .move {
+      padding-inline: 2.25rem;
     }
 
-    .move {
-      padding-inline: 0.75rem;
+    .part:is(:first-child, :nth-child(6)) > .name {
+      display: block;
+    }
+
+    .part:nth-child(6) > .name {
+      inset-inline: auto 0;
     }
   }
 </style>
