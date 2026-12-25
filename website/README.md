@@ -66,6 +66,7 @@ src/
   components/     one job each; styles stand in the component they belong to
   pages/[...lang] one file per page, built once for each language
   scripts/        what runs in the browser, except the 3D scene; boot.js runs first
+  sizer/          the calculator for solar: the sun of the towns, the rules, the words, and one script for its page
   story/          which picture belongs to which scroll position; pure functions, no page
   tricks/         things in the scene that answer a touch: each changes a finished picture of the story; no page
   world/          the 3D scene: shapes, letters, light and shaders; no page, no text
@@ -114,6 +115,15 @@ The house is clad in limestone. `world/scene/masonry.ts` lays its stones as a ma
 - **The books.** `scripts/shop/stock.ts` says what an order, an invoice and a delivery change: pure functions, no page.
 - **The page.** `scripts/shop.ts` loads `scripts/shop/open.ts` as soon as somebody comes near. It shows what the books say, and lets the dot carry the order. The dot measures its way on the page, so it finds it in every window. Whoever is faster finds everything done.
 - **The goods.** `content/shop.ts` has their prices and how many stand on the shelf. Their names stand under `shop` in `src/i18n`, and `tools/draw/pieces.ts` draws them: run `node tools/draw.ts shop` after a change. How wide a new one is stands in the styles of `Shop.astro`.
+
+## How the calculator for solar works
+
+`components/Sizer.astro` stands in the guide about the number of panels. Visitors say what kind of home it is, where it stands and what runs there, and see in the same moment how many panels, which inverter and which battery it needs. Nothing is kept, and nothing is sent until they send the result on WhatsApp. Without scripts they see four worked examples, made by the same functions.
+
+- **The rules.** `sizer/use.ts` says what the things in a home use, and `sizer/size.ts` makes a system from it, the way an installer does. These are rules of thumb. When your offers are always larger or smaller than the answer, change the number there. Then `pnpm test` says which sentences of the page have to change with it.
+- **The sun.** `sizer/sun.ts` has the months of 21 towns, where they come from, and why the mountains get the winter of the coast.
+- **The words.** `sizer/say.ts` puts a result into sentences. They stand under `sizer` in `src/i18n`.
+- **The page.** `sizer/page.ts` reads what somebody chooses. `sizer/picture.ts` says what of it stands in `components/House.astro`.
 
 ## Rules of the code
 
