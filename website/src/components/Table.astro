@@ -133,6 +133,13 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
     }
   }
 
+  /* Not on a phone that greatly enlarges the letters. */
+  @container (min-width: 17rlh) {
+    td :global(.range) {
+      white-space: nowrap;
+    }
+  }
+
   @container (max-width: 1em) {
     .table table {
       display: grid;

@@ -105,6 +105,22 @@ test('a text becomes sections with their blocks', () => {
   });
 });
 
+test('a value of a table keeps its range together, the first column may break', () => {
+  const cells = (row: string[]) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`;
+  const rowsOf = (...rows: string[][]) =>
+    (
+      takeApart(`<table>${cells(['What', 'Price'])}${rows.map(cells).join('')}</table>`)[0].blocks[0] as {
+        table: Table;
+      }
+    ).table.rows;
+  const range = (text: string) => `<span class="range">${text}</span>`;
+  assert.deepEqual(rowsOf(['5 to 6 kW', '10 to 12\u00A0panels, 5 to choose'], ['محلّ', 'من 1,700 إلى 1,900']), [
+    ['5 to 6 kW', `${range('10 to 12')}\u00A0panels, 5 to choose`],
+    ['محلّ', range('من 1,700 إلى 1,900')],
+  ]);
+  assert.deepEqual(rowsOf(['Maison', '1\u202F700 à 1\u202F900']), [['Maison', range('1\u202F700 à 1\u202F900')]]);
+});
+
 test('a table stays a table on a phone when it is narrow enough', () => {
   const fits = (rows: string[][]) => {
     const cells = (row: string[], name: string) =>

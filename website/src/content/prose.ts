@@ -139,6 +139,9 @@ function smallest(columns: string[], rows: string[][]): Table['fits'] {
   return letters <= SMALL ? 'small' : letters <= PHONE ? 'phone' : 'large';
 }
 
+/** "10 to 12 panels" stays together in a table that has room for it. */
+const RANGE = /(?:من )?\d[\d.,\u202F]* (?:to|à|إلى) \d[\d.,\u202F]*/g;
+
 function readTable(html: string, caption?: string): Table {
   const rows = [...html.matchAll(/<tr>(.*?)<\/tr>/gs)].map(([, row]) =>
     [...row.matchAll(/<t[hd](?: style="text-align: (\w+)")?>(.*?)<\/t[hd]>/gs)].map(([, align, cell]) => ({
@@ -148,7 +151,9 @@ function readTable(html: string, caption?: string): Table {
   );
   const [head, ...body] = rows;
   const columns = head.map(({ cell }) => cell);
-  const cells = body.map((row) => row.map(({ cell }) => cell));
+  const cells = body.map((row) =>
+    row.map(({ cell }, i) => (i ? cell.replace(RANGE, '<span class="range">$&</span>') : cell)),
+  );
   const name = plain(columns.join(' | '));
   if (columns.some((cell) => !cell)) throw new Error(`Every column of the table "${name}" needs a name`);
   if (!body.length) throw new Error(`The table "${name}" has no rows`);
