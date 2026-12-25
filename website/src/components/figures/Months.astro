@@ -1,205 +1,129 @@
 ---
-// What panels of one kilowatt give in every month of a year, on the coast and in the mountains.
+// What panels of one kilowatt give on the coast in every month of a year.
 import { direction, type Language } from '../../i18n/index.ts';
 
-/** Kilowatt-hours from January to December, as in the text of the guide. */
-const COAST = [82, 87, 125, 151, 162, 165, 168, 169, 156, 121, 97, 75];
-const MOUNTAINS = [103, 127, 150, 163, 163, 176, 183, 185, 176, 117, 100, 114];
-const STEPS = [50, 100, 150];
-const HIGHEST = 190;
+/** Kilowatt-hours in Tripoli from January to December. The text of the guide has the same numbers. */
+const MONTHS = [82, 87, 125, 151, 162, 165, 168, 169, 156, 121, 97, 75];
+const MOST = Math.max(...MONTHS);
+const LEAST = Math.min(...MONTHS);
 
 interface Props {
   language: Language;
   /** Describes the figure to somebody who cannot see it. */
   alt: string;
-  words: Record<'unit' | 'coast' | 'mountains', string>;
+  words: Record<'unit', string>;
 }
 const { language, alt, words } = Astro.props;
 
-interface Form {
-  name: string;
-  width: number;
-  height: number;
-  /** The room for the numbers of the scale, the width of a column, and the air after the last one. */
-  left: number;
-  column: number;
-  right: number;
-  /** The lying pebble of the logo. It marks the month that decides how many panels a house needs. */
-  pebble: number;
-}
-const FORMS: Form[] = [
-  { name: 'wide', width: 768, height: 230, left: 40, column: 24, right: 0, pebble: 38 },
-  { name: 'small', width: 300, height: 215, left: 30, column: 11, right: 10, pebble: 30 },
-];
+const locale = { ar: 'ar-LB', en: 'en-GB', fr: 'fr' }[language];
+const named = (month: 'long' | 'short') => {
+  const { format } = new Intl.DateTimeFormat(locale, { month, timeZone: 'UTC' });
+  return MONTHS.map((_, i) => format(Date.UTC(2026, i)));
+};
+const long = named('long');
+const short = named('short');
 
+/** On phones the bars lie and grow in the direction of reading, on wide screens they stand. */
 const mirrored = direction(language) === 'rtl';
-const months = new Intl.DateTimeFormat(language === 'ar' ? 'ar-LB' : language, { month: 'short', timeZone: 'UTC' });
-const n = (value: number) => Number(value.toFixed(1));
-const weakest = COAST.indexOf(Math.min(...COAST));
-
-const sheets = FORMS.map(({ name, width, height, left, column, right, pebble }) => {
-  const x = (month: number) => left + ((month + 0.5) * (width - left - right)) / 12;
-  const y = (value: number) => height * (1 - value / HIGHEST);
-  const place = (px: number, py: number) => ({
-    x: `${n(((mirrored ? width - px : px) / width) * 100)}%`,
-    y: `${n((py / height) * 100)}%`,
-  });
-  return {
-    name,
-    width,
-    height,
-    grid: STEPS.map((step) => `M${left} ${n(y(step))}H${width}`).join(''),
-    columns: COAST.map((value, i) => ({
-      x: n(x(i) - column / 2),
-      y: n(y(value)),
-      width: column,
-      height: n(height - y(value)),
-    })),
-    ridge: `M${MOUNTAINS.map((value, i) => `${n(x(i))} ${n(y(value))}`).join('L')}`,
-    steps: STEPS.map((step) => ({ text: String(step), ...place(0, y(step)) })),
-    names: COAST.map((_, i) => ({
-      lines: name === 'wide' ? months.format(Date.UTC(2026, i, 1)).split(' ') : [String(i + 1)],
-      ...place(x(i), height),
-    })),
-    least: { text: String(COAST[weakest]), ...place(x(weakest), y(COAST[weakest]) - pebble / 3.2 - 7) },
-    pebble: { x: -pebble / 2, y: -pebble / 3.2, width: pebble, height: pebble / 1.6, rx: pebble / 3.2 },
-  };
-});
+const bars = (value: number) => {
+  const share = Number(((value / MOST) * 100).toFixed(1));
+  const length = `${share}%`;
+  const rest = `${Number((100 - share).toFixed(1))}%`;
+  // From the end of a lying bar to the middle of its number, in heights of a letter. A digit is 0.6 wide.
+  const beside = 0.4 + String(value).length * 0.3 + (value === LEAST ? 0.25 : 0);
+  return [
+    {
+      form: 'lying',
+      bar: { x: mirrored ? rest : 0, width: length, height: '100%' },
+      end: { x: mirrored ? rest : length, y: '50%' },
+      x: mirrored ? -beside : beside,
+      y: 0,
+    },
+    {
+      form: 'standing',
+      bar: { y: rest, width: '100%', height: length },
+      end: { x: '50%', y: rest },
+      x: 0,
+      y: -0.95,
+    },
+  ];
+};
 ---
 
 <div role="img" aria-label={alt}>
   <p class="unit">{words.unit}</p>
-  <p class="key">
-    <svg viewBox="0 0 16 16">
-      <rect x="2" y="2" width="12" height="14" />
-    </svg>
-    {words.coast}
-  </p>
-  <p class="key">
-    <svg viewBox="0 0 28 16">
-      <path d="M1 13L10 5L18 9L27 3" />
-    </svg>
-    {words.mountains}
-  </p>
-  {sheets.map(({ name, width, height, grid, columns, ridge, steps, names, least, pebble }) => (
-    <div class:list={['sheet', name]}>
-      <svg viewBox={`0 0 ${width} ${height}`}>
-        <g transform={mirrored ? `translate(${width} 0)scale(-1 1)` : undefined}>
-          <path class="grid" d={grid} />
-          {columns.map((column) => (
-            <rect {...column} />
+  <div class="chart">
+    {MONTHS.map((value, i) => (
+      <div class="month">
+        <p>
+          <span class="lying">{long[i]}</span>
+          <span class="standing">{short[i]}</span>
+        </p>
+        <svg>
+          {bars(value).map(({ form, bar, end, x, y }) => (
+            <g class={form}>
+              <rect {...bar} />
+              <svg {...end}>
+                {value === LEAST && (
+                  <rect class="pebble" x={`${x - 1}em`} y={`${y - 0.625}em`} width="2em" height="1.25em" rx="0.625em" />
+                )}
+                <text class:list={{ least: value === LEAST }} x={`${x}em`} y={`${y}em`} dy="0.36em">
+                  {value}
+                </text>
+              </svg>
+            </g>
           ))}
-          <path class="air" d={ridge} />
-          <path class="ridge" d={ridge} />
-        </g>
-      </svg>
-      <svg class="words">
-        {steps.map(({ text, ...at }) => (
-          <text class="step" {...at} dy="0.36em">
-            {text}
-          </text>
-        ))}
-        {names.map(({ lines, x, y }) => (
-          <text class="name" y={y}>
-            {lines.map((line) => (
-              <tspan x={x} dy="1.3em">
-                {line}
-              </tspan>
-            ))}
-          </text>
-        ))}
-        <svg x={least.x} y={least.y}>
-          <rect class="pebble" {...pebble} />
         </svg>
-        <text class="least" x={least.x} y={least.y} dy="0.36em">
-          {least.text}
-        </text>
-      </svg>
-    </div>
-  ))}
+      </div>
+    ))}
+  </div>
 </div>
 
 <style>
   [role='img'] {
     container-type: inline-size;
-    /* A browser that darkens light pages by itself leaves the columns black. So the paper has to stay light too. */
+    /* A browser that darkens light pages by itself leaves the bars black. So the paper has to stay light too. */
     color-scheme: only light;
     background: var(--paper);
     color: var(--ink);
     font-size: var(--text-small);
+    line-height: 1.3;
   }
 
   .unit {
     color: var(--soft);
   }
 
-  .key {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-inline-end: 1.5rem;
-  }
-
-  .key svg {
-    block-size: 1rem;
-  }
-
-  .sheet {
+  .chart {
     display: grid;
-    margin-block: 1.25rem 1.75rem;
+    grid-template-columns: max-content 1fr;
+    align-items: center;
+    gap: 0.3125rem 0.75rem;
+    margin-block-start: 0.75rem;
   }
 
-  .wide {
-    display: none;
+  .month {
+    display: contents;
   }
 
-  .sheet svg {
-    grid-area: 1 / 1;
-    inline-size: 100%;
-    overflow: visible;
+  .month > svg {
+    /* The rest is the room for the longest number. */
+    inline-size: calc(100% - 2.25em);
+    block-size: 0.75rem;
   }
 
   svg {
+    overflow: visible;
     fill: currentColor;
   }
 
-  path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .grid {
-    stroke: var(--line);
-    stroke-width: 1;
-  }
-
-  .air {
-    stroke: var(--paper);
-    stroke-width: 6;
-  }
-
-  .words {
-    block-size: 100%;
-  }
-
-  .step {
-    fill: var(--soft);
-  }
-
-  .name,
-  .least {
+  text {
     text-anchor: middle;
   }
 
+  /* The weakest month decides how many panels a house needs. */
   .pebble {
     fill: var(--dot);
-    stroke: var(--paper);
-    stroke-width: 4;
-    paint-order: stroke;
   }
 
   .least {
@@ -207,25 +131,49 @@ const sheets = FORMS.map(({ name, width, height, left, column, right, pebble }) 
     font-weight: var(--bold);
   }
 
+  .standing {
+    display: none;
+  }
+
   @container (min-width: 34rem) {
-    .wide {
+    .chart {
+      grid-template-columns: repeat(12, 1fr);
+      align-items: start;
+      gap: 0;
+      margin-block-start: 2.5rem;
+    }
+
+    .month {
       display: grid;
+      justify-items: center;
     }
 
-    /* Some months have two names under each other. */
-    :global([lang='ar']) .wide {
-      margin-block-end: 3.25rem;
+    .month > svg {
+      inline-size: 0.875rem;
+      block-size: 12rem;
     }
 
-    .small {
+    /* Every word on a line of its own: some Arabic months have two. */
+    .month p {
+      order: 1;
+      inline-size: min-content;
+      padding-block-start: 0.5rem;
+      text-align: center;
+    }
+
+    .lying {
       display: none;
+    }
+
+    .standing {
+      display: inline;
     }
   }
 
   @media (forced-colors: active) {
     [role='img'] {
       --paper: Canvas;
-      --line: GrayText;
+      --dot: Canvas;
     }
   }
 </style>
