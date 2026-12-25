@@ -179,9 +179,13 @@ export class Show {
     this.show();
   }
 
-  /** A press on the picture in the light means Pause. A press on another one brings the light there. */
+  /**
+   * A press on the picture in the light means Pause, unless the phone left the start of its film to this finger. A press
+   * on another one brings the light there.
+   */
   private press(at: number) {
-    const isStopping = !this.isPaused && !this.title && at === this.at;
+    const isAsked = this.works[at].film?.state === 'refused';
+    const isStopping = !isAsked && !this.isPaused && !this.title && at === this.at;
     if (!isStopping) this.go(at, at < this.at ? -1 : 1);
     if (!isStopping && !this.isPaused) return;
     this.toggle();

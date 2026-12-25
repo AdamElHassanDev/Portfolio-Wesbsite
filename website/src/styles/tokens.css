@@ -80,8 +80,11 @@
   --space-5: clamp(1.75rem, 1.6rem + 0.8vw, 2.5rem);
   --space-6: clamp(2.5rem, 2.1rem + 1.8vw, 4rem);
   --space-7: clamp(4rem, 3.2rem + 3.6vw, 7rem);
-  /* Never closer to the side than a notch, and never a large part of a small window. */
-  --edge: max(min(6.5vw, clamp(1.25rem, 0.8rem + 2vw, 3rem)), env(safe-area-inset-left), env(safe-area-inset-right));
+  /* Never a large part of a small window. */
+  --margin: min(6.5vw, clamp(1.25rem, 0.8rem + 2vw, 3rem));
+  /* At the side of the screen a phone that lies on its side may have a notch. */
+  --notch: max(env(safe-area-inset-left), env(safe-area-inset-right));
+  --edge: max(var(--margin), var(--notch));
 
   --touch: 2.75rem;
   --button-height: 3.5rem;

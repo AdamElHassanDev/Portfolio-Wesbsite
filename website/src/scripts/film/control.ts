@@ -3,13 +3,14 @@
 // without a jump. How that looks is up to components/Film.astro.
 import { FILMS, type FilmName, type Shape } from '../../content/films.ts';
 import { begin, type Beginning } from './beginning.ts';
-import { open, preparePlayer } from './player.ts';
+import { isRefusal, open, preparePlayer } from './player.ts';
 
 /**
  * still: only the picture. loading: still the picture, but the film is on its way. moving: the film, also while it is
- * paused. over: the picture again, after the end. broken: the film cannot be shown here, or not now.
+ * paused. over: the picture again, after the end. refused: the picture, until a finger asks for the film. broken: the film
+ * cannot be shown here, or not now.
  */
-type State = 'still' | 'loading' | 'moving' | 'over' | 'broken';
+export type State = 'still' | 'loading' | 'moving' | 'over' | 'refused' | 'broken';
 
 /** When the film has faded out, after so many milliseconds, its memory goes back to the device. */
 const FADED = 900;
@@ -60,7 +61,7 @@ export class Film {
 
   /** Starts it, or lets it go on. */
   play() {
-    if (this.now === 'still' || this.now === 'broken') void this.start();
+    if (['still', 'refused', 'broken'].includes(this.now)) void this.start();
     else if (this.now === 'moving' && this.video.paused) this.video.play().catch(() => {});
   }
 
@@ -139,8 +140,8 @@ export class Film {
     try {
       await starting;
       if (!signal.aborted) this.show('moving');
-    } catch {
-      if (!signal.aborted) this.empty('broken');
+    } catch (error) {
+      if (!signal.aborted) this.empty(isRefusal(error) ? 'refused' : 'broken');
     }
   }
 
