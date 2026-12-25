@@ -142,8 +142,8 @@ export const en: Messages = {
       },
       building: {
         caption: 'Solar on an apartment building',
-        detail: 'Panels on raised frames, with room left for the water heaters.',
-        alt: 'Three groups of solar panels and three solar water heaters on the flat roof of an apartment building, seen from the air.',
+        detail: 'Sixteen panels in three groups on raised frames.',
+        alt: 'Three groups of solar panels on the flat roof of an apartment building, seen from the air. Behind them are trees and white houses.',
       },
       battery: {
         caption: 'Deye inverter, Dyness battery',
