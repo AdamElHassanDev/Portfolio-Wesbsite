@@ -83,6 +83,7 @@ export function software(t: number, place: Place, clock: Clock): Frame {
   const start = late(place, clock, afterStart('software', 0.24, t));
 
   const { shown, lamps, letters } = write(t, clock.writing, place.language, grid);
+  const block = lit(grid, lamps, shown);
 
   // The camera always drifts a little to the side, so the balconies move in front of their windows.
   const seen = (side: number): Vec => [side + clock.pointer[0] * 0.03, clock.pointer[1] * 0.012 - 0.06, 1];
@@ -113,7 +114,7 @@ export function software(t: number, place: Place, clock: Clock): Frame {
       ease(during(0, 0.2, t)),
     ),
     ...camera,
-    block: lit(grid, lamps, shown),
+    block: t > CALLING[0] ? { ...block, isFixed: true } : block,
     dots: shines ? [red.dot] : [],
     flares: shines ? [red.flare] : [],
   };

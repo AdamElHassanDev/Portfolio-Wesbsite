@@ -3,8 +3,12 @@ import type { Language } from '../../src/i18n/languages.ts';
 import { CHAPTERS, type Clock, type Place } from '../../src/story/index.ts';
 import { PHONE, levels } from '../../src/scripts/stage/quality.ts';
 import { refine } from '../../src/world/finer.ts';
+import { FINGER, MOUSE } from '../../src/tricks/aim.ts';
+import { BALL } from '../../src/tricks/ballShape.ts';
+import { Tricks } from '../../src/tricks/index.ts';
 import { unfold } from '../../src/world/light.ts';
 import { createParts } from '../../src/world/parts.ts';
+import { prepare } from '../../src/world/render/bodies.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { Renderer } from '../../src/world/render/renderer.ts';
 import { settle, type Inhabit } from '../../src/story/life/index.ts';
@@ -15,6 +19,12 @@ export interface Shot {
   clock?: Partial<Clock>;
   /** Replaces parts of the picture, to try something quickly. */
   frame?: Partial<Frame>;
+  /** Fingers that touch the picture, one after the other: a place on the screen, and the seconds that pass afterwards. */
+  touches?: [x: number, y: number, seconds: number][];
+  /** So many seconds after the chapter has given its hint. */
+  hint?: number;
+  /** What was touched for the last picture stays as it is. */
+  goesOn?: boolean;
   /** Shows where the text of the page stands. */
   text?: boolean;
 }
@@ -69,12 +79,42 @@ if (!isFirst)
     rest: () => Promise.resolve(),
     arrived: (show) => show(1),
   });
+await prepare(renderer, [BALL]);
 const inhabit: Inhabit = isFirst ? (frame) => frame : await settle(renderer, () => -Infinity);
 console.log(`parts ${Math.round(made - start)} ms, graphics ${Math.round(performance.now() - made)} ms`);
 
-function draw({ chapter, t, clock, frame, text: shown }: Shot) {
+let tricks: Tricks;
+
+function draw({ chapter, t, clock, frame, touches = [], hint = 0, goesOn, text: shown }: Shot) {
   const now: Clock = { time: 5, intro: 99, pointer: [0, 0], writing: { text: '', since: 99 }, ...clock };
-  renderer!.draw(inhabit({ ...CHAPTERS[chapter](t, place(), now), ...frame }, place(), now));
+  if (!goesOn) {
+    tricks = new Tricks(language);
+    tricks.bring(BALL);
+  }
+  const dressed = () => {
+    const size: [number, number] = [innerWidth, innerHeight];
+    const touched = tricks.dress({ ...CHAPTERS[chapter](t, place(), now), ...frame }, size);
+    const picture = inhabit(touched, place(), now);
+    tricks.show(picture, size);
+    return picture;
+  };
+  const wait = (seconds: number) => {
+    for (let s = 0; s < seconds; s += 0.01) tricks.advance(0.01);
+  };
+  for (const [x, y, seconds] of touches) {
+    dressed();
+    // A finger on small screens, and the mouse on large ones.
+    const found = tricks.find({ x, y, reach: innerWidth < 600 ? FINGER : MOUSE });
+    if (!found) console.log(`nothing answers at ${x}, ${y}`);
+    found?.tap();
+    wait(seconds);
+  }
+  if (hint) {
+    dressed();
+    tricks.hint(chapter);
+    wait(hint);
+  }
+  renderer!.draw(dressed());
   renderer!.gl.finish();
   const box = textBox();
   text.hidden = !shown;

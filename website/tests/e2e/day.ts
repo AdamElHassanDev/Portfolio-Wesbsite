@@ -12,6 +12,17 @@ export const moment = (page: Page) =>
     return now + Math.min(1, (line - tops[now]) / (tops[now + 1] - tops[now]));
   });
 
+/** Moves the page to a moment, as a visitor with a very quick finger. */
+export const scrollToMoment = (page: Page, chapter: string, t: number) =>
+  page.evaluate(
+    ({ chapter, t }) => {
+      const top = document.querySelector<HTMLElement>('[data-stage]')!.offsetTop;
+      const box = document.querySelector(`[data-chapter="${chapter}"]`)!.getBoundingClientRect();
+      scrollBy({ top: box.top - top + box.height * t, behavior: 'instant' });
+    },
+    { chapter, t },
+  );
+
 export const expectMoment = (page: Page, expected: number, timeout = 10_000) =>
   expect.poll(() => moment(page), { timeout }).toBeCloseTo(expected, 2);
 

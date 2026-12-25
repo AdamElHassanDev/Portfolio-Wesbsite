@@ -64,6 +64,7 @@ import { GLASS, LAYERS, PANEL, SOLID } from './shaders/surfaces.ts';
 import type { Shape } from './shapes.ts';
 import { CELL } from './storey.ts';
 import { strength } from './strength.ts';
+import { moved, touched } from './touched.ts';
 
 const SHADERS = {
   solid: SOLID,
@@ -438,7 +439,7 @@ export class Renderer {
       : multiply(orthographic(reach, 1, 130), lookAt(add(middle, mul(direction, 70)), middle, up));
     const bodies = this.bodies?.casting(f.bodies ?? [], view) ?? [];
     if (!this.share) {
-      const moving = bodies.flatMap(({ joints }) => joints.flat());
+      const moving = [...bodies.flatMap(({ joints }) => joints.flat()), ...(moved(f).uPlaces ?? [])];
       if (isAlike(light, this.shadowLight, 1e-5) && isAlike(moving, this.shadowBodies, 1e-5)) return;
       this.shadowLight = light;
       this.shadowBodies = moving;
@@ -456,6 +457,7 @@ export class Renderer {
   /** Draws one share of what throws a shadow, or everything with -1: the solid things, the leaves, and what moves. */
   private cast({ frame, view }: Shadow, share: number, f: Frame, direction: Vec, leaves: number, bodies: Body[]) {
     const { gl, meshes, shadowSize: size } = this;
+    const things = moved(f);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     gl.viewport(0, 0, size, size);
     gl.depthMask(true);
@@ -464,12 +466,13 @@ export class Renderer {
     gl.polygonOffset(1.5, 2);
     if (share < 1) {
       gl.clear(gl.DEPTH_BUFFER_BIT);
-      this.use('depth', { uView: view, uPlace: UNCHANGED });
+      this.use('depth', { uView: view, uPlace: UNCHANGED, ...things });
       this.triangles(this.shaded?.shine(sidesOf(view), direction, f.shadow.middle, f.shadow.reach) ?? meshes.solid);
       this.triangles(meshes.panels);
+      this.use('depth', { uMoved: 0 });
     }
     if (share < 0 || share === 1) {
-      this.use('leavesDepth', { ...UNIT, uView: view });
+      this.use('leavesDepth', { ...UNIT, uView: view, ...things });
       this.cards(meshes.leaves, leaves);
     }
     if (share < 0 || share === 2) {
@@ -642,6 +645,7 @@ export class Renderer {
       uBeamAim: [...(f.beams ?? []).flatMap(({ aim }) => aim), ...Array<number>(6).fill(0)].slice(0, 6),
       // The simple programs bend nothing. There the glow of a lamp on a string has to stay with its bulb.
       uWind: this.rank > 1 ? 1 : 0,
+      ...touched(f),
       uPixel: (2 * Math.tan((f.fov * RAD) / 2) * this.samples) / this.gl.drawingBufferHeight,
     };
   }

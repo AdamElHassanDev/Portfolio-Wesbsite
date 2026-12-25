@@ -6,6 +6,7 @@ import { follow, heightOf, isJump, split } from './day.ts';
 import type { Picture } from './picture.ts';
 import type { Player } from './player.ts';
 import { groundOf, isClear, panelOf, type Room } from './room.ts';
+import type { Touch } from './touch.ts';
 
 /** The longest time between two pictures that counts. After a pause nothing leaps. */
 const LONGEST = 50;
@@ -17,6 +18,7 @@ export interface Scene {
   movement: Movement;
   picture: Picture;
   player: Player;
+  touch: Touch;
 }
 
 export class Loop {
@@ -54,7 +56,7 @@ export class Loop {
   }
 
   private next(now: number) {
-    const { chapters, movement, picture, player } = this.scene;
+    const { chapters, movement, picture, player, touch } = this.scene;
     this.frame = 0;
     const passed = now - this.last;
     // It is not our turn yet.
@@ -64,13 +66,15 @@ export class Loop {
 
     player.advance(seconds);
     movement.advance(seconds);
+    touch.advance(seconds);
     if (player.hasCut || isJump(this.shown, chapters.moment)) this.cut();
     // While everything is stopped, the picture belongs to the place of the page and to nothing else.
     else if (movement.isStopped && !player.isMoving) this.shown = chapters.moment;
     else this.shown = follow(this.shown, chapters.moment, seconds);
 
     if (this.wasMoving) picture.note(passed);
-    this.wasMoving = player.isMoving || movement.isQuick || movement.runs || this.shown !== chapters.moment;
+    this.wasMoving =
+      player.isMoving || movement.isQuick || movement.runs || touch.isMoving || this.shown !== chapters.moment;
     this.draw();
     if (this.wasMoving) this.wake();
   }

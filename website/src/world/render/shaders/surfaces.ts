@@ -1,5 +1,6 @@
 import type { Shader } from '../gl.ts';
 import { COMMON, LIGHTING } from './common.ts';
+import { LEVER, MOVED } from './moved.ts';
 import { STONE } from './stone.ts';
 import { BENDING, WIND } from './wind.ts';
 
@@ -72,9 +73,10 @@ export const SOLID: Shader = {
   attributes: ['aPosition', 'aNormal', 'aColour', 'aLight'],
   vertex: `
 in vec3 aPosition; in vec4 aNormal, aColour; in vec2 aLight; uniform mat4 uView; uniform float uTime; out vec3 vP, vN, vC; out vec2 vL; flat out int vM; out float vE, vGust;
-${WIND}
+${LEVER}${MOVED}${WIND}
 void main() {
   vP = aPosition; vN = aNormal.xyz / 127.; vM = int(aNormal.w + .5); vC = pow(aColour.rgb, vec3(2.2)); vE = aColour.a * 255.; vL = aLight; vGust = 0.;
+  if (vM == 17) turn(int(vE + .5), vP, vN); move(vP, vN);
   int bends = (${BENDS} >> vM & 1) * (int(vE + .5) >> 3); vec3 p = vP; if (vM == 7 || bends > 0) vGust = gust(p.xz);
   if (bends > 0) p += blown(p.xz, vGust, float(bends) / 31., float(int(vE + .5) & 7)); // wood, fruit and strings give way to the wind
   gl_Position = uView * vec4(p, 1.);
@@ -174,7 +176,7 @@ void main() {
     int g = int(vE + .5) & 7; float on = g == 0 ? uLamps.x : g == 1 ? uLamps.y : g == 2 ? uLamps.z : uLamps.w;
     o = finish(base * (uAmbient * .5 + uSunColour * .2 * daylight() + uLampColour * on * (vM == 14 ? 3.2 : 1.9)), 1.); return;
   }
-  if (vM == 15) { o = finish(base * uAmbient * .4 + base * uBoard * vec3(2.6, 2.2, 2.2), 1.); return; } // signal lamps in the board
+  if (vM == 15) { o = finish(base * (uAmbient * .4 * min(uBoard * 8., 1.) + uBoard * vec3(2.6, 2.2, 2.2)), 1.); return; } // signal lamps in the board, black without current
   // What leans up sees more of the sky. A flat sun does not reach the far side of the smallest hill, so there relief counts less.
   vec3 light = gathered(vL) * shade() * (1. + .6 * relief.y); float d = max(dot(n, uSunDir), 0.); d = max(d + dot(relief, uSunDir) * d / (d + .25), 0.); d -= d * joint * max(.8 - .8 * d, 0.);
   if (d > 0. && sunny()) light += uSunColour * d * lit(vP, face);
@@ -196,13 +198,16 @@ void main() {
 };
 
 /** A solar panel, 1.134 by 2.278 m with half-cut cells: six columns, two halves of twelve rows. */
+/** Light that runs over the glass lies across it: so many metres to the side for every metre down. */
+export const SLANT = 0.55;
+
 export const PANEL: Shader = {
   attributes: ['aPosition', 'aNormal', 'aPlace', 'aLight'],
   vertex: `
-in vec3 aPosition, aNormal; in vec2 aPlace, aLight; uniform mat4 uView; out vec3 vP, vN; out vec2 vU, vL;
-void main() { vP = aPosition; vN = aNormal; vU = aPlace; vL = aLight; gl_Position = uView * vec4(aPosition, 1.); }`,
+in vec3 aPosition, aNormal; in vec2 aPlace, aLight; uniform mat4 uView; out vec3 vP, vN; out vec2 vU, vL; flat out int vI;
+void main() { vP = aPosition; vN = aNormal; vU = aPlace; vL = aLight; vI = gl_VertexID / 4; gl_Position = uView * vec4(aPosition, 1.); }`,
   fragment: `${COMMON}${LIGHTING}${LINE}${SHADE}
-in vec3 vP, vN; in vec2 vU, vL; out vec4 o;
+in vec3 vP, vN; in vec2 vU, vL; flat in int vI; out vec4 o; uniform vec2 uWiped; uniform vec3 uGleam; const float SLANT = ${SLANT.toFixed(2)};
 void main() {
   // All lengths in metres. The two halves are mirrored: y runs from the gap in the middle to the outer edge.
   const vec2 OUTSIDE = vec2(1.134, 2.278), CELL = vec2(.1817, .092);
@@ -221,6 +226,7 @@ void main() {
   vec3 c = base * light + (1. - frame) * vec3(.0055, .0052, .0046) * light * dusty;
   c = mix(c, skyLight(normalize(r)), glass * (1. - frame * .7) * .92);
   float spark = max(dot(n, normalize(uSunDir + v)), 0.); c += uSunColour * (pow(spark, 900.) * 14. + pow(spark, 60.) * .10);
+  if (float(vI) >= uWiped.x && float(vI) < uWiped.y) { float far = abs(vP.x + SLANT * vP.z - uGleam.x) - uGleam.y; c += (uSunColour * .16 + uAmbient * .5) * uGleam.z * (exp(far * far * -12.) + .3 * exp(-pow(far + .45, 2.) * 90.)) * (1. - frame); } // wiped by a finger
   o = finish(haze(c + signal(vP, 1.), vP), 1.);
 }`,
 };

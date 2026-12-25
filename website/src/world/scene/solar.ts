@@ -6,7 +6,7 @@ import { ROOF, UPPER_SOUTH } from './plan.ts';
 import type { Scene } from './scene.ts';
 
 /** One panel, in metres, and the gap to the next. */
-const PANEL = { width: 1.134, length: 2.278, gap: 0.02 };
+export const PANEL = { width: 1.134, length: 2.278, gap: 0.02 };
 /** The two rails under every row, measured from its ends. */
 const RAIL = 0.45;
 
@@ -113,6 +113,9 @@ function plane({ corner, slope, turn }: PanelGroup): Plane {
   const up = norm(cross(down, across));
   return { across, down, up, at: (s, t, h = 0) => add(add(add(corner, mul(across, s)), mul(down, t)), mul(up, h)) };
 }
+
+/** The three groups as planes: from the upper left corner to the right and down, in the order in which the panels are built. */
+export const ROOFS = GROUPS.map((group) => ({ ...plane(group), columns: group.columns, rows: group.rows }));
 
 /** The glass, a thin silver frame around it, and the pale back. */
 function panels(scene: Scene, g: PanelGroup, { across, down, up, at }: Plane) {

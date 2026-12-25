@@ -18,6 +18,7 @@ export const MATERIAL = {
   road: 13,
   bulb: 14,
   signal: 15,
+  lever: 17,
   /** The walls of the house, whose stones are laid in masonry.ts. The extra number is the side of the house. */
   ashlar: 16,
   /** A single smooth stone: a sill, or the side of an opening. */

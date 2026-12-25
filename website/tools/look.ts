@@ -4,6 +4,7 @@
 // --lang    en, ar or fr            --size   width x height     --scale  pixels per CSS pixel
 // --clock   JSON with parts of Clock, for example {"intro":3}
 // --frame   JSON with parts of Frame that replace those of the chapter
+// --touch   JSON with fingers that touch the picture one after the other: x, y, and the seconds that pass afterwards
 // --text    shows where the text of the page will stand
 // --first   the scene as it appears, before its surfaces, shadows and edges become clearer
 import { join } from 'node:path';
@@ -21,6 +22,7 @@ const { values, positionals } = parseArgs({
     scale: { type: 'string', default: '1' },
     clock: { type: 'string', default: '{}' },
     frame: { type: 'string', default: '{}' },
+    touch: { type: 'string', default: '[]' },
     text: { type: 'boolean', default: false },
     first: { type: 'boolean', default: false },
   },
@@ -40,6 +42,7 @@ for (const t of moments.split(',').map(Number)) {
     t,
     clock: JSON.parse(values.clock),
     frame: JSON.parse(values.frame),
+    touches: JSON.parse(values.touch),
     text: values.text,
   } as Shot;
   const error = await page.evaluate((s) => (window as unknown as { draw(s: Shot): number }).draw(s), shot);

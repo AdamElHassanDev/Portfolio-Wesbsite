@@ -17,8 +17,22 @@ export function routerLight(camera: Camera, place: Place, awake = 1, flash = 0):
   const glow = add(ROUTER, mul(norm(sub(camera.eye, ROUTER)), 0.6));
   return {
     dots: [
-      { matrix: [...axis(0), ...axis(1), ...axis(2), ...ROUTER, 1], colour: [1, 0.12, 0.03], paint: 0.75, horizon: -2 },
+      {
+        matrix: [...axis(0), ...axis(1), ...axis(2), ...ROUTER, 1],
+        colour: [1, 0.12, 0.03],
+        paint: 0.75,
+        horizon: -2,
+        wired: 'router',
+      },
     ],
-    flares: [{ at: glow, reach: 2.6 * size, colour: mul([1, 0.14, 0.04], (0.34 + 0.4 * flash) * awake), horizon: -2 }],
+    flares: [
+      {
+        at: glow,
+        reach: 2.6 * size,
+        colour: mul([1, 0.14, 0.04], (0.34 + 0.4 * flash) * awake),
+        horizon: -2,
+        wired: 'router',
+      },
+    ],
   };
 }

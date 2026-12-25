@@ -30,14 +30,24 @@ const PRESSURE_TANK: [number, number][] = [
   [0.02, 0.52],
 ];
 
+/** The satellite is in the south, as seen from here. Dishes stand on poles in front of the wall behind the clay roof. */
+const SATELLITE = norm([0.3, 0.42, 1]);
+const WALL = INNER + 0.04;
+export const DISHES = [
+  { centre: [-1.3, 7.95, -1.02], radius: 0.42 },
+  { centre: [-2.35, 7.82, -1.05], radius: 0.34 },
+].map((dish) => ({
+  ...dish,
+  pole: [dish.centre[0] - SATELLITE[0] * 0.1, 0, Math.max(dish.centre[2] - 0.16, WALL + 0.1)],
+}));
+
 /** Water tanks on the stair room, a solar water heater and two dishes: every roof here has them. */
 export function roofGear(scene: Scene) {
   stairRoom(scene);
   water(scene);
   heater(scene);
   mast(scene);
-  dish(scene, [-1.3, 7.95, -1.02], 0.42, [0.3, 0.42, 1]);
-  dish(scene, [-2.35, 7.82, -1.05], 0.34, [0.3, 0.42, 1]);
+  for (const each of DISHES) dish(scene, each);
 }
 
 function stairRoom(scene: Scene) {
@@ -129,9 +139,9 @@ function mast(scene: Scene) {
 }
 
 /** A bowl with a rim, its arm with the receiver, and a rusty pole bolted to the wall behind the clay roof. */
-function dish(scene: Scene, centre: Vec, radius: number, towards: Vec) {
+function dish(scene: Scene, { centre, radius, pole }: (typeof DISHES)[number]) {
   const b = scene.solid;
-  const n = norm(towards);
+  const n = SATELLITE;
   const side = norm(cross([0, 1, 0], n));
   const up = cross(n, side);
   const place = (a: number, r: number, h: number) =>
@@ -163,8 +173,6 @@ function dish(scene: Scene, centre: Vec, radius: number, towards: Vec) {
   b.drum(add(focus, mul(n, 0.05)), add(focus, mul(n, -0.05)), 0.034, PLASTIC, 8);
 
   const rust: Style = { ...STEEL, colour: '#6d5547' };
-  const wall = INNER + 0.04;
-  const pole: Vec = [centre[0] - n[0] * 0.1, 0, Math.max(centre[2] - 0.16, wall + 0.1)];
   b.bar(add(centre, mul(n, -0.02)), [pole[0], centre[1] - 0.03, pole[2]], 0.05, rust);
   b.tube(
     [
@@ -175,9 +183,9 @@ function dish(scene: Scene, centre: Vec, radius: number, towards: Vec) {
     rust,
     6,
   );
-  b.bar([pole[0], 7.3, pole[2]], [pole[0], 7.3, wall], 0.035, rust);
+  b.bar([pole[0], 7.3, pole[2]], [pole[0], 7.3, WALL], 0.035, rust);
   // The cable hangs in a loop that does not touch the tiles.
-  const end: Vec = [centre[0] + 0.32, 7.38, wall];
+  const end: Vec = [centre[0] + 0.32, 7.38, WALL];
   const loop = curve([foot, add(foot, [0.02, -0.26, 0]), add(end, [0, -0.16, 0.3]), end], 9);
   b.tube([focus, ...loop], 0.008, { colour: '#d8d6cf', probe: [0, 0.2, 0.3] }, 4);
 }

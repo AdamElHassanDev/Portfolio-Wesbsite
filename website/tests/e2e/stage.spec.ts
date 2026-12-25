@@ -1,7 +1,7 @@
 // The moving day behind the home page: it starts late, follows the page, and goes away without a trace when it must.
 import { expect, test, type Page } from '@playwright/test';
 import { READABLE } from '../../src/story/readable.ts';
-import { expectPlaying, moment } from './day.ts';
+import { expectPlaying, moment, scrollToMoment } from './day.ts';
 import { arrive, pause, settle } from './visit.ts';
 
 const LAPTOP = { viewport: { width: 1440, height: 900 } };
@@ -29,17 +29,6 @@ async function openPlaying(page: Page, path = '/') {
   await page.goto(path);
   await isReady(page);
 }
-
-/** Moves the page to a moment, as a visitor with a very quick finger. */
-const scrollToMoment = (page: Page, chapter: string, t: number) =>
-  page.evaluate(
-    ({ chapter, t }) => {
-      const top = document.querySelector<HTMLElement>('[data-stage]')!.offsetTop;
-      const box = document.querySelector(`[data-chapter="${chapter}"]`)!.getBoundingClientRect();
-      scrollBy({ top: box.top - top + box.height * t, behavior: 'instant' });
-    },
-    { chapter, t },
-  );
 
 /** Goes down to the photos. In windows of other sizes they still begin where the bar at the top ends. */
 async function expectSamePhotos(page: Page, sizes: string[]) {

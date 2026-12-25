@@ -4,6 +4,7 @@ import { SHEET } from '../leafSheet.ts';
 import { STREET, TRAFFIC } from './block.ts';
 import { CURRENT, TUBE } from './cable.ts';
 import { COMMON, CORNERS } from './common.ts';
+import { LEVER, MOVED } from './moved.ts';
 import { SPILL } from './sign.ts';
 import { SIGNAL } from './signal.ts';
 import { ASHLAR_PLAIN } from './stonePlain.ts';
@@ -75,6 +76,12 @@ ${CORNERS}${AIR}${PAINT}
 uniform sampler2DShadow uShadow; ${SHADED}
 in vec3 aPosition; in vec4 aNormal, aColour; in vec2 aLight; uniform mat4 uView; uniform vec2 uLightSize; uniform vec4 uLamps, uTown; uniform vec3 uLampColour; uniform float uBoard;
 out vec3 vBase, vAdd; out vec2 vL;
+#ifdef IS_bare
+${LEVER}
+#endif
+#ifndef IS_laid
+${MOVED}
+#endif
 #ifndef IS_bare
 out vec4 vQ; flat out vec4 vTone;
 #endif
@@ -88,14 +95,21 @@ out vec3 vS; flat out vec3 vSun;
 out vec4 vP;
 #endif
 void main() {
-  gl_Position = uView * vec4(aPosition, 1.); vL = aLight / uLightSize;
-  int m = int(aNormal.w + .5); vec3 n = aNormal.xyz / 127., a = abs(n), v = normalize(uEye - aPosition), c = pow(aColour.rgb, vec3(2.2)), shine = vec3(0.); float extra = aColour.a * 255., sun = daylight(); vec4 far = air(aPosition), paint = m == 16 ? vec4(.86, .13, .16, .061) : PAINT[m < 14 ? m : 0];
+  int m = int(aNormal.w + .5); vec3 p = aPosition, n = aNormal.xyz / 127., a = abs(n); float extra = aColour.a * 255.;
+#ifdef IS_bare
+  if (m == 17) turn(int(extra + .5), p, n);
+#endif
+#ifndef IS_laid
+  move(p, n);
+#endif
+  gl_Position = uView * vec4(p, 1.); vL = aLight / uLightSize;
+  vec3 v = normalize(uEye - p), c = pow(aColour.rgb, vec3(2.2)), shine = vec3(0.); float sun = daylight(); vec4 far = air(p), paint = m == 16 ? vec4(.86, .13, .16, .061) : PAINT[m < 14 ? m : 0];
   if (m == 5 || m == 16 || m == 18) c *= mix(vec3(1.13, 1.08, 1.01), vec3(1.), sun); // in the evening stone keeps a little of the day's warmth
   vec2 q = a.y >= .7 ? aPosition.xz : a.x > a.z ? aPosition.zy : aPosition.xy;
 #ifdef IS_bare
   c *= paint.x;
   if (m == 10 || m == 14) { int g = int(extra + .5) & 7; float on = g == 0 ? uLamps.x : g == 1 ? uLamps.y : g == 2 ? uLamps.z : uLamps.w; shine = c * uLampColour * on * (m == 14 ? 3.2 : 1.9); }
-  else if (m == 15) shine = c * uBoard * vec3(2.6, 2.2, 2.2);
+  else if (m == 15) { shine = c * uBoard * vec3(2.6, 2.2, 2.2); c *= min(uBoard * 8., 1.); } // black without current
   else if (m == 6) { vec3 r = reflect(-v, n); r.y = abs(r.y) + .12; vec3 sky = skyLight(normalize(r)); float f = .18 + .43 * fresnel(dot(n, v)); shine = mix(sky, vec3(dot(sky, LUMA)), .75) * f * .7; c *= 1. - f; }
   else if (m == 11) {
     shine = skyLight(reflect(-v, n)) * (.12 + .96 * fresnel(dot(n, v))); float k = extra / 255.;
@@ -115,11 +129,11 @@ void main() {
 #endif
   c *= far.a; vAdd = shine * far.a + far.rgb;
 #ifdef IS_day
-  vS = shaded(aPosition, n); vSun = uSunColour * max(dot(n, uSunDir), 0.); // there the light of the sky is bluer than that of the walls around
+  vS = shaded(p, n); vSun = uSunColour * max(dot(n, uSunDir), 0.); // there the light of the sky is bluer than that of the walls around
   vec3 shade = mix(vec3(1.), vec3(.80, .86, 1.), sun); c *= shade; vSun /= shade;
 #endif
 #ifdef IS_wave
-  vP = vec4(aPosition, .55 + .45 * max(n.y, 0.));
+  vP = vec4(p, .55 + .45 * max(n.y, 0.));
 #endif
   vBase = c;
 }`,
@@ -182,13 +196,13 @@ const { columns, rows, cell } = SHEET;
 /** A card has one light for all of its leaves: that of its middle. */
 export const PLAIN_LEAVES: Shader = {
   attributes: ['aCorner', 'aCentre', 'aRight', 'aUp', 'aNormal', 'aColour', 'aLight'],
-  vertex: `${CORNERS}${AIR}${LIGHT}${SHADED}
+  vertex: `${CORNERS}${AIR}${LIGHT}${SHADED}${MOVED}
 in vec2 aCorner, aLight; in vec4 aCentre, aNormal, aColour; in vec3 aRight, aUp; uniform mat4 uView; uniform vec2 uLightSize; uniform float uWind; out vec2 vU; out float vShown; const float FULL = 40.; out vec3 vP; flat out vec3 vC; flat out vec4 vAir;
 void main() {
   // Far away half of the cards do, and are larger for it.
   float share = clamp(FULL / distance(uEye, aCentre.xyz), .5, 1.); if (fract(float(gl_InstanceID) * .618034) > share) { gl_Position = vec4(2., 2., 2., 1.); return; }
   vec3 c = aCentre.xyz, right = aRight / sqrt(share), up = aUp / sqrt(share), p = c + right * aCorner.x + up * aCorner.y, v = normalize(uEye - c), n = normalize(aNormal.xyz);
-  p += vec3(sin(uTime * 1.1 + c.x * .35 + c.z * .2) * .06 + sin(uTime * 2.9 + c.y * 2.1 + c.x) * .022, sin(uTime * 2.3 + c.x * 1.7) * .014, cos(uTime * .9 + c.z * .4) * .05) * aCentre.w * uWind;
+  p += vec3(sin(uTime * 1.1 + c.x * .35 + c.z * .2) * .06 + sin(uTime * 2.9 + c.y * 2.1 + c.x) * .022, sin(uTime * 2.3 + c.x * 1.7) * .014, cos(uTime * .9 + c.z * .4) * .05) * aCentre.w * uWind; move(p, n);
   float i = float(int(aColour.a * 255. + .5) & 7); vU = (aCorner * .5 + .5 + vec2(mod(i, ${columns}.), floor(i / ${columns}.))) / vec2(${columns}., ${rows}.);
   vShown = smoothstep(.05, .3, abs(dot(normalize(cross(aRight, aUp)), v))); vP = p; gl_Position = uView * vec4(p, 1.);
   vec3 light = gathered(aLight / uLightSize) * (.88 + .3 * n.y);

@@ -12,6 +12,7 @@ import type { Box } from './place.ts';
 import { BEAT, GOOD, Pace, PLENTY, WEAK, choose, levels, type Quality } from './quality.ts';
 import type { Room } from './room.ts';
 import { Stopwatch } from './stopwatch.ts';
+import type { Touch } from './touch.ts';
 
 const language = document.documentElement.lang as Language;
 
@@ -46,6 +47,8 @@ export class Picture {
   private inhabit: Inhabit = (frame) => frame;
   /** Draws what was drawn last. */
   private repeat = () => {};
+  /** What the visitor can touch: it changes the pictures of the story, and gets each one as it is drawn. */
+  touch: Touch | null = null;
 
   /** Rejects when something is missing, when the graphics card is too slow, and when `signal` says stop. */
   static async open(
@@ -91,7 +94,8 @@ export class Picture {
     const name = this.names[chapter];
     const place = placeAt(this.room, moment);
     // The building of the software goes on, from 1 to 2, and writes the phone number beside the contact details.
-    return name === 'contact' ? CHAPTERS.software(1 + t, place, clock) : CHAPTERS[name](t, place, clock);
+    const frame = name === 'contact' ? CHAPTERS.software(1 + t, place, clock) : CHAPTERS[name](t, place, clock);
+    return this.touch?.dress(frame) ?? frame;
   }
 
   /** Brings the animals, the cars and the people. The first picture does not wait for them. */
@@ -111,6 +115,7 @@ export class Picture {
     // The same for the edges of the shadows on a finer map.
     renderer.softest = Math.max(renderer.softest - 1.5e-5, 2 / present.shadow);
     renderer.window = seen ? this.pixels(seen) : null;
+    this.touch?.show(frame);
     renderer.draw(frame);
   }
 

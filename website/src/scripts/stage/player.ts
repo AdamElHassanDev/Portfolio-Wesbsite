@@ -10,10 +10,11 @@ import type { Chapters } from './chapters.ts';
 import type { Movement } from './clock.ts';
 import type { Control } from './control.ts';
 import { heightOf, isNear, momentAt } from './day.ts';
-import { Press, type Side } from './press.ts';
+import { Press, type Place, type Side } from './press.ts';
 import { indexOfQuote, QUOTE } from './quote.ts';
 import { groundOf, isClear, type Room } from './room.ts';
 import { Hand, RUN, Tape } from './tape.ts';
+import type { Touch } from './touch.ts';
 
 /** The day sets off so many seconds before the film of the opening is over, and takes its swing along. */
 const EARLY = 1;
@@ -42,7 +43,7 @@ const root = document.documentElement;
 const now = () => performance.now() / 1000;
 
 /** Tells whether the picture shines through between the words of a panel here. */
-function isGap(target: Element) {
+export function isGap(target: Element) {
   const panel = target.closest<HTMLElement>('[data-panel]');
   const hasWords = [...target.childNodes].some((node) => node instanceof Text && node.data.trim());
   return !!panel && !hasWords && isClear(groundOf(panel));
@@ -60,6 +61,7 @@ export interface Parts {
   movement: Movement;
   room: Room;
   answer: Answer;
+  touch: Touch;
   /** Asks for the next picture. */
   wake: () => void;
 }
@@ -92,8 +94,10 @@ export class Player {
     const day = {
       takes: (event: PointerEvent) => this.takes(event),
       sideAt: (event: PointerEvent) => this.sideAt(event),
-      tap: () => this.tap(),
+      tap: (event: PointerEvent) => this.tap(event),
       hold: (side: Side) => this.hold(side),
+      stroke: (to: Place, from?: PointerEvent) =>
+        (!from || this.isPicture(from.target as Element)) && parts.touch.stroke(to, from),
       grab: () => this.take(),
     };
     // It hears of every press before anything else does, so it knows what the visitor was busy with until then.
@@ -248,8 +252,9 @@ export class Player {
     return isRight === (root.dir !== 'rtl') ? 1 : -1;
   }
 
-  private tap() {
-    const { answer, control } = this.parts;
+  private tap(event: PointerEvent) {
+    const { answer, control, touch } = this.parts;
+    if (this.isPicture(event.target as Element) && touch.tap(event)) return;
     // There the next press begins once more. That is for the button.
     if (control.state === 'ended') return;
     control.toggle();
