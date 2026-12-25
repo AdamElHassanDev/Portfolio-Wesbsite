@@ -22,6 +22,7 @@ export const GUIDES = {
   'breaker-keeps-tripping': { service: 'electrical' },
   'water-pump-three-phase-solar': { service: 'electrical' },
   'wifi-stone-house': { service: 'networks' },
+  'shop-software-lebanon': { service: 'software' },
 } satisfies Record<string, Entry>;
 
 export type Guide = keyof typeof GUIDES;
