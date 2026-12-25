@@ -16,10 +16,18 @@ void move(inout vec3 p, inout vec3 n) {
   }
 }`;
 
-/** Turns the lever of a breaker around its axis. That is the material 17, its extra number says which one: 0 is up, 1 is down. */
+/** Of every lever: how high its axis is, and where its middle is across the wall. */
+const AXES = BREAKERS.map(({ axis, room: [a, b] }) => `vec2(${axis.toFixed(4)}, ${((a[2] + b[2]) / 2).toFixed(4)})`);
+
+/**
+ * Turns the lever of a breaker around its axis. That is the material 17, its extra number says which one: 0 is up, 1 is down.
+ * While it lies flat its left and right side change places, which nobody sees. So its front stays a front, also where only
+ * such surfaces are drawn.
+ */
 export const LEVER = `
-uniform float uLevers[${BREAKERS.length}]; const float AXIS[${BREAKERS.length}] = float[${BREAKERS.length}](${BREAKERS.map(({ axis }) => axis.toFixed(4)).join()});
+uniform float uLevers[${AXES.length}]; const vec2 AXES[${AXES.length}] = vec2[${AXES.length}](${AXES.join()});
 void turn(int i, inout vec3 p, inout vec3 n) {
-  float turned = 1. - 2. * uLevers[i], up = p.y - AXIS[i];
-  p.xy = vec2(p.x - abs(up) * sqrt(max(1. - turned * turned, 0.)), AXIS[i] + up * turned); n.y *= turned;
+  float turned = 1. - 2. * uLevers[i], up = p.y - AXES[i].x;
+  p.xy = vec2(p.x - abs(up) * sqrt(max(1. - turned * turned, 0.)), AXES[i].x + up * turned); n.y *= turned;
+  if (turned < 0.) { p.z = 2. * AXES[i].y - p.z; n.z = -n.z; }
 }`;

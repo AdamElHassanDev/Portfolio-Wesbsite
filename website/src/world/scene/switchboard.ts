@@ -29,7 +29,7 @@ const roomOf = ([left, top, right, bottom]: Area): [Vec, Vec] => [
 /** The breakers that can be switched, from the left, and then the small one below them: the room that each takes up, and the height of the axis around which its lever turns. */
 export const BREAKERS = [
   ...[492, 700, 908].map((x) => ({ room: roomOf([x, 620, x + 100, 748]), axis: up(694) })),
-  { room: roomOf([702, 968, 803, 1104]), axis: up(1056) },
+  { room: roomOf([702, 968, 801, 1104]), axis: up(1056) },
 ];
 
 const LID: Style = { colour: '#e6e2d8' };
