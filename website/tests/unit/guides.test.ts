@@ -152,8 +152,8 @@ test('names, numbers and sources are set the way they are read', () => {
   const en = finish('<p title="Wi-Fi 5 A">Wi-Fi at 2.4 GHz or 5–10 A, not 5 Apples [1].</p>', 'en', source);
   assert.equal(
     en,
-    '<p title="Wi-Fi 5 A"><span class="whole">Wi-Fi</span> at 2.4\u00A0GHz or 5–10\u00A0A, not 5\u00A0Apples' +
-      '\u202F<a class="cite" href="#source-1" aria-label="Source 1"><sup>[1]</sup></a>.</p>',
+    '<p title="Wi-Fi 5 A"><span class="whole">Wi-Fi</span> at 2.4\u00A0GHz or ' +
+      '<span class="whole">5–10</span>\u00A0A, not 5\u00A0Apples\u202F<a class="cite" href="#source-1" aria-label="Source 1"><sup>[1]</sup></a>.</p>',
   );
   assert.equal(finish('على 2.4 GHz', 'ar', source), 'على <bdi dir="ltr">2.4\u00A0GHz</bdi>');
   assert.equal(finish('Où passe-t-il demain ?', 'fr', source), 'Où <span class="whole">passe-t-il</span> demain ?');

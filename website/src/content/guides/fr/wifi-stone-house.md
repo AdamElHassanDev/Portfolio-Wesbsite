@@ -1,14 +1,14 @@
 ---
 service: networks
 title: 'Wi-Fi faible dans une maison en pierre ou en béton au Liban'
-description: 'Une dalle de béton laisse 3 % du signal Wi-Fi ou moins, un mur de pierre pas davantage. Ce qui aide : une borne à chacun des autres étages, sur câble.'
+description: 'Une dalle de béton laisse passer 3 % du signal Wi-Fi au plus, un mur de pierre aussi peu. Il faut une borne à chaque autre étage, reliée par câble.'
 heading: 'Pourquoi le Wi-Fi passe-t-il mal dans une maison en pierre ou en béton, et que faire ?'
-answer: 'La pierre et le béton absorbent les ondes du Wi-Fi. Une dalle de béton de 20 cm laisse 3 % du signal ou moins. Un routeur plus puissant n’y change presque rien, car le téléphone répond à travers les mêmes murs. Ce qui aide : un petit émetteur (borne Wi-Fi) à chacun des autres étages, avec son propre câble. Un répéteur, ou un mesh sans câble, coûte la moitié du débit environ à chaque saut.'
+answer: 'La pierre et le béton absorbent le Wi-Fi. Une dalle de béton de 20 cm laisse passer 3 % du signal au plus. Un routeur plus puissant n’y change presque rien, car le téléphone répond à travers les mêmes murs. Chaque autre étage a besoin d’une borne Wi-Fi (petit émetteur), reliée au routeur par son propre câble. Un répéteur, ou un mesh sans câble, coûte environ la moitié du débit à chaque relais.'
 figures:
   floors:
     component: Floors
-    alt: 'La même maison en pierre de trois niveaux, dessinée deux fois en coupe. Dans la première, un routeur au rez-de-chaussée. Son signal remplit ce niveau, il en reste un peu à l’étage au-dessus et rien au dernier étage. Dans la seconde, un câble va du routeur à une borne Wi-Fi sous le plafond de chaque étage, et le signal est bon partout.'
-    caption: 'Un seul routeur couvre son étage. Avec un câble et une borne pour chacun des autres étages, le signal est bon partout.'
+    alt: 'Une maison en pierre de trois niveaux, dessinée deux fois en coupe. Sur le premier dessin, un routeur est posé au rez-de-chaussée. Son signal remplit ce niveau, il en reste un peu à l’étage au-dessus et rien au dernier étage. Sur le second, un câble va du routeur à une borne Wi-Fi sous le plafond de chaque étage, et le signal est fort partout.'
+    caption: 'Un routeur seul ne couvre que son étage. À chacun des autres étages, une borne reliée par son propre câble donne un signal fort.'
     words:
       alone: 'Le routeur seul'
       reaches: 'Un câble vers chaque étage'
@@ -64,71 +64,71 @@ sources:
 
 ## Ce que les murs et les dalles font au signal
 
-Chaque mur absorbe une partie des ondes et en renvoie une autre. Les valeurs du parpaing et du plâtre [1] et du mur de pierre [2] ont été mesurées. Celles du béton sont calculées d’après une table de l’UIT, l’agence des Nations unies pour les télécommunications [3].
+Chaque mur absorbe une partie des ondes et en renvoie une autre. Les valeurs du parpaing et des plaques de plâtre [1], comme celles du mur de pierre [2], ont été mesurées. Celles du béton sont calculées d’après un tableau de l’UIT, l’agence des Nations unies pour les télécommunications [3].
 
-| Entre le routeur et le téléphone | Reste à 2,4 GHz | Reste à 5 GHz |
+| Entre le routeur et le téléphone | Signal restant à 2,4 GHz | Signal restant à 5 GHz |
 |---|---|---|
-| Cloison en plâtre | Environ 90 % | Environ 90 % |
-| Mur en parpaings creux, 20 cm | Environ 20 % | Environ 9 % |
-| Dalle de béton, 20 cm | 3 % ou moins | 0,3 % ou moins |
-| Vieux mur de pierre avec remplissage, 40 cm | Non mesuré | Moins de 0,2 % |
+| Cloison en plâtre, une plaque de chaque côté | Environ 80 % | Environ 80 % |
+| Mur en parpaings creux, 20 cm | Environ 20 % | Environ 9 % |
+| Dalle de béton, 20 cm | 3 % au plus | 0,3 % au plus |
+| Vieux mur de pierre à remplissage en vrac, 40 cm | Non mesuré | Moins de 0,2 % |
 
-: En ligne droite, à travers un mur sec. De biais ou à travers un mur humide, il reste moins.
+: En ligne droite, à travers un mur sec. De biais ou à travers un mur humide, il en reste moins.
 
-En laboratoire, le béton a laissé encore moins, avec ou sans acier [4]. Le Wi-Fi se contente d’un petit reste : après une seule dalle, il peut être acceptable. Après la deuxième, il ne reste rien d’utile, car 3 % de 3 % font moins d’un millième.
+En laboratoire, le béton a laissé passer encore moins, avec ou sans armature d’acier [4]. Le Wi-Fi se contente de peu : derrière une seule dalle, il peut rester acceptable. Derrière la deuxième, il n’en reste rien d’utile, car 3 % de 3 %, c’est moins d’un millième.
 
 La bande de 2,4 GHz porte plus loin, mais elle est plus lente et les voisins l’utilisent aussi. La bande de 5 GHz est rapide dans la même pièce et s’arrête au premier mur épais. C’est pourquoi un routeur neuf et cher déçoit souvent dans une vieille maison.
 
 ## Trouver le point faible en dix minutes
 
-1. Coupez les données mobiles du téléphone. Sinon, vous risquez de mesurer un autre réseau.
+1. Coupez les données mobiles du téléphone. Sinon, vous risquez de mesurer le mauvais réseau.
 2. À deux mètres du routeur, lancez un test de débit dans le navigateur et notez la vitesse de téléchargement.
 3. Refaites le test dans chaque pièce où vous avez besoin d’internet, porte fermée.
 
-| Résultat | Où le débit se perd | Ce qui aide |
+| Votre résultat | Où se perd le débit | Que faire |
 |---|---|---|
 | Rapide près du routeur, lent dans une pièce | Dans les murs et les dalles | Une borne Wi-Fi dans cette pièce ou tout près |
-| Lent juste à côté du routeur | Dans le routeur ou sur la ligne | Le même test avec un ordinateur sur câble |
-| Bon le matin, lent chaque soir | Dans le réseau du fournisseur | Lui seul peut y remédier |
+| Lent juste à côté du routeur | Dans le routeur ou sur la ligne | Le même test avec un ordinateur relié par câble |
+| Rapide le matin, lent chaque soir | Dans le réseau de votre fournisseur | Lui seul peut y remédier |
 
-Si une application affiche la force du signal, −60 dBm ou mieux convient pour une maison [5]. À −70 dBm, un iPhone commence à chercher une autre borne [6].
+Si une application affiche la force du signal, −60 dBm ou mieux est une bonne valeur pour une maison [5]. À −70 dBm, un iPhone commence à chercher une autre borne [6].
 
 ## Où placer le routeur
 
-Il se trouve en général là où la ligne entre dans la maison, souvent dans un coin près du tableau électrique. Sa place est au centre, en hauteur et à découvert [7], pas dans un placard. Dans une maison de trois niveaux, choisissez celui du milieu : le signal n’a alors qu’une dalle à traverser dans chaque sens. Il ne faut pour cela qu’un câble plus long. Commencez donc par là.
+Il se trouve en général là où la ligne entre dans la maison, souvent dans un coin près du tableau électrique. Sa place est au centre de la maison, en hauteur et à découvert [7], pas dans un placard. Dans une maison de trois niveaux, installez-le à celui du milieu : le signal n’a alors qu’une dalle à traverser dans chaque sens. Il suffit pour cela d’un câble plus long. Commencez donc par là.
 
-## Répéteur, mesh ou borne Wi-Fi
+## Répéteur, mesh ou borne Wi-Fi ?
 
-| Appareil | Comment internet lui parvient | Ce que cela coûte en débit |
+| Appareil | Comment il reçoit internet | Débit perdu |
 |---|---|---|
 | Répéteur | Par radio, depuis le routeur | Environ la moitié |
-| Mesh sans câble | Par radio, d’un appareil à l’autre | Environ la moitié à chaque saut, deux sauts au plus |
-| Borne Wi-Fi (point d’accès) | Par câble, depuis le routeur | Rien |
+| Mesh sans câble | Par radio, d’un appareil à l’autre | Environ la moitié à chaque relais, deux relais au plus |
+| Borne Wi-Fi (point d’accès) | Par câble, depuis le routeur | Aucun |
 
-: Règle approximative d’un fabricant pour chaque saut par radio [5].
+: Règle approximative d’un fabricant, pour chaque relais par radio [5].
 
-Un répéteur suffit pour une pièce et pour des messages. Placez-le à mi-chemin entre le routeur et cette pièce [7] : là où il n’y a pas de signal, il n’a rien à répéter.
+Un répéteur suffit pour une seule pièce et pour des messages. Placez-le à mi-chemin entre le routeur et cette pièce [7] : là où il n’y a pas de signal, il n’a rien à répéter.
 
-Mesh veut seulement dire que plusieurs appareils forment un même réseau. Reliés par câble, ils valent des bornes Wi-Fi. Sans câble, c’est une chaîne de répéteurs.
+Mesh (réseau maillé) veut seulement dire que plusieurs appareils forment un même réseau. Reliés par câble, ils valent des bornes Wi-Fi. Sans câble, ils ne sont qu’une chaîne de répéteurs.
 
 ## Un câble vers chaque étage
 
 {{floors}}
 
-Chaque borne a son propre câble depuis le routeur, et non depuis la borne du dessous. La norme permet jusqu’à 100 mètres, plus qu’il n’en faut dans une maison. Le passage existe souvent déjà : la gaine d’une ancienne ligne de téléphone ou d’antenne, la cage d’escalier, ou le mur extérieur, avec un câble prévu pour le soleil et la pluie. Les gaines des fils électriques ne sont pas faites pour cela.
+Chaque borne a son propre câble, tiré depuis le routeur et non depuis la borne du dessous. La norme admet jusqu’à 100 mètres, plus qu’il n’en faut dans une maison. Le passage existe souvent déjà : la gaine d’une ancienne ligne de téléphone ou d’antenne, la cage d’escalier, ou le mur extérieur, avec un câble prévu pour le soleil et la pluie. Les gaines des fils électriques ne sont pas faites pour cela.
 
-Les câbles bon marché sont souvent en aluminium sous une fine couche de cuivre. Ils ne respectent pas la norme des câbles réseau [8] : demandez du cuivre pur. Si des murs sont ouverts pour des travaux, faites poser une gaine vide vers chaque étage.
+Les câbles bon marché sont souvent en aluminium, recouvert d’une fine couche de cuivre. Ils ne respectent pas la norme des câbles réseau [8] : demandez du cuivre pur. Si vous ouvrez des murs pour des travaux, faites poser une gaine vide vers chaque étage.
 
 ## Invités et clients
 
-Un réseau invité a son propre nom et son propre mot de passe. Les visiteurs ont accès à internet, mais pas à vos caméras, à votre imprimante ni à la caisse. La plupart des routeurs le permettent, il suffit de l’activer.
+Un réseau invité a son propre nom et son propre mot de passe. Les visiteurs ont accès à internet, mais ni à vos caméras, ni à votre imprimante, ni à la caisse. La plupart des routeurs le permettent, il suffit de l’activer.
 
-## Quand le courant est coupé
+## Internet pendant une coupure de courant
 
-Le routeur et le boîtier de la fibre consomment ensemble environ 14 W [9], soit environ 0,3 kWh en 24 heures. Sur un circuit alimenté par l’[onduleur](/fr/guides/hybrid-inverter/), ils restent allumés. Sans onduleur, une petite batterie pour routeur rend service. Un modèle de 37 Wh, vendu comme 10 000 mAh, tient environ deux heures : 37 Wh, moins un cinquième de pertes, divisés par 14 W. Sa tension doit être celle de l’alimentation du routeur, souvent 12 V. Une autre tension peut détruire le routeur.
+Le routeur et le boîtier de la fibre demandent ensemble environ 14 W [9], soit à peu près 0,3 kWh en 24 heures. Sur un circuit alimenté par l’[onduleur](/fr/guides/hybrid-inverter/), ils restent allumés. Sans onduleur, une petite batterie de secours pour le routeur rend service. Un modèle de 37 Wh, annoncé à 10 000 mAh, tient environ deux heures : 37 Wh, moins un cinquième de pertes, divisés par 14 W. Sa tension doit être celle qui est inscrite sur le bloc d’alimentation du routeur, souvent 12 V. Une autre tension peut détruire le routeur.
 
-Les bornes Wi-Fi peuvent recevoir leur courant par le câble réseau (PoE). Une seule batterie près du routeur peut alors alimenter tous les étages, tant que votre fournisseur a lui aussi du courant.
+Les bornes Wi-Fi peuvent recevoir leur courant par le câble réseau (PoE). Une seule batterie près du routeur suffit alors pour tous les étages, à condition que votre fournisseur ait lui aussi du courant.
 
 ## Quand la ligne elle-même est lente
 
-Si un ordinateur relié par câble au routeur est lent lui aussi, aucune borne n’y changera rien. Le DSL perd de la vitesse avec la distance jusqu’au central téléphonique, la fibre non. En octobre 2026, les travaux de la fibre avaient commencé dans neuf zones du pays, et 16 autres étaient prévues avant la fin de l’année [10]. Pour une maison, Starlink n’est pas encore une solution : le régulateur ne l’autorise qu’aux entreprises et aux institutions [11].
+Si un ordinateur relié par câble au routeur est lent lui aussi, aucune borne n’y changera rien. Le DSL devient plus lent à mesure que l’on s’éloigne du central téléphonique, la fibre non. En octobre 2026, les travaux de la fibre avaient commencé dans neuf zones du pays, et 16 autres étaient prévues avant la fin de l’année [10]. Pour une maison, Starlink n’est pas encore une solution : l’autorité de régulation ne l’autorise qu’aux entreprises et aux institutions [11].
