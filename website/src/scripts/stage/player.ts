@@ -10,6 +10,7 @@ import { Awake } from './awake.ts';
 import type { Chapters } from './chapters.ts';
 import type { Movement } from './clock.ts';
 import type { Control } from './control.ts';
+import { vanish } from './cut.ts';
 import { heightOf, isNear, momentAt } from './day.ts';
 import { Press, type Side } from './press.ts';
 import { indexOfQuote, QUOTE } from './quote.ts';
@@ -207,7 +208,7 @@ export class Player {
     const plays = isPlaying && !isBusy && !(isFilm && tape.moment < TOP);
     const [wasMoving, wasWinding] = [this.isMoving, tape.isWinding];
     tape.step(seconds, press.side ? press.side * RUN : plays ? 1 : 0);
-    if (wasMoving || tape.speed || this.hasCut) chapters.go(tape.moment);
+    if (wasMoving || tape.speed || this.hasCut) this.go();
     if ((wasWinding || this.hasCut) && !tape.isWinding) {
       this.arrive?.();
       this.leave();
@@ -218,6 +219,14 @@ export class Player {
     if (control.state === 'playing') control.show(this.isMoving || this.isPulled || time - this.free < BLINK);
     if (this.isMoving || time - this.moved < ALIVE) movement.stir();
     if (tape.isOver) this.end();
+  }
+
+  /** The page goes where the tape is. */
+  private go() {
+    const { chapters } = this.parts;
+    const [isLeaving, from] = [this.hasCut && chapters.isPast, scrollY];
+    chapters.go(this.tape.moment);
+    if (isLeaving) vanish(scrollY - from);
   }
 
   /** From now on the lit house is the right picture for the opening, also while the scene loads again. */
@@ -438,6 +447,6 @@ export class Player {
     turn();
     // Behind the photos below the day nothing is drawn. Everywhere else the page moves with the next picture:
     // before it, Firefox would show the new text for a moment, and only then let it come up.
-    if (chapters.isOver) chapters.go(this.tape.moment);
+    if (chapters.isOver) this.go();
   }
 }

@@ -1,5 +1,6 @@
 // When the day leaves something out: the ground of the old text goes and the new text comes up while the camera flies, or
-// the old picture dissolves into the new one, which moves already. Nothing ever jumps.
+// the old picture dissolves into the new one, which moves already. Whoever comes from the photos sees them fade. Nothing
+// ever jumps.
 import type { Box } from './place.ts';
 
 /** Milliseconds. */
@@ -45,4 +46,14 @@ export function rise(panel: HTMLElement, isBare: boolean) {
   if (isBare) panel.animate({ opacity: [0, 1] }, SOFTLY);
   for (const words of panel.children)
     words.animate({ opacity: [0, 1], transform: ['translateY(1rem)', 'none'] }, { duration: RISE, easing: 'ease-out' });
+}
+
+/**
+ * The photos and whatever else follows the day go softly too. The page has left them behind by so many pixels, so they
+ * are held where they were.
+ */
+export function vanish(way: number) {
+  const place = `translateY(${way}px)`;
+  for (const part of document.querySelectorAll('[data-chapter] ~ :not([data-chapter]), body > footer'))
+    part.animate({ opacity: [1, 0], transform: [place, place], pointerEvents: ['none', 'none'] }, SOFTLY);
 }

@@ -47,4 +47,24 @@ for (const size of [PHONE, LAPTOP])
       await expectMoment(page, 2 + READABLE.electrical);
       await expect(page).toHaveURL('/#electrical');
     });
+
+    test('it leaves the photos below the day as softly', async ({ page }) => {
+      await openLiving(page, '/#contact');
+      const photos = page.locator('#contact + *');
+      await photos.evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
+      await expect(page.locator('html')).toHaveAttribute('data-past');
+      const seen = await photos.evaluate((element) => {
+        const { top } = element.getBoundingClientRect();
+        const press = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 });
+        document.querySelector('[data-to="electrical"]')!.dispatchEvent(press);
+        const fades = element.getAnimations().map(({ effect }) => (effect as KeyframeEffect).getKeyframes());
+        return {
+          way: Math.round(element.getBoundingClientRect().top - top),
+          fades: fades.map((frames) => frames.map(({ opacity }) => opacity)),
+        };
+      });
+      expect(seen, 'they stay where they are, and fade').toEqual({ way: 0, fades: [['1', '0']] });
+      await expectMoment(page, 2 + READABLE.electrical);
+      await expect(photos).not.toBeInViewport();
+    });
   });
