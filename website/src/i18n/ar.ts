@@ -26,7 +26,6 @@ export const ar: Messages = {
     backTo: (name) => `السابق: ${name}`,
     pause: 'إيقاف',
     play: 'تشغيل',
-    hint: { mouse: 'مرّروا للتسريع أو الرجوع', touch: 'لمسة: إيقاف\nلمسة طويلة: أسرع' },
     start: 'البداية',
   },
   message: 'مرحبا، عندي سؤال.',

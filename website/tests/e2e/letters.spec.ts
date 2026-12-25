@@ -81,8 +81,6 @@ test.describe('the control of the day', () => {
           const mode = await page.locator('html').getAttribute(MODE);
           if (share === 1) expect(mode).toBe('live');
           if (mode === 'still') continue;
-          // In the opening there is no way back yet.
-          await page.locator(HOOKS.back).evaluate((back) => back.removeAttribute('hidden'));
           const [strip, ...buttons] = await page
             .locator(`${HOOKS.player}, ${HOOKS.player} :is(a, button)`)
             .evaluateAll((all) =>
@@ -93,6 +91,7 @@ test.describe('the control of the day', () => {
             );
           expect(buttons).toHaveLength(3);
           let from = strip.left;
+          const first = Math.min(...buttons.map(({ left }) => left));
           for (const { left, right, top, bottom } of buttons.sort((a, b) => a.left - b.left)) {
             expect(Math.min(right - left, bottom - top), `${width} px wide`).toBeGreaterThanOrEqual(44);
             expect(top, `${width} px wide`).toBeGreaterThanOrEqual(strip.top);
@@ -101,7 +100,10 @@ test.describe('the control of the day', () => {
             expect(left, `${width} px wide`).toBeGreaterThanOrEqual(from - 0.5);
             from = right;
           }
-          expect(from, `${width} px wide`).toBeLessThanOrEqual(strip.right + 0.5);
+          const write = await page.locator('.bar').locator(HOOKS.whatsapp).boundingBox();
+          const free = path === '/ar/' ? strip.right : write!.x;
+          expect(from, `${width} px wide`).toBeLessThanOrEqual(free + 0.5);
+          if (path === '/ar/') expect(strip.left + write!.width, `${width} px wide`).toBeLessThanOrEqual(first + 0.5);
         }
       });
 });

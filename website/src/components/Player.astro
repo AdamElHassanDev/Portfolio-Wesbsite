@@ -14,7 +14,7 @@ const chapters = [
 ];
 /** What comes after each of them. */
 const ahead = [...chapters.slice(1).map(({ name }) => name), actions.photos];
-/** Stands in a line of its own above the name, as on the buttons for WhatsApp. */
+/** The word that is seen. Which chapter it is, the line shows. */
 const [next] = actions.next('').split(/\s?:/);
 ---
 
@@ -23,18 +23,19 @@ const [next] = actions.next('').split(/\s?:/);
 <div data-player data-nosnippet role="group" aria-label={player.label}>
   {/* A finger pulls the handle to any place. A keyboard and a screen reader have the links of the navigation for that. */}
   <div class="line" data-line aria-hidden="true">
-    {chapters.map(() => (
-      <span class="part"></span>
+    {chapters.map(({ chapter, name }, i) => (
+      <span class="part">
+        <span class="name" data-from={chapter} data-now={i === 0}>
+          {name}
+        </span>
+      </span>
     ))}
     <span class="way">
       <span class="handle" data-dot></span>
     </span>
   </div>
-  <p data-hint>
-    <span class="mouse">{player.hint.mouse}</span>
-    <span class="touch">{player.hint.touch}</span>
-  </p>
-  <a class="back" data-back href="#top" hidden>
+  {/* Without an address while nothing lies behind. */}
+  <a class="back" data-back>
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M21 12H4m7-7-7 7 7 7"></path>
     </svg>
@@ -63,36 +64,30 @@ const [next] = actions.next('').split(/\s?:/);
     </span>
   </button>{' '}
   <a class="ahead" data-ahead href="#solar">
-    {/* All names share one place, so nothing moves when they change. */}
-    <span class="names" aria-hidden="true">
-      <span class="next">{next} </span>
-      {ahead.map((name, i) => (
-        <span data-from={chapters[i].chapter} data-now={i === 0}>
-          {`${name} `}
-        </span>
-      ))}
-    </span>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 12h17m-7-7 7 7-7 7"></path>
+    </svg>
+    <span class="word" aria-hidden="true">
+      {next}
+    </span>{' '}
     {ahead.map((name, i) => (
       <span class="unseen" data-from={chapters[i].chapter} data-now={i === 0}>
         {`${actions.next(name)} `}
       </span>
     ))}
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M3 12h17m-7-7 7 7-7 7"></path>
-    </svg>
   </a>
   <span class="unseen" role="status" data-status></span>
 </div>
 
 <style>
-  /* Flush with the edge of the window, as the bars are. styles/story.css says where. */
+  /* Flush with the edge of the window, as the bars are. styles/story.css says where. Every button is built like the one
+     for WhatsApp: a sign, and below it the word. */
   [data-player] {
-    container: player / inline-size;
     /* The row is never higher than the strip, whatever the words need: the bar below would hide the buttons. */
-    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto minmax(max-content, 1fr);
-    row-gap: 0.125rem;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr);
     background: var(--paper);
-    font-size: calc(var(--text-small) - 0.5 * var(--grown));
+    font-size: calc(0.9375rem - 0.25 * var(--grown));
+    font-weight: var(--bold);
     line-height: 1.2;
     /* Two quick presses are two wishes, not a selection. */
     user-select: none;
@@ -112,14 +107,17 @@ const [next] = actions.next('').split(/\s?:/);
   a,
   button {
     grid-row: 2;
-    display: flex;
-    align-items: center;
+    min-inline-size: 3rem;
     text-decoration: none;
   }
 
-  a {
-    gap: 0.5rem;
-    min-inline-size: 3rem;
+  a,
+  [data-when] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1875rem;
   }
 
   a:focus-visible,
@@ -130,11 +128,11 @@ const [next] = actions.next('').split(/\s?:/);
 
   svg {
     flex: none;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2;
+    stroke-width: 2.25;
   }
 
   /* --- The line. What has passed is dark, and between two chapters there is a gap --- */
@@ -143,6 +141,7 @@ const [next] = actions.next('').split(/\s?:/);
     grid-area: 1 / 1 / 2 / -1;
     position: relative;
     display: grid;
+    grid-template-columns: var(--parts);
     block-size: 0.5rem;
     margin-inline: var(--inset);
     background: linear-gradient(to right, var(--ink) calc(100% * (var(--at, 0) + var(--behind, 0))), var(--line) 0);
@@ -162,8 +161,29 @@ const [next] = actions.next('').split(/\s?:/);
     inset: -0.75rem calc(-1 * var(--inset)) -0.25rem;
   }
 
+  .part {
+    position: relative;
+  }
+
   .part + .part {
     border-inline-start: 0.125rem solid var(--paper);
+  }
+
+  /* On upright phones the names of the navigation stand below the line, see styles/story.css. */
+  .name {
+    display: none;
+    position: absolute;
+    inset-block-end: calc(100% + 0.4375rem);
+    inset-inline-start: 0;
+    color: var(--soft);
+    font-size: calc(clamp(0.8125rem, 1.05vw, 1rem) - 0.5 * var(--grown));
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .name[data-now] {
+    color: var(--ink);
+    font-weight: var(--bold);
   }
 
   /* As long as the line without the handle, so its own length is the way, and the handle never leaves the window. */
@@ -204,73 +224,33 @@ const [next] = actions.next('').split(/\s?:/);
     transform: scale(1.3);
   }
 
-  /* --- Back, or a word of help where nothing lies behind --- */
-
-  .back,
-  [data-hint] {
-    grid-area: 2 / 1;
-    padding-inline-start: var(--inset);
-  }
+  /* --- Back, Pause or Play, Next --- */
 
   .back {
-    justify-self: start;
-    padding-inline-end: 0.75rem;
+    grid-column: 1;
   }
 
-  [data-hint] {
-    align-self: center;
-    max-block-size: 100%;
-    padding-inline-end: 0.75rem;
-    overflow: clip;
-    color: var(--soft);
-    font-size: max(0rem, 0.875rem - 99 * var(--grown));
-    white-space: pre-line;
+  .back:not([href]) {
+    color: var(--idle);
   }
 
-  .touch {
-    display: none;
-  }
-
-  @media (hover: none) and (pointer: coarse) {
-    .touch {
-      display: inline;
-    }
-
-    .mouse {
-      display: none;
-    }
-  }
-
-  /* Where a device enlarges the letters there is no room for this word and for the hint. The arrow says it too. */
-  .word {
-    font-size: max(0em, 1em - 99 * var(--grown));
-  }
-
-  .back[hidden],
-  [data-hint][hidden],
   .unseen[data-from]:not([data-now]) {
     display: none;
   }
 
-  /* --- Pause or Play --- */
-
   button {
     grid-column: 2;
     display: grid;
-    padding-inline: 1rem;
+    padding-inline: 1.375rem;
     background: var(--play);
     color: var(--play-ink);
-    font-size: 1.1875em;
-    font-weight: var(--bold);
+    font-size: 1.0625em;
+    font-weight: inherit;
     --focus: var(--play-ink);
   }
 
   [data-when] {
     grid-area: 1 / 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
   }
 
   button svg {
@@ -285,40 +265,8 @@ const [next] = actions.next('').split(/\s?:/);
     visibility: hidden;
   }
 
-  @media (hover: hover) {
-    button:hover {
-      background: color-mix(in srgb, var(--play), var(--play-ink) 18%);
-    }
-  }
-
-  /* --- Next --- */
-
   .ahead {
     grid-column: 3;
-    justify-content: end;
-    padding-inline: 0.75rem var(--inset);
-    font-weight: var(--bold);
-  }
-
-  .names {
-    display: grid;
-    justify-items: end;
-    font-size: 1.0625em;
-    white-space: nowrap;
-  }
-
-  .names > .next {
-    color: var(--soft);
-    font-size: 0.875rem;
-    font-weight: 400;
-  }
-
-  .names > [data-from] {
-    grid-area: 2 / 1;
-  }
-
-  .names > [data-from]:not([data-now]) {
-    visibility: hidden;
   }
 
   :global([dir='rtl']) a svg {
@@ -326,96 +274,102 @@ const [next] = actions.next('').split(/\s?:/);
   }
 
   @media (hover: hover) {
-    .ahead:hover .names > [data-from],
-    .back:hover .word {
+    button:hover {
+      background: color-mix(in srgb, var(--play), var(--play-ink) 18%);
+    }
+
+    a[href]:hover .word {
       text-decoration: underline;
       text-decoration-thickness: 0.0625em;
       text-underline-offset: 0.25em;
     }
   }
 
-  /* Beside the pictures the strip lies on the picture. What it says has a ground, and the rest of it shows the day. */
-  @media (orientation: landscape) and (min-width: 64rem) {
+  /* Upright phones: the line, room for the names of the navigation, and the buttons beside the one for WhatsApp. */
+  @media (orientation: portrait) and (max-width: 47.5rem) {
     [data-player] {
-      background: none;
-      pointer-events: none;
-    }
-
-    [data-player] > * {
-      pointer-events: auto;
-    }
-
-    .back,
-    .ahead,
-    [data-hint] {
-      background: var(--paper);
-    }
-
-    /* As high as the buttons beside it. */
-    [data-hint] {
-      display: grid;
-      align-self: stretch;
-      align-content: center;
+      grid-template:
+        auto minmax(0, 1fr) calc(var(--bar) - env(safe-area-inset-bottom))
+        / minmax(0, 1fr) auto minmax(0, 1fr) var(--write);
+      padding-block-end: env(safe-area-inset-bottom);
     }
 
     .line {
-      --ink: var(--on-picture);
-      --line: var(--picture-line);
-      --paper: var(--night);
-      outline: 0.125rem solid var(--night);
+      margin-block-start: 0.3125rem;
     }
 
-    .handle {
-      --paper: var(--on-picture);
+    a,
+    button {
+      grid-row: 3;
+    }
+
+    a,
+    [data-when] {
+      gap: 0.25rem;
+    }
+
+    a svg {
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+      stroke-width: 2;
     }
   }
 
-  /* The three buttons stay together, however long the line is. */
-  @container player (min-width: 34rem) {
+  /* A strip with room for the names: beside the buttons stands the line, and on it every chapter. */
+  @media (orientation: portrait) and (min-width: 47.51rem), (orientation: landscape) and (min-width: 62.5rem) {
+    [data-player] {
+      grid-template: minmax(0, 1fr) / auto auto auto minmax(0, 1fr);
+    }
+
+    a,
+    button {
+      grid-row: 1;
+    }
+
+    a {
+      min-inline-size: 4.75rem;
+      padding-inline: 0.75rem;
+    }
+
     .line {
-      margin-inline: 0;
+      grid-area: 1 / 4;
+      align-self: center;
+      margin-block-start: 1.5625rem;
+      margin-inline: 1.25rem 1.5rem;
     }
 
     .line::after {
-      inset-inline: 0;
+      inset: -2.25rem -1.25rem -0.75rem;
     }
 
-    .back,
-    [data-hint] {
-      justify-self: end;
-      padding-inline: 1rem;
+    .name {
+      display: block;
     }
 
-    .ahead {
-      justify-self: start;
-      padding-inline: 1rem;
+    /* The opening and the contact are the shortest parts. */
+    .part:is(:first-child, :nth-child(6)) > .name {
+      display: none;
     }
+  }
 
+  @media (orientation: landscape) and (min-width: 80rem) {
     button {
-      padding-inline: 1.75rem;
+      padding-inline: 2.25rem;
+    }
+
+    .part:is(:first-child, :nth-child(6)) > .name {
+      display: block;
+    }
+
+    .part:nth-child(6) > .name {
+      inset-inline: auto 0;
     }
   }
 
-  @container player (max-width: 24.2rem) {
-    [data-hint] {
-      display: none;
-    }
-  }
-
-  @container player (max-width: 22.4rem) {
-    .word {
-      display: none;
-    }
-
-    button {
-      padding-inline: 0.75rem;
-    }
-  }
-
-  /* The strip is lower here, see styles/tokens.css. Three lines have no room. */
-  @media (max-width: 40rem) and (max-height: 40rem) {
-    [data-hint] {
-      display: none;
+  /* Beside the text it lies on the picture, which stays whole until it works. */
+  @media (orientation: landscape) {
+    [data-player]:not([data-works]) {
+      visibility: hidden;
     }
   }
 </style>
