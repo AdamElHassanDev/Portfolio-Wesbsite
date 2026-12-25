@@ -143,7 +143,7 @@ function hillBetween(a: Stand, b: Stand): Hill {
   return { high: Math.max(garden, (long - 25) * (0.1 + down), ...needed), open: 0, steep };
 }
 
-/** The part of the screen without text never shows more than so many degrees from top to bottom, and the lens never opens more than this. */
+/** The part of the screen without text never shows more than so many degrees, and the lens never opens more than this. */
 const [WIDEST, OPENS] = [58, 0.55];
 
 /** Seconds of the shortest and the longest flight, and how many more for every height that the picture moves. */
