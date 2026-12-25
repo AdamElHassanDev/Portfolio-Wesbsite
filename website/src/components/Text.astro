@@ -1,16 +1,15 @@
 ---
-import { WHOLE } from '../content/words.ts';
+import { pieces } from '../content/words.ts';
 
 interface Props {
   text: string;
 }
-const parts = Astro.props.text.split(WHOLE);
 ---
 
-{parts.map((part, i) => (i % 2 ? <span>{part}</span> : part))}
+{pieces(Astro.props.text).map(({ text, kind }) => (kind ? <span class={kind}>{text}</span> : text))}
 
 <style>
-  span {
+  .whole {
     white-space: nowrap;
   }
 </style>

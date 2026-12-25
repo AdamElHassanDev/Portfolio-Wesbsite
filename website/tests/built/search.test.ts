@@ -180,12 +180,8 @@ test('a guide says to programs what its reader sees: the question, the answer, t
     const [heading, answer] = [find(document, 'h1')[0], find(document, 'article')[0]].map(words);
     assert.equal(String(article.headline).replace(/\s+/g, ' '), heading, place);
     assert.deepEqual([article.inLanguage, meta('og:type')], [language, ['article']], place);
-    // The answer is the first thing below the question, and it is short enough to be quoted.
+    // The answer is the first thing below the question. How long it may be is the matter of src/content.config.ts.
     const [short] = find(document, 'p');
-    // As in content.config.ts, "1 100" is one word, and a sign with a space before it is none.
-    const joined = words(short).replace(/(?<=\d) (?=\d{3}\b)/g, '');
-    const length = joined.split(' ').filter((word) => /[\p{L}\d]/u.test(word)).length;
-    assert.ok(length >= 30 && length <= 75, `${place} answers in ${length} words`);
     assert.ok(answer.indexOf(words(short)) < heading.length + 150, `${place}: the answer comes too late`);
 
     const cited = (article.citation as Thing[]).map(({ url }) => url);
@@ -214,6 +210,17 @@ test('every heading of a guide can be linked to, and its name stays the same', (
     const headings = find(find(document, 'article')[0], 'h2').map(({ attributes }) => attributes.id);
     assert.ok(headings.length > 3 && headings.every(Boolean), `${place}: ${headings}`);
     assert.equal(new Set(headings).size, headings.length, place);
+  }
+});
+
+test('the list of the guides begins with the questions and says nothing about itself', () => {
+  for (const language of LANGUAGES) {
+    const { guides, services } = messages(language);
+    const { document } = everything.find(({ place }) => place === path(language, 'guides'))!;
+    const main = find(document, 'main')[0];
+    const [first] = find(main, 'a').map(words);
+    const title = guides.title.replaceAll('\u202F', ' ');
+    assert.equal(words(main).split(first)[0].trim(), `${title} ${services[SERVICES[0]].name}`, language);
   }
 });
 

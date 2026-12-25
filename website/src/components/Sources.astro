@@ -3,6 +3,7 @@
 import { unbroken } from '../content/prose.ts';
 import type { Source } from '../content/texts.ts';
 import { direction, messages, type Language } from '../i18n/index.ts';
+import Text from './Text.astro';
 
 interface Props {
   language: Language;
@@ -35,7 +36,7 @@ const [before, after] = guides.reviewed('|').split('|');
         <li id={`source-${i + 1}`}>
           <a href={url}>
             <bdi lang={own === language ? undefined : own} dir={direction(own)}>
-              {unbroken(name)}
+              <Text text={unbroken(name)} />
             </bdi>
           </a>{' '}
           {day(date)}
@@ -54,6 +55,7 @@ const [before, after] = guides.reviewed('|').split('|');
 
 <style>
   section {
+    container-type: inline-size;
     padding: var(--space-6) var(--edge) 0;
     font-size: var(--text-small);
     line-height: 1.4;

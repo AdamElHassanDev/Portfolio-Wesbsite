@@ -1,7 +1,7 @@
 // Takes the text of a guide apart. Markdown makes one long piece of HTML of it. The page wants sections with their
 // headings, tables that can also be read on a phone, and a place for every figure that the text names.
 import { DEFAULT, LANGUAGES, path, type Language } from '../i18n/languages.ts';
-import { WHOLE } from './words.ts';
+import { pieces } from './words.ts';
 
 export interface Table {
   columns: string[];
@@ -10,8 +10,11 @@ export interface Table {
   /** The columns with numbers, one under the other. */
   numbers: boolean[];
   caption?: string;
-  /** The smallest screen on which it stays a table. On a smaller one every row becomes a small block of its own. */
-  fits: 'small' | 'phone' | 'large';
+  /**
+   * The smallest screen that has room for it. On a smaller one every row becomes a small block of its own. Only a table
+   * for a laptop stays one on a tablet, with smaller letters.
+   */
+  fits: 'small' | 'phone' | 'tablet' | 'laptop';
   /** What the rows are about is short enough to stay in one line. */
   brief: boolean;
 }
@@ -44,8 +47,6 @@ const UNKNOWN: [RegExp, string][] = [
 /** The text of a piece of HTML, without its elements. */
 const plain = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&\w+;/g, '.');
 
-/** Names, and ranges such as 5–10. */
-const NOWRAP = new RegExp(`${WHOLE.source}|\\d[\\d.,]*–[\\d.,]*\\d`, 'gu');
 const UNITS =
   'kWh|Wh|kWp|kWc|kW|MW|kVA|W|mAh|Ah|A|V|Hz|mm²|m²|m³|mm|cm|km|m|kg|dBm|dB|GHz|MHz|Mbps|Gbps|Mbit/s|Gbit/s|BTU|°C|°|%';
 const UNIT = `(?:${UNITS})(?![\\p{L}\\d])`;
@@ -78,15 +79,17 @@ const mark = (number: string, name: string) =>
 const NARROW = '\u202F';
 
 /**
- * Everything that a reader should not notice: names that stay in one line, numbers with their unit, and the way to the
- * sources. Only the words are changed, never what stands inside an element's brackets.
+ * Everything that a reader should not notice: names, ranges and sums that stay in one line, numbers with their unit, and
+ * the way to the sources. Only the words are changed, never what stands inside an element's brackets.
  */
 export function finish(html: string, language: Language, source: (number: string) => string) {
   return html
     .split(/(<[^>]*>)/)
     .map((part, i) => {
       if (i % 2) return part;
-      const kept = measured(part, language).replace(NOWRAP, '<span class="whole">$&</span>');
+      const kept = pieces(measured(part, language))
+        .map(({ text, kind }) => (kind ? `<span class="${kind}">${text}</span>` : text))
+        .join('');
       const ordered = language === 'ar' ? kept.replace(FOREIGN, '<bdi dir="ltr">$&</bdi>') : kept;
       return ordered.replace(/(?: ?\[\d+\])+/g, (marks) => {
         const links = (marks.match(/\d+/g) ?? []).map((number) => mark(number, source(number)));
@@ -122,25 +125,37 @@ export function followLinks(html: string, language: Language, pages: readonly st
 export const cited = (html: string) => [...plain(html).matchAll(/\[(\d+)\]/g)].map(([, number]) => Number(number));
 
 const longest = (texts: string[]) => Math.max(0, ...texts.map((text) => text.length));
-/** Letters that fit side by side on the smallest phone and on a common one, with the gaps between the columns. */
+const longestWord = (texts: string[]) => longest(texts.flatMap((text) => text.split(/\s+/)));
+
+/** The same text with a hyphen for every space at which no line ends. */
+const joined = (html: string) =>
+  plain(html.replace(/<span class="[a-z]+">(.*?)<\/span>/g, (_, text: string) => text.replaceAll(' ', '-'))).replace(
+    /[\u00A0\u202F]/g,
+    '-',
+  );
+
+/** Letters that fit side by side on the smallest phone, on a common one and on a tablet, with the gaps between the columns. */
 const SMALL = 34;
 const PHONE = 43;
+const TABLET = 70;
 
-/** Two columns always stay side by side. More do if they are as narrow as columns of numbers. */
-function smallest(columns: string[], rows: string[][]): Table['fits'] {
+/** Two columns always stay side by side. On a phone more do if they are as narrow as columns of numbers. */
+function smallest(columns: string[], rows: string[][], brief: boolean): Table['fits'] {
   if (columns.length < 3) return 'small';
-  const needed = columns.map((_, i) => {
-    const cells = [columns[i], ...rows.map((row) => row[i])].map(plain);
-    // The words of the first column and of the headings may stand below each other, a value should not be broken.
-    const words = longest(cells.flatMap((cell) => cell.split(/\s+/)));
-    return 2 + (i === 0 ? Math.max(words, 9) : Math.max(words, longest(cells.slice(1))));
-  });
-  const letters = needed.reduce((sum, width) => sum + width, 0);
-  return letters <= SMALL ? 'small' : letters <= PHONE ? 'phone' : 'large';
+  /** Letters side by side, when the words of the headings stand below each other and the cells need so much. */
+  const across = (read: (html: string) => string, needed: (cells: string[], column: number) => number) => {
+    const cells = columns.map((_, i) => rows.map((row) => read(row[i])));
+    const widths = columns.map((name, i) => Math.max(longestWord([read(name)]), needed(cells[i], i)));
+    return widths.reduce((sum, letters) => sum + letters + 2, 0);
+  };
+  // There no value should break. The first column may.
+  const onPhone = across(plain, (cells, i) => (i ? longest(cells) : Math.max(longestWord(cells), 9)));
+  if (onPhone <= SMALL) return 'small';
+  if (onPhone <= PHONE) return 'phone';
+  // There a value may break too, but nothing that belongs together. A short first column stays whole.
+  const onTablet = across(joined, (cells, i) => (brief && !i ? longest : longestWord)(cells));
+  return onTablet <= TABLET ? 'tablet' : 'laptop';
 }
-
-/** "10 to 12 panels" stays together in a table that has room for it. */
-const RANGE = /(?:من )?\d[\d.,\u202F]* (?:to|à|إلى) \d[\d.,\u202F]*/g;
 
 function readTable(html: string, caption?: string): Table {
   const rows = [...html.matchAll(/<tr>(.*?)<\/tr>/gs)].map(([, row]) =>
@@ -151,19 +166,18 @@ function readTable(html: string, caption?: string): Table {
   );
   const [head, ...body] = rows;
   const columns = head.map(({ cell }) => cell);
-  const cells = body.map((row) =>
-    row.map(({ cell }, i) => (i ? cell.replace(RANGE, '<span class="range">$&</span>') : cell)),
-  );
+  const cells = body.map((row) => row.map(({ cell }) => cell));
   const name = plain(columns.join(' | '));
   if (columns.some((cell) => !cell)) throw new Error(`Every column of the table "${name}" needs a name`);
   if (!body.length) throw new Error(`The table "${name}" has no rows`);
+  const brief = longest(cells.map(([first]) => plain(first))) <= 24;
   return {
     columns,
     rows: cells,
     numbers: head.map(({ align }) => align === 'right'),
     caption,
-    fits: smallest(columns, cells),
-    brief: longest(cells.map(([first]) => plain(first))) <= 24,
+    fits: smallest(columns, cells, brief),
+    brief,
   };
 }
 
