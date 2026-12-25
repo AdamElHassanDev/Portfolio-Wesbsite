@@ -31,6 +31,34 @@ for (const [what, { lost, still = false }] of Object.entries(LOST))
     });
   });
 
+test.describe('without the living scene', () => {
+  test.use({ living: true });
+  test.skip(!SCENE.length, 'this build has no 3D scene');
+  const opening = (page: Page, name: 'night' | 'nearer') => page.locator(`[data-${name}]`);
+  const lose = async (page: Page, files: RegExp) => {
+    await page.route(files, (route) => route.abort('failed'));
+    await page.goto('/');
+    await expect(opening(page, 'nearer')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute(MODE, 'still', { timeout: 15_000 });
+  };
+
+  test('the opening turns to night, and the page stays at its top', async ({ page }) => {
+    await lose(page, /\.worker/);
+    await expect(opening(page, 'night')).toBeVisible();
+    await expect(opening(page, 'nearer')).toBeHidden();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+
+  test('the sunset stays when the picture of the night gets lost too', async ({ page }) => {
+    const lost = page.waitForEvent('requestfailed', (request) => request.url().includes('/open-'));
+    await lose(page, /\.worker|\/open-/);
+    await lost;
+    await page.waitForTimeout(200);
+    await expect(opening(page, 'nearer')).toBeVisible();
+    await expect(opening(page, 'night')).toBeHidden();
+  });
+});
+
 test.describe('two workers build the scene, and it stands all the same', () => {
   test.use({ living: true });
   test.skip(!SCENE.length, 'this build has no 3D scene');

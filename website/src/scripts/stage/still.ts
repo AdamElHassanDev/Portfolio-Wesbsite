@@ -13,12 +13,27 @@ function beingRead({ sections }: Chapters) {
   return lines.reduce((nearest, line) => (away(line) < away(nearest) ? line : nearest));
 }
 
+/** The sunset stays until the picture of the night has arrived. On a broken line that is never. */
+function turnToNight() {
+  const night = document.querySelector<HTMLImageElement>('[data-night] picture:last-child img')!;
+  if (night.getClientRects().length) return;
+  root.dataset.dusk = '';
+  night.loading = 'eager';
+  night.decode().then(
+    () => delete root.dataset.dusk,
+    () => {},
+  );
+}
+
 export function goStill(chapters: Chapters) {
   const line = beingRead(chapters);
   const { top } = line.getBoundingClientRect();
+  const isAtTop = scrollY < 1;
+  turnToNight();
   delete root.dataset.ready;
   delete root.dataset.play;
   root.dataset.mode = 'still';
-  scrollBy({ top: line.getBoundingClientRect().top - top, behavior: 'instant' });
+  // At the top the page stays where it is, or the header would lie on the sign.
+  if (!isAtTop) scrollBy({ top: line.getBoundingClientRect().top - top, behavior: 'instant' });
   chapters.measure();
 }

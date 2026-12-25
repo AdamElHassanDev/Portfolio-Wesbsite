@@ -23,7 +23,11 @@ export function dissolve(canvas: HTMLCanvasElement, { left, top, right, bottom }
     paint.drawImage(canvas, x, y, width, height, x, y, width, height);
   }
   canvas.after(old);
-  old.animate({ opacity: [1, 0] }, { ...SOFTLY, fill: 'forwards' }).onfinish = () => old.remove();
+  old.animate({ opacity: [1, 0] }, { ...SOFTLY, fill: 'forwards' }).onfinish = () => {
+    old.remove();
+    // Safari would keep its memory for a while, and has little for all canvases together.
+    old.width = 0;
+  };
 }
 
 /** The words of a chapter. Their ground is there at once, or comes up as well when there was none before. */

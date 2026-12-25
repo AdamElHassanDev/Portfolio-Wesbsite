@@ -87,6 +87,88 @@ test.describe('in every width', () => {
     });
 });
 
+/** What a finger in the middle of everything here would meet, if it is something else. */
+const covered = (parts: Locator) =>
+  parts.evaluateAll((all) =>
+    all
+      .filter((part) => {
+        const { x, y, width, height } = part.getBoundingClientRect();
+        const met = document.elementFromPoint(x + width / 2, y + height / 2);
+        return !part.contains(met);
+      })
+      .map((part) => part.textContent!.trim()),
+  );
+
+test.describe('the names on the line', () => {
+  for (const { path, language } of HOMES)
+    for (const width of [320, 390, 768, 1024, 1440])
+      test(`${path} ${width} px wide`, async ({ page }) => {
+        await page.setViewportSize({ width, height: width < 760 ? 700 : 800 });
+        await openLiving(page, `${path}#electrical`);
+        const { player, services } = messages(language);
+        const isPhone = width < 760;
+        const names = page.locator(isPhone ? `.bar ${HOOKS.tab}` : `${HOOKS.line} .name`).filter({ visible: true });
+        const all = await names.allInnerTexts();
+        expect(all).toEqual(expect.arrayContaining(SERVICES.map((service) => services[service].name)));
+        // Every name stands at its part of the line and leaves room for the next one.
+        const parts = await page.locator(`${HOOKS.line} .part`).evaluateAll((parts) =>
+          parts.map((part) => {
+            const { left, right } = part.getBoundingClientRect();
+            return { left, right };
+          }),
+        );
+        const boxes = await names.evaluateAll((names) =>
+          names.map((name) => {
+            const range = document.createRange();
+            range.selectNodeContents(name.querySelector('span') ?? name);
+            const { left, right } = range.getBoundingClientRect();
+            return { left, right, middle: (left + right) / 2 };
+          }),
+        );
+        for (const service of SERVICES) {
+          const { left, right, middle } = boxes[all.indexOf(services[service].name)];
+          const part = parts[1 + SERVICES.indexOf(service)];
+          expect(middle, service).toBeGreaterThan(part.left - 1);
+          expect(middle, service).toBeLessThan(part.right + 1);
+          expect(Math.max(part.left - left, right - part.right), `${service} stays with its part`).toBeLessThan(4);
+        }
+        const inOrder = boxes.sort((a, b) => a.left - b.left);
+        for (const [i, { left }] of inOrder.slice(1).entries())
+          expect(left - inOrder[i].right, 'between two names').toBeGreaterThan(4);
+        // The one that the page shows is the strong one.
+        const strong = names.filter({ hasText: services.electrical.name });
+        await expect(strong.locator('span').or(strong).last()).toHaveCSS('font-weight', '600');
+        // Nothing lies on the buttons, and Pause says so in a word.
+        const buttons = page.locator(
+          `${HOOKS.player} > :is(a, button), ${HOOKS.whatsapp}:visible, ${HOOKS.tab}:visible`,
+        );
+        expect(await covered(page.locator('.bar a, [data-player] > :is(a, button)').filter({ visible: true }))).toEqual(
+          [],
+        );
+        expect(await buttons.count()).toBeGreaterThan(8);
+        await expect(page.locator(HOOKS.move)).toHaveText(new RegExp(player.pause));
+      });
+
+  test('after the day they come down to the bar, and go up again with it', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await openLiving(page, '/#contact');
+    await expectMoment(page, 6);
+    const [tab, line] = [page.locator(`.bar ${HOOKS.tab}`).first(), page.locator(HOOKS.line)];
+    const bar = await boxOf(page.locator('.bar'));
+    expect((await boxOf(tab)).y).toBeLessThan(bar.y);
+    expect((await boxOf(tab)).y).toBeGreaterThan((await boxOf(line)).y);
+    // Nothing of the photos has come yet.
+    expect(await covered(page.locator(`${HOOKS.player} > :is(a, button)`))).toEqual([]);
+    await page.evaluate(() => scrollBy({ top: 40, behavior: 'instant' }));
+    await expect.poll(async () => (await boxOf(tab)).y).toBeGreaterThanOrEqual(bar.y);
+    await expect(page.locator(HOOKS.move)).toBeHidden();
+    expect(await covered(page.locator('.bar a'))).toEqual([]);
+    await page.evaluate(() => scrollBy({ top: -80, behavior: 'instant' }));
+    await expect.poll(async () => (await boxOf(tab)).y).toBeLessThan(bar.y);
+    await expect(page.locator(HOOKS.move)).toBeVisible();
+  });
+});
+
 for (const { name, size, use } of DEVICES)
   test.describe(name, () => {
     test.use(use);
@@ -110,8 +192,7 @@ for (const { name, size, use } of DEVICES)
         const { actions, player, services, contact, jobs } = messages(language);
         await open(page, path);
         const [back, next] = [page.locator(HOOKS.back), page.locator(HOOKS.ahead)];
-        await expect(back).toBeHidden();
-        await expect(page.getByText(player.hint[size.touch ? 'touch' : 'mouse'])).toBeVisible();
+        await expect(back, 'in the opening nothing lies behind').not.toHaveAttribute('href');
 
         await next.click();
         expect(new Set(await watch(page, 0.6)).size, 'the day passes by on the way').toBeGreaterThan(10);
@@ -265,11 +346,7 @@ for (const { name, size, use } of DEVICES)
         page.locator(HOOKS.player).boundingBox(),
         page.locator(`#solar ${HOOKS.whatsapp}`).boundingBox(),
       ]);
-      expect(control!.y + control!.height, 'flush with the bar or the window').toBeCloseTo(
-        size.height -
-          (await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockEnd))),
-        0,
-      );
+      expect(control!.y + control!.height, 'flush with the window').toBeCloseTo(size.height, 0);
       const isApart = button!.y + button!.height <= control!.y || button!.x + button!.width <= control!.x;
       expect(isApart).toBe(true);
     });

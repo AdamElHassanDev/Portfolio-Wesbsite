@@ -28,6 +28,8 @@ body {
   min-block-size: 100vh;
   min-block-size: 100svh;
   margin: 0;
+  /* Room for the bar at the bottom, or it would hide the end of the page. */
+  padding-block-end: var(--bar);
   background: var(--paper);
   color: var(--ink);
   font: 400 var(--text) / var(--leading) var(--font);
