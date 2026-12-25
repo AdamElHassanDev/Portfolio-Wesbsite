@@ -1,9 +1,10 @@
 ---
+import { WHOLE } from '../content/words.ts';
+
 interface Props {
   text: string;
 }
-// A line may end after a hyphen or a space, but not in the middle of these. In Arabic an article may stand before them.
-const parts = Astro.props.text.split(/(Wi-Fi|Liban-Nord|\S*واي فاي|3 فاز)/);
+const parts = Astro.props.text.split(WHOLE);
 ---
 
 {parts.map((part, i) => (i % 2 ? <span>{part}</span> : part))}

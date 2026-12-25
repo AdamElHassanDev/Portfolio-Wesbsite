@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <!-- The ground, the stones of the walls and the signal -->
+  <g class="fine">
+    <path d="M10 376H630"/>
+    <path d="M110 92h24M110 128h24M110 164h24M110 200h24M110 236h24M110 272h24M110 308h24M110 344h24M506 74h24M506 110h24M506 146h24M506 182h24M506 218h24M506 254h24M506 290h24M506 326h24"/>
+    <path d="M276 62a46 46 0 0 0 88 0M250 62a72 72 0 0 0 140 0M276 280a46 46 0 0 0 88 0M250 280a72 72 0 0 0 140 0"/>
+  </g>
+  <!-- The house, cut open -->
+  <g class="line">
+    <path d="M110 376V34H530V376"/>
+    <path d="M134 52H506V142H134zM134 160H506V252H134zM134 270H506V376H134z"/>
+  </g>
+  <!-- One cable up and one down -->
+  <g class="way"><path d="M298 238H172V60H304M298 246H186V278H304"/></g>
+  <g class="paper line">
+    <path d="M298 232h44v16h-44zM308 232v-18M332 232v-18"/>
+    <path d="M304 52h32v6a8 8 0 0 1-8 8h-16a8 8 0 0 1-8-8zM304 270h32v6a8 8 0 0 1-8 8h-16a8 8 0 0 1-8-8z"/>
+  </g>
+  <g class="spot"><circle cx="320" cy="240" r="3.5"/></g>
+  <text x="358" y="246" class="strong">{router}</text>
+  <text x="404" y="84">{point}</text>
+  <text x="404" y="302">{point}</text>
+  <text x="200" y="222">{cable}</text>
+</svg>

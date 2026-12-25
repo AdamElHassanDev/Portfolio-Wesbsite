@@ -20,16 +20,21 @@ function collect(value: unknown, place = ''): Texts {
   return Object.entries(value as object).flatMap(([key, inner]) => collect(inner, place ? `${place}.${key}` : key));
 }
 
-/** The lines of the longer texts, without their keys and the addresses of links. */
+/** Lines that nobody reads: marks, names of files and figures, and the sources, which keep the words of others. */
+const UNREAD =
+  /^---$|^\|[-:| ]+\|$|^\{\{.*\}\}$|^\s*(service|url|date|language|photo|still|drawing|component): .*|^ {2}- name: .*/;
+
+/** The lines of the longer texts, without their keys, the signs of Markdown and the addresses of links. */
 const longTexts = (language: Language): Texts =>
-  ['services', 'pages'].flatMap((folder) =>
+  ['services', 'pages', 'guides'].flatMap((folder) =>
     readdirSync(join(CONTENT, folder, language)).flatMap((file) =>
       readFileSync(join(CONTENT, folder, language, file), 'utf8')
         .split('\n')
         .map((line, i): Texts[number] => [
           `${folder}/${language}/${file}:${i + 1}`,
           line
-            .replace(/^---$|^service: .*|^\s*(- )?([a-z]+:)?\s*/g, '')
+            .replace(UNREAD, '')
+            .replace(/^\s*(- |\d+\. |#+ |: )?([a-z]+:(?=\s|$))?\s*/i, '')
             .replace(/\]\([^)]*\)/g, ']')
             .replace(/^'(.*)'$/, '$1'),
         ])
@@ -63,6 +68,7 @@ test('every service and every longer page is written in every language', () => {
   for (const language of LANGUAGES) {
     assert.deepEqual(files('services', language), SERVICES.map((name) => `${name}.yaml`).sort(), language);
     assert.deepEqual(files('pages', language), files('pages', DEFAULT), language);
+    assert.deepEqual(files('guides', language), files('guides', DEFAULT), language);
   }
 });
 

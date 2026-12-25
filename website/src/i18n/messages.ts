@@ -70,6 +70,31 @@ export interface Messages {
      */
     items: Partial<Record<string, { caption: string; detail: string; alt: string; still?: string }>>;
   };
+  /** Pages that answer one question each. Their texts stand in src/content/guides. */
+  guides: {
+    /** The word in the footer, and the heading of the page that lists them. */
+    name: string;
+    title: string;
+    description: string;
+    intro: string;
+    /** Names the way above a question, which leads back, for a screen reader. */
+    way: string;
+    home: string;
+    /** Stands before the short answer. */
+    short: string;
+    sources: string;
+    /** Read aloud with the small number that leads to a source. */
+    source: (number: string) => string;
+    reviewed: (date: string) => string;
+    /** Above the other guides at the end of one. */
+    more: string;
+    /** Above the guides on the page of a service. */
+    know: string;
+    /** At the end of a guide, with the first message that it starts. */
+    question: string;
+    ask: string;
+    message: (heading: string) => string;
+  };
   footer: { privacy: string; rights: (year: number) => string };
   missing: { title: string; text: string; home: string };
 }

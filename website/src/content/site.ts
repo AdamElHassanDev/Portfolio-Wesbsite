@@ -2,9 +2,10 @@
 // The language links, the sitemap and the structured data are all made from this one list.
 import { DEFAULT, LANGUAGES, path, type Language } from '../i18n/languages.ts';
 import { BUSINESS, SERVICES } from './business.ts';
+import { guidePage, guidesOf } from './guides.ts';
 
 /** Every page without its language, as in path(). '' is the home page. */
-export const PAGES = ['', ...SERVICES, 'privacy'] as const;
+export const PAGES = ['', ...SERVICES, 'guides', ...guidesOf().map(guidePage), 'privacy'] as const;
 export type PageName = (typeof PAGES)[number];
 
 /** Stops the build when a page is missing in the list above. Without this, search engines would never hear of it. */

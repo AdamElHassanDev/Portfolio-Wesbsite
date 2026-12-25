@@ -28,6 +28,17 @@ export interface PageFacts {
   intro?: string;
   /** The full addresses of our photos on this page. */
   photos?: string[];
+  /** Only on the page of a guide. */
+  article?: ArticleFacts;
+}
+
+export interface ArticleFacts {
+  service: Service;
+  /** The question. */
+  heading: string;
+  /** The text was first there on this day, if that is known. */
+  published?: string;
+  sources: { name: string; url: string }[];
 }
 
 const HOME = address('en');
@@ -104,24 +115,73 @@ const website: Thing = {
   publisher: { '@id': BUSINESS_ID },
 };
 
-function breadcrumbs(language: Language, name: Service): Thing {
-  const steps = [
-    { name: siteName(language), item: { '@id': address(language) } },
-    { name: messages(language).services[name].name, item: { '@id': address(language, name) } },
-  ];
+/** The way from the home page to this one, or nothing where it is a single step that says little. */
+function breadcrumbs({ language, page, article }: PageFacts): Thing | undefined {
+  const { guides, services } = messages(language);
+  const name = SERVICES.find((known) => known === page);
+  const steps: [name: string, page: PageName][] = name
+    ? [[services[name].name, name]]
+    : page === 'guides'
+      ? [[guides.name, page]]
+      : article
+        ? [
+            [guides.name, 'guides'],
+            [article.heading, page],
+          ]
+        : [];
+  if (!steps.length) return undefined;
   return {
     '@type': 'BreadcrumbList',
-    '@id': `${address(language, name)}#breadcrumbs`,
-    itemListElement: steps.map((step, i): Thing => ({ '@type': 'ListItem', position: i + 1, ...step })),
+    '@id': `${address(language, page)}#breadcrumbs`,
+    itemListElement: [[siteName(language), ''] as (typeof steps)[number], ...steps].map(([name, step], i): Thing => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: { '@id': address(language, step) },
+    })),
   };
+}
+
+/** A guide, written and published by the business. */
+function guide(facts: PageFacts, { service, heading, published, sources }: ArticleFacts): Thing[] {
+  const { language, page, description, image, modified } = facts;
+  const url = address(language, page);
+  const about = { '@id': serviceId(language, service) };
+  return [
+    {
+      '@type': 'Article',
+      '@id': `${url}#article`,
+      headline: heading,
+      description,
+      inLanguage: language,
+      ...(published && { datePublished: published }),
+      ...(modified && { dateModified: modified }),
+      author: { '@id': BUSINESS_ID },
+      publisher: { '@id': BUSINESS_ID },
+      about,
+      citation: sources.map(({ name, url }): Thing => ({ '@type': 'CreativeWork', name, url })),
+      image,
+      isPartOf: { '@id': url },
+      mainEntityOfPage: { '@id': url },
+    },
+    // The page of the service describes it. Here it only has a name.
+    {
+      '@type': 'Service',
+      ...about,
+      name: messages(language).services[service].name,
+      url: address(language, service),
+      provider: { '@id': BUSINESS_ID },
+    },
+  ];
 }
 
 /** Everything about one page in a single graph. Its parts point to each other by their identifiers. */
 export function graph(facts: PageFacts): Graph {
-  const { language, page, title, description, image, modified, intro, photos = [] } = facts;
+  const { language, page, title, description, image, modified, intro, photos = [], article } = facts;
   const url = address(language, page);
   const name = SERVICES.find((known) => known === page);
-  const subject = page === '' ? BUSINESS_ID : name && serviceId(language, name);
+  const subject = page === '' ? BUSINESS_ID : name ? serviceId(language, name) : article && `${url}#article`;
+  const way = breadcrumbs(facts);
   // Photos of our work show what the page is about.
   const shown = photos.length > 0 && { image: photos };
   const webpage: Thing = {
@@ -136,7 +196,7 @@ export function graph(facts: PageFacts): Graph {
     // Search results want a picture that shows the thing itself, without words on it. The one for chats has words.
     primaryImageOfPage: { '@type': 'ImageObject', url: photos[0] ?? image },
     ...(subject && { mainEntity: { '@id': subject } }),
-    ...(name && { breadcrumb: { '@id': `${url}#breadcrumbs` } }),
+    ...(way && { breadcrumb: { '@id': way['@id'] } }),
   };
   return {
     '@context': 'https://schema.org',
@@ -144,7 +204,9 @@ export function graph(facts: PageFacts): Graph {
       { ...business(language), ...(page === '' && { ...portrait(language), ...shown }) },
       website,
       webpage,
-      ...(name ? [{ ...service(language, name, intro), ...shown }, breadcrumbs(language, name)] : []),
+      ...(name ? [{ ...service(language, name, intro), ...shown }] : []),
+      ...(article ? guide(facts, article) : []),
+      ...(way ? [way] : []),
     ],
   };
 }

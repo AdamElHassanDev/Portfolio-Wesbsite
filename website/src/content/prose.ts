@@ -1,0 +1,160 @@
+// Takes the text of a guide apart. Markdown makes one long piece of HTML of it. The page wants sections with their
+// headings, tables that can also be read on a phone, and a place for every figure that the text names.
+import { DEFAULT, LANGUAGES, path, type Language } from '../i18n/languages.ts';
+import { WHOLE } from './words.ts';
+
+export interface Table {
+  columns: string[];
+  /** The first cell of a row says what the row is about. */
+  rows: string[][];
+  /** The columns with numbers, one under the other. */
+  numbers: boolean[];
+  caption?: string;
+  /** Wider than a phone. There every row becomes a small block of its own. */
+  wide: boolean;
+}
+
+export type Block = { html: string } | { table: Table } | { figure: string };
+
+export interface Section {
+  /** Empty for what stands before the first heading. */
+  id: string;
+  title: string;
+  blocks: Block[];
+}
+
+/** What the page cuts out of the text: headings, tables with the line below them that begins with a colon, and figures. */
+const PIECE =
+  /<h2 id="(?<id>[^"]*)">(?<title>.*?)<\/h2>|(?<table><table>.*?<\/table>)(?:\s*<p>: (?<caption>.*?)<\/p>)?|<p>\{\{(?<figure>[\w-]+)\}\}<\/p>/gs;
+
+/** What a guide cannot have, and what to do instead. */
+const UNKNOWN: [RegExp, string][] = [
+  [/\{\{.*?\}\}/s, 'needs a line of its own, with an empty line before and after it'],
+  [/<h1/, 'is the question in "heading". A section begins with ##'],
+  [/<h[4-6]/, 'is too deep. A guide has ## and rarely ###'],
+  [/<img[^>]*>/, 'is a picture. Describe it under "figures"'],
+  [/data-footnote/, 'is a footnote. Add a source and write [1]'],
+  [/<table/, 'stands inside a list. Give it a place of its own'],
+  [/<(pre|hr|script|style|iframe|svg|div)\b/, 'has no place in a guide'],
+  [/ style="[^"]*"/, 'is a style of its own'],
+];
+
+/** The text of a piece of HTML, without its elements. */
+const plain = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&\w+;/g, '.');
+
+const NOWRAP = new RegExp(WHOLE.source, 'g');
+const UNITS = 'kWh|Wh|kWp|kW|kVA|W|Ah|A|V|Hz|mm²|m²|mm|cm|km|m|dB|GHz|MHz|Mbps|Gbps|Mbit/s|Gbit/s|°C|%';
+/** A number and its unit never stand on two lines. */
+const MEASURE = new RegExp(`(\\d) (?=(?:${UNITS})(?![\\p{L}\\d]))`, 'gu');
+/** In Arabic text these would be read from the wrong end: 5–10, 220 V, 2.4 GHz. */
+const RUN = new RegExp(`\\d[\\d.,]*(?:[–-]\\d[\\d.,]*)?(?:\\u00A0(?:${UNITS}))|\\d[\\d.,]*[–-]\\d[\\d.,]*`, 'gu');
+
+/**
+ * Everything that a reader should not notice: names that stay in one line, numbers with their unit, and [1], which leads
+ * to the first source. Only the words are changed, never what stands inside an element's brackets.
+ */
+export function finish(html: string, language: Language, source: (number: string) => string) {
+  return html
+    .split(/(<[^>]*>)/)
+    .map((part, i) => {
+      if (i % 2) return part;
+      const kept = part.replace(MEASURE, '$1\u00A0').replace(NOWRAP, '<span class="whole">$1</span>');
+      const ordered = language === 'ar' ? kept.replace(RUN, '<bdi dir="ltr">$&</bdi>') : kept;
+      // In brackets, because a small 2 after a measure would make square metres of it.
+      return ordered.replace(
+        / ?\[(\d+)\]/g,
+        (_, number: string) =>
+          `\u202F<a class="cite" href="#source-${number}" aria-label="${source(number)}"><sup>[${number}]</sup></a>`,
+      );
+    })
+    .join('');
+}
+
+/**
+ * Links to our own pages stay in their language and lead somewhere. Only a guide may be named before it is there: until
+ * then its name stands in the text without a link.
+ */
+export function followLinks(html: string, language: Language, pages: readonly string[]) {
+  const others = LANGUAGES.filter((other) => other !== language && other !== DEFAULT).map((other) => path(other));
+  return html.replace(/<a href="(\/[^"#]*)[^"]*">(.*?)<\/a>/gs, (link: string, to: string, words: string) => {
+    const home = path(language);
+    if (!to.startsWith(home) || !to.endsWith('/') || others.some((other) => to.startsWith(other)))
+      throw new Error(`The link to ${to} has to begin with ${home} and to end with a slash`);
+    const page = to.slice(home.length, -1);
+    if (pages.includes(page)) return link;
+    if (page.startsWith('guides/')) return words;
+    throw new Error(`The link to ${to} leads nowhere`);
+  });
+}
+
+/** The numbers of the sources that a text names. */
+export const cited = (html: string) => [...plain(html).matchAll(/\[(\d+)\]/g)].map(([, number]) => Number(number));
+
+const longest = (texts: string[]) => Math.max(0, ...texts.map((text) => text.length));
+/** Letters that fit side by side on the smallest phone, with the gaps between the columns. */
+const PHONE = 34;
+
+/** Two columns always stay side by side. More do if they are as narrow as columns of numbers. */
+function isWide(columns: string[], rows: string[][]) {
+  if (columns.length < 3) return false;
+  const needed = columns.map((_, i) => {
+    const cells = [columns[i], ...rows.map((row) => row[i])].map(plain);
+    // The words of the first column and of the headings may stand below each other, a value should not be broken.
+    const words = longest(cells.flatMap((cell) => cell.split(/\s+/)));
+    return 2 + (i === 0 ? Math.max(words, 9) : Math.max(words, longest(cells.slice(1))));
+  });
+  return needed.reduce((sum, width) => sum + width, 0) > PHONE;
+}
+
+function readTable(html: string, caption?: string): Table {
+  const rows = [...html.matchAll(/<tr>(.*?)<\/tr>/gs)].map(([, row]) =>
+    [...row.matchAll(/<t[hd](?: style="text-align: (\w+)")?>(.*?)<\/t[hd]>/gs)].map(([, align, cell]) => ({
+      align,
+      cell: cell.trim(),
+    })),
+  );
+  const [head, ...body] = rows;
+  const columns = head.map(({ cell }) => cell);
+  const cells = body.map((row) => row.map(({ cell }) => cell));
+  const name = plain(columns.join(' | '));
+  if (columns.some((cell) => !cell)) throw new Error(`Every column of the table "${name}" needs a name`);
+  if (!body.length) throw new Error(`The table "${name}" has no rows`);
+  return {
+    columns,
+    rows: cells,
+    numbers: head.map(({ align }) => align === 'right'),
+    caption,
+    wide: isWide(columns, cells),
+  };
+}
+
+/** The sections of a text. The first one has no heading: it is what stands before the first ##. */
+export function takeApart(html: string): Section[] {
+  const sections: Section[] = [{ id: '', title: '', blocks: [] }];
+  const add = (block: Block) => sections.at(-1)!.blocks.push(block);
+  const text = (piece: string) => {
+    for (const [pattern, advice] of UNKNOWN) {
+      const found = pattern.exec(piece);
+      if (found) throw new Error(`${found[0]} ${advice}`);
+    }
+    if (piece.trim()) add({ html: piece.trim() });
+  };
+  let at = 0;
+  for (const piece of html.matchAll(PIECE)) {
+    const { id, title, table, caption, figure } = piece.groups!;
+    text(html.slice(at, piece.index));
+    if (table) add({ table: readTable(table, caption) });
+    else if (figure) add({ figure });
+    else sections.push({ id, title, blocks: [] });
+    at = piece.index + piece[0].length;
+  }
+  text(html.slice(at));
+
+  const empty = sections.slice(1).find(({ blocks }) => !blocks.length);
+  if (empty) throw new Error(`Nothing stands below the heading "${plain(empty.title)}"`);
+  return sections.filter(({ id, blocks }) => id || blocks.length);
+}
+
+/** The figures that a text places, in their order. */
+export const placed = (sections: Section[]) =>
+  sections.flatMap(({ blocks }) => blocks.flatMap((block) => ('figure' in block ? [block.figure] : [])));
