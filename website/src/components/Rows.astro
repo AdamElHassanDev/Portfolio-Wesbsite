@@ -84,6 +84,12 @@ const { title, rows, large = false } = Astro.props;
     text-decoration-color: var(--line);
   }
 
+  /* The line below a word needs room in Arabic. What the first and the last line of a question gain, the margins take. */
+  :global([lang='ar']) a {
+    margin-block: calc(-1rem - 0.15em) calc(-0.25rem - 0.15em);
+    line-height: 1.6;
+  }
+
   @media (hover: hover) {
     a:hover {
       text-decoration-color: currentColor;
