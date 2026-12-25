@@ -650,6 +650,23 @@ test('a busy browser says several things at once, and the show still starts', as
   await expectGoingOn(page);
 });
 
+for (const { path, language } of HOMES)
+  test(`${path}: the app speaks the language of the page, and every word in it can be read`, async ({ page }) => {
+    await openPaused(page, `${path}#work`);
+    const film = itemOf(page, 'office').locator('[data-film]');
+    await expect(film).toHaveAttribute('data-film', filmOf('office', language)!);
+    for (const { width, height } of [LAPTOP, PHONE]) {
+      await page.setViewportSize({ width, height });
+      const missing = async () => {
+        const place = (await film.boundingBox())!;
+        // At its sides, as a share of its width. On a phone it has to be as wide as the window.
+        return Math.max(1 - place.width / place.height / (9 / 16), width < height ? 1 - place.width / width : 0);
+      };
+      // Between two pictures there is a thin line.
+      await expect.poll(missing, `in ${width} x ${height}`).toBeLessThan(0.01);
+    }
+  });
+
 test('a page about a service shows its own work', async ({ page }) => {
   await openPaused(page, '/electrical/#work');
   await expect(page.locator('#work [data-job]')).toHaveCount(jobsOf('electrical').length);

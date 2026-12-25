@@ -138,6 +138,13 @@ export const en: Messages = {
         still:
           'A white Deye inverter. Below it are the breaker boxes, beside it a tall white Dyness battery. A small box with one breaker links the two.',
       },
+      office: {
+        caption: 'An app for the office',
+        detail: 'Jobs, equipment and invoices, with or without internet.',
+        alt: 'Video: an app on a phone. A tap opens a job, with its customer, its day and its team. Three more taps mark its equipment as ready.',
+        still:
+          'An app on a phone. It shows the jobs of this week and the next, each with its day, its customer and its place.',
+      },
       flight: {
         caption: 'Panel mounting',
         detail: 'Panels clamped side by side on metal rails.',

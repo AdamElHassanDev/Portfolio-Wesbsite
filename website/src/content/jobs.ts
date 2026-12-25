@@ -55,6 +55,12 @@ export const JOBS = {
     photo: 'dji_fly_20261224_132354_773_1798111454914_photo_optimized.jpg',
     frame: [0, 0, 0.895, 0.775],
   },
+  // Only on the home page. Alone in the window of a laptop three quarters of it would be cut off.
+  office: {
+    services: [],
+    film: { en: 'office', ar: 'office-ar', fr: 'office-fr' },
+    hasWords: true,
+  },
   building: {
     services: ['solar'],
     photo: 'dji_fly_20261224_131652_766_1798111243732_photo_optimized.jpg',
