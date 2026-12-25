@@ -1,0 +1,622 @@
+---
+// How many panels, and which battery? A small calculator. Below it stands what all of it is based on, and four worked
+// examples, which come first when the browser runs no scripts: then nobody could use the calculator.
+import { finish } from '../content/prose.ts';
+import { messages, type Language } from '../i18n/index.ts';
+import { fill, report, wordsOf } from '../sizer/say.ts';
+import { size } from '../sizer/size.ts';
+import { example, KINDS } from '../sizer/starts.ts';
+import { REGIONS } from '../sizer/sun.ts';
+import Ask from './Ask.astro';
+import House from './House.astro';
+import Stepper from './Stepper.astro';
+import Table from './Table.astro';
+
+interface Props {
+  language: Language;
+}
+const { language } = Astro.props;
+const texts = messages(language).sizer;
+const { things, hours, examples } = texts;
+const words = wordsOf(texts);
+const home = example('house');
+const said = report(home, words, language);
+
+/** What can be counted, and how far. */
+const stepper = (name: keyof typeof things | keyof typeof hours, most: number) => {
+  const label = { ...things, ...hours }[name];
+  return {
+    name,
+    label,
+    most,
+    value: Number(home[name]),
+    less: fill(texts.less, { a: label }),
+    more: fill(texts.more, { a: label }),
+  };
+};
+const SWITCHES = ['washer', 'pump', 'heater', 'cooker'] as const;
+const NUMBERS = [
+  { ...texts.panels, say: 'panels' },
+  { ...texts.battery, say: 'stored' },
+  { ...texts.inverter, say: 'carried' },
+] as const;
+const SHORT = ['panels', 'battery', 'inverter'] as const;
+const RESULT = [
+  { name: texts.panels.name, say: 'aboutPanels' },
+  { name: texts.battery.name, say: 'aboutBattery' },
+  { name: texts.inverter.name, say: 'aboutInverter' },
+  { name: texts.generator.name, say: 'aboutGenerator' },
+  { name: texts.energy.name, say: 'aboutEnergy' },
+  { name: things.heater, say: 'aboutHeater' },
+  { name: things.cooker, say: 'aboutCooker' },
+] as const;
+
+/** Where the words in [brackets] lead to. */
+const SOURCES: Partial<Record<keyof typeof texts.basis, string>> = {
+  sun: 'https://pvwatts.nlr.gov/',
+  mountains: 'https://doi.org/10.5281/zenodo.583733',
+  things: 'https://doi.org/10.5281/zenodo.16906657',
+  battery: 'https://dyness.com/Public/Uploads/uploadfile/files/20241023/DynessDL5.0datasheetEN.pdf',
+  inverter: 'https://deyeinverter.com/deyeinverter/2026/09/12/BDatasheetSUN-36-10K-SG05LP1-EU-AM2-P20260911en.pdf',
+  panels: 'https://static.longi.com/LR_7_72_HTHF_605_630_M_Anti_dust_Frame_20240430_V2_fbdf0cfc29.pdf',
+};
+const { title, ...basis } = texts.basis;
+const points = Object.entries(basis).map(([name, text]) => ({
+  name,
+  html: finish(text, language, String).replace(
+    /\[([^\]]+)\]/,
+    `<a href="${SOURCES[name as keyof typeof SOURCES]}">$1</a>`,
+  ),
+}));
+
+const table = {
+  columns: [examples.home, examples.runs, texts.panels.name, texts.battery.name, texts.inverter.name, examples.roof],
+  rows: KINDS.map((kind) => {
+    const place = example(kind);
+    const { things: runs, panels, battery, inverter } = report(place, words, language);
+    const [least, most] = size(place).roof;
+    const range = fill(texts.range, { a: String(least), b: String(most) });
+    return [texts.kinds[kind], runs, panels, battery, inverter, fill(examples.area, { a: range })];
+  }),
+  numbers: [false, false, false, false, false, false],
+  caption: examples.note,
+  wide: true,
+};
+---
+
+<div class="sizer" data-sizer={JSON.stringify(words)}>
+  <div class="tool">
+    <div class="picture">
+      <House {language} {home} />
+      <dl class="numbers">
+        {NUMBERS.map(({ name, unit, say }) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>
+              <b data-say={say}>{said[say]}</b> <span>{unit}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <form method="dialog">
+      <fieldset>
+        <legend>{texts.what}</legend>
+        {KINDS.map((kind) => (
+          <div class="row choice">
+            <input id={`sizer-${kind}`} type="radio" name="kind" value={kind} checked={kind === home.kind} />
+            <label for={`sizer-${kind}`}>{texts.kinds[kind]}</label>
+          </div>
+        ))}
+      </fieldset>
+      <div class="row">
+        <label for="sizer-town">{texts.where}</label>
+        <div class="select">
+          <select id="sizer-town" name="town">
+            {REGIONS.map(({ region, towns }) => (
+              <optgroup label={texts.regions[region]}>
+                {towns.map((town) => (
+                  <option value={town} selected={town === home.town}>
+                    {texts.towns[town]}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <Stepper {...stepper('state', 24)} />
+      </div>
+      <details>
+        <summary>
+          <span class="list">
+            <span class="uses">{texts.uses}</span>
+            <span class="change">{texts.change}</span>
+            <span class="arrow" aria-hidden="true"></span>
+            <span class="runs" data-say="runs">
+              {said.runs}
+            </span>
+          </span>
+        </summary>
+        <div class="row">
+          <Stepper {...stepper('fridges', 9)} />
+        </div>
+        <div class="row" data-only="shop" hidden>
+          <Stepper {...stepper('showcases', 12)} />
+        </div>
+        {SWITCHES.map((name) => (
+          <div class="row choice">
+            <input id={`sizer-${name}`} type="checkbox" {name} checked={home[name]} />
+            <label for={`sizer-${name}`}>{things[name]}</label>
+          </div>
+        ))}
+        <div class="row">
+          <Stepper {...stepper('air', 9)} />
+        </div>
+        <div class="row more" data-only="air">
+          <Stepper {...stepper('byDay', 14)} />
+        </div>
+        <div class="row more" data-only="air">
+          <Stepper {...stepper('byNight', 10)} />
+        </div>
+        <div class="row more" data-only="air">
+          <Stepper {...stepper('heating', 14)} />
+        </div>
+        <div class="row">
+          <label for="sizer-bill">{texts.bill}</label>
+          <input id="sizer-bill" name="bill" type="text" inputmode="numeric" autocomplete="off" data-most="5000" />
+        </div>
+      </details>
+      <div class="short" aria-hidden="true">
+        {SHORT.map((name) => (
+          <p>
+            {texts[name].name}
+            <b data-say={name}>{said[name]}</b>
+          </p>
+        ))}
+      </div>
+    </form>
+    <div class="result">
+      <dl>
+        {RESULT.map(({ name, say }) => (
+          <div hidden={!said[say]}>
+            <dt>{name}</dt>
+            <dd data-say={say}>{said[say]}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="first">{texts.first}</p>
+      <Ask message={said.message} data-sizer-ask>
+        {texts.ask}
+      </Ask>
+      <p class="unseen" role="status"></p>
+    </div>
+  </div>
+  <section>
+    <h3>{title}</h3>
+    <ul>
+      {points.map(({ name, html }) => (
+        <li>
+          {name === 'sun' && (
+            <>
+              <span data-say="sun">{said.sun}</span>{' '}
+            </>
+          )}
+          <Fragment set:html={html} />
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="examples">
+    <h3>{examples.title}</h3>
+    <Table {table} />
+  </section>
+</div>
+
+<script>
+  import { startSizer } from '../sizer/page.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-sizer]');
+  if (root) startSizer(root);
+</script>
+
+<style>
+  .sizer {
+    container-type: inline-size;
+    font-size: var(--text);
+  }
+
+  /* Without scripts nothing would answer. */
+  :global(:root:not([data-mode])) .tool {
+    display: none;
+  }
+
+  :global(:root:not([data-mode])) .sizer {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0 0 var(--space-1);
+    font-weight: var(--bold);
+  }
+
+  /* A line for every question: what it is on one side, the answer on the other. */
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-block-size: 3.25rem;
+    padding-block: 0.25rem;
+    border-block-end: 1px solid var(--line);
+    line-height: 1.3;
+  }
+
+  .row[hidden],
+  [data-say][hidden] {
+    display: none;
+  }
+
+  :global([lang='ar']) .row {
+    line-height: 1.5;
+  }
+
+  /* One control for the whole row, which lies below its words and reaches a little over both ends. */
+  .choice {
+    --over: 0.375rem;
+
+    position: relative;
+  }
+
+  .choice label {
+    position: relative;
+    pointer-events: none;
+  }
+
+  .choice input {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(-1 * var(--over));
+    appearance: none;
+    inline-size: calc(100% + 2 * var(--over));
+    block-size: 100%;
+    cursor: pointer;
+  }
+
+  .choice input:focus-visible {
+    outline-offset: -0.125rem;
+    box-shadow: none;
+  }
+
+  .choice input::before {
+    content: '';
+    position: absolute;
+    border: 0.125rem solid var(--idle);
+  }
+
+  .choice :checked::before {
+    border-color: currentColor;
+  }
+
+  /* The dot of the logo shows which one it is. */
+  [type='radio']::before {
+    inset-block-start: calc(50% - 0.4375rem);
+    inset-inline-start: var(--over);
+    inline-size: calc(0.875rem * var(--pebble));
+    block-size: 0.875rem;
+    border-radius: 1rem;
+  }
+
+  [type='radio']:checked {
+    color: var(--dot);
+  }
+
+  [type='radio']:checked::before {
+    background: currentColor;
+  }
+
+  [type='radio'] + label {
+    padding-inline-start: 2.25rem;
+  }
+
+  [type='radio']:checked + label {
+    font-weight: var(--bold);
+  }
+
+  [type='checkbox']::before {
+    inset-block-start: calc(50% - 0.75rem);
+    inset-inline-end: calc(var(--over) + 0.625rem);
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+
+  [type='checkbox']:checked::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(50% - 0.5625rem);
+    inset-inline-end: calc(var(--over) + 1.125rem);
+    inline-size: 0.5rem;
+    block-size: 0.875rem;
+    border: solid currentColor;
+    border-width: 0 0.1875rem 0.1875rem 0;
+    transform: rotate(40deg);
+  }
+
+  .more {
+    padding-inline-start: var(--space-3);
+  }
+
+  .select {
+    position: relative;
+    flex: none;
+    max-inline-size: 65%;
+  }
+
+  select {
+    appearance: none;
+    inline-size: 100%;
+    min-block-size: var(--touch);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: 0.5rem 1.5rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--paper);
+    color: inherit;
+    font: inherit;
+    font-weight: var(--bold);
+    text-align: end;
+    cursor: pointer;
+  }
+
+  .select::after,
+  .arrow {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border: solid currentColor;
+    border-width: 0 0.125rem 0.125rem 0;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+
+  .select::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(50% - 0.375rem);
+    inset-inline-end: 0.25rem;
+  }
+
+  summary {
+    border-block-end: 1px solid var(--line);
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Older Safari does not lay out the summary itself. */
+  .list {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 0.25rem var(--space-2);
+    min-block-size: 3.25rem;
+    padding-block: var(--space-2);
+  }
+
+  .uses {
+    font-weight: var(--bold);
+  }
+
+  .change {
+    text-decoration: underline;
+    text-decoration-thickness: 0.0625em;
+    text-underline-offset: 0.25em;
+  }
+
+  .arrow {
+    margin-inline-end: 0.25rem;
+  }
+
+  .runs {
+    grid-column: 1 / -1;
+    color: var(--soft);
+    font-size: var(--text-small);
+    line-height: 1.4;
+  }
+
+  [open] .arrow {
+    margin-block-start: 0.375rem;
+    transform: rotate(225deg);
+  }
+
+  [open] :is(.change, .runs) {
+    display: none;
+  }
+
+  [open] .list {
+    grid-template-columns: 1fr auto;
+  }
+
+  [name='bill'] {
+    flex: none;
+    inline-size: 5.5rem;
+    block-size: var(--touch);
+    border: 1px solid var(--line);
+    font-weight: var(--bold);
+    text-align: center;
+  }
+
+  /* While somebody changes the list, the large numbers above it are out of sight. */
+  .short {
+    display: none;
+    position: sticky;
+    z-index: 1;
+    inset-block-end: var(--bar);
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-block-start: -1px;
+    padding-block: var(--space-1);
+    border-block-start: 2px solid var(--ink);
+    background: var(--paper);
+    color: var(--soft);
+    font-size: var(--text-small);
+    line-height: 1.3;
+  }
+
+  [open] + .short {
+    display: flex;
+  }
+
+  .short b {
+    color: var(--ink);
+    font-size: 1em;
+  }
+
+  /* The house stands on the numbers. */
+  .numbers {
+    display: grid;
+    grid-template-columns: 4fr 3fr 2.4fr;
+    column-gap: var(--space-2);
+    margin: 0 0 var(--space-5);
+    padding-block: var(--space-2);
+    border-block-end: 1px solid var(--line);
+    line-height: 1.3;
+  }
+
+  .numbers :is(dt, span) {
+    color: var(--soft);
+    font-size: var(--text-small);
+  }
+
+  .numbers dd {
+    margin: 0;
+  }
+
+  .numbers span,
+  b {
+    display: block;
+  }
+
+  b {
+    font-weight: var(--bold);
+    white-space: nowrap;
+  }
+
+  .numbers b {
+    font-size: var(--title-small);
+    line-height: 1.25;
+  }
+
+  .result {
+    margin-block-start: var(--space-5);
+  }
+
+  .result dl {
+    margin: 0;
+  }
+
+  .result dl > div {
+    padding-block: var(--space-2);
+    border-block-end: 1px solid var(--line);
+    line-height: 1.4;
+  }
+
+  .result dl > div[hidden] {
+    display: none;
+  }
+
+  .result dt {
+    font-weight: var(--bold);
+  }
+
+  .result dd {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .result > p {
+    margin-block-start: var(--space-3);
+  }
+
+  .result > .first {
+    font-weight: var(--bold);
+  }
+
+  .result > :global(a) {
+    margin-block-start: var(--space-3);
+  }
+
+  section {
+    margin-block-start: var(--space-6);
+  }
+
+  h3 {
+    margin-block-end: var(--space-2);
+    font-size: var(--text-large);
+    line-height: 1.3;
+  }
+
+  li {
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+
+  @container (min-width: 44rem) {
+    .tool {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+      column-gap: var(--space-6);
+    }
+
+    .picture {
+      grid-column: 1 / -1;
+    }
+
+    .result {
+      margin: 0;
+    }
+
+    .result dl > :first-child {
+      padding-block-start: 0;
+    }
+  }
+
+  /* On paper stands what was chosen, and what follows from it. */
+  @media print {
+    .choice:not(:has(:checked)) {
+      display: none;
+    }
+
+    .choice input,
+    .change,
+    .arrow,
+    .select::after,
+    .tool .short,
+    .result > :global(a) {
+      display: none;
+    }
+
+    .choice [type='radio'] + label {
+      padding: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [type='radio']:checked {
+      color: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+</style>
