@@ -13,12 +13,17 @@ interface Props {
 const { language, sources, reviewed } = Astro.props;
 const { guides } = messages(language);
 
-/** The day in the words of the page. Arabic has the months of the Levant here, and the digits of the other pages. */
+/**
+ * The day in the words of the page, on one line. Arabic has the months of the Levant here, and the digits of the other
+ * pages.
+ */
 const day = (date: Date, timeZone = 'UTC') =>
   new Intl.DateTimeFormat(language === 'ar' ? 'ar-LB-u-nu-latn' : language === 'en' ? 'en-GB' : language, {
     dateStyle: 'long',
     timeZone,
-  }).format(date);
+  })
+    .format(date)
+    .replaceAll(' ', '\u00A0');
 const [before, after] = guides.reviewed('|').split('|');
 ---
 
@@ -33,7 +38,7 @@ const [before, after] = guides.reviewed('|').split('|');
               {unbroken(name)}
             </bdi>
           </a>{' '}
-          {day(date).replaceAll(' ', '\u00A0')}
+          {day(date)}
         </li>
       ))}
     </ol>
