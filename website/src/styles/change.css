@@ -50,6 +50,16 @@
     view-transition-name: bottom;
   }
 
+  /* During the day the names of the services stand at the line of the control, and on every other page in the bar. */
+  [data-change] .bar > .services {
+    view-transition-name: names;
+    view-transition-class: text;
+  }
+
+  [data-change] .bar > .write {
+    view-transition-name: write;
+  }
+
   [data-change]::view-transition-group(*),
   [data-change]::view-transition-old(*),
   [data-change]::view-transition-new(*) {
@@ -76,6 +86,11 @@
     z-index: 3;
   }
 
+  [data-change]::view-transition-group(names),
+  [data-change]::view-transition-group(write) {
+    z-index: 4;
+  }
+
   /* Both pictures keep their shape and stay at the edge that they share, so the word in them hardly moves. */
   [data-change]::view-transition-old(picture),
   [data-change]::view-transition-new(picture) {
@@ -95,7 +110,8 @@
   /* Letters keep their size, and two texts never stand on top of each other: one goes, and then the other one comes, with
      paper in between. The animations of the browser itself would add the light of both, which leaves nothing of a text on
      white. */
-  [data-change='text']::view-transition-image-pair(*.text) {
+  [data-change='text']::view-transition-image-pair(column),
+  [data-change='text']::view-transition-image-pair(column-right) {
     animation: paper 0.35s linear both;
   }
 
