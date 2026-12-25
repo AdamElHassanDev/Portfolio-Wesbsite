@@ -22,7 +22,7 @@ const { language, service } = Astro.props;
 const { title } = messages(language).jobs;
 const works = jobsOf(service).map((job) => {
   const { caption, detail, alt, still = alt } = jobText(language, job);
-  return { job, film: filmOf(job), begins: photoOf(job)?.begins, caption, detail, alt, still };
+  return { job, film: filmOf(job, language), begins: photoOf(job)?.begins, caption, detail, alt, still };
 });
 
 /** Links such as #work-solar lead to the first work of a service, and #work-roof to a single one. */

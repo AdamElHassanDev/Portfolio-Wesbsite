@@ -39,7 +39,7 @@ A text that is missing in one language stops the build. There is no silent fallb
 
 To take a photo away, delete its entry and its words, then run `node tools/jobs.ts`.
 
-A film stands in the same list, with `film` instead of `photo`, and needs the same words, and with `still` a description of its last picture, which people see where the film cannot play. So let a film end with the finished work. Its name comes from `src/content/films.ts`, and `node tools/films.ts` makes its files. Until then the page leaves it out.
+A film stands in the same list, with `film` instead of `photo`, and needs the same words, and with `still` a description of its last picture, which people see where the film cannot play. So let a film end with the finished work. Its name comes from `src/content/films.ts`, and `node tools/films.ts` makes its files. Until then the page leaves it out. When there are words to read in a film, make it in every language, and write the name of each: `film: { en: 'office', ar: 'office-ar', fr: 'office-fr' }`.
 
 ## Where things are
 

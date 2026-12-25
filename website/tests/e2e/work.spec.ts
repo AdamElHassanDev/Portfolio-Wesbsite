@@ -382,7 +382,7 @@ for (const size of [PHONE, LAPTOP])
 
     test('a film plays at its turn, silent and in its place, and gives its memory back', async ({ page }) => {
       test.skip(!hasFilms, 'the films are not on this computer');
-      const first = WORKS.find(filmOf)!;
+      const first = WORKS.find((job) => filmOf(job))!;
       await open(page);
       for (let at = 0; at < WORKS.indexOf(first); at++) await part(page, 'ahead').click();
       const film = itemOf(page, first).locator('[data-film]');

@@ -23,7 +23,10 @@ export interface Film {
   qualities: Quality[];
 }
 
-/** The name of the finished film without its shape: roof-wide.mp4 and roof-tall.mp4 are the film "roof". */
+/**
+ * The name of the finished film without its shape: roof-wide.mp4 and roof-tall.mp4 are the film "roof". A film with words
+ * to read has another one for every language: office-ar-tall.mp4 is the film "office-ar".
+ */
 export type FilmName = 'roof' | 'house' | 'battery' | 'cupboard' | 'sunset';
 
 /** The folder of every film, in media/. */
