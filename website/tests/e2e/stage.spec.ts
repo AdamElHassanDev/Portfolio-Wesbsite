@@ -282,7 +282,8 @@ test.describe('a phone', () => {
     await page.addInitScript(() => {
       let width = 0;
       addEventListener('resize', () => {
-        if (innerWidth === width) return;
+        // While it loads, a phone tells a new size, too: before that the page was as wide as on a computer.
+        if (!('ready' in document.documentElement.dataset) || innerWidth === width) return;
         width = innerWidth;
         scrollTo({ top: 600, behavior: 'instant' });
         dispatchEvent(new Event('scroll'));
