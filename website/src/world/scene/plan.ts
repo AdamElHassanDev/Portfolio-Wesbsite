@@ -21,6 +21,8 @@ export const ROOF = 6.4;
 export const COURSES = 34;
 /** The sides of the house that have a plan of their stones. */
 export const SIDES = 8;
+/** The colour of a stone in a single byte: 16 steps of light and 16 of blue, around the colour of its wall. */
+export const SHORT = { dark: 0.64, light: 0.04, warm: -0.24, blue: 0.02, red: -0.44 };
 
 /** The garden inside its stone wall. */
 export const PLOT = { x0: -15, x1: 13.4, z0: -13, z1: 18 };

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bondPicture, layStones, type Piece } from '../../src/world/scene/masonry.ts';
+import { bondPicture, clad, layStones, type Piece } from '../../src/world/scene/masonry.ts';
 import { OPENINGS } from '../../src/world/scene/openings.ts';
-import { COURSES, SIDES } from '../../src/world/scene/plan.ts';
+import { COURSES, SHORT, SIDES } from '../../src/world/scene/plan.ts';
 
 const sides = layStones();
 const side = (name: string) => sides.find((s) => s.name === name)!;
@@ -78,7 +78,7 @@ test('the plan tells for every place of a wall which stone lies there', () => {
   const { data, width: columns, height } = bondPicture();
   const rows = SIDES * COURSES;
   assert.equal(sides.length, SIDES);
-  assert.equal(height, rows * 3);
+  assert.equal(height, rows * 4);
   assert.equal(data.length, columns * height * 4);
   const pixel = (column: number, row: number) => [...data.subarray((row * columns + column) * 4).subarray(0, 4)];
   for (const [number, { name, first, courses }] of sides.entries())
@@ -103,6 +103,35 @@ test('the plan tells for every place of a wall which stone lies there', () => {
         if (found.to - column * 16 < 255) assert.equal(to, found.to, where);
       }
     });
+});
+
+test('the short plan for weak graphics cards tells the same', () => {
+  const { data, width: columns } = bondPicture();
+  const rows = SIDES * COURSES;
+  const linear = (colour: string) => [1, 3, 5].map((i) => (parseInt(colour.slice(i, i + 2), 16) / 255) ** 2.2);
+  for (const [number, { name, first, courses }] of sides.entries()) {
+    const wall = linear(clad(name).colour as string);
+    courses.forEach((pieces, i) => {
+      const row = 3 * rows + number * COURSES + first + i;
+      for (let x = Math.max(0, pieces[0].from) + 0.5; x < pieces[pieces.length - 1].to; x += 3) {
+        const column = Math.floor(x / 16);
+        const at = x - column * 16;
+        const pixel = data.subarray((row * columns + column) * 4).subarray(0, 4);
+        const right = pixel[1] & 63;
+        const [side, colour] = at < right ? [pixel[0], pixel[2]] : [pixel[1], pixel[3]];
+        const found = pieces.find((p) => x >= p.from && x < p.to)!;
+        const where = `${name}, course ${first + i}, ${x} cm`;
+        assert.equal(side >> 6, (found.below ? 1 : 0) + (found.above ? 2 : 0), where);
+        const near = Math.min(x - found.from, found.to - x);
+        if (near < 4) assert.equal(Math.min(at + (pixel[0] & 63), Math.abs(right - at)), near, where);
+        const light = SHORT.dark + SHORT.light * (colour & 15);
+        const blue = SHORT.warm + SHORT.blue * (colour >> 4);
+        [1 + SHORT.red * blue, 1, 1 + blue].forEach((part, k) =>
+          assert.ok(Math.abs(light * part - found.paint![k] / 255 / wall[k]) < 0.045, where),
+        );
+      }
+    });
+  }
 });
 
 test('a stone has one colour in all its courses, and at a corner on both walls', () => {

@@ -5,7 +5,7 @@ import type { Style } from '../builder.ts';
 import { random, type Random } from '../math.ts';
 import { ASHLAR, BLEACHED, CORNER_STONE, DRESSED } from './materials.ts';
 import { OPENINGS } from './openings.ts';
-import { COURSES, EAST, INNER, LIVING_SOUTH, NOTCH, SIDES, SOUTH, TERRACE, UPPER_SOUTH, WEST } from './plan.ts';
+import { COURSES, EAST, INNER, LIVING_SOUTH, NOTCH, SHORT, SIDES, SOUTH, TERRACE, UPPER_SOUTH, WEST } from './plan.ts';
 import type { Opening } from './walls.ts';
 
 /** How a stone is dressed: with a pick, more finely for a corner, or sawn and rubbed smooth. */
@@ -308,17 +308,27 @@ export const clad = (name: Name): Style => ({
   extra: Object.keys(WALLS).indexOf(name),
 });
 
+/** The colour of a stone in a single byte. */
+function inShort({ paint = [] }: Piece, wall: number[]) {
+  const [, light, blue] = paint.map((part, i) => part / 255 / wall[i]);
+  const step = (x: number) => Math.min(15, Math.max(0, Math.round(x)));
+  return step((light - SHORT.dark) / SHORT.light) + 16 * step((blue / light - 1 - SHORT.warm) / SHORT.blue);
+}
+
 /**
  * The plan as a picture, with a row for every course of every side and a column for every CELL. A pixel holds what lies
  * around the left end of its column: how far the stone there reaches to the left and to the right, how far the next one
  * reaches, and whether the two go on below and above. Under that stand the paints of the first stone, then of the next.
+ * The last part is for weak graphics cards, which look only once: how far the first one reaches to the left and to the
+ * right, up to 63 cm, each with the way one of the two stones goes on, and the colours of both.
  */
 export function bondPicture() {
   const rows = SIDES * COURSES;
-  const data = new Uint8Array(COLUMNS * rows * 3 * 4);
+  const data = new Uint8Array(COLUMNS * rows * 4 * 4);
   const joined = ({ below, above }: Piece) => (below ? 1 : 0) + (above ? 2 : 0);
   const near = (x: number) => Math.min(255, Math.max(0, x));
-  layStones().forEach(({ first, courses }, side) =>
+  layStones().forEach(({ name, first, courses }, side) => {
+    const wall = linear(clad(name).colour as string);
     courses.forEach((pieces, i) => {
       // A wall can begin inside a column.
       const all = [{ ...pieces[0], from: -Infinity, to: pieces[0].from }, ...pieces];
@@ -335,8 +345,13 @@ export function bondPicture() {
         data[at * 4 + 3] = joined(here) + 4 * joined(next);
         data.set(here.paint!, (at + rows * COLUMNS) * 4);
         data.set(next.paint!, (at + 2 * rows * COLUMNS) * 4);
+        const last = (at + 3 * rows * COLUMNS) * 4;
+        data[last] = Math.min(63, data[at * 4]) + 64 * joined(here);
+        data[last + 1] = Math.min(63, data[at * 4 + 1]) + 64 * joined(next);
+        data[last + 2] = inShort(here, wall);
+        data[last + 3] = inShort(next, wall);
       }
-    }),
-  );
-  return { data, width: COLUMNS, height: rows * 3 };
+    });
+  });
+  return { data, width: COLUMNS, height: rows * 4 };
 }
