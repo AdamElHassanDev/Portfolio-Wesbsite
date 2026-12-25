@@ -30,6 +30,11 @@ export const GUIDES = {
     service: 'solar',
     related: ['how-many-solar-panels', 'lithium-battery-price-lebanon', 'solar-or-generator'],
   },
+  'solar-for-business-lebanon': {
+    service: 'solar',
+    related: ['three-phase-electricity-lebanon', 'solar-cost-lebanon', 'choose-solar-installer'],
+    othersPrices: true,
+  },
   'solar-panel-price-lebanon': {
     service: 'solar',
     related: ['how-many-solar-panels', 'solar-cost-lebanon', 'inverter-price-lebanon'],
@@ -95,7 +100,7 @@ export const GUIDES = {
   },
   'water-pump-three-phase-solar': {
     service: 'electrical',
-    related: ['three-phase-electricity-lebanon', 'how-many-solar-panels', 'hybrid-inverter'],
+    related: ['three-phase-electricity-lebanon', 'solar-for-business-lebanon', 'how-many-solar-panels'],
   },
   'wifi-stone-house': { service: 'networks', related: ['fiber-internet-lebanon', 'hybrid-inverter', 'how-many-amps'] },
   'fiber-internet-lebanon': {
