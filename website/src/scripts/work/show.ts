@@ -39,7 +39,6 @@ function workOf(item: HTMLElement, words: HTMLElement): Work {
   const element = item.querySelector<HTMLElement>('[data-film]');
   const video = element?.querySelector('video');
   const film = element && video ? new Film(element, video) : undefined;
-  if (film) for (const image of element!.querySelectorAll<HTMLImageElement>('picture img')) image.alt = film.label;
   return { item, film, pass: film ? undefined : new Pass(item), turn: new Turn(film), words };
 }
 
@@ -126,7 +125,8 @@ export class Show {
     for (const name of ['touchstart', 'touchend', 'touchcancel'] as const)
       frame.addEventListener(name, touch, { passive: true, signal });
     row.addEventListener('keydown', (event) => this.type(event), { signal });
-    const watch = new IntersectionObserver(([{ intersectionRatio }]) => this.see(intersectionRatio >= SEEN), {
+    // A busy browser says several things at once, and the last one is true.
+    const watch = new IntersectionObserver((entries) => this.see(entries.at(-1)!.intersectionRatio >= SEEN), {
       threshold: [0, SEEN],
     });
     watch.observe(row);

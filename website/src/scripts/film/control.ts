@@ -17,6 +17,9 @@ const FADED = 900;
 export class Film {
   private readonly element: HTMLElement;
   private readonly video: HTMLVideoElement;
+  private readonly pictures: HTMLImageElement[];
+  /** What the last picture shows, for somebody who cannot see it. While the film plays, it says what the film shows. */
+  private readonly still: string;
   private now: State = 'still';
   /** The film has the shape of the picture that the styles show. */
   private shape: Shape | undefined;
@@ -27,6 +30,8 @@ export class Film {
   constructor(element: HTMLElement, video: HTMLVideoElement) {
     this.element = element;
     this.video = video;
+    this.pictures = [...element.querySelectorAll<HTMLImageElement>('picture img')];
+    this.still = this.pictures[0].alt;
     video.addEventListener('ended', () => this.now === 'moving' && this.show('over'));
     video.addEventListener('error', () => {
       if (this.now === 'moving' || this.now === 'over') this.empty('broken');
@@ -36,11 +41,6 @@ export class Film {
 
   get state() {
     return this.now;
-  }
-
-  /** What it shows, for somebody who cannot see it. */
-  get label() {
-    return this.element.dataset.label!;
   }
 
   /** In seconds. */
@@ -107,6 +107,8 @@ export class Film {
     clearTimeout(this.timer);
     this.now = state;
     this.element.dataset.state = state;
+    const words = state === 'moving' || state === 'over' ? this.element.dataset.label! : this.still;
+    for (const picture of this.pictures) picture.alt = words;
   }
 
   private load() {

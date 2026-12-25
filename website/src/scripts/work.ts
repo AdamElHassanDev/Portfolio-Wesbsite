@@ -14,9 +14,9 @@ for (const section of document.querySelectorAll<HTMLElement>('[data-work]')) {
   if (dataset.films !== 'play') break;
   /** Ends with the show. */
   let life = new AbortController();
-  /** It fills the middle of the window. */
+  /** It fills the middle of the window. A busy browser says several things at once, and the last one is true. */
   let isHere = false;
-  const here = new IntersectionObserver(([{ isIntersecting }]) => (isHere = isIntersecting), {
+  const here = new IntersectionObserver((entries) => (isHere = entries.at(-1)!.isIntersecting), {
     rootMargin: '-50% 0px',
   });
   here.observe(section);
@@ -32,8 +32,8 @@ for (const section of document.querySelectorAll<HTMLElement>('[data-work]')) {
     life = new AbortController();
     const { signal } = life;
     const near = new IntersectionObserver(
-      ([{ isIntersecting }]) => {
-        if (!isIntersecting) return;
+      (entries) => {
+        if (!entries.at(-1)!.isIntersecting) return;
         near.disconnect();
         // When the line fails, the list needs no script.
         import('./work/show.ts').then(({ Show }) => signal.aborted || new Show(section, signal), toList);
