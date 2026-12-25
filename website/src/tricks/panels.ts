@@ -16,7 +16,7 @@ const [WIPED, PASSED] = [
 ];
 /** Degrees. When the sun is lower there is nothing that could gleam. */
 const LOW = -1;
-/** So wide is a panel on the stage, in pixels, that somebody can mean it. When the camera flies close over them they fill the picture, and a tap belongs to the day. */
+/** So wide is a panel on the stage, in pixels, that the light on it can be seen, and the picture is not only panels. */
 const [LEAST, MOST] = [14, 130];
 
 const [WIDE, LONG] = [PANEL.width + PANEL.gap, PANEL.length + PANEL.gap];
@@ -54,6 +54,7 @@ export class Panels implements Trick {
         thing: group.from + row * columns + column,
         tap: () => this.wipe(group, place, WIPED),
         lean: () => this.wipe(group, place, PASSED),
+        isLarge: true,
       };
     }
     return nearest;

@@ -570,7 +570,8 @@ test.describe('with a finger', () => {
   test('the day goes on after a touch that begins while one picture turns into another', async ({ page }) => {
     await play(page, '/#solar');
     const touch = await takeFinger(page);
-    await page.locator('.bar [data-to="software"]').click();
+    // The words of the opening stand on the picture itself, so the ground of the ones before fades over it.
+    await page.locator(HOOKS.back).click();
     await expect(page.locator('[data-stage] canvas')).toHaveCount(2);
     await touch('touchStart', 150);
     for (let y = 150; y <= 420; y += 15) await touch('touchMove', y);

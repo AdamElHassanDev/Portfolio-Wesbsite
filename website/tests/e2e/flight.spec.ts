@@ -36,6 +36,8 @@ for (const size of [PHONE, LAPTOP])
       await page.clock.install();
       await openLiving(page, '/#solar');
       await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+      // A page that draws slowly does not fly. It forgets how busy this computer was.
+      await page.clock.runFor(1000);
       const [before] = await look(page, size, 0.1);
       await press(page, 'software');
       const out = await look(page, size, 0.7);

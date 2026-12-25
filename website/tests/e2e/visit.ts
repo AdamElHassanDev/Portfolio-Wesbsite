@@ -42,16 +42,16 @@ export const settle = (page: Page) =>
   page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
 
 /**
- * Waits until the words of a chapter have come up. After a jump over several chapters they do that softly. Nobody waits
- * for the handle on the line, which goes its way meanwhile, or for a photo of our work that passes by.
+ * Waits until everything has come up that comes softly: the words of a chapter after a jump, or the names in the bar
+ * after the day. Nobody waits for the handle on the line, which goes its way meanwhile, or for what a finger holds.
  */
 export const arrive = (page: Page) =>
   page.evaluate(async (line) => {
-    const isWaited = (one: Animation) => {
-      const { effect } = one;
-      if (one.constructor !== Animation || !(effect instanceof KeyframeEffect)) return false;
-      return Number(effect.getComputedTiming().endTime) < 2000 && !effect.target?.matches(line);
-    };
+    const isWaited = ({ effect, playState, timeline }: Animation) =>
+      playState === 'running' &&
+      timeline === document.timeline &&
+      Number(effect?.getComputedTiming().endTime) < 2000 &&
+      !(effect as KeyframeEffect).target?.matches(line);
     await Promise.allSettled(document.getAnimations().flatMap((one) => (isWaited(one) ? one.finished : [])));
   }, HOOKS.line);
 
