@@ -327,18 +327,67 @@ test('robots.txt lets everybody read everything and leads to the sitemap', () =>
   assert.ok(!lines.some((line) => /^(disallow|noindex|content-signal)/i.test(line)));
 });
 
-test('llms.txt has every page with the description of the page itself', () => {
-  const text = read('llms.txt');
-  assert.ok(text.startsWith(`# ${BUSINESS.name}\n\n> `));
-  assert.equal(text.match(/^- \[/gm)?.length, pages.length);
-  for (const { url, meta } of pages) assert.ok(text.includes(`](${url}): ${meta('description')[0]}\n`), url);
+const llms = read('llms.txt');
+/** Its part for each language. The first one, before all headings, is about the business. */
+const [, ...parts] = llms.split(/^## .+\n\n/m);
+const linesFor = (language: Language) => parts[LANGUAGES.indexOf(language)].trim().split('\n');
+
+test('llms.txt has every page with its description and the questions it answers, and a link in every line', () => {
+  assert.ok(llms.startsWith(`# ${BUSINESS.name}\n\n> `));
+  assert.equal(llms.match(/^## /gm)?.length, LANGUAGES.length);
+  for (const language of LANGUAGES) {
+    const own = pages.filter((page) => page.language === language);
+    const lines = linesFor(language);
+    // The last two say in which languages we answer and what we do not offer.
+    assert.equal(lines.length, own.length + 2, language);
+    for (const line of lines) assert.match(line, /^- \[[^[\]]+\]\(https:\/\/[^()\s]+\): \S/);
+    for (const { place, url, meta, document } of own) {
+      const [, notes] = lines.find((line) => line.includes(`](${url}): `))!.split(`](${url}): `);
+      const more = SERVICES.some((name) => place === path(language, name))
+        ? find(document, 'h3')
+            .map(words)
+            .filter((title) => /[?؟]$/.test(title))
+        : place === path(language, 'area')
+          ? [messages(language).assistants.abroad]
+          : [];
+      const expected = [meta('description')[0], ...more].join(' ');
+      assert.equal(notes.replace(/\s+/g, ' '), expected.replace(/\s+/g, ' '), place);
+    }
+  }
   // What a service includes stands there too, word for word as in the data of its page.
   const works = pages
     .filter(({ language }) => language === DEFAULT)
     .flatMap(({ data }) => things(data[0]['@graph'].map(({ hasOfferCatalog }) => hasOfferCatalog)))
     .filter(({ '@type': type }) => type === 'Service');
   assert.ok(works.length > SERVICES.length);
-  for (const { name, description } of works) assert.ok(text.includes(`- ${name}: ${description}\n`), String(name));
+  for (const { name, description } of works) assert.ok(llms.includes(`- ${name}: ${description}\n`), String(name));
+});
+
+test('llms.txt says in every language how we work for people abroad, how to reach us and what we do not offer', () => {
+  /** What we do not offer, as somebody would ask for it. No page may promise it, not even in the words for a photo. */
+  const never: Record<Language, RegExp[]> = {
+    en: [/solar water heater/i, /instal?lment/i],
+    ar: [/سخّان\S* \S*مياه \S*شمسي/, /تقسيط/],
+    fr: [/chauffe-eau solaire/i, /(paiement|payer|paye\S*) en plusieurs fois|échelonn/i],
+  };
+  const facts: Record<Language, { abroad: RegExp; languages: RegExp }> = {
+    en: { abroad: /abroad.*WhatsApp/, languages: /Arabic and English/ },
+    ar: { abroad: /للمغتربين.*واتساب/, languages: /بالعربية أو الإنكليزية/ },
+    fr: { abroad: /à l’étranger.*WhatsApp/, languages: /en arabe ou en anglais/ },
+  };
+  for (const language of LANGUAGES) {
+    const lines = linesFor(language);
+    const [chat, not] = lines.slice(-2);
+    const area = lines.find((line) => line.includes(`](${address(language, 'area')}): `))!;
+    assert.match(area, facts[language].abroad);
+    assert.ok(chat.includes(`(https://wa.me/${BUSINESS.phone.slice(1)}): `));
+    assert.match(chat, facts[language].languages);
+    for (const words of never[language]) {
+      assert.match(not, words);
+      for (const { url, place } of everything.filter((page) => page.language === language))
+        assert.doesNotMatch(readFileSync(file(url), 'utf8'), words, place);
+    }
+  }
 });
 
 test('the key for IndexNow is in its place', () => {
