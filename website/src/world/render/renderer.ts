@@ -319,6 +319,8 @@ export class Renderer {
         await breathe();
         programs[name as Name] = compile(gl, shader);
       }
+      // Otherwise the browser only sends the orders on when the parts are there, and the driver waits for nothing.
+      gl.flush();
       const made = await coming;
       const { position, normal, index } = made.solid;
       const pieces = plain ? await cut(position, index, (corner) => groupOf(normal[corner * 4 + 3])) : undefined;
