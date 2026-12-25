@@ -17,6 +17,7 @@ export const GUIDES = {
   'lithium-or-lead-acid': { service: 'solar' },
   'choose-solar-installer': { service: 'solar' },
   'solar-roof-rules-lebanon': { service: 'solar' },
+  'sun-snow-salt-north-lebanon': { service: 'solar' },
   'wifi-stone-house': { service: 'networks' },
 } satisfies Record<string, Entry>;
 
