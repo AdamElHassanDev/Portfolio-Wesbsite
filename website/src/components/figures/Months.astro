@@ -135,6 +135,13 @@ const bars = (value: number) => {
     display: none;
   }
 
+  /* Very large letters on a small phone: the names stand above the bars. */
+  @container (max-width: 12rem) {
+    .chart {
+      grid-template-columns: 1fr;
+    }
+  }
+
   @container (min-width: 34rem) {
     .chart {
       grid-template-columns: repeat(12, 1fr);
