@@ -30,7 +30,6 @@ export class Control {
   private readonly words: HTMLElement[];
   /** The page after the day: the photos. */
   private readonly after: string;
-  private aim: number | null = null;
   private named = -1;
 
   constructor(element: HTMLElement, chapters: Chapters, signal: AbortSignal) {
@@ -75,9 +74,9 @@ export class Control {
     return this.state === 'paused';
   }
 
-  /** The chapter somebody is on the way to. Until they arrive the words already belong to it. */
+  /** The chapter somebody is on the way to. */
   set goal(chapter: number | null) {
-    this.aim = chapter;
+    this.chapters.goal = chapter;
     this.update();
   }
 
@@ -116,9 +115,8 @@ export class Control {
   }
 
   private update() {
-    const { moment, present, isOver, isPast } = this.chapters;
-    const chapter = this.aim ?? present;
-    if (chapter !== this.named) this.name(chapter);
+    const { moment, named, isOver, isPast } = this.chapters;
+    if (named !== this.named) this.name(named);
     // On phones the names of the navigation come down from the line to where they are on every other page.
     root.toggleAttribute('data-past', isPast);
     // The page after the day lies on top of the control.

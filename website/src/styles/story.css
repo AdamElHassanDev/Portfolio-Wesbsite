@@ -191,12 +191,17 @@
     transition: opacity 0.8s;
   }
 
-  /* While the day leaves something out there are two of them. */
+  /* While the day leaves something out there are two of them. The old one goes in a moment, and the end of a touch that
+     had begun on it would be heard by nobody. */
   [data-stage] canvas {
     position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
+  }
+
+  [data-stage] canvas + canvas {
+    pointer-events: none;
   }
 
   /* A finger stops the day, lets it go on and runs through it: see scripts/stage/press.ts. Two quick taps are two

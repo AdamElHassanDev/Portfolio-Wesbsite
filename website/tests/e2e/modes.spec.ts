@@ -208,9 +208,13 @@ for (const size of [PHONE, LAPTOP])
       await page.waitForTimeout(1000);
       expect(await movements(page)).toEqual([]);
       const photo = () => page.locator(HOOKS.canvas).screenshot();
-      const before = await photo();
-      await page.waitForTimeout(500);
-      expect(before.equals(await photo()), 'the picture stands still').toBe(true);
+      // A picture that rests gets finer for a moment, on a busy computer for a longer one.
+      const isStill = async () => {
+        const before = await photo();
+        await page.waitForTimeout(500);
+        return before.equals(await photo());
+      };
+      await expect.poll(isStill, { timeout: 15_000 }).toBe(true);
       await button.click();
       await expect(page.locator('html')).toHaveAttribute(PLAY, 'playing');
     });
