@@ -172,7 +172,7 @@
 }
 
 /* Our work stands on the night, whatever the theme is. */
-[data-night],
+[data-ground='night'],
 :root[data-theme='dark'] {
   color-scheme: dark;
   --paper: #17191a;
