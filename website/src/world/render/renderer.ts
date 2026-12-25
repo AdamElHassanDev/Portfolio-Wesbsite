@@ -51,6 +51,7 @@ import { DEPTH, LEAVES, LEAVES_DEPTH } from './shaders/leaves.ts';
 import {
   PLAIN_BLOCK,
   PLAIN_CABLE,
+  PLAIN_FRONTS,
   PLAIN_HEIGHTS,
   PLAIN_LEAVES,
   PLAIN_LETTERS,
@@ -89,7 +90,7 @@ const SHADERS = {
   cableDepth: CABLE_DEPTH,
   cableShade: CABLE_SHADE,
 };
-type Name = keyof typeof SHADERS | keyof typeof PLAIN_SOLIDS | 'needles' | 'heights';
+type Name = keyof typeof SHADERS | keyof typeof PLAIN_SOLIDS | 'needles' | 'heights' | 'fronts';
 /** What a weak graphics card draws instead. */
 const PLAIN: Partial<Record<Name, Shader>> = {
   ...SHADERS,
@@ -103,6 +104,7 @@ const PLAIN: Partial<Record<Name, Shader>> = {
   heights: PLAIN_HEIGHTS,
   cable: PLAIN_CABLE,
   block: PLAIN_BLOCK,
+  fronts: PLAIN_FRONTS,
 };
 
 /** Milliseconds for a million pixels, see strength.ts. A card that needs more gets the plain programs. */
@@ -200,6 +202,7 @@ function muted(q: Vec, sunHeight: number): Vec {
 interface Block {
   columns: number;
   rows: number;
+  fronts: Mesh;
   storey: Mesh;
   rest: Mesh;
   cards: Mesh & { count: number };
@@ -558,7 +561,8 @@ export class Renderer {
     const { gl } = this;
     if (this.block) {
       gl.deleteTexture(this.block.grid);
-      for (const old of [this.block.storey, this.block.rest, this.block.cards]) drop(gl, old);
+      const { fronts, storey, rest, cards } = this.block;
+      for (const old of [fronts, storey, rest, cards]) drop(gl, old);
     }
     return (this.block = createBlockMeshes(gl, columns, rows, shape));
   }
@@ -729,12 +733,16 @@ export class Renderer {
     const lamp = dot ? [dot[12], dot[13], dot[14], dot[0]] : [0, 0, 0, 0];
     const { at, columns, rows, seen: uSeen = 1 } = f.block ?? { at: [0, 0, 0], columns: 0, rows: 0 };
     const wall = { uBlock: at, uCells: [columns, rows], uLamp: lamp, uSeen };
-    const drawBlock = ({ storey, rest }: Block) => {
+    const drawStoreys = (name: Name, { vao, count }: Mesh) => {
+      use(name, { ...wall, uStorey: CELL[1] });
+      gl.bindVertexArray(vao);
+      gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0, rows);
+    };
+    const drawBlock = ({ fronts, storey, rest }: Block) => {
       if (uSeen < 1) gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      use('block', { ...wall, uStorey: CELL[1] });
-      gl.bindVertexArray(storey.vao);
-      gl.drawElementsInstanced(gl.TRIANGLES, storey.count, gl.UNSIGNED_INT, 0, rows);
+      drawStoreys(this.isPlain ? 'fronts' : 'block', fronts);
+      drawStoreys('block', storey);
       use('block', { ...wall, uStorey: 0 });
       this.triangles(rest);
       gl.disable(gl.BLEND);
@@ -1033,7 +1041,7 @@ function createBlockMeshes(
   gl: WebGL2RenderingContext,
   columns: number,
   rows: number,
-  { storey, rest, cards }: BlockShape,
+  { fronts, storey, rest, cards }: BlockShape,
 ): Block {
   const shape = (s: Shape) =>
     mesh(
@@ -1049,6 +1057,7 @@ function createBlockMeshes(
   return {
     columns,
     rows,
+    fronts: shape(fronts),
     storey: shape(storey),
     rest: shape(rest),
     cards: {

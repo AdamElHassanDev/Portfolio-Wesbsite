@@ -9,6 +9,8 @@ const PANEL = '#141b2a';
 const TANK = '#a9bac4';
 
 export interface BlockShape {
+  /** The walls of one storey with their windows, and what stands before and between them. */
+  fronts: Shape;
   storey: Shape;
   /** Everything that exists only once. */
   rest: Shape;
@@ -23,7 +25,7 @@ export function createBlock(columns: number, rows: number, at: Vec): BlockShape 
   roof(rest, columns, size);
   for (const side of [-1, 1]) tower(rest, side, size);
   const cards = createStreet(rest, size, at);
-  return { storey: createStorey(columns, size[0]), rest: rest.finish(), cards, size };
+  return { ...createStorey(columns, size[0]), rest: rest.finish(), cards, size };
 }
 
 /** How far the light of a window reaches in the air, in windows to each side. */
