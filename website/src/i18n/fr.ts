@@ -137,7 +137,7 @@ export const fr: Messages = {
           'Deux toits avec des panneaux solaires, vus du ciel. Sur le toit plat, ils sont posés sur de hautes structures.',
       },
       terminals: {
-        caption: 'Raccordement d’un onduleur',
+        caption: 'Pose d’un onduleur',
         detail: 'Onduleur Deye, avec ses disjoncteurs à côté.',
         alt: 'Une main tient un gros câble blanc devant un onduleur Deye ouvert. À droite, un coffret avec des disjoncteurs.',
       },
