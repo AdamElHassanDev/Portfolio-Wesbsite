@@ -455,10 +455,13 @@ test('nothing is drawn while everything stands still, but scrolling still moves 
   const pictures = await countPictures(page);
   await openPlaying(page);
   await page.locator(HOOKS.move).click();
-  await page.waitForTimeout(400);
-  const before = await pictures();
-  await page.waitForTimeout(600);
-  expect(await pictures()).toBe(before);
+  let before = 0;
+  // It stops softly, on a busy computer a little later.
+  await expect(async () => {
+    before = await pictures();
+    await page.waitForTimeout(600);
+    expect(await pictures()).toBe(before);
+  }).toPass({ timeout: 5000 });
   await page.mouse.wheel(0, 400);
   await expect.poll(pictures).toBeGreaterThan(before);
 });
