@@ -161,6 +161,19 @@ export function mesh(gl: GL, attributes: Attribute[], index?: Uint32Array<ArrayB
   return made;
 }
 
+/** The corners of a mesh once more, for another index. */
+export function sibling(gl: GL, { buffers }: Mesh, attributes: Omit<Attribute, 'data'>[]) {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  attributes.forEach(({ size, type = gl.FLOAT, normalized = false }, location) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffers[location]);
+    gl.enableVertexAttribArray(location);
+    gl.vertexAttribPointer(location, size, type, normalized, 0, 0);
+  });
+  gl.bindVertexArray(null);
+  return vao;
+}
+
 /** Gives everything back at once. Waiting for the garbage collector would keep the memory for minutes. */
 export const release = (gl: GL) => gl.getExtension('WEBGL_lose_context')?.loseContext();
 
