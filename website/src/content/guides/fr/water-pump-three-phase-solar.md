@@ -23,7 +23,7 @@ sources:
   - name: 'Nations unies au Liban, énergie solaire pour la station d’eau de Kobayat, au Akkar (en anglais)'
     url: https://lebanon.un.org/sites/default/files/2023-02/English_UNHCR%20Press%20Release15%20February.pdf
     date: 2023-02-15
-  - name: 'Daud and Mahmoud, Solar powered induction motor-driven water pump operating on a desert well, Renewable Energy 30'
+  - name: 'Daud et Mahmoud, Solar powered induction motor-driven water pump operating on a desert well, Renewable Energy 30'
     url: https://staff-old.najah.edu/sites/default/files/Solar_Powered_Induction_Motor-Driven_Water_Pump_Operating_On_A_Desert_Well,_Simulation_And_Field_Tests.pdf
     date: 2004-11-23
     language: en

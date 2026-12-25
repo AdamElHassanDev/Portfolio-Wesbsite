@@ -1,9 +1,9 @@
 ---
 service: solar
 title: 'Énergie solaire au Liban : rentable face au générateur ?'
-description: 'Chaque kWh du générateur que votre toit remplace vous fait économiser environ 56 cents américains. Ce que le solaire couvre ou non, et quand il est amorti.'
+description: 'Chaque kWh du générateur que votre toit remplace vous fait économiser environ 56 cents de dollar. Ce que le solaire couvre ou non, et quand il est amorti.'
 heading: 'L’énergie solaire est-elle rentable au Liban par rapport à un abonnement au générateur ?'
-answer: 'Au Liban, le solaire est le plus souvent rentable si la maison est habitée toute l’année et que vous payez le générateur chaque mois. Chaque kWh du générateur que votre toit remplace vous fait économiser environ 56 cents américains, au tarif officiel de novembre 2026. Avec une batterie, les panneaux couvrent le jour, le soir et la nuit presque toute l’année, mais pas une semaine sombre de janvier. Un petit abonnement reste donc utile.'
+answer: 'Au Liban, le solaire est le plus souvent rentable si la maison est habitée toute l’année et que vous payez le générateur chaque mois. Chaque kWh du générateur que votre toit remplace vous fait économiser environ 56 cents de dollar, au tarif officiel de novembre 2026. Avec une batterie, les panneaux couvrent le jour, le soir et la nuit presque toute l’année, mais pas une semaine sombre de janvier. Un petit abonnement reste donc utile.'
 sources:
   - name: 'The National, reportage sur les générateurs au Liban (en anglais)'
     url: https://www.thenationalnews.com/news/mena/2026/10/14/wake-up-and-smell-the-diesel-multibillion-dollar-generators-industry-fuelling-lebanons-corruption/

@@ -3,7 +3,7 @@ service: solar
 title: 'Prix d’une installation solaire au Liban, décembre 2026'
 description: 'Maison à 10 A : 2 800 à 4 800 dollars, pose comprise, selon des offres publiques d’autres entreprises. Avec le prix du matériel et l’amortissement.'
 heading: 'Combien coûte une installation solaire au Liban ?'
-answer: 'Au Liban, l’installation solaire complète d’une maison abonnée à 10 ampères coûte environ 2 800 à 4 800 dollars, pose comprise, selon huit offres publiques d’autres entreprises, en décembre 2026. Elles comprennent six à huit panneaux et souvent 10 à 16 kWh de batterie au lithium. Comptez 1 700 à 1 900 dollars pour un appartement à 5 ampères et, d’après ces prix, 6 000 à 7 500 pour une grande maison à 15 ampères. Ce ne sont pas nos prix.'
+answer: 'Au Liban, l’installation solaire complète d’une maison abonnée à 10 ampères coûte environ 2 800 à 4 800 dollars, pose comprise, selon huit offres publiques d’autres entreprises (décembre 2026). Elles comprennent six à huit panneaux et souvent 10 à 16 kWh de batterie au lithium. Comptez 1 700 à 1 900 dollars pour un appartement à 5 ampères et, d’après ces prix, 6 000 à 7 500 pour une grande maison à 15 ampères. Ce ne sont pas nos prix.'
 sources:
   - name: 'Compuline Technology, Beyrouth, installations solaires complètes avec prix (en anglais)'
     url: https://compuline-lb.com/en/solar
@@ -26,7 +26,7 @@ sources:
   - name: 'Metas, magasin de panneaux solaires (en anglais)'
     url: https://metastech.com/collections/solar-panels-accessories
     date: 2026-12-25
-  - name: 'LCEC, The 2023 Solar PV Status Report for Lebanon, pages 24 and 28'
+  - name: 'Centre libanais pour la conservation de l’énergie (LCEC), The 2023 Solar PV Status Report for Lebanon, pages 24 et 28'
     url: https://lcec.org.lb/sites/default/files/2025-10/Solar%20PV%20Status%20Report%202023_VF.pdf
     date: 2025-04-01
     language: en
