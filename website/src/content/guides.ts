@@ -28,16 +28,16 @@ export const GUIDES = {
   },
   'air-conditioner-on-solar': {
     service: 'solar',
-    related: ['how-many-solar-panels', 'lithium-battery-price-lebanon', 'solar-or-generator'],
+    related: ['how-many-solar-panels', 'lithium-battery-price-lebanon', 'how-many-amps'],
   },
   'solar-for-business-lebanon': {
     service: 'solar',
-    related: ['three-phase-electricity-lebanon', 'solar-cost-lebanon', 'choose-solar-installer'],
+    related: ['water-pump-three-phase-solar', 'solar-cost-lebanon', 'three-phase-electricity-lebanon'],
     othersPrices: true,
   },
   'solar-panel-price-lebanon': {
     service: 'solar',
-    related: ['how-many-solar-panels', 'solar-cost-lebanon', 'inverter-price-lebanon'],
+    related: ['solar-cost-lebanon', 'how-many-solar-panels', 'choose-solar-installer'],
     othersPrices: true,
   },
   'hybrid-inverter': {
@@ -68,7 +68,7 @@ export const GUIDES = {
   },
   'net-metering-lebanon': {
     service: 'solar',
-    related: ['electricity-bill-lebanon', 'solar-or-generator', 'hybrid-inverter'],
+    related: ['solar-or-generator', 'how-many-solar-panels', 'electricity-bill-lebanon'],
   },
   'sun-snow-salt-north-lebanon': {
     service: 'solar',
@@ -84,7 +84,7 @@ export const GUIDES = {
   },
   'electricity-bill-lebanon': {
     service: 'electrical',
-    related: ['how-many-amps', 'solar-or-generator', 'net-metering-lebanon'],
+    related: ['solar-or-generator', 'how-many-amps', 'net-metering-lebanon'],
   },
   'breaker-keeps-tripping': {
     service: 'electrical',
@@ -96,7 +96,7 @@ export const GUIDES = {
   },
   'electrical-wiring-cost-lebanon': {
     service: 'electrical',
-    related: ['earthing-voltage-protection', 'three-phase-electricity-lebanon', 'how-many-amps'],
+    related: ['earthing-voltage-protection', 'how-many-amps', 'three-phase-electricity-lebanon'],
     othersPrices: true,
   },
   'three-phase-electricity-lebanon': {
@@ -109,7 +109,8 @@ export const GUIDES = {
   },
   'electric-car-charging-lebanon': {
     service: 'electrical',
-    related: ['how-many-amps', 'solar-or-generator', 'electricity-bill-lebanon'],
+    related: ['how-many-amps', 'earthing-voltage-protection', 'solar-or-generator'],
+    othersPrices: true,
   },
   'wifi-stone-house': {
     service: 'networks',
@@ -127,7 +128,7 @@ export const GUIDES = {
   },
   'starlink-lebanon': {
     service: 'networks',
-    related: ['fiber-internet-lebanon', 'best-wifi-router-lebanon', 'wifi-stone-house'],
+    related: ['fiber-internet-lebanon', 'wifi-stone-house', 'best-wifi-router-lebanon'],
     othersPrices: true,
   },
   'shop-software-lebanon': {

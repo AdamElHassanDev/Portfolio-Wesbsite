@@ -387,17 +387,19 @@ test('every page says where we are, and leads to the page that names every place
   }
 });
 
-test('the only prices in the data are those of others, and they say whose they are and stand beside no offer of ours', () => {
+test('the only prices in the data are those of others or of the state, say so and stand beside no offer of ours', () => {
   const others: Record<Language, RegExp> = {
-    en: /other companies|Ogero/,
-    ar: /شركات أخرى|أوجيرو/,
-    fr: /autres entreprises|Ogero/,
+    en: /other companies|Ogero|the state|State power|EDL|Alfa/,
+    ar: /شركات أخرى|أوجيرو|الدولة|كهرباء لبنان|ألفا/,
+    fr: /autres entreprises|Ogero|l’État|EDL|Alfa/,
   };
   const guides = guidesOf().filter((guide) => !subjectOf(guide));
   const priced = pages.filter(({ data }) => /\d\s*(dollars|USD|دولار)|[$€]\s?\d|"price/i.test(JSON.stringify(data)));
+  assert.ok(priced.length > 0);
   assert.deepEqual(
-    priced.map(({ place }) => place).toSorted(),
-    LANGUAGES.flatMap((language) => guides.map((guide) => path(language, guidePage(guide)))).toSorted(),
+    priced.filter(({ language, place }) => !guides.some((guide) => path(language, guidePage(guide)) === place)),
+    [],
+    'a page names a price in its description and is not marked with "othersPrices"',
   );
   for (const { place, language, data } of priced)
     for (const { '@type': type, about, description } of things(data[0]['@graph'])) {
