@@ -76,14 +76,19 @@ export const GUIDES = {
     service: 'electrical',
     related: ['how-many-solar-panels', 'hybrid-inverter', 'how-many-amps'],
   },
-  'wifi-stone-house': { service: 'networks', related: ['hybrid-inverter', 'how-many-amps', 'shop-software-lebanon'] },
+  'wifi-stone-house': { service: 'networks', related: ['fiber-internet-lebanon', 'hybrid-inverter', 'how-many-amps'] },
+  'fiber-internet-lebanon': {
+    service: 'networks',
+    related: ['wifi-stone-house', 'hybrid-inverter', 'website-cost-lebanon'],
+    othersPrices: true,
+  },
   'shop-software-lebanon': {
     service: 'software',
     related: ['website-cost-lebanon', 'wifi-stone-house', 'hybrid-inverter'],
   },
   'website-cost-lebanon': {
     service: 'software',
-    related: ['shop-software-lebanon', 'wifi-stone-house'],
+    related: ['shop-software-lebanon', 'fiber-internet-lebanon', 'wifi-stone-house'],
     othersPrices: true,
   },
 } satisfies Record<string, Entry>;

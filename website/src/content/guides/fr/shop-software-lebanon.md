@@ -82,7 +82,7 @@ Tout doit être conservé pendant dix ans [10]. C’est la situation en décembr
 
 ## Quand le courant ou internet est coupé
 
-Un logiciel dont les données se trouvent sur un ordinateur du magasin vend aussi sans internet. Un logiciel en ligne ne le peut que s’il a été conçu pour cela. Plusieurs caisses travaillent ensemble grâce au réseau du magasin, tant que [le routeur a du courant](/fr/guides/wifi-stone-house/). Les cartes et les portefeuilles électroniques ont besoin d’une connexion, les espèces non.
+Un logiciel dont les données se trouvent sur un ordinateur du magasin vend aussi sans internet. Un logiciel en ligne ne le peut que s’il a été conçu pour cela. Plusieurs caisses travaillent ensemble grâce au réseau du magasin, tant que [le routeur a du courant](/fr/guides/wifi-stone-house/). Les cartes et les portefeuilles électroniques ont besoin d’une connexion, les espèces non. Si votre ligne est lente, vérifiez [si la fibre arrive au magasin](/fr/guides/fiber-internet-lebanon/).
 
 Un ordinateur fixe et l’imprimante ont besoin d’une petite batterie de secours (UPS), ou d’un circuit alimenté par l’onduleur solaire. Un ordinateur portable a déjà la sienne. Le logiciel doit enregistrer chaque ligne immédiatement, pour que rien ne manque au retour du courant.
 

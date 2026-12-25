@@ -131,4 +131,4 @@ Les bornes Wi-Fi peuvent recevoir leur courant par le câble réseau (PoE). Une 
 
 ## Quand la ligne elle-même est lente
 
-Si un ordinateur relié par câble au routeur est lent lui aussi, aucune borne n’y changera rien. Le DSL devient plus lent à mesure que l’on s’éloigne du central téléphonique, la fibre non. En octobre 2026, les travaux de la fibre avaient commencé dans neuf zones du pays, et 16 autres étaient prévues avant la fin de l’année [10]. Pour une maison, Starlink n’est pas encore une solution : l’autorité de régulation ne l’autorise qu’aux entreprises et aux institutions [11].
+Si un ordinateur relié par câble au routeur est lent lui aussi, aucune borne n’y changera rien. Le DSL devient plus lent à mesure que l’on s’éloigne du central téléphonique, la fibre non. En octobre 2026, les travaux de la fibre avaient commencé dans neuf zones du pays, et 16 autres étaient prévues avant la fin de l’année [10]. Voici [comment vérifier votre adresse et ce que coûte la fibre](/fr/guides/fiber-internet-lebanon/). Pour une maison, Starlink n’est pas encore une solution : l’autorité de régulation ne l’autorise qu’aux entreprises et aux institutions [11].
