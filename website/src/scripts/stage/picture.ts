@@ -19,6 +19,20 @@ const language = document.documentElement.lang as Language;
 
 /** Milliseconds for the rehearsal. A device that needs more is not made for this. */
 const PATIENCE = 6000;
+/** The moments of a chapter for the rehearsal. */
+const QUARTERS = [0, 0.25, 0.5, 0.75];
+/**
+ * On a weak graphics card every moment takes long, so these are only the ones that show a program or a mesh for the first
+ * time. Counted with the calls to WebGL: in sixteen moments of each chapter there is nothing that these do not show.
+ */
+const FEW: Record<Name, number[]> = {
+  open: [0, 0.75],
+  solar: [0.0625, 0.5, 0.875],
+  electrical: [0.6875, 0.8125],
+  networks: [0.125, 0.75],
+  software: [0, 0.0625],
+  contact: [0.5],
+};
 /** With more milliseconds between its pictures, a flight would only be a row of jumps. */
 const JERKY = 45;
 
@@ -236,14 +250,19 @@ export class Picture {
    * and for the browser, and would be felt while scrolling.
    */
   private async rehearse(clock: Clock, signal: AbortSignal) {
+    const { names, renderer } = this;
     const start = performance.now();
-    this.renderer.resize(64, 64);
-    for (let moment = 0; moment < this.names.length; moment += 0.25) {
-      const frame = this.frameAt(moment, clock);
-      await breathe();
-      this.paint(frame);
-      await settled(this.renderer.gl);
-      signal.throwIfAborted();
+    renderer.resize(64, 64);
+    for (const [chapter, name] of names.entries()) {
+      for (const t of renderer.isPlain ? FEW[name] : QUARTERS) {
+        const frame = this.frameAt(chapter + t, clock);
+        await breathe();
+        this.paint(frame);
+        // While a weak card draws one moment, the processor prepares the next one.
+        if (!renderer.isPlain) await settled(renderer.gl);
+        signal.throwIfAborted();
+      }
+      await settled(renderer.gl);
       if (performance.now() - start > PATIENCE) throw new Error('the graphics card is much too slow');
     }
   }

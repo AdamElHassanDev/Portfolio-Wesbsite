@@ -26,7 +26,7 @@ export const PLENTY = 5;
 /**
  * All levels for a screen, from the finest to the quickest, in even steps of about a quarter of the pixels. With `plenty`,
  * the pixels a card draws in that time, there are finer shadows and up to two by two pixels for every one of the page.
- * With the plain programs for weak cards there are always fewer leaves, which cost much and are missed by nobody.
+ * The plain programs for weak cards choose their leaves themselves, by what is in the picture.
  */
 export function levels(width: number, height: number, density: number, plenty = 0, isPlain = false): Quality[] {
   const area = width * height;
@@ -36,12 +36,11 @@ export function levels(width: number, height: number, density: number, plenty = 
   const least = Math.min(most, Math.max(Math.min(area, LEAST), most / 6));
   const steps = Math.ceil(Math.log(most / least) / Math.log(STEP));
   const map = area < PHONE || isPlain ? 1024 : 2048;
-  const leaves = isPlain ? 0.6 : 1;
   const list = Array.from({ length: steps + 1 }, (_, i) => {
     const pixels = most * (least / most) ** (i / Math.max(1, steps));
-    return { ratio: Math.sqrt(pixels / area), shadow: plenty >= screen && pixels >= screen ? map * 2 : map, leaves };
+    return { ratio: Math.sqrt(pixels / area), shadow: plenty >= screen && pixels >= screen ? map * 2 : map, leaves: 1 };
   });
-  return [...list, { ...list[steps], shadow: 1024, leaves: leaves - (isPlain ? 0.2 : 0.4) }];
+  return isPlain ? list : [...list, { ...list[steps], shadow: 1024, leaves: 0.6 }];
 }
 
 /** Milliseconds a picture may take, so the browser keeps enough of its 16 for the page itself. */
@@ -50,9 +49,10 @@ export const GOOD = 11;
 const BEARABLE = 33;
 /**
  * A weak card is asked with pictures that wait for each other. While the day plays, the processor and the card work on
- * two pictures at the same time, so the card has more time than that says: so many times the turn of the screen.
+ * two pictures at the same time, so the card has more time than that says: so many times the turn of the screen. It is
+ * not asked again and again before it may begin. `Pace` sees soon enough what it can do.
  */
-export const WEAK = { good: 1.2, bearable: 45 };
+export const WEAK = { good: 1.2, bearable: 45, isBrief: true };
 /** A processor without a graphics card. Asking it again would only stop the page once more. */
 const HOPELESS = 100;
 
@@ -67,12 +67,13 @@ export async function choose(
   area: number,
   always: number,
   time: (level: Quality) => Promise<number>,
-  { good = GOOD, bearable = BEARABLE } = {},
+  { good = GOOD, bearable = BEARABLE, isBrief = false } = {},
 ) {
   // A resting graphics card needs a few pictures to wake up.
   const best = async (level: Quality) => {
     let taken = await time(level);
-    for (let i = 0; i < 2 && taken > good && taken < HOPELESS; i++) taken = Math.min(taken, await time(level));
+    const more = isBrief ? 0 : 2;
+    for (let i = 0; i < more && taken > good && taken < HOPELESS; i++) taken = Math.min(taken, await time(level));
     return taken;
   };
   const last = list.length - 1;
@@ -82,6 +83,7 @@ export async function choose(
   const each = Math.max(0, quickest - always) / pixels(list[last]);
   let level = list.findIndex((quality) => always + each * pixels(quality) <= good);
   if (level < 0) return last;
+  if (isBrief) return level;
   while (level < last && (await best(list[level])) > good) level++;
   return level;
 }

@@ -166,7 +166,7 @@ test.describe('the words are whole', () => {
             await expect(words(page)).toHaveText(`${caption} ${detail}`);
             const faults = await work(page).evaluate((section) => {
               const word = section.querySelector('[data-word][data-lit]')!;
-              const [frame, control, handle, plate] = [
+              const [frame, control, line, plate] = [
                 section.querySelector('[data-frame]')!,
                 section.querySelector('[data-control]')!,
                 section.querySelector('[data-line]')!,
@@ -178,14 +178,15 @@ test.describe('the words are whole', () => {
                 range.selectNodeContents(child);
                 return range.getBoundingClientRect();
               });
-              const floor = isWide ? control.top : handle.top - 5;
               const buttons = [...section.querySelectorAll<HTMLElement>('[data-control] > :is(a, button)')];
               const boxes = buttons.map((button) => button.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+              // On upright phones they stand between the line, with its handle, and the buttons.
+              const [roof, floor] = isWide ? [plate.top, control.top] : [line.bottom + 5, boxes[0].top];
               return [
                 ...lines.flatMap(({ left, right, top, bottom }) => [
                   left < Math.max(frame.left, plate.left) && 'cut off at the left',
                   right > Math.min(frame.right, plate.right) + 0.5 && 'cut off at the right',
-                  top < plate.top && 'cut off at the top',
+                  top < roof && 'cut off at the top',
                   bottom > floor && 'the control lies on them',
                 ]),
                 word.children[0].getBoundingClientRect().bottom > word.children[1].getBoundingClientRect().top + 1 &&

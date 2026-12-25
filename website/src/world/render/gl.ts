@@ -41,14 +41,19 @@ export function compile(gl: GL, { attributes, vertex, fragment }: Shader): Progr
   return { program, uniforms: {} };
 }
 
-/** Without a graphics card some browsers draw with the processor, which can take a second for one picture. */
-export function isSoftware(gl: GL) {
+function cardOf(gl: GL) {
   const name = gl.getParameter(gl.RENDERER) as string;
   // Most browsers hide the real name behind this one.
   const info = name.startsWith('WebKit') && gl.getExtension('WEBGL_debug_renderer_info');
-  const card = info ? (gl.getParameter(info.UNMASKED_RENDERER_WEBGL) as string) : name;
-  return /swiftshader|llvmpipe|basic render|software/i.test(card);
+  return info ? (gl.getParameter(info.UNMASKED_RENDERER_WEBGL) as string) : name;
 }
+
+/** Without a graphics card some browsers draw with the processor, which can take a second for one picture. */
+export const isSoftware = (gl: GL) => /swiftshader|llvmpipe|basic render|software/i.test(cardOf(gl));
+
+/** The cards of most cheap phones. Any other one has to show how strong it is, which takes a third of a second. */
+export const isSmall = (gl: GL) =>
+  /Adreno \(TM\) (50|51|61[0-3])|Mali-(4|T|G31|G5[12])|PowerVR Rogue G/.test(cardOf(gl));
 
 const pause = (ms = 0) => new Promise<void>((done) => setTimeout(done, ms));
 

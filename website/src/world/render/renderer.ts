@@ -23,11 +23,13 @@ import type { Parts } from '../parts.ts';
 import { SKY, skyAt } from '../sky.ts';
 import { createBlock, spread, type BlockShape } from './block.ts';
 import type { Bodies, Body, Rank } from './bodies.ts';
+import { sidesOf, type Aim, type Part } from './choice.ts';
 import type { Camera, Frame } from './frame.ts';
 import {
   breathe,
   compile,
   drop,
+  isSmall,
   isSoftware,
   mesh,
   ready,
@@ -40,14 +42,13 @@ import {
   type Shader,
   type Value,
 } from './gl.ts';
-import { Selection, cut, sidesOf, type Aim, type Part, type Pieces } from './pieces.ts';
+import { GROUPS, Selection } from './pieces.ts';
 import { RIDGES, highest, ridges, summits } from './ridges.ts';
 import { FLARE, GLOW, SKYDOME } from './shaders/air.ts';
 import { BLOCK, BLOCK_CARDS, BLOCK_GLOW } from './shaders/block.ts';
 import { CABLE, CABLE_DEPTH, CABLE_SHADE } from './shaders/cable.ts';
 import { DEPTH, LEAVES, LEAVES_DEPTH } from './shaders/leaves.ts';
 import {
-  GROUPS,
   PLAIN_BLOCK,
   PLAIN_CABLE,
   PLAIN_HEIGHTS,
@@ -57,13 +58,14 @@ import {
   PLAIN_PANEL,
   PLAIN_SKY,
   PLAIN_SOLIDS,
-  groupOf,
 } from './shaders/plain.ts';
 import { DOT, HALO, LETTERS } from './shaders/sign.ts';
 import { GLASS, LAYERS, PANEL, SOLID } from './shaders/surfaces.ts';
 import type { Shape } from './shapes.ts';
 import { CELL } from './storey.ts';
+import { groupsOf, spilled } from './spill.ts';
 import { strength } from './strength.ts';
+import { Leafage, type Thicket } from './thicket.ts';
 import { moved, touched } from './touched.ts';
 
 const SHADERS = {
@@ -234,8 +236,7 @@ export interface RendererOptions {
   shadowSize?: number;
   /** For tests: keeps the last picture readable. */
   keep?: boolean;
-  /** The same scene for a small part of the work. Without this, a weak graphics card gets it when it `mayAsk`. */
-  plain?: boolean;
+  /** Asks the graphics card how strong it is. A weak one gets the same scene for a small part of the work. */
   mayAsk?: boolean;
 }
 
@@ -275,6 +276,8 @@ export class Renderer {
   readonly isPlain: boolean;
   /** Then: what the camera sees of the solid things, and what the light sees of them. */
   private readonly seen?: Selection;
+  /** The same of the leaves. */
+  private foliage?: { seen: Leafage; shaded: Leafage };
   /** Then too: how high the hills on the horizon are, all the way round. */
   private summits?: number[];
   private readonly shaded?: Selection;
@@ -284,20 +287,22 @@ export class Renderer {
     parts: Parts,
     programs: Partial<Record<Name, Program>>,
     later: (() => void)[],
-    pieces?: Pieces,
   ) {
+    const { sorted } = parts;
     this.gl = gl;
-    this.isPlain = !!pieces;
+    this.isPlain = !!sorted;
     this.parts = parts;
     this.programs = programs;
-    this.meshes = createMeshes(gl, parts, later);
-    if (pieces) {
+    this.meshes = createMeshes(gl, parts, later, this.isPlain);
+    if (sorted) {
+      const { pieces } = sorted;
       const room = new Uint32Array(pieces.index.length);
       this.seen = new Selection(gl, pieces, sibling(gl, this.meshes.solid, layoutOf(gl)), room);
       this.shaded = new Selection(gl, pieces, sibling(gl, this.meshes.solid, layoutOf(gl)), room);
       later.push(
         () => Object.assign(this.meshes, simpler(gl, parts, this.meshes)),
         () => this.raise(ridges(parts.noise)),
+        () => this.plant(sorted.thicket),
       );
     }
     this.setLight(null);
@@ -307,7 +312,12 @@ export class Renderer {
    * Returns null where WebGL2 or the graphics card is missing. Rejects when the graphics driver refuses a program.
    * Parts that still have to be made are asked for only when there is a graphics card for them.
    */
-  static async create(canvas: HTMLCanvasElement, parts: Parts | (() => Promise<Parts>), options: RendererOptions = {}) {
+  /** `parts` can be a function that makes them. It is told whether this is a weak card, which needs them `sorted` too. */
+  static async create(
+    canvas: HTMLCanvasElement,
+    parts: Parts | ((isWeak: boolean) => Promise<Parts>),
+    options: RendererOptions = {},
+  ) {
     const gl = canvas.getContext('webgl2', {
       antialias: true,
       alpha: false,
@@ -321,25 +331,25 @@ export class Renderer {
       return null;
     }
     try {
+      const isMade = typeof parts !== 'function';
+      const isWeak = isMade ? !!parts.sorted : !!options.mayAsk && (isSmall(gl) || (await strength(gl)) > WEAK);
       // The driver can work on the programs while the parts are still being calculated.
-      const coming = typeof parts === 'function' ? parts() : parts;
-      const plain = options.plain ?? (!!options.mayAsk && (await strength(gl)) > WEAK);
+      const coming = isMade ? parts : parts(isWeak);
       const programs: Partial<Record<Name, Program>> = {};
-      for (const [name, shader] of Object.entries(plain ? PLAIN : SHADERS)) {
+      for (const [name, shader] of Object.entries(isWeak ? PLAIN : SHADERS)) {
         if (!shader) continue;
         await breathe();
         programs[name as Name] = compile(gl, shader);
+        // Otherwise the browser only sends the orders on when the parts are there, and the driver waits for nothing. Sent
+        // one by one they leave room for others: the workers cannot open a canvas while the driver is busy.
+        gl.flush();
       }
-      // Otherwise the browser only sends the orders on when the parts are there, and the driver waits for nothing.
-      gl.flush();
       const made = await coming;
-      const { position, normal, index } = made.solid;
-      const pieces = plain ? await cut(position, index, (corner) => groupOf(normal[corner * 4 + 3])) : undefined;
       const later: (() => void)[] = [];
-      const renderer = new Renderer(gl, made, programs, later, pieces);
+      const renderer = new Renderer(gl, made, programs, later);
       later.push(
         () => createTextures(gl, made),
-        () => renderer.setShadowSize(options.shadowSize ?? 2048),
+        () => renderer.setShadowSize(options.shadowSize ?? (isWeak ? 1024 : 2048)),
       );
       for (const send of later) {
         await breathe();
@@ -351,6 +361,15 @@ export class Renderer {
       release(gl);
       throw reason;
     }
+  }
+
+  private plant(thicket: Thicket) {
+    const { gl, meshes } = this;
+    const [corner] = meshes.quad.buffers;
+    this.foliage = {
+      seen: new Leafage(gl, thicket, corner, false),
+      shaded: new Leafage(gl, thicket, corner, true),
+    };
   }
 
   /** Puts the hills on the horizon of a weak card, see ridges.ts. */
@@ -467,13 +486,16 @@ export class Renderer {
     if (share < 1) {
       gl.clear(gl.DEPTH_BUFFER_BIT);
       this.use('depth', { uView: view, uPlace: UNCHANGED, ...things });
-      this.triangles(this.shaded?.shine(sidesOf(view), direction, f.shadow.middle, f.shadow.reach) ?? meshes.solid);
+      this.shaded?.shine(sidesOf(view), direction, f.shadow.middle, f.shadow.reach);
+      this.triangles(this.shaded?.mesh ?? meshes.solid);
       this.triangles(meshes.panels);
       this.use('depth', { uMoved: 0 });
     }
     if (share < 0 || share === 1) {
       this.use('leavesDepth', { ...UNIT, uView: view, ...things });
-      this.cards(meshes.leaves, leaves);
+      const shaded = this.foliage?.shaded;
+      shaded?.shine(sidesOf(view), direction, f.shadow.middle, f.shadow.reach);
+      this.cards(shaded?.mesh ?? meshes.leaves, shaded?.mesh.count ?? leaves);
     }
     if (share < 0 || share === 2) {
       if (f.word) {
@@ -495,9 +517,9 @@ export class Renderer {
   }
 
   /** The solid things of a weak card: only what can be seen, and every group with its own small program. */
-  private pieces(seen: Selection, f: Frame, aspect: number, common: Record<string, Value>) {
+  private pieces(seen: Selection, f: Frame, common: Record<string, Value>) {
     const { gl } = this;
-    const { vao } = this.visible(seen, f, aspect);
+    const { vao } = seen.mesh;
     const isSunny = (common.uSunColour as Vec).some((c) => c > 1e-3);
     const time = f.wave && f.wave.now[0] > 0 ? 'wave' : isSunny ? 'day' : 'night';
     gl.enable(gl.CULL_FACE);
@@ -512,14 +534,15 @@ export class Renderer {
   }
 
   /** The triangles that can be seen. What is chosen reaches a little further, so that it lasts for several pictures. */
-  private visible(seen: Selection, f: Frame, aspect: number) {
+  private choose(f: Frame, aspect: number) {
     const { drawingBufferWidth: width, drawingBufferHeight: height } = this.gl;
     const [x, y, w, h] = this.window ?? [0, 0, width, height];
     const place = (at: number, size: number) => clamp((at / size) * 2 - 1, -1, 1);
     const part: Part = [place(x, width), place(y, height), place(x + w, width), place(y + h, height)];
     const more = MARGIN / Math.tan((f.fov * RAD) / 2);
     const wide = part.map((at, i) => at + (i < 2 ? -more : more) / (i % 2 ? 1 : aspect)) as Part;
-    return seen.look(aimOf(f, aspect, part), () => aimOf(f, aspect, wide));
+    const now = aimOf(f, aspect, part);
+    for (const choice of [this.seen, this.foliage?.seen]) choice?.look(now, () => aimOf(f, aspect, wide));
   }
 
   /** The round cables, or the flat bands behind them. */
@@ -670,8 +693,10 @@ export class Renderer {
     gl.disable(gl.BLEND);
     gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
 
-    if (this.seen) this.pieces(this.seen, f, aspect, common);
-    else {
+    if (this.seen) {
+      this.choose(f, aspect);
+      this.pieces(this.seen, f, common);
+    } else {
       use('solid');
       this.triangles(meshes.solid);
     }
@@ -696,6 +721,7 @@ export class Renderer {
         uHaloBox: parts.haloBox,
         uBall: sun ? [...sun.at, sun.reach] : [0, 0, 0, 1],
         uBallColour: sun ? sun.colour : [0, 0, 0],
+        ...(this.isPlain && { uGroups: groupsOf(lit, parts.sign.lamps) }),
       };
       if (meshes.needles) {
         use('needles', sign);
@@ -739,7 +765,8 @@ export class Renderer {
     if (f.bodies) this.bodies?.show(f.bodies, common, garden);
     gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     use('leaves', { uCalm: 3, uWind: 1 });
-    this.cards(meshes.leaves, Math.ceil(parts.leaves.count * this.leaves));
+    const inView = this.foliage?.seen.mesh;
+    this.cards(inView ?? meshes.leaves, inView?.count ?? Math.ceil(parts.leaves.count * this.leaves));
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
 
     const [right, up] = [common.uRight as Vec, common.uUp as Vec];
@@ -865,14 +892,18 @@ function indexed(gl: WebGL2RenderingContext, vao: WebGLVertexArrayObject, index:
 function simpler(gl: WebGL2RenderingContext, parts: Parts, { cable, sign }: Record<string, Mesh>) {
   const { round, flat } = coarse(parts.cable);
   const rings = [{ size: 3 }];
-  const letters = [{ size: 3 }, { size: 4, type: gl.BYTE }];
+  const letters = [{ size: 3 }, { size: 4, type: gl.BYTE }, { size: 4, type: gl.UNSIGNED_SHORT, normalized: true }];
+  const light = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, light);
+  gl.bufferData(gl.ARRAY_BUFFER, spilled(parts.sign), gl.STATIC_DRAW);
+  const lit = { ...sign, buffers: [...sign.buffers.slice(0, 2), light] };
   const { normal, index } = parts.sign;
   const half = (isLeaf: boolean) => index.filter((_, i) => isLeaf === LEAFY.has(normal[index[i - (i % 3)] * 4 + 3]));
   return {
     cable: indexed(gl, sibling(gl, cable, rings), round),
     cableShade: indexed(gl, sibling(gl, cable, rings), flat),
-    sign: indexed(gl, sibling(gl, sign, letters), half(false)),
-    needles: indexed(gl, sibling(gl, sign, letters), half(true)),
+    sign: indexed(gl, sibling(gl, lit, letters), half(false)),
+    needles: indexed(gl, sibling(gl, lit, letters), half(true)),
     screen: net(gl),
   };
 }
@@ -927,7 +958,12 @@ function aimOf(f: Camera, aspect: number, part: Part): Aim {
 }
 
 /** The two big meshes are sent `later`, piece by piece. */
-function createMeshes(gl: WebGL2RenderingContext, parts: Parts, later: (() => void)[]): Record<string, Mesh> {
+function createMeshes(
+  gl: WebGL2RenderingContext,
+  parts: Parts,
+  later: (() => void)[],
+  isPlain: boolean,
+): Record<string, Mesh> {
   const { solid, panels, glass, leaves, glows } = parts;
   const corner = { data: new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), size: 2 };
   const letters = (s: {
@@ -973,20 +1009,22 @@ function createMeshes(gl: WebGL2RenderingContext, parts: Parts, later: (() => vo
       ],
       glass.index,
     ),
-    leaves: mesh(
-      gl,
-      [
-        corner,
-        { data: leaves.centre, size: 4, instanced: true },
-        { data: leaves.right, size: 3, instanced: true },
-        { data: leaves.up, size: 3, instanced: true },
-        { data: leaves.normal, size: 4, type: gl.BYTE, instanced: true },
-        { data: leaves.colour, size: 4, type: gl.UNSIGNED_BYTE, normalized: true, instanced: true },
-        { data: leaves.light, size: 2, instanced: true },
-      ],
-      undefined,
-      later,
-    ),
+    ...(!isPlain && {
+      leaves: mesh(
+        gl,
+        [
+          corner,
+          { data: leaves.centre, size: 4, instanced: true },
+          { data: leaves.right, size: 3, instanced: true },
+          { data: leaves.up, size: 3, instanced: true },
+          { data: leaves.normal, size: 4, type: gl.BYTE, instanced: true },
+          { data: leaves.colour, size: 4, type: gl.UNSIGNED_BYTE, normalized: true, instanced: true },
+          { data: leaves.light, size: 2, instanced: true },
+        ],
+        undefined,
+        later,
+      ),
+    }),
     glow: mesh(gl, [
       corner,
       { data: glows.at, size: 4, instanced: true },

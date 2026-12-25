@@ -51,13 +51,14 @@ export class Touch {
     signal.addEventListener('abort', () => cancelAnimationFrame(this.frame));
   }
 
-  /** Tells whether something in this place has answered. */
+  /** Tells whether something in this place has answered, so the tap does not mean the day. */
   tap(event: PointerEvent) {
     const found = this.tricks.find(this.pointAt(event, event.pointerType === 'mouse' ? MOUSE : FINGER));
     if (!found) return false;
     found.tap();
-    this.isFound = true;
     this.wake();
+    if (found.isLarge) return false;
+    this.isFound = true;
     return true;
   }
 
@@ -138,7 +139,7 @@ export class Touch {
     const found = this.mouse && this.tricks.find(this.pointAt(this.mouse, MOUSE));
     if (found?.thing === this.over) return;
     this.over = found?.thing;
-    document.documentElement.style.cursor = found ? 'pointer' : '';
+    document.documentElement.style.cursor = found && !found.isLarge ? 'pointer' : '';
     found?.lean?.();
     this.wake();
   }

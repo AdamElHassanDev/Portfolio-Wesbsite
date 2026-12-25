@@ -22,6 +22,8 @@ Write a name by hand and the letters come first, the dots last, in Arabic as in 
 | Profile pictures, browser tab, phone app icon | `screen/` |
 | One service, always next to its word | `icons/` |
 
+The browser tab has no room for a name. Its icon is the house of the website with its light on, and the window is the dot.
+
 Files are named `logo-<version>-<colour>`.
 
 | Version | Use |

@@ -2,6 +2,7 @@
 import { BUSINESS } from '../content/business.ts';
 import { messages, type Language } from '../i18n/index.ts';
 import Call from './Call.astro';
+import Text from './Text.astro';
 import WhatsApp from './WhatsApp.astro';
 
 interface Props {
@@ -35,7 +36,9 @@ const [country, network, ...number] = BUSINESS.phoneShown.split(' ');
       </div>
       <ul role="list">
         {[...contact.text, contact.photo].map((line) => (
-          <li>{line}</li>
+          <li>
+            <Text text={line} />
+          </li>
         ))}
       </ul>
     </div>

@@ -1,10 +1,10 @@
 // Builds one half of the scene beside the page, so scrolling stays smooth while it happens. See index.ts.
 import { unfold } from './light.ts';
 import { random } from './math.ts';
-import { buffers, createBase, createRest, type CardArrays } from './parts.ts';
+import { SHARES, buffers, createBase, sort, type CardArrays } from './parts.ts';
 import { createBlock } from './render/block.ts';
 import type { Frame } from './render/frame.ts';
-import type { Task } from './hire.ts';
+import type { Share, Task } from './hire.ts';
 import type { Built } from './index.ts';
 
 const LIGHT = [
@@ -52,7 +52,6 @@ async function load(url: URL) {
 
 /** Made before the order comes, because only the block of flats depends on the screen. */
 async function prepare() {
-  if (!canRead()) throw new Error('the canvas cannot be read');
   const pictures = Promise.all(LIGHT.map(load));
   const parts = createBase();
   scatter(parts.leaves);
@@ -62,19 +61,37 @@ async function prepare() {
 
 // The first word, for hire.ts: the script is here.
 postMessage(null);
-const prepared = self.name === 'helper' ? null : prepare();
+// The first canvas of a worker waits for the driver of the graphics card. That will be busy with the programs soon.
+const isReadable = canRead();
+const prepared = isReadable && self.name !== 'helper' ? prepare() : null;
 // Nobody listens to it before the order comes.
 prepared?.catch(() => undefined);
 
-async function finish(block: Frame['block']): Promise<Built> {
-  return { ...(await prepared!), block: block && createBlock(block.columns, block.rows, block.at) };
+async function finish(block: Frame['block'], isWeak: boolean): Promise<Built> {
+  const { parts, light } = await prepared!;
+  const built = { parts: isWeak ? { ...parts, sorted: sort(parts) } : parts, light };
+  return { ...built, block: block && createBlock(block.columns, block.rows, block.at) };
 }
+
+const send = (made: Built | Share) => postMessage(made, { transfer: buffers(made) });
+
+/** The page has everything it needs. */
+let isOver = false;
+/** Lets a word from the page in. */
+const listen = () => new Promise((done) => setTimeout(done));
 
 async function answer(task: Task) {
-  const made = task.half === 'base' ? await finish(task.block) : createRest(task.language);
-  postMessage(made, { transfer: buffers(made) });
+  if (!isReadable) throw new Error('the canvas cannot be read');
+  if (task.half === 'base') return send(await finish(task.block, task.isWeak));
+  const numbers = SHARES.map((_, number) => number);
+  for (const number of task.isLast ? numbers.reverse() : numbers) {
+    await listen();
+    if (isOver) return;
+    send({ number, of: SHARES.length, made: SHARES[number](task.language) });
+  }
 }
 
-addEventListener('message', ({ data }: MessageEvent<Task>) => {
-  answer(data).catch((reason: unknown) => postMessage(String(reason)));
+addEventListener('message', ({ data }: MessageEvent<Task | null>) => {
+  if (!data) isOver = true;
+  else answer(data).catch((reason: unknown) => postMessage(String(reason)));
 });
