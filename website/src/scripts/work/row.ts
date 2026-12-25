@@ -85,6 +85,7 @@ export class Row {
     if (!this.shape || distance(width / height, this.shape) > ALIKE) {
       this.shape = width / height;
       this.groups = compose(this.shapes, this.shape);
+      this.element.style.setProperty('--windows', String(this.groups.length));
     }
     this.groups.forEach(({ first, places }, window) =>
       places.forEach((place, i) => {

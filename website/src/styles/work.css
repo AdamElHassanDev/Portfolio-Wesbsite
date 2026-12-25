@@ -69,6 +69,11 @@
     cursor: pointer;
   }
 
+  /* As long as all windows together. The browser rounds the end of the last picture, and in Arabic a point was missing. */
+  [data-films='play'] [data-work][data-works] ul {
+    inline-size: calc(100% * var(--windows));
+  }
+
   /* Its place in the row, in shares of the window: scripts/work/row.ts. */
   [data-films='play'] [data-work][data-works] li {
     position: absolute;

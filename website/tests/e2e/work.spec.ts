@@ -198,8 +198,10 @@ test.describe('the words are whole', () => {
               ].filter(Boolean);
             });
             expect(faults, job).toEqual([]);
-            await part(page, 'ahead').click();
+            if (job !== WORKS.at(-1)) await part(page, 'ahead').click();
           }
+          await arrive(page);
+          expect((await seen(page)).sticksOut, 'the row reaches to the end of its last window').toBeLessThan(0.5);
         });
       });
 });
