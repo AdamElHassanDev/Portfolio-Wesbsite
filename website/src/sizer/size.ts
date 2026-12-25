@@ -47,6 +47,8 @@ export interface Size {
   roof: [frame: number, rows: number];
   /** Days of a year on which it is not enough: with the least panels and the state power, and with the most and none. */
   dark: [helped: number, alone: number];
+  /** More than a home or a small shop has, or less than a home uses. For these the rules of thumb say nothing. */
+  beyond: 'more' | 'less' | '';
 }
 
 /** A common one: kW, and m². */
@@ -54,15 +56,20 @@ export const PANEL = { power: 0.6, area: 2.382 * 1.134 };
 /** kW of one ampere at 220 V. */
 export const AMPERE = 0.22;
 /** The part of a battery that may be used, and what is left on the way into it and again on the way out. */
-const [USABLE, KEPT] = [0.9, 0.95];
-/** kW. The largest are several side by side. */
-const INVERTERS = [3.6, 5, 6, 8, 10, 12, 16, 20, 24, 30, 40, 50];
+const USABLE = 0.9;
+export const KEPT = 0.95;
+/** kW. A home needs no larger one. */
+const INVERTERS = [3.6, 5, 6, 8, 10, 12, 16];
 /** The panels may have so much more than the inverter. */
 const OVERSIZED = 1.6;
 /** kWh. */
 export const BATTERY = 5;
 /** An inverter does not start with less than four panels in a row. */
 const FEWEST = 4;
+/** What the largest homes and small shops have: panels, and kWh of battery. */
+export const LARGEST = { panels: 24, battery: 40 };
+/** kWh. With less in a month something is missing in the bills. */
+export const LEAST_BILL = 50;
 /** For a third of a panel, a tenth of a battery or a twentieth of an inverter nobody takes the next larger one. */
 const LEFT_OUT = { panel: 0.3, battery: 0.1, inverter: 0.05 };
 /** Rows with a tilt of 30° need so much more room, if there is to be sun on all of them from nine to three in December. */
@@ -100,8 +107,8 @@ export function darkDays(share: number) {
   return below + (above - below) * (at % 1);
 }
 
-/** The smallest inverter with this power, or the largest there is. */
-const inverterFor = (kilowatts: number) => INVERTERS.find((it) => it >= kilowatts) ?? INVERTERS.at(-1)!;
+/** The smallest inverter with this power. */
+const inverterFor = (kilowatts: number) => INVERTERS.find((it) => it >= kilowatts) ?? Infinity;
 
 /** The next larger number of panels that can be had in pairs. */
 const inPairs = (kilowatts: number) => Math.max(FEWEST, 2 * Math.ceil((kilowatts / PANEL.power - LEFT_OUT.panel) / 2));
@@ -173,8 +180,13 @@ export function size(home: Home): Size {
   const stored = night / USABLE / KEPT;
   const carries = inverterFor(power * (1 - LEFT_OUT.inverter));
   const charges = inverterFor((most * PANEL.power) / OVERSIZED);
-  const area = most * PANEL.area;
+  const inverter = Math.max(carries, charges);
+  const battery = BATTERY * Math.ceil((stored * (1 - LEFT_OUT.battery)) / BATTERY);
+  const isMore = most > LARGEST.panels || battery > LARGEST.battery || inverter === Infinity;
+
+  const area = Math.round(most * PANEL.area);
   const winter = (panels: number) => panels * PANEL.power * sun.dark;
+  const alone = darkDays(needOf(cold) / winter(most));
   return {
     energy: { mild: mild.all, hot: hot.all, cold: cold.all },
     night,
@@ -182,10 +194,13 @@ export function size(home: Home): Size {
     panels: [least, most],
     season,
     mean: inPairs(mean * rest),
-    battery: BATTERY * Math.ceil((stored * (1 - LEFT_OUT.battery)) / BATTERY),
-    inverter: Math.max(carries, charges),
+    battery,
+    inverter,
     larger: charges > carries,
-    roof: [Math.ceil(area), Math.ceil(area * ROWS)],
-    dark: [darkDays((needOf(cold) - bought) / winter(least)), darkDays(needOf(cold) / winter(most))],
+    roof: [area, area * ROWS],
+    // A little state power saves two panels that would have given more than it does. Still, nobody needs the generator
+    // more often because of it.
+    dark: [Math.min(darkDays((needOf(cold) - bought) / winter(least)), alone), alone],
+    beyond: home.bill && home.bill < LEAST_BILL ? 'less' : isMore ? 'more' : '',
   };
 }

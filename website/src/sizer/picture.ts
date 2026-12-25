@@ -3,9 +3,10 @@ import { BATTERY, type Home, type Size } from './size.ts';
 
 /**
  * 'on' or '' for the first, second, third … of a part. Panels come in pairs. The ones that are needed only without any
- * state power are 'maybe'.
+ * state power are 'maybe'. Where there is no result, there are no panels and no battery either.
  */
-export function shown(part: string, nth: number, home: Home, { panels: [least, most], battery }: Size) {
+export function shown(part: string, nth: number, home: Home, { panels: [least, most], battery, beyond }: Size) {
+  if (beyond && (part === 'panels' || part === 'battery')) return '';
   const isShop = home.kind === 'shop';
   if (part === 'panels') return nth * 2 <= least ? 'on' : nth * 2 <= most ? 'maybe' : '';
   const count = {

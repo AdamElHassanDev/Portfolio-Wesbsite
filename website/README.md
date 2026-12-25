@@ -124,6 +124,7 @@ The house is clad in limestone. `world/scene/masonry.ts` lays its stones as a ma
 `components/Sizer.astro` stands in the guide about the number of panels. Visitors say what kind of home it is, where it stands and what runs there, and see in the same moment how many panels, which inverter and which battery it needs. Nothing is kept, and nothing is sent until they send the result on WhatsApp. Without scripts they see four worked examples, made by the same functions.
 
 - **The rules.** `sizer/use.ts` says what the things in a home use, and `sizer/size.ts` makes a system from it, the way an installer does. These are rules of thumb. When your offers are always larger or smaller than the answer, change the number there. Then `pnpm test` says which sentences of the page have to change with it.
+- **The limits.** For more than a home or a small shop has (24 panels, or a battery of 40 kWh) and for a bill below 50 kWh a month there is no number, only the request to send the bills. These limits stand in `sizer/size.ts`, too.
 - **The sun.** `sizer/sun.ts` has the months of 21 towns, where they come from, and why the mountains get the winter of the coast.
 - **The words.** `sizer/say.ts` puts a result into sentences. They stand under `sizer` in `src/i18n`.
 - **The page.** `sizer/page.ts` reads what somebody chooses. `sizer/picture.ts` says what of it stands in `components/House.astro`.

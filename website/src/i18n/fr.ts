@@ -232,7 +232,7 @@ export const fr: Messages = {
       flat: 'Appartement, 5\u00A0A',
       house: 'Maison, 10\u00A0A',
       large: 'Grande\u00A0maison, 15\u00A0A',
-      shop: 'Petit\u00A0commerce, 10\u00A0A',
+      shop: 'Petit\u00A0commerce, 15\u00A0A',
     },
     where: 'Ville la plus proche',
     regions: {
@@ -265,7 +265,7 @@ export const fr: Messages = {
       nabatiyeh: 'Nabatiyé',
       tyre: 'Tyr',
     },
-    uses: 'Ce qui fonctionne sur place',
+    uses: 'Appareils à alimenter',
     change: 'Modifier',
     always: 'Éclairage, télévision, internet et petits appareils',
     things: {
@@ -296,29 +296,38 @@ export const fr: Messages = {
     billed: '{a}\u00A0kWh par mois sans climatisation, d’après les factures',
     pair: '{a}\u202F: {b}',
     range: '{a}\u00A0à\u00A0{b}',
+    counts: {
+      panels: { few: '{a}\u00A0panneaux', many: '{a}\u00A0panneaux' },
+      days: { few: '{a}\u00A0jours', many: '{a}\u00A0jours' },
+    },
     kWh: '{a}\u00A0kWh',
     kW: '{a}\u00A0kW',
-    panels: { name: 'Panneaux', unit: 'de 600\u00A0W', note: 'Il leur faut {a} à {b}\u00A0m² de toit sans ombre.' },
+    panels: {
+      name: 'Panneaux',
+      unit: 'de 600\u00A0W',
+      note: '{n} demandent {a}\u00A0m² de toit sans ombre sur une seule structure surélevée, ou {b}\u00A0m² en rangées.',
+    },
     battery: { name: 'Batterie', unit: 'kWh', note: 'Au lithium, pour la nuit la plus chargée\u202F: {a}\u00A0kWh.' },
     inverter: {
       name: 'Onduleur',
       unit: 'kW',
       note: 'Ce qui marche en même temps demande environ {a}\u00A0kW, soit {b}\u00A0A.',
-      larger: 'Mais avec autant de panneaux, il faut un onduleur plus puissant.',
+      supply:
+        'L’onduleur les prend dans la batterie. Les {c}\u00A0A de votre abonnement ne vous limitent que si elle est vide.',
+      larger: 'Mais avec autant de panneaux, il faut un onduleur de plus de {a}\u00A0kW.',
     },
     generator: {
       name: 'Générateur',
-      few: 'Nécessaire environ {a} jours par an.',
-      many: 'Nécessaire environ {a} jours par an.',
+      needed: 'Nécessaire environ {a} par an.',
       note: 'Surtout de novembre à mars. Sans électricité de l’État, environ {b}.',
       alone: 'Surtout de novembre à mars.',
-      never: 'Pas nécessaire tant que l’électricité de l’État arrive. Sans elle, environ {b} jours par an.',
+      never: 'Pas nécessaire tant que l’électricité de l’État arrive. Sans elle, environ {b} par an.',
       snow: 'La neige sur les panneaux en ajoute d’autres.',
     },
     energy: {
       name: 'Consommation',
       value: '{a}\u00A0kWh par jour.',
-      note: 'Par forte chaleur {b}, par temps froid {c}.',
+      note: 'Par forte chaleur {b}\u00A0kWh, par temps froid {c}\u00A0kWh.',
     },
     reasons: {
       dark: 'Le nombre de panneaux est calculé pour décembre et janvier, les mois les moins ensoleillés.',
@@ -335,12 +344,20 @@ export const fr: Messages = {
     first: 'C’est une première estimation. La vraie taille dépend de vos factures et d’une visite de la maison.',
     ask: 'Envoyer le résultat sur WhatsApp',
     message: 'Bonjour, j’ai utilisé le calculateur de votre site. Est-ce que cela me convient\u202F?',
+    beyond: {
+      more: 'C’est plus que ce que consomme une maison ou un petit commerce.',
+      less: 'C’est moins que ce que consomme une maison en un mois.',
+      send: 'Envoyez-nous vos factures sur WhatsApp, et nous ferons le calcul.',
+      ask: 'Envoyer les factures sur WhatsApp',
+      message:
+        'Bonjour, j’ai utilisé le calculateur de votre site. Pouvez-vous faire le calcul d’après mes factures\u202F?',
+    },
     examples: {
       title: 'Quatre exemples',
-      note: 'À Tripoli, avec 4 heures d’électricité de l’État par jour. En été, un climatiseur fonctionne 4 heures le jour et 6 heures la nuit\u202F; dans le commerce, 8 heures, le jour seulement. En hiver, il chauffe 4 heures, sauf dans le commerce. L’éclairage, la télévision, internet et les petits appareils sont toujours compris.',
+      note: 'À Tripoli, avec 4 heures d’électricité de l’État par jour. En été, un climatiseur fonctionne 4 heures le jour et 6 heures la nuit\u202F; dans le commerce, 8 heures, le jour seulement. En hiver, il chauffe 4 heures, sauf dans le commerce. L’éclairage, la télévision, internet et les petits appareils sont toujours compris. La surface de toit vaut pour le plus grand nombre de panneaux.',
       home: 'Lieu',
-      runs: 'Ce qui fonctionne',
-      roof: { name: 'Toit', unit: 'm²' },
+      runs: 'Appareils',
+      roof: { name: 'Toit, sur une structure ou en rangées', unit: 'm²', value: '{a} ou {b}' },
     },
     basis: {
       title: 'Le détail du calcul',
@@ -355,11 +372,11 @@ export const fr: Messages = {
         'En kWh par jour\u202F: réfrigérateur ou congélateur 1,5, machine à laver 0,8, pompe à eau 1, four ou plaque 1,5, chauffe-eau 5, vitrine réfrigérée 4. Ce sont des ordres de grandeur, comparés à [une enquête auprès de 1\u202F006 foyers au Liban].',
       air: 'Un climatiseur de 12\u202F000 BTU consomme 0,6\u00A0kWh en une heure. Un radiateur électrique consomme trois fois plus et n’est pas dans la liste. L’onduleur lui-même demande 1\u00A0kWh par jour.',
       battery:
-        'Une batterie donne 90\u00A0% de sa capacité ([fiche technique]), et un dixième du courant se perd à la charge et à la décharge. L’électricité de l’État n’est pas comptée la nuit, car personne ne sait quand elle arrive.',
+        'Une batterie donne 90\u00A0% de sa capacité ([fiche technique]), et environ un dixième du courant se perd à la charge et à la décharge, onduleur compris. L’électricité de l’État n’est pas comptée la nuit, car personne ne sait quand elle arrive.',
       inverter:
         'Nous comptons ensemble tout ce qui marche toute la journée, tous les climatiseurs et deux des autres appareils. Les panneaux peuvent avoir jusqu’à 1,6 fois la puissance de l’onduleur ([fiche technique]).',
       panels:
-        'Un panneau mesure 2,4 × 1,1\u00A0m ([fiche technique]). Sur une seule structure surélevée, la plus petite surface suffit\u202F; en rangées, il faut la plus grande. Les panneaux vont par paires, les batteries par pas de 5\u00A0kWh.',
+        'Un panneau mesure 2,38 × 1,13\u00A0m, soit 2,7\u00A0m² ([fiche technique]). En rangées, il faut deux fois plus de place, pour qu’en décembre aucune ne fasse de l’ombre à la suivante. Les panneaux vont par paires, les batteries par pas de 5\u00A0kWh.',
     },
   },
 };

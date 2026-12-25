@@ -64,6 +64,27 @@ for (const { path, language } of PLACES) {
         await expect(page.locator('[data-say="battery"]')).toHaveText(battery);
         await expect(page.locator('[data-say="battery"]')).toBeInViewport({ ratio: 1 });
       });
+
+      test('more than a home has gets no number, but the reason and what to do', async ({ page }) => {
+        await page.goto(path);
+        await page.locator('summary', { hasText: sizer.uses }).tap();
+        const air = page.getByRole('textbox', { name: sizer.things.air, exact: true });
+        await air.fill('99');
+        await expectResult(page, { ...example('house'), air: 99 });
+        // Where somebody looks while they change the list, and below it.
+        await expect(page.locator('[data-only="beyond"]')).toHaveText(sizer.beyond.more);
+        await expect(page.locator('[data-only="beyond"]')).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('[data-say="battery"]')).toBeHidden();
+        await expect(page.locator('[data-say="first"]')).toHaveText(`${sizer.beyond.more} ${sizer.beyond.send}`);
+        await expect(page.locator(HOOKS.sizerAsk)).toHaveText(sizer.beyond.ask);
+        await expect(page.locator('[data-part="panels"]:not([data-shown=""])')).toHaveCount(0);
+        await air.blur();
+        await expect(air, 'nobody changes what somebody has written').toHaveValue('99');
+        await air.fill('1');
+        await expectResult(page, example('house'));
+        await expect(page.locator('[data-say="battery"]')).toBeVisible();
+        await expect(page.locator(HOOKS.sizerAsk)).toHaveText(sizer.ask);
+      });
     });
 
     test.describe('on a laptop', () => {
@@ -93,6 +114,40 @@ for (const { path, language } of PLACES) {
         await page.locator('summary', { hasText: sizer.uses }).click();
         await page.getByRole('textbox', { name: sizer.bill }).fill('450');
         await expectResult(page, { ...example('house'), state: 24, bill: 450 });
+      });
+
+      test('a bill counts once it is written, and a very small one is no bill of a home', async ({ page }) => {
+        await page.goto(path);
+        await page.locator('summary', { hasText: sizer.uses }).click();
+        const bill = page.getByRole('textbox', { name: sizer.bill });
+        await bill.pressSequentially('45');
+        await expectResult(page, example('house'));
+        await bill.pressSequentially('0');
+        await expectResult(page, { ...example('house'), bill: 450 });
+        await bill.fill('45');
+        await bill.press('Enter');
+        await expectResult(page, { ...example('house'), bill: 45 });
+        await expect(page.locator('[data-say="first"]')).toHaveText(`${sizer.beyond.less} ${sizer.beyond.send}`);
+        await bill.fill('');
+        await expectResult(page, example('house'));
+      });
+
+      test('what the Tab key reaches does not lie behind the numbers at the bottom', async ({ page }) => {
+        await page.goto(path);
+        await page.locator('summary', { hasText: sizer.uses }).focus();
+        await page.keyboard.press('Enter');
+        for (let i = 0; i < 24; i++) {
+          await page.keyboard.press('Tab');
+          const covered = await page.evaluate(() => {
+            const it = document.activeElement!;
+            const [{ top, bottom }, strip] = [it, document.querySelector('[data-only="result"]')!.parentElement!].map(
+              (element) => element.getBoundingClientRect(),
+            );
+            const isBehind = it.closest('details') && bottom > strip.top && top < strip.bottom;
+            return isBehind ? it.getAttribute('aria-label') || it.id : '';
+          });
+          expect(covered).toBe('');
+        }
       });
 
       test('a town in the mountains, and nothing leaves the page', async ({ page }) => {

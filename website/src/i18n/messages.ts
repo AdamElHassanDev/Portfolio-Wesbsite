@@ -46,15 +46,20 @@ export interface SizerMessages {
   /** A name and its value, in a list. */
   pair: string;
   range: string;
+  /** A number with its unit. `few` is for up to ten, which Arabic counts in another way. */
+  counts: Record<'panels' | 'days', Record<'few' | 'many', string>>;
   kWh: string;
   kW: string;
-  /** The three large numbers, what stands below them, and what they mean. */
+  /** The three large numbers, what stands below them, and what they mean. The roof is that of {n} panels. */
   panels: Record<'name' | 'unit' | 'note', string>;
   battery: Record<'name' | 'unit' | 'note', string>;
-  /** `larger` is for homes with many panels, of which little runs at once. */
-  inverter: Record<'name' | 'unit' | 'note' | 'larger', string>;
-  /** `few` is for up to ten days, which Arabic counts in another way. `snow` is for the mountains. */
-  generator: Record<'name' | 'few' | 'many' | 'note' | 'alone' | 'never' | 'snow', string>;
+  /**
+   * `supply` is for homes where more runs at once than the {c} amperes of the subscription, and `larger` for those with
+   * many panels where little runs at once.
+   */
+  inverter: Record<'name' | 'unit' | 'note' | 'supply' | 'larger', string>;
+  /** `alone` is for homes without state power, `snow` for the mountains. */
+  generator: Record<'name' | 'needed' | 'note' | 'alone' | 'never' | 'snow', string>;
   energy: { name: string; value: string; note: string };
   /** Why it is so many panels. */
   reasons: { dark: string; hot: string; range: string; mean: string };
@@ -66,7 +71,15 @@ export interface SizerMessages {
   first: string;
   ask: string;
   message: string;
-  examples: { title: string; note: string; home: string; runs: string; roof: Record<'name' | 'unit', string> };
+  /** Instead of a result, for more than a home or a small shop has and for less than a home uses. */
+  beyond: Record<'more' | 'less' | 'send' | 'ask' | 'message', string>;
+  examples: {
+    title: string;
+    note: string;
+    home: string;
+    runs: string;
+    roof: Record<'name' | 'unit' | 'value', string>;
+  };
   /** What all of it is based on. The words in [brackets] lead to the source. */
   basis: {
     title: string;

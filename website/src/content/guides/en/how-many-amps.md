@@ -118,7 +118,7 @@ In twelve hours 5 A can deliver 5 × 220 × 12 ÷ 1,000 = 13.2 kWh. Homes in a L
 
 ## An example for a shop
 
-Three refrigerators with glass doors of 350 W each, a freezer of 150 W, ten LED lamps of 10 W, internet and cash register with 50 W: together 1,350 W, about 6 A. On a hot day all these motors run at the same time. With an air conditioner it is 11.5 A, so the shop needs 15 A. A large coffee machine of 3,000 W takes about 13.5 A by itself.
+Three refrigerators with glass doors of 350 W each, a freezer of 150 W, ten LED lamps of 10 W, internet and cash register with 50 W: together 1,350 W, about 6 A. On a hot day all these motors run at the same time. The air conditioner adds 5.5 A, as in the table above. That makes 11.5 A, so the shop needs 15 A. A large coffee machine of 3,000 W takes about 13.5 A by itself.
 
 ## When three-phase is the answer
 

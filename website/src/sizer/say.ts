@@ -3,13 +3,13 @@ import type { Language } from '../i18n/languages.ts';
 import type { SizerMessages } from '../i18n/messages.ts';
 import { AMPERE, PANEL, size, sunOf, type Home } from './size.ts';
 import { PLACES, SNOW } from './sun.ts';
-import { HEATER } from './use.ts';
+import { AMPERES, HEATER } from './use.ts';
 
 /** What the browser needs of the texts. */
 const USED = [
-  ...['kinds', 'towns', 'where', 'always', 'things', 'hours', 'several', 'running', 'billed', 'pair'],
-  ...['range', 'kWh', 'kW', 'panels', 'battery', 'inverter', 'generator', 'energy'],
-  ...['reasons', 'sun', 'heater', 'cooker', 'message'],
+  ...['kinds', 'towns', 'where', 'always', 'things', 'hours', 'several', 'running', 'billed', 'pair', 'range'],
+  ...['counts', 'kWh', 'kW', 'panels', 'battery', 'inverter', 'generator', 'energy'],
+  ...['reasons', 'sun', 'heater', 'cooker', 'first', 'ask', 'message', 'beyond'],
 ] as const satisfies (keyof SizerMessages)[];
 export type Words = Pick<SizerMessages, (typeof USED)[number]>;
 export const wordsOf = (texts: SizerMessages) =>
@@ -19,6 +19,13 @@ export const wordsOf = (texts: SizerMessages) =>
 export const fill = (text: string, values: Record<string, string>) =>
   text.replace(/\{(\w)\}/g, (_, letter: string) => values[letter]);
 
+/** Where there is no result, there is no number that somebody could take for one. */
+const NOTHING = {
+  ...{ panels: '–', battery: '–', inverter: '–', stored: '–', carried: '–' },
+  ...{ aboutPanels: '', aboutBattery: '', aboutInverter: '', aboutGenerator: '', aboutEnergy: '' },
+  ...{ aboutHeater: '', aboutCooker: '' },
+};
+
 export function report(home: Home, words: Words, language: Language, result = size(home)) {
   const sun = sunOf(home.town);
   const format = new Intl.NumberFormat(language === 'fr' ? 'fr' : 'en', { maximumFractionDigits: 1 });
@@ -27,6 +34,9 @@ export function report(home: Home, words: Words, language: Language, result = si
   const range = ([from, to]: readonly [number, number]) =>
     from === to ? number(from) : fill(words.range, { a: number(from), b: number(to) });
   const pair = (a: string, b: string) => fill(words.pair, { a, b });
+  /** With its unit. Arabic has another form of the word from eleven on. */
+  const counted = (what: keyof typeof words.counts, count: number) =>
+    fill(words.counts[what][count > 10 ? 'many' : 'few'], { a: number(count) });
   /** Nobody can promise a day more or less. */
   const [helped, alone] = result.dark.map((days) => Math.round(days / 5) * 5);
 
@@ -55,13 +65,34 @@ export function report(home: Home, words: Words, language: Language, result = si
   const inOneLine = (names: string[]) =>
     names.map((name, i) => (i ? name[0].toLocaleLowerCase(language) + name.slice(1) : name)).join(comma);
   const runs = inOneLine([words.always, ...list(when)]);
+  const same = {
+    sun: fill(words.sun, { t: words.towns[home.town], a: number(sun.dark), b: number(sun.hot), c: number(sun.year) }),
+    runs,
+    /** Without what every home has, and without the hours. */
+    things: inOneLine(list('')),
+  };
+  /** What somebody has chosen, for the first message. */
+  const chosen = [
+    words.kinds[home.kind],
+    pair(words.where, words.towns[home.town]),
+    runs,
+    pair(words.hours.state, number(home.state)),
+  ];
+
+  if (result.beyond) {
+    const { [result.beyond]: why, send, ask, message } = words.beyond;
+    const first = `${why} ${send}`;
+    return { ...NOTHING, ...same, why, first, ask, short: first, message: [message, '', ...chosen].join('\n') };
+  }
 
   const [least, most] = result.panels;
   const panels = range([least, most]);
   const battery = fill(words.kWh, { a: number(result.battery) });
   const inverter = fill(words.kW, { a: number(result.inverter) });
+  const together = number(Math.round(result.power * 2) / 2);
   const sentences = (...all: (string | false)[]) => all.filter(Boolean).join(' ');
   return {
+    ...same,
     panels,
     battery,
     inverter,
@@ -71,22 +102,27 @@ export function report(home: Home, words: Words, language: Language, result = si
     /** Stands beside the number of panels, because everybody asks why there are so many. */
     why: reasons[result.season],
     aboutPanels: sentences(
-      least < most && fill(reasons.range, { a: number(least), b: number(most) }),
-      fill(words.panels.note, { a: number(result.roof[0]), b: number(result.roof[1]) }),
-      result.mean < least && fill(reasons.mean, { a: number(result.mean) }),
+      least < most && fill(reasons.range, { a: counted('panels', least), b: number(most) }),
+      fill(words.panels.note, {
+        n: counted('panels', most),
+        a: number(result.roof[0]),
+        b: number(result.roof[1]),
+      }),
+      result.mean < least && fill(reasons.mean, { a: counted('panels', result.mean) }),
     ),
     // In full, because it stands beside the size of the battery: 10.4 is too much for one of 10.
     aboutBattery: fill(words.battery.note, { a: format.format(result.night) }),
     aboutInverter: sentences(
-      fill(words.inverter.note, {
-        a: number(Math.round(result.power * 2) / 2),
-        b: number(Math.round(result.power / AMPERE)),
-      }),
-      result.larger && words.inverter.larger,
+      fill(words.inverter.note, { a: together, b: number(Math.round(result.power / AMPERE)) }),
+      // Somebody with 5 A must not think that they need a larger subscription.
+      result.power / AMPERE > AMPERES[home.kind] && fill(words.inverter.supply, { c: number(AMPERES[home.kind]) }),
+      result.larger && fill(words.inverter.larger, { a: together }),
     ),
     aboutGenerator: sentences(
-      helped > 0 && fill(helped > 10 ? generator.many : generator.few, { a: number(helped) }),
-      fill(helped ? (home.state ? generator.note : generator.alone) : generator.never, { b: number(alone) }),
+      helped > 0 && fill(generator.needed, { a: counted('days', helped) }),
+      fill(helped ? (helped < alone ? generator.note : generator.alone) : generator.never, {
+        b: counted('days', alone),
+      }),
       PLACES[home.town].height > SNOW && generator.snow,
     ),
     aboutEnergy: sentences(
@@ -97,10 +133,8 @@ export function report(home: Home, words: Words, language: Language, result = si
       ? fill(words.heater, { a: number(Math.round(HEATER.energy / sun.dark / PANEL.power)) })
       : '',
     aboutCooker: home.cooker ? words.cooker : '',
-    sun: fill(words.sun, { t: words.towns[home.town], a: number(sun.dark), b: number(sun.hot), c: number(sun.year) }),
-    runs,
-    /** Without what every home has, and without the hours. */
-    things: inOneLine(list('')),
+    first: words.first,
+    ask: words.ask,
     /** The three numbers in one line. */
     short: [
       pair(words.panels.name, panels),
@@ -110,10 +144,7 @@ export function report(home: Home, words: Words, language: Language, result = si
     message: [
       words.message,
       '',
-      words.kinds[home.kind],
-      pair(words.where, words.towns[home.town]),
-      runs,
-      pair(words.hours.state, number(home.state)),
+      ...chosen,
       '',
       pair(words.panels.name, `${panels} ${words.panels.unit}`),
       pair(words.battery.name, battery),

@@ -6,8 +6,9 @@ import { test } from 'node:test';
 import { LANGUAGES, messages, type Language } from '../../src/i18n/index.ts';
 import { numberIn } from '../../src/sizer/page.ts';
 import { shown } from '../../src/sizer/picture.ts';
-import { report, wordsOf } from '../../src/sizer/say.ts';
-import { BATTERY, darkDays, PANEL, size, sunOf, type Home, type Size } from '../../src/sizer/size.ts';
+import { fill, report, wordsOf } from '../../src/sizer/say.ts';
+import { AMPERE, BATTERY, darkDays, KEPT, LARGEST, LEAST_BILL, PANEL, size, sunOf } from '../../src/sizer/size.ts';
+import type { Home, Size } from '../../src/sizer/size.ts';
 import { example, KINDS, PLACE, STARTS } from '../../src/sizer/starts.ts';
 import { PLACES, REGIONS, SNOW, type Town } from '../../src/sizer/sun.ts';
 import { AIR, AMPERES, COOKER, FRIDGE, HEATER, INVERTER, PUMP, SHOWCASE, SMALL, WASHER } from '../../src/sizer/use.ts';
@@ -73,7 +74,8 @@ test('every size can be bought and fits together', () => {
     assert.ok(least <= most && mean <= most, name);
     assert.ok(battery >= 5 && battery % 5 === 0 && battery * 0.9 >= night * 0.9, name);
     assert.ok(inverter >= power * 0.95 && inverter * 1.6 >= most * PANEL.power - 1e-9, name);
-    assert.ok(roof[0] >= most * PANEL.area && roof[1] >= 2 * most * PANEL.area, name);
+    // Whoever takes 2.7 m² for each panel, and twice as much in rows, comes to the same.
+    assert.deepEqual(roof, [Math.round(most * 2.7), 2 * Math.round(most * 2.7)], name);
     assert.ok(
       dark.every((days) => days >= 0 && days <= 365),
       name,
@@ -132,6 +134,27 @@ test('air conditioners in every room are for the summer, not for December', () =
   assert.equal(size({ ...summer, byDay: 0, byNight: 0 }).season, 'dark');
 });
 
+test('state power never means more days with the generator', () => {
+  for (const home of homes()) {
+    const [helped, alone] = size(home).dark;
+    assert.ok(helped <= alone, `${helped} and ${alone}: ${JSON.stringify(home)}`);
+  }
+});
+
+test('a large villa and a small market are inside the limits, and what is no home any more is outside', () => {
+  const villa = { ...example('large'), town: 'jounieh', state: 6, heater: true, air: 5 } as const;
+  const market = { ...example('shop'), town: 'tyre', showcases: 5, fridges: 3 } as const;
+  const usual = [...KINDS.map(example), villa, market, { ...example('house'), bill: LEAST_BILL }];
+  assert.deepEqual(new Set(usual.map((home) => size(home).beyond)), new Set(['']));
+  const more = [{ air: 99 }, { fridges: 60 }, { showcases: 30, kind: 'shop' as const }, { bill: 2001 }, { bill: 5000 }];
+  for (const much of more) assert.equal(size({ ...example('large'), ...much }).beyond, 'more', JSON.stringify(much));
+  for (const bill of [1, LEAST_BILL - 1]) assert.equal(size({ ...example('house'), bill }).beyond, 'less');
+  for (const home of homes()) {
+    const { beyond, panels, battery, inverter } = size(home);
+    if (!beyond) assert.ok(panels[1] <= LARGEST.panels && battery <= LARGEST.battery && inverter <= 16);
+  }
+});
+
 test('the days without enough sun grow with the need', () => {
   assert.equal(darkDays(-1), 0);
   assert.equal(darkDays(0), 0);
@@ -177,25 +200,58 @@ test('in every language it says a whole result', () => {
       for (const [part, text] of Object.entries(said)) {
         assert.doesNotMatch(text, /undefined|NaN|Infinity|[{}]| {2}|^ | $/, `${language} ${part}: ${text}`);
         if (language === 'ar') assert.doesNotMatch(text, /[a-z]{2}/i, `${part}: ${text}`);
+        if (part.startsWith('about')) assert.doesNotMatch(text, /\d[.,،:](\s|$)/, `${language}, no unit: ${text}`);
       }
-      for (const part of [said.runs, said.panels, said.battery, said.inverter])
+      const { beyond } = size(home);
+      for (const part of beyond ? [said.runs] : [said.runs, said.panels, said.battery, said.inverter])
         assert.ok(said.message.includes(part), `${part} is missing in: ${said.message}`);
-      assert.equal(Boolean(said.aboutHeater), home.heater);
-      assert.equal(Boolean(said.aboutCooker), home.cooker);
+      assert.equal(Boolean(said.aboutHeater), home.heater && !beyond);
+      assert.equal(Boolean(said.aboutCooker), home.cooker && !beyond);
+    }
+  }
+});
+
+test('for more than a home and for less it shows no number, but says what to do', () => {
+  for (const language of LANGUAGES) {
+    const words = wordsOf(messages(language).sizer);
+    for (const [bill, why] of [
+      [5000, words.beyond.more],
+      [1, words.beyond.less],
+    ] as const) {
+      const said = report({ ...example('house'), heater: true, bill }, words, language);
+      const { panels, battery, inverter, stored, carried } = said;
+      assert.deepEqual(new Set([panels, battery, inverter, stored, carried]), new Set(['–']));
+      for (const [part, text] of Object.entries(said)) if (part.startsWith('about')) assert.equal(text, '', part);
+      assert.equal(said.why, why);
+      for (const text of [said.first, said.short]) assert.equal(text, `${why} ${words.beyond.send}`);
+      for (const { name } of [words.panels, words.battery, words.inverter]) assert.ok(!said.message.includes(name));
     }
   }
 });
 
 test('where the panels need a larger inverter than the home, it says so', () => {
   const { sizer } = messages('en');
+  const [start] = sizer.inverter.larger.split('{');
   for (const home of homes()) {
-    const { inverter, larger, power } = size(home);
+    const { beyond, inverter, larger, power } = size(home);
     if (larger) assert.ok(inverter > power, JSON.stringify(home));
+    if (!beyond) assert.equal(report(home, wordsOf(sizer), 'en').aboutInverter.includes(start), larger);
   }
-  const said = KINDS.filter((kind) =>
-    report(example(kind), wordsOf(sizer), 'en').aboutInverter.endsWith(sizer.inverter.larger),
+  assert.deepEqual(
+    KINDS.filter((kind) => size(example(kind)).larger),
+    ['shop'],
   );
-  assert.deepEqual(said, ['shop']);
+});
+
+test('somebody with 5 A reads that the battery gives what runs at once, and not the subscription', () => {
+  const { sizer } = messages('en');
+  const said = KINDS.filter((kind) => {
+    const { aboutInverter } = report(example(kind), wordsOf(sizer), 'en');
+    return aboutInverter.includes(fill(sizer.inverter.supply, { c: String(AMPERES[kind]) }));
+  });
+  assert.deepEqual(said, ['flat', 'house', 'large']);
+  // What the shop needs at once is what its subscription gives.
+  assert.ok(size(example('shop')).power / AMPERE <= AMPERES.shop);
 });
 
 test('whoever lives in the mountains reads about the snow', () => {
@@ -215,9 +271,9 @@ test('the drawing has as much as the result', () => {
     const result = size(home);
     const count = (part: string, is = 'on') =>
       Array.from({ length: 200 }, (_, i) => shown(part, i + 1, home, result)).filter((state) => state === is).length;
-    const [least, most] = result.panels;
+    const [least, most] = result.beyond ? [0, 0] : result.panels;
     assert.deepEqual([2 * count('panels'), 2 * count('panels', 'maybe')], [least, most - least]);
-    assert.equal(count('battery') * BATTERY, result.battery);
+    assert.equal(count('battery') * BATTERY, result.beyond ? 0 : result.battery);
     for (const thing of ['fridges', 'air', 'washer', 'pump', 'heater', 'cooker'] as const)
       assert.equal(count(thing), Number(home[thing]), thing);
     assert.equal(count('showcases'), home.kind === 'shop' ? home.showcases : 0);
@@ -237,7 +293,7 @@ const numbers = (text: string, language: Language) =>
   );
 
 test('the list of what it is based on has the numbers of the model', () => {
-  const { small, things, air, battery } = messages('en').sizer.basis;
+  const { small, things, air, battery, panels } = messages('en').sizer.basis;
   assert.deepEqual(
     numbers(small, 'en'),
     KINDS.map((kind) => SMALL[kind].energy),
@@ -246,6 +302,10 @@ test('the list of what it is based on has the numbers of the model', () => {
   assert.deepEqual(numbers(things, 'en').slice(0, uses.length), uses);
   assert.deepEqual(numbers(air, 'en'), [12_000, AIR.energy, INVERTER.energy]);
   assert.deepEqual(numbers(battery, 'en'), [90]);
+  const [long, wide, area, step] = numbers(panels, 'en');
+  near(long * wide, area);
+  near(area, PANEL.area);
+  assert.equal(step, BATTERY);
 });
 
 test('the line below the examples has their hours', () => {
@@ -270,19 +330,24 @@ test('that list has the same numbers and sources in every language', () => {
 });
 
 test('the guide around it says the same as the calculator', () => {
-  const [flat, house, large] = (['flat', 'house', 'large'] as const).map((kind) => size(example(kind)));
+  const [flat, house, large, shop] = KINDS.map((kind) => size(example(kind)));
   /** One number, or the two ends of a range. */
   const panels = (result: Size) => [...new Set(result.panels)];
   const short = [
     ...[AMPERES.flat, ...panels(flat), PANEL.power * 1000, flat.inverter, flat.battery],
     ...[AMPERES.house, ...panels(house), house.inverter, house.battery],
     ...[AMPERES.large, ...panels(large), large.inverter, large.battery],
+    ...[...panels(shop), shop.inverter, shop.battery],
   ];
+  /** What the battery gives on a winter day, and what is lost on the way. */
+  const winter = size({ ...example('house'), byNight: 0 }).night;
+  const lost = winter / KEPT ** 2 - winter;
   const { format } = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
   const told = [
     ...panels(size({ ...example('house'), air: 0 })),
     ...panels(size({ ...example('house'), heater: true })),
-    ...[house.energy.cold, house.night, house.power, sunOf('tripoli').dark].map((value) => Number(format(value))),
+    ...[house.energy.cold, winter + 1e-9, lost, house.energy.cold + lost].map((value) => Number(format(value))),
+    ...[house.night, house.power, sunOf('tripoli').dark, PANEL.area].map((value) => Number(format(value))),
     ...house.dark.map((days) => Math.round(days / 5) * 5),
     house.roof[0],
   ];
