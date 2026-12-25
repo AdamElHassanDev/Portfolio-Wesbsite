@@ -233,7 +233,7 @@ test('a new chapter is a new chance, and a success stays', () => {
   const pace = weak(6, 90);
   halves(pace, 30, () => 20, at(90));
   while (pace.every === 1) pace.note(22);
-  pace.renew(false);
+  pace.renew();
   assert.equal(pace.every, 1);
   assert.deepEqual(
     halves(pace, 20, () => 6, at(90)),
@@ -298,10 +298,12 @@ test('a flight begins as carefully as the day, but the next chapter goes on as t
   draw(pace, 20, 200);
   const { level } = pace;
   assert.ok(level < 5);
-  pace.renew(false);
+  pace.renew();
   assert.equal(pace.level, level);
-  pace.renew(true);
+  pace.hurry();
   assert.equal(pace.level, 5);
-  draw(pace, 4, 200);
+  draw(pace, 1, 200);
+  assert.equal(pace.level, 5, 'it lands before anything changes');
+  draw(pace, 5, 200);
   assert.equal(pace.level, level, 'what the card has shown is not forgotten');
 });

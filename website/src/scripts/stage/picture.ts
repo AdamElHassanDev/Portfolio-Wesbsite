@@ -125,7 +125,7 @@ export class Picture {
     const { flight } = this;
     if (flight) flight.second += seconds;
     const { chapter } = split(moment, this.names.length);
-    if (chapter !== this.chapter) this.follow((pace) => pace.renew?.(!!flight));
+    if (chapter !== this.chapter) this.follow((pace) => pace.renew?.());
     this.chapter = chapter;
     [this.before, this.passed] = [this.last, seconds];
     this.repeat = () => {
@@ -201,11 +201,12 @@ export class Picture {
   }
 
   /** Milliseconds between two pictures that followed each other. When they come too late, the next one is coarser. */
-  note(interval: number) {
+  note(interval: number, isRunning: boolean) {
     this.interval = mix(this.interval, interval, 0.1);
-    // A flight is short, and the browser changes the page meanwhile. It says nothing about the chapter where it lands.
-    if (this.flight) return;
     this.follow((pace) => {
+      if (this.flight || isRunning) pace.hurry?.();
+      // A flight is short, and the browser changes the page meanwhile. It says nothing about the chapter where it lands.
+      if (this.flight) return;
       pace.weigh?.(this.renderer.corners);
       pace.note(interval, this.watch.taken);
     });

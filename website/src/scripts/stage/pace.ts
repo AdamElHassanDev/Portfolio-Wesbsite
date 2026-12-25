@@ -87,8 +87,11 @@ export abstract class Pace {
 
   protected abstract judge(group: Group): void;
 
-  /** Another chapter has begun, or a flight to one. Most cards go on as they are. */
-  renew?(isFlight: boolean): void;
+  /** Another chapter has begun. Most cards go on as they are. */
+  renew?(): void;
+
+  /** The day runs to another moment, or the camera flies there. */
+  hurry?(): void;
 
   /** The canvas gets another size. The next pictures are late for that, and say nothing about the level. */
   rest() {
@@ -187,6 +190,8 @@ const [MORE, EARLY] = [1.000125, 1.0004];
 const EVEN = 0.7;
 /** A finer level has to leave some room, or the next picture would be too much again. Three late ones are an excess. */
 const [ROOM, EXCESS] = [0.97, 1.05];
+/** Groups after a quick movement, about a second: the text of the new chapter comes up, and the picture stays as it is. */
+const CALM = 4;
 /**
  * The last ten groups at the quickest level, about three seconds, show whether a weak card holds every turn of the
  * screen. It may miss one of eight. Where only 30 pictures a second would be left, one of three: a few late ones of 60
@@ -222,6 +227,8 @@ export class WeakPace extends Pace {
   /** Milliseconds until every turn is tried again, and how often that has failed. */
   private wait = 0;
   private falls = 0;
+  /** So many groups have to pass before a finer level comes. */
+  private pause = 0;
 
   constructor(first: number, pixels: number[], beat?: number) {
     super(first, pixels.length - 1, beat);
@@ -249,14 +256,20 @@ export class WeakPace extends Pace {
     return (this.corners + this.pixels[level]) / this.every;
   }
 
-  /**
-   * Whatever was too much before may be easy in another chapter, so it gets all turns of the screen at once. A flight
-   * there shows more of the scene than any chapter, so it begins as carefully as the day.
-   */
-  override renew(isFlight: boolean) {
+  /** Whatever was too much before may be easy in another chapter, so it gets all turns of the screen at once. */
+  override renew() {
     this.every = this.least;
     this.falls = 0;
-    this.change(isFlight ? Math.max(this.level, this.first) : this.level);
+    this.change(this.level);
+  }
+
+  /**
+   * More of the scene passes by than in any chapter, and nobody looks for details. So there are not more pixels than at
+   * the beginning of the day, until the new place has been there for a moment.
+   */
+  override hurry() {
+    this.pause = CALM;
+    if (this.level < this.first) this.change(this.first);
   }
 
   protected override learn(isLate: boolean) {
@@ -273,7 +286,7 @@ export class WeakPace extends Pace {
   protected judge({ lateness }: Group) {
     if (this.level === this.quickest && !this.holds(lateness)) return this.slacken();
     // With half of the turns the rhythm comes first.
-    if (this.every > this.least || this.level === 0) return;
+    if (this.every > this.least || this.level === 0 || this.pause-- > 0) return;
     if (this.load(this.level - 1) < this.limit * ROOM) this.change(this.level - 1);
   }
 

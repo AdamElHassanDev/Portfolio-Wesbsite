@@ -84,7 +84,7 @@ export class Loop {
     else if (movement.isStopped && !player.isMoving) this.shown = chapters.moment;
     else this.shown = follow(this.shown, chapters.moment, seconds);
 
-    if (this.wasMoving) picture.note(passed);
+    if (this.wasMoving) picture.note(passed, player.isRunning);
     if (this.moves || this.shown !== before) this.loosen();
     this.draw(this.wasMoving ? seconds : 0);
     this.wasMoving = this.moves || this.shown !== chapters.moment;
