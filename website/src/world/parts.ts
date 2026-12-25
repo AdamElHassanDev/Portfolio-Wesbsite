@@ -6,8 +6,10 @@ import { createCable, type Cable } from './lettering/cable.ts';
 import { createSign, type Sign } from './lettering/sign.ts';
 import { pebble, thinWord, type Solid } from './lettering/solid.ts';
 import { RAD, add, cross, mul, norm, random } from './math.ts';
-import type { Shape } from './render/shapes.ts';
 import { haloPicture, leafPicture, noisePicture, wordPicture, type Box, type Picture } from './render/pictures.ts';
+import { cut, type Pieces } from './render/pieces.ts';
+import type { Shape } from './render/shapes.ts';
+import { thicket, type Thicket } from './render/thicket.ts';
 import { createScene } from './scene/index.ts';
 import { bondPicture } from './scene/masonry.ts';
 import { GROUP, SPRITE, type Card, type Glow, type Quad, type Scene } from './scene/scene.ts';
@@ -67,6 +69,8 @@ export interface Parts {
   haloBox: Box;
   lightSize: [number, number];
   exactRows: number;
+  /** The solids and the leaves once more, sorted by their places. A weak graphics card gets only those in view. */
+  sorted?: { pieces: Pieces; thicket: Thicket };
 }
 
 export const LIGHT_WIDTH = 768;
@@ -77,31 +81,38 @@ export const LIGHT_WIDTH = 768;
  */
 export type Base = Pick<
   Parts,
-  'solid' | 'panels' | 'glass' | 'leaves' | 'glows' | 'lamps' | 'car' | 'lightSize' | 'exactRows'
+  'solid' | 'panels' | 'glass' | 'leaves' | 'glows' | 'lamps' | 'car' | 'lightSize' | 'exactRows' | 'sorted'
 >;
 /** Words, sky and small pictures. They need nothing of the base, so a second worker makes them at the same time. */
 export type Rest = Omit<Parts, keyof Base>;
 
-export const createParts = (language: Language): Parts => ({ ...createBase(), ...createRest(language) });
+export const sort = ({ solid, leaves }: Base) => ({ pieces: cut(solid), thicket: thicket(leaves) });
 
-export function createRest(language: Language): Rest {
-  const words = WORDS[language];
-  const sign = createSign(language === 'ar' ? 'arabic' : 'latin');
-  const haloBox: Box = [-6.4, -6, sign.width + 6.4, sign.height + 5];
-  return {
-    sign,
-    shadowWord: thinWord(spell(words.shadow, 120)),
-    dot: pebble(),
-    cable: createCable(words.cable),
-    rings: wordPicture(spell(words.rings, 92)),
-    sky: createSky(),
-    noise: noisePicture(),
-    leafPicture: leafPicture(),
-    bond: bondPicture(),
-    halo: haloPicture(sign.outlines, haloBox),
-    haloBox,
-  };
+/** Everything at once, for tools and tests. */
+export function createParts(language: Language, isWeak = false): Parts {
+  const base = createBase();
+  const rest = SHARES.map((make) => make(language));
+  return Object.assign(base, isWeak && { sorted: sort(base) }, ...rest) as Parts;
 }
+
+/**
+ * The rest in shares of its own. One worker begins with the first share and the other one with the last, so the longest
+ * ones stand at the ends.
+ */
+export const SHARES: ((language: Language) => Partial<Rest>)[] = [
+  () => ({ sky: createSky() }),
+  (language) => {
+    const sign = createSign(language === 'ar' ? 'arabic' : 'latin');
+    const haloBox: Box = [-6.4, -6, sign.width + 6.4, sign.height + 5];
+    return { sign, halo: haloPicture(sign.outlines, haloBox), haloBox };
+  },
+  () => ({ noise: noisePicture() }),
+  () => ({ leafPicture: leafPicture() }),
+  (language) => ({ shadowWord: thinWord(spell(WORDS[language].shadow, 120)), dot: pebble() }),
+  (language) => ({ rings: wordPicture(spell(WORDS[language].rings, 92)) }),
+  () => ({ bond: bondPicture() }),
+  (language) => ({ cable: createCable(WORDS[language].cable) }),
+];
 
 export function createBase(): Base {
   const scene = createScene();

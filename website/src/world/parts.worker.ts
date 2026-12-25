@@ -1,10 +1,10 @@
 // Builds one half of the scene beside the page, so scrolling stays smooth while it happens. See index.ts.
 import { unfold } from './light.ts';
 import { random } from './math.ts';
-import { buffers, createBase, createRest, type CardArrays } from './parts.ts';
+import { SHARES, buffers, createBase, sort, type CardArrays } from './parts.ts';
 import { createBlock } from './render/block.ts';
 import type { Frame } from './render/frame.ts';
-import type { Task } from './hire.ts';
+import type { Share, Task } from './hire.ts';
 import type { Built } from './index.ts';
 
 const LIGHT = [
@@ -66,13 +66,20 @@ const prepared = self.name === 'helper' ? null : prepare();
 // Nobody listens to it before the order comes.
 prepared?.catch(() => undefined);
 
-async function finish(block: Frame['block']): Promise<Built> {
-  return { ...(await prepared!), block: block && createBlock(block.columns, block.rows, block.at) };
+async function finish(block: Frame['block'], isWeak: boolean): Promise<Built> {
+  const { parts, light } = await prepared!;
+  const built = { parts: isWeak ? { ...parts, sorted: sort(parts) } : parts, light };
+  return { ...built, block: block && createBlock(block.columns, block.rows, block.at) };
 }
 
+const send = (made: Built | Share) => postMessage(made, { transfer: buffers(made) });
+
 async function answer(task: Task) {
-  const made = task.half === 'base' ? await finish(task.block) : createRest(task.language);
-  postMessage(made, { transfer: buffers(made) });
+  if (task.half === 'base') return send(await finish(task.block, task.isWeak));
+  const numbers = SHARES.map((_, number) => number);
+  // The page has all of them before this one is through, when another worker comes from the other end.
+  for (const number of task.isLast ? numbers.reverse() : numbers)
+    send({ number, of: SHARES.length, made: SHARES[number](task.language) });
 }
 
 addEventListener('message', ({ data }: MessageEvent<Task>) => {

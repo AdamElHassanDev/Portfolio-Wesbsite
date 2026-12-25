@@ -1,5 +1,5 @@
 // The scene as the page uses it: built in two workers, then handed to the graphics card.
-import { ask, askForRest, getCrew } from './hire.ts';
+import { askForBase, askForRest, getCrew } from './hire.ts';
 import type { Base } from './parts.ts';
 import type { BlockShape } from './render/block.ts';
 import type { Frame } from './render/frame.ts';
@@ -17,12 +17,12 @@ export interface Built {
 }
 
 /** Two workers save time. The scene stands without the second one too. */
-async function build(block: Frame['block'], signal: AbortSignal) {
-  const { builder, rest, dismiss } = getCrew();
-  const base = ask<Built>(builder, { half: 'base', block });
-  // After its own half the first worker begins with the other one. The quicker answer counts, so a helper that is slow,
-  // broken or silent never costs any time.
-  const rests = [base.then(() => askForRest(builder))];
+async function build(block: Frame['block'], isWeak: boolean, signal: AbortSignal) {
+  const { builder, shares, rest, dismiss } = getCrew();
+  const base = askForBase(builder, block, isWeak);
+  // After its own half the first worker begins with the other one, from its end. Somewhere the two meet. Alone it makes
+  // everything, so a helper that is slow, broken or silent never costs any time.
+  const rests = [base.then(() => askForRest(builder, shares, true))];
   if (rest) rests.push(rest);
   const stopped = new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
   try {
@@ -40,8 +40,8 @@ export async function openWorld(canvas: HTMLCanvasElement, order: Frame['block']
   signal.throwIfAborted();
   // A computer is asked with the scene itself, later. On a phone the wrong programs would cost seconds.
   const mayAsk = matchMedia('(pointer: coarse)').matches;
-  const make = () => {
-    built = build(order, signal);
+  const make = (isWeak: boolean) => {
+    built = build(order, isWeak, signal);
     const parts = built.then(({ parts }) => parts);
     // The renderer can fail before it looks at the parts. Then nobody is interested in them any more.
     parts.catch(() => undefined);
