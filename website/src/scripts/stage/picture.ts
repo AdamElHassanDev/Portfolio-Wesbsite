@@ -70,6 +70,8 @@ export class Picture {
   private last: Frame | null = null;
   private before: Frame | null = null;
   private passed = 0;
+  /** The chapter of that picture. */
+  private chapter = -1;
   /** The camera flies to the moment that is drawn, for so many seconds already. */
   private flight: { way: Journey; second: number } | null = null;
   /** What the visitor can touch: it changes the pictures of the story, and gets each one as it is drawn. */
@@ -111,6 +113,9 @@ export class Picture {
   draw(moment: number, clock: Clock, seen?: Box, seconds = 0) {
     const { flight } = this;
     if (flight) flight.second += seconds;
+    const { chapter } = split(moment, this.names.length);
+    if (chapter !== this.chapter) this.pace.renew();
+    this.chapter = chapter;
     [this.before, this.passed] = [this.last, seconds];
     this.repeat = () => {
       const goal = this.frameAt(moment, clock);
