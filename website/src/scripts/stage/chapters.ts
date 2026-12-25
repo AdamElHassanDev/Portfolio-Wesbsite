@@ -64,6 +64,8 @@ export class Chapters {
   private put: { places: number[]; moment: number } = { places: [], moment: 0 };
   /** Where the page stood before its last jumps, and until when Safari may still tell those places. */
   private left: { places: number[]; until: number } = { places: [], until: 0 };
+  /** Width of the page when the chapters were found. */
+  private width = 0;
   /** Height of the bar at the top. */
   private bar = 0;
   /**
@@ -180,6 +182,7 @@ export class Chapters {
 
   /** Tells whether the chapters have moved. Until the page has followed them, where it stands means nothing. */
   private locate() {
+    this.width = root.clientWidth;
     this.live = root.dataset.mode === 'live' && this.stage.clientHeight > 0;
     this.line = this.live ? this.stage.offsetTop : innerHeight * 0.4;
     this.windows = windowHeights();
@@ -255,6 +258,8 @@ export class Chapters {
   }
 
   private read() {
+    // A phone has been turned. Safari moves the page before it tells the new size, and the chapters stand elsewhere now.
+    if (root.clientWidth !== this.width) return;
     if (!this.isOwn) this.put.places = this.left.places = [];
     this.moment = this.isOwn ? this.put.moment : momentAt(this.y, this.tops);
     this.present = split(momentAt(this.y, this.arrivals), this.names.length).chapter;
