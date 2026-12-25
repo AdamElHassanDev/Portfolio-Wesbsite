@@ -14,7 +14,7 @@ const SPEED = 10;
 const [AHEAD, LAST] = [12, 81];
 
 /** Seconds in which the lamp of the router blinks twice, and how dark it becomes. */
-const [BLINK, DIM] = [0.36, 0.8];
+const [BLINK, DIM] = [0.44, 0.96];
 
 interface Ring {
   from: Vec;
