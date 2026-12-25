@@ -127,7 +127,9 @@ export class Show {
   /** Everything that happens around it. */
   private watch(row: HTMLElement, frame: HTMLElement) {
     const { signal } = this;
-    const touch = ({ touches }: TouchEvent) => (this.fingers = touches.length);
+    // Others lie somewhere else on the glass, and nobody tells the frame when those are lifted.
+    const touch = ({ touches }: TouchEvent) =>
+      (this.fingers = [...touches].filter(({ target }) => frame.contains(target as Node)).length);
     for (const name of ['touchstart', 'touchend', 'touchcancel'] as const)
       frame.addEventListener(name, touch, { passive: true, signal });
     row.addEventListener('keydown', (event) => this.type(event), { signal });
@@ -137,7 +139,12 @@ export class Show {
     });
     watch.observe(row);
     signal.addEventListener('abort', () => watch.disconnect());
-    document.addEventListener('visibilitychange', () => this.update(), { signal });
+    // Where a page has gone away under a finger, the end of the touch may never be told.
+    const away = () => {
+      this.fingers = 0;
+      this.update();
+    };
+    document.addEventListener('visibilitychange', away, { signal });
     window.addEventListener('hashchange', () => this.follow(), { signal });
     // The same link once more changes no address.
     const again = ({ target }: MouseEvent) => {

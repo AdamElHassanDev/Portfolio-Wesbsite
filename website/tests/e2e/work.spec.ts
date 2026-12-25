@@ -330,6 +330,21 @@ for (const size of [PHONE, LAPTOP])
       await expectGoingOn(page, 'after a pull');
     });
 
+    test('a hand that loses the handle does not keep the light for ever', async ({ page }) => {
+      await open(page);
+      const { x, y, width, height } = (await part(page, 'line').boundingBox())!;
+      await page.mouse.move(x + width / 2, y + height / 2);
+      await page.mouse.down();
+      // The system takes the mouse away, for example with a window of its own. Nobody hears of the end then.
+      await part(page, 'line').evaluate((line: HTMLElement) => {
+        line.addEventListener('pointerup', (event) => event.stopImmediatePropagation(), true);
+        line.releasePointerCapture(1);
+      });
+      await page.mouse.move(x + width / 2, 10);
+      await expectGoingOn(page);
+      await page.mouse.up();
+    });
+
     test('a photo that is larger than its place shows all of itself, from its strong side', async ({ page }) => {
       await openPaused(page);
       const job = await bringLarge(page, ['--wide', '--high']);
@@ -472,6 +487,35 @@ test.describe('with fingers', () => {
     }
     await part(page, 'move').click();
     await expect.poll(hidden, 'it goes on').toBeGreaterThan(before + 20);
+  });
+
+  test('one that is lifted somewhere else, or never, does not keep the light for ever', async ({ page }) => {
+    test.setTimeout(90_000);
+    await open(page);
+    const chrome = await page.context().newCDPSession(page);
+    /** These fingers are on the glass from now on. */
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: { x: number; y: number; id: number }[]) =>
+      chrome.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    const [picture, bar] = [
+      { x: 200, y: 300, id: 1 },
+      { x: 60, y: PHONE.height - 30, id: 2 },
+    ];
+    // Only the bar hears of the second finger, and the picture hears when the first one goes.
+    await touch('touchStart', [picture]);
+    await touch('touchStart', [picture, bar]);
+    await touch('touchMove', [bar]);
+    await touch('touchEnd', []);
+    await expectGoingOn(page, 'the second one was not on a picture');
+    // A page that goes into the background never hears of the end.
+    await touch('touchStart', [picture]);
+    const setHidden = (hidden: boolean) =>
+      page.evaluate((hidden) => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, hidden);
+    await setHidden(true);
+    await setHidden(false);
+    await expectGoingOn(page, 'nobody holds a page that was in the background');
   });
 
   test('a phone that is turned keeps the work, and a very low window shows it in the list', async ({ page }) => {
