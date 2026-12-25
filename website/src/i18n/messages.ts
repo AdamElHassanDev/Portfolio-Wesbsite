@@ -116,6 +116,6 @@ export interface Messages {
     ask: string;
     message: (heading: string) => string;
   };
-  footer: { privacy: string; rights: (year: number) => string };
+  footer: { area: string; privacy: string; rights: (year: number) => string };
   missing: { title: string; text: string; home: string };
 }

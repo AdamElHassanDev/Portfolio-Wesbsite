@@ -11,7 +11,7 @@ async function text(language: Language, page: PageName) {
   const guide = guideOn(page);
   if (service) return serviceText(language, service);
   if (guide) return guideText(language, guide);
-  if (page === 'privacy') return (await pageText(language, page)).data;
+  if (page === 'area' || page === 'privacy') return pageText(language, page);
   return page === 'guides' ? messages(language).guides : messages(language).meta;
 }
 

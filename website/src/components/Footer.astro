@@ -21,8 +21,8 @@ const { footer, guides } = messages(language);
     </a>
   </p>
   <p class="small">
-    <a href={path(language, 'guides')}>{guides.name}</a> <a href={path(language, 'privacy')}>{footer.privacy}</a>{' '}
-    <span>{footer.rights(new Date().getFullYear())}</span>
+    <a href={path(language, 'area')}>{footer.area}</a> <a href={path(language, 'guides')}>{guides.name}</a>{' '}
+    <a href={path(language, 'privacy')}>{footer.privacy}</a> <span>{footer.rights(new Date().getFullYear())}</span>
   </p>
 </footer>
 

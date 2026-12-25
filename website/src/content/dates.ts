@@ -10,7 +10,7 @@ export function source(language: Language, page: PageName) {
   if (page === '') return `src/i18n/${language}.ts`;
   if (page === 'guides') return `src/content/guides/${language}`;
   if (guideOn(page)) return `src/content/${page.replace('/', `/${language}/`)}.md`;
-  if (page === 'privacy') return `src/content/pages/${language}/privacy.md`;
+  if (page === 'area' || page === 'privacy') return `src/content/pages/${language}/${page}.md`;
   return `src/content/services/${language}/${page}.yaml`;
 }
 

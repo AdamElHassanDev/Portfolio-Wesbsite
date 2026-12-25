@@ -190,6 +190,7 @@ export const en: Messages = {
     message: (heading) => `Hello, I have a question about this guide: ${heading}`,
   },
   footer: {
+    area: 'Where we work',
     privacy: 'Privacy',
     rights: (year) => `© ${year} ElHassan Services`,
   },

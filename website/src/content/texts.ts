@@ -19,10 +19,17 @@ export async function serviceText(language: Language, service: Service): Promise
   return text;
 }
 
-export async function pageText(language: Language, page: 'privacy'): Promise<CollectionEntry<'pages'>> {
-  const text = await getEntry('pages', `${language}/${page}`);
-  if (!text) throw new Error(`src/content/pages/${language}/${page}.md is missing.`);
-  return text;
+/** A page that is only text, set like the text of a guide. */
+export async function pageText(language: Language, page: 'area' | 'privacy') {
+  const file = `src/content/pages/${language}/${page}.md`;
+  const entry = await getEntry('pages', `${language}/${page}`);
+  if (!entry) throw new Error(`${file} is missing.`);
+  const html = finish(entry.rendered?.html ?? '', language, messages(language).guides.source);
+  try {
+    return { ...entry.data, html: followLinks(html, language, PAGES) };
+  } catch (error) {
+    throw new Error(`${file}: ${(error as Error).message}`, { cause: error });
+  }
 }
 
 type GuideData = CollectionEntry<'guides'>['data'];

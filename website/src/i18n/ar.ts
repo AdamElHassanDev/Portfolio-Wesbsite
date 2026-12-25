@@ -188,6 +188,7 @@ export const ar: Messages = {
     message: (heading) => `مرحبا، عندي سؤال عن هذا الموضوع: ${heading}`,
   },
   footer: {
+    area: 'أين نعمل',
     privacy: 'الخصوصية',
     rights: (year) => `© ${year} خدمات الحسن`,
   },

@@ -205,6 +205,7 @@ export const fr: Messages = {
     message: (heading) => `Bonjour, j’ai une question sur ce guide\u00A0: ${heading}`,
   },
   footer: {
+    area: 'Où nous travaillons',
     privacy: 'Confidentialité',
     rights: (year) => `© ${year} ElHassan Services`,
   },

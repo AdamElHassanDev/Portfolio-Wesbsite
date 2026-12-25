@@ -180,7 +180,8 @@ export function graph(facts: PageFacts): Graph {
   const { language, page, title, description, image, modified, intro, photos = [], article } = facts;
   const url = address(language, page);
   const name = SERVICES.find((known) => known === page);
-  const subject = page === '' ? BUSINESS_ID : name ? serviceId(language, name) : article && `${url}#article`;
+  const subject =
+    page === '' || page === 'area' ? BUSINESS_ID : name ? serviceId(language, name) : article && `${url}#article`;
   const way = breadcrumbs(facts);
   // Photos of our work show what the page is about.
   const shown = photos.length > 0 && { image: photos };
