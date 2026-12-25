@@ -158,8 +158,9 @@ function house(m: Model, [west, east]: [number, number], low: number) {
   m.box(west, low, back - 0.2, west + 0.18, rail, 0);
   m.box(east - 0.18, low, back - 0.2, east, rail, 0);
   m.box(west, low, back - 0.2, east, rail, back);
-  m.box(west, low, back, east, floor, 0);
-  m.box(west, ceiling, back, east, roof, 0);
+  // They end at the wall that faces us, so the corner between them is drawn too.
+  m.box(west, low, back, east - 0.18, floor, 0);
+  m.box(west, ceiling, back, east - 0.18, roof, 0);
   // The sink under the tap, and somebody in front of it.
   m.box(west + 0.18, floor, -1.2, west + 0.72, floor + 0.84, -0.5);
   standing(m, [west + 1.3, floor, -0.85], -1);
