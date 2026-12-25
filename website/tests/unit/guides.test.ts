@@ -100,7 +100,7 @@ test('a text becomes sections with their blocks', () => {
     rows: [['<strong>Stone</strong>, 40 cm', '20 dB', 'One access point for each room behind it']],
     numbers: [false, true, false],
     caption: 'By <em>rule</em>.',
-    fits: 'large',
+    fits: 'tablet',
     brief: true,
   });
 });
@@ -148,7 +148,7 @@ test('a table stays a table on a phone when it is narrow enough', () => {
       ['What', 'Where', 'Why'],
       ['A', 'On the wall beside the stairs', 'It is short'],
     ]),
-    'large',
+    'tablet',
   );
   assert.equal(
     fits([
@@ -157,6 +157,14 @@ test('a table stays a table on a phone when it is narrow enough', () => {
     ]),
     'phone',
   );
+  // The place and the range stay whole, the last column may break between its words.
+  const prices = (source: string) =>
+    fits([
+      ['Example', 'What it needs', 'Dollars, installed', 'Where the number is from'],
+      ['Large house, 15 amperes', 'A larger inverter', '1\u202F800 à 2\u202F400', source],
+    ]);
+  assert.equal(prices('An offer that anybody can read'), 'tablet');
+  assert.equal(prices('Several manufacturers’ recommendations'), 'laptop');
 });
 
 test('what a guide cannot have stops the build and says what to do', () => {

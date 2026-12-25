@@ -10,8 +10,11 @@ export interface Table {
   /** The columns with numbers, one under the other. */
   numbers: boolean[];
   caption?: string;
-  /** The smallest screen on which it stays a table. On a smaller one every row becomes a small block of its own. */
-  fits: 'small' | 'phone' | 'large';
+  /**
+   * The smallest screen that has room for it. On a smaller one every row becomes a small block of its own. Only a table
+   * for a laptop stays one on a tablet, with smaller letters.
+   */
+  fits: 'small' | 'phone' | 'tablet' | 'laptop';
   /** What the rows are about is short enough to stay in one line. */
   brief: boolean;
 }
@@ -122,25 +125,35 @@ export function followLinks(html: string, language: Language, pages: readonly st
 export const cited = (html: string) => [...plain(html).matchAll(/\[(\d+)\]/g)].map(([, number]) => Number(number));
 
 const longest = (texts: string[]) => Math.max(0, ...texts.map((text) => text.length));
-/** Letters that fit side by side on the smallest phone and on a common one, with the gaps between the columns. */
-const SMALL = 34;
-const PHONE = 43;
-
-/** Two columns always stay side by side. More do if they are as narrow as columns of numbers. */
-function smallest(columns: string[], rows: string[][]): Table['fits'] {
-  if (columns.length < 3) return 'small';
-  const needed = columns.map((_, i) => {
-    const cells = [columns[i], ...rows.map((row) => row[i])].map(plain);
-    // The words of the first column and of the headings may stand below each other, a value should not be broken.
-    const words = longest(cells.flatMap((cell) => cell.split(/\s+/)));
-    return 2 + (i === 0 ? Math.max(words, 9) : Math.max(words, longest(cells.slice(1))));
-  });
-  const letters = needed.reduce((sum, width) => sum + width, 0);
-  return letters <= SMALL ? 'small' : letters <= PHONE ? 'phone' : 'large';
-}
+const longestWord = (texts: string[]) => longest(texts.flatMap((text) => text.split(/\s+/)));
 
 /** "10 to 12 panels" stays together in a table that has room for it. */
 const RANGE = /(?:من )?\d[\d.,\u202F]* (?:to|à|إلى) \d[\d.,\u202F]*/g;
+
+/** Letters that fit side by side on the smallest phone, on a common one and on a tablet, with the gaps between the columns. */
+const SMALL = 34;
+const PHONE = 43;
+const TABLET = 66;
+
+/** Two columns always stay side by side. On a phone more do if they are as narrow as columns of numbers. */
+function smallest(columns: string[], rows: string[][], brief: boolean): Table['fits'] {
+  if (columns.length < 3) return 'small';
+  /** Letters side by side, when the words of the headings stand below each other and the cells need so much. */
+  const across = (needed: (cells: string[], column: number) => number) => {
+    const cells = columns.map((_, i) => rows.map((row) => plain(row[i])));
+    const widths = columns.map((name, i) => Math.max(longestWord([plain(name)]), needed(cells[i], i)));
+    return widths.reduce((sum, letters) => sum + letters + 2, 0);
+  };
+  // There no value should break. The first column may.
+  const onPhone = across((cells, i) => (i ? longest(cells) : Math.max(longestWord(cells), 9)));
+  if (onPhone <= SMALL) return 'small';
+  if (onPhone <= PHONE) return 'phone';
+  // There a value may break too, but not in a range or where a space holds it. A short first column stays whole.
+  const whole = (cell: string) =>
+    cell.replace(RANGE, (range) => range.replaceAll(' ', '-')).replace(/[\u00A0\u202F]/g, '-');
+  const onTablet = across((cells, i) => (i ? longestWord(cells.map(whole)) : (brief ? longest : longestWord)(cells)));
+  return onTablet <= TABLET ? 'tablet' : 'laptop';
+}
 
 function readTable(html: string, caption?: string): Table {
   const rows = [...html.matchAll(/<tr>(.*?)<\/tr>/gs)].map(([, row]) =>
@@ -157,13 +170,14 @@ function readTable(html: string, caption?: string): Table {
   const name = plain(columns.join(' | '));
   if (columns.some((cell) => !cell)) throw new Error(`Every column of the table "${name}" needs a name`);
   if (!body.length) throw new Error(`The table "${name}" has no rows`);
+  const brief = longest(cells.map(([first]) => plain(first))) <= 24;
   return {
     columns,
     rows: cells,
     numbers: head.map(({ align }) => align === 'right'),
     caption,
-    fits: smallest(columns, cells),
-    brief: longest(cells.map(([first]) => plain(first))) <= 24,
+    fits: smallest(columns, cells, brief),
+    brief,
   };
 }
 
