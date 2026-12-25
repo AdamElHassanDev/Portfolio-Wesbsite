@@ -411,6 +411,11 @@ export class Player {
   private pull(second: number, isOver: boolean) {
     const { parts, tape } = this;
     const { chapters, control, wake } = parts;
+    // On the line the opening is so short that a press lands in the middle of it. It means the beginning, as Back does.
+    if (isOver && !this.isPulling && momentAfter(second) < 1) {
+      this.isPulled = false;
+      return this.windTo(0, () => {});
+    }
     if (!this.isPulled) {
       this.leave();
       if (!this.isMoving) tape.start(chapters.moment);

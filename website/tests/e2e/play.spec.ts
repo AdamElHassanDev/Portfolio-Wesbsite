@@ -40,6 +40,14 @@ async function expectArrival(page: Page, chapter: number, readable: number) {
   await expectPlaying(page);
 }
 
+/** The film of the opening plays from its beginning, and then the day goes on. */
+async function expectFilm(page: Page) {
+  await expectMoment(page, 0);
+  await expectRest(page, 2, 'the film is seen in peace');
+  await expectOffer(page, 'Pause');
+  await expect.poll(() => moment(page), { timeout: 20_000 }).toBeGreaterThan(0.05);
+}
+
 /** The day comes to a stop, although nobody has pressed Pause. */
 async function expectWaiting(page: Page) {
   await expect.poll(async () => new Set(await watch(page, 0.5)).size, { timeout: 10_000 }).toBe(1);
@@ -260,10 +268,21 @@ for (const { name, size, use } of DEVICES)
     test('from the first chapter Back leads to the film of the opening', async ({ page }) => {
       await play(page, '/#solar');
       await page.locator(HOOKS.back).click();
+      await expectFilm(page);
+    });
+
+    test('a press on the opening on the line leads to its beginning, also after Pause', async ({ page }) => {
+      await play(page, '/#networks');
+      const { x, y, width, height } = await boxOf(page.locator(`${HOOKS.line} .part`).first());
+      const press = () => page.mouse.click(x + width / 2, y + height / 2);
+      await press();
+      await expectFilm(page);
+      await page.locator(HOOKS.move).click();
+      await page.locator(HOOKS.ahead).click();
+      await expectMoment(page, 1 + READABLE.solar);
+      await press();
       await expectMoment(page, 0);
-      await expectRest(page, 2, 'the film is seen in peace');
-      await expectOffer(page, 'Pause');
-      await expect.poll(() => moment(page), { timeout: 20_000 }).toBeGreaterThan(0.05);
+      await expectState(page, 'paused');
     });
 
     test('a press on the line goes there, and the handle can be pulled', async ({ page }) => {
