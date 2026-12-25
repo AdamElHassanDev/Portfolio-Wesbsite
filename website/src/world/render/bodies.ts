@@ -108,6 +108,17 @@ export function lampsAt([x, y, z]: Vec, lamps: ArrayLike<number>) {
   return sum;
 }
 
+/** One triangle without any size. */
+const SPECK: Model = {
+  make: () => ({
+    position: new Float32Array(9),
+    normal: new Int8Array(12),
+    colour: new Uint8Array(12),
+    index: Uint32Array.of(0, 1, 2),
+  }),
+  reach: 1,
+};
+
 const placeOf = ({ joints: [m] }: Body): Vec => [m[12], m[13], m[14]];
 const sizeOf = ({ joints: [m] }: Body) => Math.hypot(m[0], m[1], m[2]);
 
@@ -150,6 +161,19 @@ export class Bodies {
       ];
       meshes.set(model, mesh(gl, attributes, index));
     }
+  }
+
+  /**
+   * A body for the rehearsal that nobody sees. Some drivers finish a program only when it draws, which would be felt when
+   * the first real body comes.
+   */
+  async speck() {
+    await this.prepare([SPECK]);
+    return ([x, y, z]: Vec): Body => ({
+      model: SPECK,
+      joints: [[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]],
+      casts: true,
+    });
   }
 
   private seen(bodies: Body[], view: Matrix) {
