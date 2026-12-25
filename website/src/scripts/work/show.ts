@@ -129,7 +129,7 @@ export class Show {
     const { signal } = this;
     // Others lie somewhere else on the glass, and nobody tells the frame when those are lifted.
     const touch = ({ touches }: TouchEvent) =>
-      (this.fingers = [...touches].filter(({ target }) => frame.contains(target as Node)).length);
+      (this.fingers = Array.from(touches).filter(({ target }) => frame.contains(target as Node)).length);
     for (const name of ['touchstart', 'touchend', 'touchcancel'] as const)
       frame.addEventListener(name, touch, { passive: true, signal });
     row.addEventListener('keydown', (event) => this.type(event), { signal });
