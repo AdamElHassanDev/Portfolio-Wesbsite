@@ -34,7 +34,7 @@ const upright = (amperes: number) => ({ x1: place(amperes), x2: place(amperes), 
 ---
 
 <div role="img" aria-label={alt}>
-  <div class="chart">
+  <div class="chart" aria-hidden="true">
     <svg class="limits">
       {LIMITS.map((limit) => (
         <line {...upright(limit)} />

@@ -51,8 +51,10 @@ const bars = (value: number) => {
 ---
 
 <div role="img" aria-label={alt}>
-  <p class="unit">{words.unit}</p>
-  <div class="chart">
+  <p class="unit" aria-hidden="true">
+    {words.unit}
+  </p>
+  <div class="chart" aria-hidden="true">
     {MONTHS.map((value, i) => (
       <div class="month">
         <p>

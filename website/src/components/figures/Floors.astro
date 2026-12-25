@@ -32,7 +32,7 @@ const share = (part: number) => `${Number((part * 100).toFixed(1))}%`;
 
 <div role="img" aria-label={alt}>
   {HOUSES.map(({ name, title, labels }) => (
-    <div class="house">
+    <div class="house" aria-hidden="true">
       <p>
         <Text text={title} />
       </p>
