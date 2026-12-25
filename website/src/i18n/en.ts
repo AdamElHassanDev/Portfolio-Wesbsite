@@ -283,7 +283,7 @@ export const en: Messages = {
     inverter: {
       name: 'Inverter',
       unit: 'kW',
-      note: 'About {a}\u00A0kW can run at once, that is {b}\u00A0A.',
+      note: 'What runs at once needs about {a}\u00A0kW, that is {b}\u00A0A.',
       larger: 'But so many panels need a larger inverter.',
     },
     generator: {

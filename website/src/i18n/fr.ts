@@ -250,7 +250,7 @@ export const fr: Messages = {
       bsharri: 'Bcharré',
       halba: 'Halba',
       qoubaiyat: 'Kobayat',
-      jbeil: 'Jbeil, Byblos',
+      jbeil: 'Jbeil (Byblos)',
       jounieh: 'Jounieh',
       beirut: 'Beyrouth',
       zahle: 'Zahlé',
@@ -283,10 +283,10 @@ export const fr: Messages = {
     more: '{a}\u00A0: plus',
     several: '{a}\u00A0×\u00A0{n}',
     running: {
-      all: '{a} (heures\u00A0: {h})',
-      byDay: '{a} le jour',
-      byNight: '{a} la nuit',
-      heating: '{a} de chauffage en hiver',
+      all: '{a} ({h})',
+      byDay: '{a}\u00A0h le jour',
+      byNight: '{a}\u00A0h la nuit',
+      heating: '{a}\u00A0h de chauffage en hiver',
     },
     billed: '{a}\u00A0kWh par mois sans climatisation, d’après les factures',
     pair: '{a}\u00A0: {b}',
@@ -298,48 +298,48 @@ export const fr: Messages = {
     inverter: {
       name: 'Onduleur',
       unit: 'kW',
-      note: 'Environ {a}\u00A0kW peuvent fonctionner en même temps, soit {b}\u00A0A.',
-      larger: 'Mais autant de panneaux demandent un onduleur plus puissant.',
+      note: 'Ce qui marche en même temps demande environ {a}\u00A0kW, soit {b}\u00A0A.',
+      larger: 'Mais avec autant de panneaux, il faut un onduleur plus puissant.',
     },
     generator: {
       name: 'Générateur',
       few: 'Nécessaire environ {a} jours par an.',
       many: 'Nécessaire environ {a} jours par an.',
-      note: 'La plupart de novembre à mars. Sans électricité de l’État, environ {b}.',
-      alone: 'La plupart de novembre à mars.',
+      note: 'Surtout de novembre à mars. Sans électricité de l’État, environ {b}.',
+      alone: 'Surtout de novembre à mars.',
       never: 'Pas nécessaire tant que l’électricité de l’État arrive. Sans elle, environ {b} jours par an.',
       snow: 'La neige sur les panneaux en ajoute d’autres.',
     },
     energy: {
       name: 'Consommation',
       value: '{a}\u00A0kWh par jour.',
-      note: 'Un jour très chaud {b}, un jour froid {c}.',
+      note: 'Par forte chaleur {b}, par temps froid {c}.',
     },
     reasons: {
       dark: 'Le nombre de panneaux est calculé pour décembre et janvier, les mois les moins ensoleillés.',
       hot: 'Le nombre de panneaux est calculé pour l’été, quand les climatiseurs fonctionnent.',
       range:
-        '{a} suffisent si l’électricité de l’État arrive comme d’habitude, il en faut {b} si elle n’arrive pas du tout.',
+        '{a} suffisent si l’électricité de l’État arrive comme d’habitude, mais il en faut {b} si elle n’arrive pas du tout.',
       mean: 'En moyenne sur l’année, {a} suffiraient.',
     },
     sun: '{t}\u00A0: 1\u00A0kW de panneaux donne {a}\u00A0kWh par jour en décembre et janvier, {b} de juin à septembre et {c} en moyenne sur l’année.',
     heater:
       'Environ {a} de ces panneaux ne servent qu’à lui. Faites-le chauffer à midi, quand le soleil est fort, et pas la nuit.',
     cooker:
-      'Il consomme peu sur un mois, mais il demande 2 à 2,5\u00A0kW d’un coup. Utilisez-le le jour, et pas en même temps que le chauffe-eau ou la machine à laver.',
+      'Il consomme peu sur un mois, mais il demande 2 à 2,5\u00A0kW d’un coup. Servez-vous-en le jour, et pas en même temps que le chauffe-eau ou la machine à laver.',
     first: 'C’est une première estimation. La vraie taille dépend de vos factures et d’une visite de la maison.',
     ask: 'Envoyer le résultat sur WhatsApp',
     message: 'Bonjour, j’ai utilisé le calculateur de votre site. Est-ce que cela me convient\u202F?',
     examples: {
       title: 'Quatre exemples',
-      note: 'À Tripoli, avec 4 heures d’électricité de l’État par jour. En été, un climatiseur fonctionne 4 heures le jour et 6 la nuit, dans le commerce 8 heures le jour. En hiver, il chauffe 4 heures, sauf dans le commerce. L’éclairage, la télévision, internet et les petits appareils sont compris partout.',
+      note: 'À Tripoli, avec 4 heures d’électricité de l’État par jour. En été, un climatiseur fonctionne 4 heures le jour et 6 heures la nuit\u202F; dans le commerce, 8 heures, le jour seulement. En hiver, il chauffe 4 heures, sauf dans le commerce. L’éclairage, la télévision, internet et les petits appareils sont toujours compris.',
       home: 'Lieu',
       runs: 'Ce qui fonctionne',
       roof: { name: 'Toit', unit: 'm²' },
     },
     basis: {
       title: 'Le détail du calcul',
-      sun: 'Les panneaux sont orientés au sud et inclinés à 30°. Le soleil et les jours avec générateur viennent des [données de satellites de PVWatts].',
+      sun: 'Les panneaux sont orientés au sud et inclinés à 30°. L’ensoleillement et le nombre de jours avec générateur viennent des [données de satellites de PVWatts].',
       mountains:
         'En montagne, nous comptons le soleil d’hiver de la côte. C’est ce qu’ont mesuré [des instruments à Laqlouq]. Les satellites en montrent davantage, car ils distinguent mal un nuage au-dessus de la neige. La neige sur les panneaux fait perdre des jours en plus.',
       losses:
@@ -350,7 +350,7 @@ export const fr: Messages = {
         'En kWh par jour\u00A0: réfrigérateur ou congélateur 1,5, machine à laver 0,8, pompe à eau 1, four ou plaque 1,5, chauffe-eau 5, vitrine réfrigérée 4. Ce sont des ordres de grandeur, comparés à [une enquête auprès de 1\u202F006 foyers au Liban].',
       air: 'Un climatiseur de 12\u202F000 BTU consomme 0,6\u00A0kWh en une heure. Un radiateur électrique consomme trois fois plus et n’est pas dans la liste. L’onduleur lui-même demande 1\u00A0kWh par jour.',
       battery:
-        '90\u00A0% d’une batterie est utilisable ([fiche technique]), et un dixième se perd à la charge et à la décharge. L’électricité de l’État n’est pas comptée la nuit, car personne ne sait quand elle arrive.',
+        'Une batterie donne 90\u00A0% de sa capacité ([fiche technique]), et un dixième du courant se perd à la charge et à la décharge. L’électricité de l’État n’est pas comptée la nuit, car personne ne sait quand elle arrive.',
       inverter:
         'Nous comptons ensemble tout ce qui marche toute la journée, tous les climatiseurs et deux des autres appareils. Les panneaux peuvent avoir jusqu’à 1,6 fois la puissance de l’onduleur ([fiche technique]).',
       panels:
