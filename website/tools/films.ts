@@ -80,9 +80,8 @@ const missing = names.filter((name) => !finished.includes(name));
 if (missing.length || !names.length)
   throw new Error(`There is no ${missing.join(', ') || 'film'} in ${values.from}. For another folder, use --from.`);
 for (const name of names) {
-  const end = name.lastIndexOf('-');
-  const [film, shape] = [name.slice(0, end) as FilmName, name.slice(end + 1) as Shape];
-  if (!FILMS[film] || !['wide', 'tall'].includes(shape))
+  const [film, shape, ...more] = name.split('-') as [FilmName, Shape, ...string[]];
+  if (!FILMS[film] || !['wide', 'tall'].includes(shape) || more.length)
     throw new Error(`"${name}" is not a film from src/content/films.ts with "-wide" or "-tall" behind it.`);
   const source = await open(join(values.from, `${name}.mp4`));
   if ((source.width > source.height ? 'wide' : 'tall') !== shape)

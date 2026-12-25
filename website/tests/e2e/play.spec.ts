@@ -914,6 +914,61 @@ test('Back and Forward of the browser lead to the chapter in the address', async
   await expect(page).not.toHaveURL(/#/);
 });
 
+test.describe('on a phone', () => {
+  test.use(DEVICES[0].use);
+
+  test('late words of the browser about the old place do not take the day back', async ({ page }) => {
+    // Safari has moved the page by then, and now and then it still tells where it was.
+    await play(page, '/');
+    const told = page.evaluate(
+      () =>
+        new Promise((done) => {
+          const { get } = Object.getOwnPropertyDescriptor(window, 'scrollY')!;
+          /** Where the page was in the last pictures before the jump. */
+          let before: number[] = [];
+          const look = () => {
+            if (location.hash) return;
+            before = [scrollY, ...before].slice(0, 3);
+            requestAnimationFrame(look);
+          };
+          look();
+          const tell = () => {
+            const place = before.shift();
+            if (place === undefined) return done(undefined);
+            Object.defineProperty(window, 'scrollY', { get: () => place, configurable: true });
+            dispatchEvent(new Event('scroll'));
+            Object.defineProperty(window, 'scrollY', { get, configurable: true });
+            requestAnimationFrame(tell);
+          };
+          addEventListener('hashchange', tell, { once: true });
+        }),
+    );
+    await page.locator('[data-to="software"]:visible').tap();
+    await told;
+    await expectArrival(page, 4, READABLE.software);
+  });
+
+  test('one that is turned keeps its chapter, also when the browser moves the page first', async ({ page }) => {
+    // Safari does: it goes to some other place, and only then tells the new size.
+    await page.addInitScript(() =>
+      addEventListener('resize', () => {
+        scrollTo({ top: 600, behavior: 'instant' });
+        dispatchEvent(new Event('scroll'));
+      }),
+    );
+    await play(page, '/');
+    await page.locator(HOOKS.move).tap();
+    await expectState(page, 'paused');
+    await page.locator('[data-to="electrical"]:visible').tap();
+    await expectMoment(page, 2 + READABLE.electrical);
+    const { width, height } = PHONE;
+    await page.setViewportSize({ width: height, height: width });
+    await expectMoment(page, 2 + READABLE.electrical);
+    await page.setViewportSize({ width, height });
+    await expectMoment(page, 2 + READABLE.electrical);
+  });
+});
+
 test('Pause stops the day in every language until somebody presses Play', async ({ page }) => {
   await play(page, '/#solar');
   await page.locator(HOOKS.move).click();

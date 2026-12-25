@@ -250,6 +250,8 @@ const door = doors[service];
     .text {
       gap: calc(1.5 * var(--beat));
       padding-block: calc(1.75 * var(--beat) + 0.75rem) calc(1.25 * var(--beat) + 0.5rem);
+      /* Beside the picture there is no notch, and the name of the service needs the room. */
+      padding-inline-end: var(--margin);
       font-size: var(--text);
     }
 

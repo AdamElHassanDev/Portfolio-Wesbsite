@@ -23,30 +23,15 @@ const MOST = 4;
 const COMPANY = 0.5;
 /** Nobody enjoys a picture that has less than this share of the window. */
 const SMALL = 0.3;
-/** Up to this shape a window is a phone or a tablet that somebody holds upright. */
-const UPRIGHT = 1.4;
 
 const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
-
-/**
- * How the pictures share a row or a column. In a row that is too long for the window all of them lose a little at their
- * sides. Words would lose their beginning there, so works with words keep their whole width, and the others give way.
- */
-function divide(lengths: number[], window: number, words: boolean[], isRow: boolean) {
-  const whole = sum(lengths);
-  const others = sum(lengths.filter((_, i) => !words[i]));
-  const rest = 1 - (whole - others) / window;
-  if (!isRow || whole <= window || !others || rest <= 0) return lengths.map((length) => length / whole);
-  return lengths.map((length, i) => (words[i] ? length / window : (rest * length) / others));
-}
 
 /**
  * The best way to put works together in a window, and what it costs.
  * @param shapes for every work its shapes, as width divided by height. Of several the most fitting is taken.
  * @param window the shape of the window
- * @param words which of the works have words to read
  */
-function arrange(shapes: number[][], window: number, words: boolean[]) {
+function arrange(shapes: number[][], window: number) {
   let best = { cost: Infinity, places: [] as Place[] };
   const choices = shapes.reduce<number[][]>(
     (all, own) => all.flatMap((chosen) => own.map((shape) => [...chosen, shape])),
@@ -56,13 +41,12 @@ function arrange(shapes: number[][], window: number, words: boolean[]) {
     for (const isRow of shapes.length > 1 ? [true, false] : [true]) {
       // In a row all have the same height, so each is as wide as its shape says. In a column it is the other way round.
       const lengths = isRow ? chosen : chosen.map((shape) => 1 / shape);
-      const shares = divide(lengths, window, words, isRow);
-      const lost = shares.map((share, i) => {
-        const place = isRow ? window * share : window / share;
-        return 1 - Math.min(chosen[i] / place, place / chosen[i]);
-      });
+      const total = sum(lengths);
+      const shape = isRow ? total : 1 / total;
+      const lost = 1 - Math.min(shape / window, window / shape);
+      const shares = lengths.map((length) => length / total);
       const cost =
-        sum(lost.map((part) => (10 * part) ** 2)) +
+        shapes.length * (10 * lost) ** 2 +
         COMPANY * (shapes.length - 1) +
         sum(shares.map((share) => 10 * Math.max(0, SMALL - share)));
       if (cost >= best.cost) continue;
@@ -77,19 +61,14 @@ function arrange(shapes: number[][], window: number, words: boolean[]) {
   return best;
 }
 
-/**
- * Puts all works into windows, in their order.
- * @param words which of them have words to read. In an upright window these are only large enough in its whole width.
- */
-export function compose(shapes: number[][], window: number, words: boolean[] = []): Group[] {
+/** Puts all works into windows, in their order. */
+export function compose(shapes: number[][], window: number): Group[] {
   /** For the first works, one more each time: the cheapest way and its groups. */
   const ways: { cost: number; groups: Group[] }[] = [{ cost: 0, groups: [] }];
   for (let end = 1; end <= shapes.length; end++) {
     let best = { cost: Infinity, groups: [] as Group[] };
     for (let first = Math.max(0, end - MOST); first < end; first++) {
-      const own = words.slice(first, end);
-      if (window < UPRIGHT && end - first > 1 && own.some(Boolean)) continue;
-      const { cost, places } = arrange(shapes.slice(first, end), window, own);
+      const { cost, places } = arrange(shapes.slice(first, end), window);
       const whole = ways[first].cost + cost;
       if (whole < best.cost) best = { cost: whole, groups: [...ways[first].groups, { first, places }] };
     }
