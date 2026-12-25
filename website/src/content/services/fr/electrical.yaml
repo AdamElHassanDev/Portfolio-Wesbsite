@@ -38,7 +38,7 @@ questions:
       answer: 'Soit le circuit est surchargé, soit un appareil ou un câble est défectueux. S’il n’y a ni odeur de brûlé ni eau, débranchez tous les appareils de ce circuit et relevez le disjoncteur une seule fois. S’il saute encore, laissez-le coupé et appelez-nous. Ne le remplacez jamais par un modèle plus fort : le câble pourrait surchauffer et prendre feu.'
       guide: breaker-keeps-tripping
     - question: Quand faut-il appeler un électricien ?
-      answer: Si une prise est chaude ou sent le brûlé, n’y touchez plus, coupez son disjoncteur et appelez-nous. Si un appareil ou un robinet donne une décharge, même légère, coupez tous les disjoncteurs, ne touchez plus aucun appareil ni aucun robinet et appelez-nous. Si l’odeur de brûlé vient du tableau lui-même, ne touchez à rien et appelez-nous.
+      answer: Si une prise est chaude ou sent le brûlé, n’y touchez plus, coupez son disjoncteur et appelez-nous. Si un appareil ou un robinet donne une décharge, même légère, ne touchez plus aucun appareil ni aucun robinet. Si le tableau électrique est en métal, n’y touchez pas non plus. S’il est en plastique, coupez tous les disjoncteurs, avec les mains sèches. Puis appelez-nous. Si l’odeur de brûlé vient du tableau lui-même, ne touchez à rien et appelez-nous.
     - question: Comment protéger mes appareils au retour du courant ?
       answer: Avec un protecteur de tension dans le tableau électrique. Il coupe le courant tant que la tension est trop haute ou trop basse.
       guide: earthing-voltage-protection
