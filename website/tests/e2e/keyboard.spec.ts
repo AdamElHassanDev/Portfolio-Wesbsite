@@ -34,7 +34,8 @@ async function walk(page: Page) {
         const wrong: string[] = [];
         if (last && !(last.compareDocumentPosition(here) & Node.DOCUMENT_POSITION_FOLLOWING))
           wrong.push(`${name} comes too late`);
-        const { left, right, top, bottom } = here.getBoundingClientRect();
+        // A link may go on in the next line. Then the middle of the whole lies beside its words.
+        const [{ left, right, top, bottom }] = here.getClientRects();
         const front = look.openly(() => look.hides(here, (left + right) / 2, (top + bottom) / 2));
         if (front && !here.matches(skip)) wrong.push(`${name} has the focus behind ${look.describe(front)}`);
         // The row of our work marks the picture in the light, or the first one while the title is there.
@@ -55,7 +56,10 @@ async function walk(page: Page) {
   const left = await page.evaluate(
     ({ look, reached }) =>
       [...document.querySelectorAll('a[href], button, input, select, textarea, summary')]
-        .filter((control) => look.shown(control) && !reached.has(control))
+        // One stop is enough for a group of choices: from there the arrow keys lead to the others.
+        .filter(
+          (control) => look.shown(control) && !reached.has(control) && !control.matches(':not(:checked)[type="radio"]'),
+        )
         .map((control) => `${look.describe(control)} is never reached`),
     { look: eyes, reached: seen },
   );
