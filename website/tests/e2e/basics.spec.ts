@@ -3,7 +3,9 @@ import type { Page } from '@playwright/test';
 import { BUSINESS, SERVICES, whatsapp } from '../../src/content/business.ts';
 import { jobsOf, jobText } from '../../src/content/jobs.ts';
 import { LANGUAGES, NAMES as LANGUAGE_NAMES, direction, messages, path as pathOf } from '../../src/i18n/index.ts';
-import { LAPTOP, NAMES, PHONE, WHATSAPP_ADDRESS } from './contract.ts';
+import { report, wordsOf } from '../../src/sizer/say.ts';
+import { example } from '../../src/sizer/starts.ts';
+import { HOOKS, LAPTOP, NAMES, PHONE, WHATSAPP_ADDRESS } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { PAGES } from './site.ts';
 
@@ -84,11 +86,13 @@ for (const size of [PHONE, LAPTOP])
           const links = await page.locator('a[href]').evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
           const { message, services, jobs, guides } = messages(language);
           const guide = name.startsWith('guides/') && guides.message((await page.locator('h1').innerText()).trim());
+          const calculates = (await page.locator(HOOKS.sizer).count()) > 0;
           const first = [
             message,
             ...SERVICES.map((service) => services[service].message),
             ...jobsOf().map((job) => jobs.message(jobText(language, job).caption)),
             ...(guide ? [guide] : []),
+            ...(calculates ? [report(example('house'), wordsOf(messages(language).sizer), language).message] : []),
           ].map(whatsapp);
           const contact = links.filter((href) =>
             /^(https?:\/\/(wa\.me|\w+\.whatsapp\.com\/send)|whatsapp:|tel:|mailto:)/.test(href),

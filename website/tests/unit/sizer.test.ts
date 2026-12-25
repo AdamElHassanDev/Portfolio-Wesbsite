@@ -1,14 +1,16 @@
 // The calculator for panels and batteries: its rules, the sun of the towns, and what it says.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { LANGUAGES, messages, type Language } from '../../src/i18n/index.ts';
 import { numberIn } from '../../src/sizer/page.ts';
 import { shown } from '../../src/sizer/picture.ts';
 import { report, wordsOf } from '../../src/sizer/say.ts';
-import { BATTERY, darkDays, PANEL, size, sunOf, type Home } from '../../src/sizer/size.ts';
+import { BATTERY, darkDays, PANEL, size, sunOf, type Home, type Size } from '../../src/sizer/size.ts';
 import { example, KINDS, STARTS } from '../../src/sizer/starts.ts';
 import { PLACES, REGIONS, SNOW, type Town } from '../../src/sizer/sun.ts';
-import { AIR, COOKER, FRIDGE, HEATER, INVERTER, PUMP, SHOWCASE, SMALL, WASHER } from '../../src/sizer/use.ts';
+import { AIR, AMPERES, COOKER, FRIDGE, HEATER, INVERTER, PUMP, SHOWCASE, SMALL, WASHER } from '../../src/sizer/use.ts';
 
 const TOWNS = Object.keys(PLACES) as Town[];
 const near = (value: number, expected: number, message?: string) =>
@@ -244,4 +246,34 @@ test('that list has the same numbers and sources in every language', () => {
       assert.deepEqual(here, there, `${language} ${name}`);
       assert.equal(/\[[^\]]+\]/.test(text), /\[[^\]]+\]/.test(same), `${language} ${name}`);
     }
+});
+
+test('the guide around it says the same as the calculator', () => {
+  const [flat, house, large] = (['flat', 'house', 'large'] as const).map((kind) => size(example(kind)));
+  /** One number, or the two ends of a range. */
+  const panels = (result: Size) => [...new Set(result.panels)];
+  const short = [
+    ...[AMPERES.flat, ...panels(flat), PANEL.power * 1000, flat.inverter, flat.battery],
+    ...[AMPERES.house, ...panels(house), house.inverter, house.battery],
+    ...[AMPERES.large, ...panels(large), large.inverter, large.battery],
+  ];
+  const { format } = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
+  const told = [
+    ...panels(size({ ...example('house'), air: 0 })),
+    ...panels(size({ ...example('house'), heater: true })),
+    ...[house.energy.cold, house.night, house.power, sunOf('tripoli').dark].map((value) => Number(format(value))),
+    ...house.dark.map((days) => Math.round(days / 5) * 5),
+    house.roof[0],
+  ];
+  for (const language of LANGUAGES) {
+    const file = join(import.meta.dirname, '../../src/content/guides', language, 'how-many-solar-panels.md');
+    const [, head, text] = readFileSync(file, 'utf8').split('---\n');
+    assert.deepEqual(numbers(/^answer: (.*)$/m.exec(head)![1], language), short, `the short answer, ${language}`);
+    const there = numbers(text, language);
+    assert.deepEqual(
+      told.filter((number) => !there.includes(number)),
+      [],
+      `missing in ${language}`,
+    );
+  }
 });
