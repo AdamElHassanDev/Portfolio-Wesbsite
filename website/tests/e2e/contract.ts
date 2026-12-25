@@ -47,7 +47,9 @@ export const NAMES = [
   'Français',
   'Cloudflare',
   ...['Longi', 'Deye', 'Dyness', 'Felicity', 'Growatt', 'Cudy'],
-  ...['DSL', 'IEC', 'IP', 'Mesh', 'PoE', 'RCD'],
+  ...['AGM', 'DSL', 'IEC', 'IP', 'LiFePO4', 'Mesh', 'MTV', 'PoE', 'RCD', 'SBU'],
+  // As it stands on the display of an inverter.
+  ...['Solar first', 'Utility first'],
 ];
 
 /** The two ways the home page can be. boot.js chooses before the first picture, scripts/stage.ts may change it later. */
