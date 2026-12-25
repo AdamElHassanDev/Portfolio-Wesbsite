@@ -55,6 +55,8 @@ export const NAMES = [
   ...['Solar first', 'Utility first', 'surge', 'peak', 'overload', 'DoD', 'Cycles'],
   // The ends of addresses, the longer one first.
   ...['.com.lb', '.com'],
+  // Ways to pay in Lebanon, the longer name first.
+  ...['Whish', 'Suyool', 'OMT Pay', 'OMT', 'MontyPay', 'NetCommerce', 'Tap'],
   // What everybody calls the exchange with the state company, and what an inverter calls it.
   ...['net metering', 'Zero Export', 'Solar Sell'],
   // As it stands on the label of a solar panel, and in talk about its maker.

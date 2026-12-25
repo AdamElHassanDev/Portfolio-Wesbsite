@@ -132,16 +132,21 @@ export const GUIDES = {
   },
   'shop-software-lebanon': {
     service: 'software',
-    related: ['custom-software-cost-lebanon', 'website-cost-lebanon', 'wifi-stone-house'],
+    related: ['online-shop-lebanon', 'custom-software-cost-lebanon', 'website-cost-lebanon'],
   },
   'custom-software-cost-lebanon': {
     service: 'software',
-    related: ['shop-software-lebanon', 'website-cost-lebanon', 'fiber-internet-lebanon'],
+    related: ['shop-software-lebanon', 'website-cost-lebanon', 'online-shop-lebanon'],
     othersPrices: true,
   },
   'website-cost-lebanon': {
     service: 'software',
-    related: ['custom-software-cost-lebanon', 'shop-software-lebanon', 'fiber-internet-lebanon'],
+    related: ['online-shop-lebanon', 'custom-software-cost-lebanon', 'shop-software-lebanon'],
+    othersPrices: true,
+  },
+  'online-shop-lebanon': {
+    service: 'software',
+    related: ['website-cost-lebanon', 'shop-software-lebanon', 'custom-software-cost-lebanon'],
     othersPrices: true,
   },
 } satisfies Record<string, Entry>;
