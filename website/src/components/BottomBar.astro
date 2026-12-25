@@ -25,10 +25,13 @@ const { language, page } = Astro.props;
   }
 
   @media (max-width: 47.5rem) {
+    /* Not sticky: in Safari on iOS 26 a sticky bar stays where the toolbar was when that slides away, and would lie on
+       the control of the day, which is fixed. */
     .bar {
-      position: sticky;
+      position: fixed;
       z-index: 10;
-      inset-block-end: 0;
+      inset-block: auto 0;
+      inset-inline: 0;
       display: flex;
       flex: none;
       container: bar / inline-size;
@@ -66,7 +69,7 @@ const { language, page } = Astro.props;
     .write {
       position: relative;
       flex: none;
-      inline-size: clamp(5.5rem, 50vw - 4.5rem, 31%);
+      inline-size: var(--write);
       min-inline-size: max-content;
     }
 

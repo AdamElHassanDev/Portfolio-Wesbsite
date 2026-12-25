@@ -1,6 +1,6 @@
 // The line of the control: how far the day has come, and a handle to pull it to any other place. Every chapter takes as
 // much of the line as of the day, so the handle moves evenly while the day plays.
-import { LENGTH, LENGTHS } from '../../story/pace.ts';
+import { LENGTH } from '../../story/pace.ts';
 import { clamp } from '../../world/math.ts';
 
 /** When the day leaves something out, the line still goes the whole way, in so many milliseconds. */
@@ -29,7 +29,6 @@ export class Line {
 
   constructor(element: HTMLElement, signal: AbortSignal) {
     this.element = element;
-    element.style.gridTemplateColumns = LENGTHS.map((length) => `minmax(0, ${length}fr)`).join(' ');
     const press = (event: PointerEvent) => {
       if (!event.isPrimary || event.button) return;
       element.setPointerCapture(event.pointerId);

@@ -14,7 +14,6 @@ export const HOOKS = {
   /** The line of the control, and the handle on it. */
   line: '[data-line]',
   handle: '[data-dot]',
-  hint: '[data-hint]',
   ahead: '[data-ahead]',
   back: '[data-back]',
   /** Leads from the bar to a chapter: data-to="solar". */

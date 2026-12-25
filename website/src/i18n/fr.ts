@@ -27,7 +27,6 @@ export const fr: Messages = {
     backTo: (name) => `Retour\u00A0: ${name}`,
     pause: 'Pause',
     play: 'Lire',
-    hint: { mouse: 'Défilez pour aller plus vite', touch: 'Appui\u00A0: pause\nAppui long\u00A0: vite' },
     start: 'Début',
   },
   message: 'Bonjour, j’ai une question.',

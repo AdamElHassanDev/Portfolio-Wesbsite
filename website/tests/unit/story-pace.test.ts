@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { LENGTH, PACE, momentAfter, secondOf } from '../../src/story/pace.ts';
+import { LENGTH, LENGTHS, PACE, momentAfter, secondOf } from '../../src/story/pace.ts';
 import { READABLE } from '../../src/story/readable.ts';
 
 const chapters = Object.entries(PACE);
@@ -75,4 +76,10 @@ test('a chapter leaves time to read its text once', () => {
   // The words of a panel need about ten seconds, and they stand still until the next panel comes.
   for (const name of Object.keys(READABLE).filter((name) => name !== 'open') as (keyof typeof PACE)[])
     assert.ok(PACE[name].at(-1)![1] >= 11, name);
+});
+
+test('every chapter has as much of the line as of the day', () => {
+  const styles = readFileSync(new URL('../../src/styles/story.css', import.meta.url), 'utf8');
+  const parts = /--parts: (.*);/.exec(styles)![1];
+  assert.equal(parts, LENGTHS.map((length) => `minmax(0, ${length}fr)`).join(' '));
 });
