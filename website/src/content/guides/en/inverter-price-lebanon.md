@@ -124,7 +124,7 @@ With three phases, look at each one: a 12 kW inverter gives at most 6 kW on a si
 Ask for the data sheet of the exact model and look for these points:
 
 - **Two inputs for panels.** Two groups can then face different ways, and the inverter gets the most out of each [15]. With one input, all panels should face the same way.
-- **Battery voltage.** Small models often use 24 V, larger ones 48 V [7]. Some hybrids need a high-voltage battery: in one offer, 10 kWh cost 2,800 dollars [16]. With 48 V they cost [1,250 to 1,550](/guides/lithium-battery-price-lebanon/).
+- **Battery voltage.** Small models often use 24 V, larger ones 48 V [7]. Some hybrids need a high-voltage battery: in one offer, 10 kWh cost 2,800 dollars [16]. A [48 V lithium battery](/guides/lithium-battery-price-lebanon/) of the same size costs 1,250 to 1,550.
 - **Dust and water.** IP20 keeps out fingers, but neither dust nor water. IP65 keeps out dust and a jet of water [15]. Hang it in the shade all the same: above 45 °C it gives less [8].
 - **A limit for the outside line.** Some take only as much from outside as you set, and add the rest from sun and battery [6]. With a subscription of 5 A, that helps to keep its breaker in.
 - **Working side by side.** Up to 6 inverters of one series can run together [11], up to 16 of another [8], always the same model [6]. That helps if your home may grow.

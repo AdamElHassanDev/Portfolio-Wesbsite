@@ -82,7 +82,7 @@ An example with the official tariff of November 2026: 5 A and 150 kWh a month co
 
 With the tariff of January 2026, 28,355 LBP [4], they would need about 24 months. If your operator charges more than the tariff, it goes faster. Nobody knows the tariff of the coming years, so calculate once with a high one and once with a low one.
 
-Count only the electricity that you will really use. In a survey, homes with panels and no generator left on average at least 41% of the possible solar power unused [6]. And have it checked that the inverter takes the generator last. Not every one is [set that way](/guides/hybrid-inverter/).
+Count only the electricity that you will really use. In a survey, homes with panels and no generator left on average at least 41% of the possible solar power unused [6]. And have it checked that the [hybrid inverter](/guides/hybrid-inverter/) takes the generator last. Not every one is set that way.
 
 ## When solar is not worth it
 
