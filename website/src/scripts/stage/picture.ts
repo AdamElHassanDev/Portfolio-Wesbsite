@@ -191,8 +191,10 @@ export class Picture {
 
   /** Milliseconds between two pictures that followed each other. When they come too late, the next one is coarser. */
   note(interval: number) {
-    const { level } = this.pace;
     this.interval = mix(this.interval, interval, 0.1);
+    // A flight is short, and the browser changes the page meanwhile. It says nothing about the chapter where it lands.
+    if (this.flight) return;
+    const { level } = this.pace;
     this.pace.note(interval, this.watch.taken);
     if (this.pace.level !== level) this.apply(this.list[this.pace.level]);
   }

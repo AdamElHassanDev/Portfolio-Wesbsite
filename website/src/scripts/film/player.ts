@@ -35,12 +35,14 @@ export async function open(video: HTMLVideoElement, list: string, signal: AbortS
       return await start(video, LIMIT);
     } catch (error) {
       if (signal.aborted || isRefusal(error)) throw error;
-      native = false;
     }
   }
   const { default: Hls } = await library();
   signal.throwIfAborted();
+  // An older iPhone has only its own player. On a slow line that one was too late this time, but the next film may be in
+  // time.
   if (!Hls.isSupported()) throw new Error('This browser has no way to play the film.');
+  native = false;
   const hls = new Hls({
     // The security policy of the site allows no worker made from text.
     enableWorker: false,

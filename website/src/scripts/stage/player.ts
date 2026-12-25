@@ -31,6 +31,8 @@ const FAR = 4;
 const SLIDE = 1.5;
 /** Less than this, in windows, is no journey: the browser has moved the page a little by itself. */
 const NUDGE = 0.12;
+/** The steps in which the browser itself moves the page may be so many seconds apart on a busy device. */
+const CARRIED = 0.6;
 /** Seconds in which the browser may look for a quoted sentence once more. Chrome does so until 3 seconds after loading. */
 const SEARCH = 3.5;
 /** So many seconds the day leaves somebody alone with the sentence they have come for. */
@@ -212,7 +214,8 @@ export class Player {
     const isPlaying = control.state === 'playing';
     awake.want(isPlaying && time - this.moved < PATIENCE);
     if (this.isHeld) {
-      if (attention.isPressed || !hand.isOver(time, isPlaying && !this.isCarried)) return;
+      const isOnItsWay = this.isCarried && time - this.turned < CARRIED;
+      if (attention.isPressed || isOnItsWay || !hand.isOver(time, isPlaying && !this.isCarried)) return;
       this.isHeld = false;
       tape.letGo(chapters.moment, isPlaying ? hand.speed(time) : 0);
     }
@@ -356,9 +359,9 @@ export class Player {
     this.turned = now();
     this.searched = 0;
     attention.release();
+    this.isCarried = isCarried;
     if (this.isHeld) return;
     this.isHeld = true;
-    this.isCarried = isCarried;
     hand.take(this.turned, moment);
     tape.start(moment);
     this.leave();

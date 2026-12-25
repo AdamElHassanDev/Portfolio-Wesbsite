@@ -392,8 +392,18 @@ for (const { name, size, use } of DEVICES)
       await scrollToMoment(page, chapter, t);
       await expectState(page, 'playing');
       await expectMoment(page, 6, 20_000);
+      await expect.poll(async () => new Set(await watch(page, 0.5)).size).toBe(1);
       await expectOffer(page, 'Pause');
     }
+
+    /** The phone number has stood there long enough, however late a busy computer has brought it. */
+    const expectLeaving = (page: Page) =>
+      expect
+        .poll(async () => {
+          await page.clock.fastForward(10_000);
+          return page.evaluate(() => document.documentElement.hasAttribute('data-past'));
+        })
+        .toBe(true);
 
     test('after the day the phone number stands for a while, and then the photos come', async ({ page }) => {
       await page.clock.install();
@@ -403,7 +413,7 @@ for (const { name, size, use } of DEVICES)
         await page.clock.fastForward(7000);
         await expectRest(page, 1, time);
         await expectOffer(page, 'Pause');
-        await page.clock.fastForward(3000);
+        await expectLeaving(page);
         const way = await watch(page, 1);
         const steps = way.map((y, i) => y - (way[i - 1] ?? y));
         expect(Math.min(...steps), 'always forwards').toBeGreaterThanOrEqual(0);
@@ -449,14 +459,12 @@ for (const { name, size, use } of DEVICES)
       await page.clock.install();
       await open(page, '/#software');
       await expectEnd(page);
-      const place = () => page.evaluate(() => scrollY);
-      const from = await place();
-      await page.clock.fastForward(10_000);
-      await expect.poll(place).toBeGreaterThan(from + 50);
+      await expectLeaving(page);
       await (size.touch ? page.touchscreen.tap(200, 200) : page.mouse.click(700, 200));
       await expectState(page, 'ended');
       await expectRest(page, 1);
-      expect(await place()).toBeLessThan(from + 0.8 * size.height);
+      const top = await page.locator(HOOKS.work).evaluate((work) => work.getBoundingClientRect().top);
+      expect(top, 'the photos are only half there').toBeGreaterThan(0.2 * size.height);
     });
 
     test('Pause keeps the phone number too', async ({ page }) => {
