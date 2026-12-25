@@ -15,11 +15,11 @@ interface Entry {
 export const GUIDES = {
   'how-many-solar-panels': {
     service: 'solar',
-    related: ['solar-cost-lebanon', 'lithium-battery-price-lebanon', 'lithium-or-lead-acid'],
+    related: ['solar-cost-lebanon', 'inverter-price-lebanon', 'lithium-battery-price-lebanon'],
   },
   'solar-cost-lebanon': {
     service: 'solar',
-    related: ['lithium-battery-price-lebanon', 'choose-solar-installer', 'how-many-solar-panels'],
+    related: ['inverter-price-lebanon', 'lithium-battery-price-lebanon', 'choose-solar-installer'],
     othersPrices: true,
   },
   'solar-or-generator': {
@@ -28,7 +28,12 @@ export const GUIDES = {
   },
   'hybrid-inverter': {
     service: 'solar',
-    related: ['inverter-not-working', 'lithium-or-lead-acid', 'solar-or-generator'],
+    related: ['inverter-price-lebanon', 'inverter-not-working', 'lithium-or-lead-acid'],
+  },
+  'inverter-price-lebanon': {
+    service: 'solar',
+    related: ['how-many-solar-panels', 'hybrid-inverter', 'lithium-battery-price-lebanon'],
+    othersPrices: true,
   },
   'lithium-or-lead-acid': {
     service: 'solar',
@@ -53,7 +58,7 @@ export const GUIDES = {
   },
   'inverter-not-working': {
     service: 'solar',
-    related: ['breaker-keeps-tripping', 'hybrid-inverter'],
+    related: ['breaker-keeps-tripping', 'hybrid-inverter', 'inverter-price-lebanon'],
   },
   'how-many-amps': {
     service: 'electrical',

@@ -92,7 +92,7 @@ The newest official average we found is from 2023: a finished system with batter
 
 - **The battery, more than the panels.** 10 kWh cost at least 1,250 dollars, eight panels 800 to 1,040. The step from 10 to 15 kWh costs only 350 to 550 dollars in the same shop [5][6], and many offers contain the larger battery. Why batteries of the same size cost more or less is in the guide [Lithium battery price in Lebanon](/guides/lithium-battery-price-lebanon/).
 - **The brand.** In one shop, a 6 kW inverter and a 10 kWh battery cost 3,895 dollars together [9]. In another you get both sizes from 1,620, with a simpler inverter [5].
-- **The inverter.** One company asks 350 dollars more for the same system with a [hybrid inverter](/guides/hybrid-inverter/) in place of a simpler off-grid one [3].
+- **The inverter.** One company asks 350 dollars more for the same system with a [hybrid inverter](/guides/hybrid-inverter/) in place of a simpler off-grid one [3]. What each size costs, and why, is in the guide [Inverter price in Lebanon](/guides/inverter-price-lebanon/).
 - **Three phases.** They need a [three-phase inverter](/guides/water-pump-three-phase-solar/). One of 12 kW costs 1,600 to 1,650 dollars in one shop [5].
 - **The roof.** A high frame and long cables cost more, and none of the offers says how much of them is included.
 

@@ -51,8 +51,8 @@ export const NAMES = [
   'Cloudflare',
   ...['Longi', 'Deye', 'Dyness', 'Felicity', 'Growatt', 'Cudy', 'Voltronic', 'Axpert', 'SPF', 'IVEM'],
   ...['A4', 'AGM', 'BTU', 'DSL', 'IEC', 'IP', 'LiFePO4', 'Mesh', 'MTV', 'PoE', 'PVWatts', 'RCD', 'SBU'],
-  // As it stands on the display of an inverter and on the label of a battery.
-  ...['Solar first', 'Utility first', 'DoD', 'Cycles'],
+  // As it stands on the display of an inverter, in its data sheet and on the label of a battery.
+  ...['Solar first', 'Utility first', 'surge', 'peak', 'overload', 'DoD', 'Cycles'],
   // The ends of addresses, the longer one first.
   ...['.com.lb', '.com'],
 ];
