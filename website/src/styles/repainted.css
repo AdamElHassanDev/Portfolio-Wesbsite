@@ -48,7 +48,7 @@
     box-shadow: inset 0 0 0 100vmax var(--play);
   }
 
-  :root[data-repainted] .handle::before {
+  :root[data-repainted] :is(.handle, [type='radio']:checked)::before {
     box-shadow: inset 0 0 0 1rem var(--dot);
     filter: brightness(1.8);
   }
