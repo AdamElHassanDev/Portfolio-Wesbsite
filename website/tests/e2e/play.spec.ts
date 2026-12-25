@@ -913,6 +913,8 @@ test('Pause stops the day in every language until somebody presses Play', async 
   // The control still leads through the day.
   await page.locator(HOOKS.ahead).click();
   await expectMoment(page, 4 + READABLE.software);
+  // The address says so as soon as it is there.
+  await expect(page).toHaveURL(/#software$/);
   await expectState(page, 'paused');
   await page.locator(HOOKS.move).click();
   await expectState(page, 'playing');
@@ -920,7 +922,6 @@ test('Pause stops the day in every language until somebody presses Play', async 
   // A pause is over when somebody loads the page again, and the day begins anew.
   await page.locator(HOOKS.move).click();
   await expectState(page, 'paused');
-  await expect(page).toHaveURL(/#software$/);
   await page.reload();
   await expectState(page, 'playing');
   expect(await moment(page)).toBeLessThan(1);
