@@ -226,7 +226,7 @@ export const en: Messages = {
       tannourine: 'Tannourine',
       bsharri: 'Bsharri',
       halba: 'Halba',
-      qoubaiyat: 'Qoubaiyat',
+      qoubaiyat: 'Qobayat',
       jbeil: 'Jbeil (Byblos)',
       jounieh: 'Jounieh',
       beirut: 'Beirut',

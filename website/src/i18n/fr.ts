@@ -226,7 +226,7 @@ export const fr: Messages = {
       north: 'Liban-Nord',
       akkar: 'Akkar',
       mount: 'Beyrouth et Mont-Liban',
-      bekaa: 'Bekaa',
+      bekaa: 'Békaa',
       south: 'Liban-Sud',
     },
     towns: {
@@ -330,8 +330,8 @@ export const fr: Messages = {
       area: '{a}\u00A0m²',
     },
     basis: {
-      title: 'Comment c’est calculé',
-      sun: 'Les panneaux regardent le sud, inclinés de 30°. Le soleil et les jours avec générateur viennent des [données de satellites de PVWatts].',
+      title: 'Le détail du calcul',
+      sun: 'Les panneaux sont orientés au sud et inclinés à 30°. Le soleil et les jours avec générateur viennent des [données de satellites de PVWatts].',
       mountains:
         'En montagne, nous comptons le soleil d’hiver de la côte. C’est ce qu’ont mesuré [des instruments à Laqlouq]. Les satellites en montrent davantage, car ils distinguent mal un nuage au-dessus de la neige. La neige sur les panneaux fait perdre des jours en plus.',
       losses:
@@ -344,7 +344,7 @@ export const fr: Messages = {
       battery:
         '90\u00A0% d’une batterie est utilisable ([fiche technique]), et un dixième se perd à la charge et à la décharge. L’électricité de l’État n’est pas comptée la nuit, car personne ne sait quand elle arrive.',
       inverter:
-        'En même temps fonctionnent tout ce qui marche toute la journée, tous les climatiseurs et deux des autres appareils. Les panneaux peuvent avoir jusqu’à 1,6 fois la puissance de l’onduleur ([fiche technique]).',
+        'Nous comptons ensemble tout ce qui marche toute la journée, tous les climatiseurs et deux des autres appareils. Les panneaux peuvent avoir jusqu’à 1,6 fois la puissance de l’onduleur ([fiche technique]).',
       panels:
         'Un panneau mesure 2,4 × 1,1\u00A0m ([fiche technique]). Sur une seule structure surélevée, la plus petite surface suffit\u202F; en rangées, il faut la plus grande. Les panneaux vont par paires, les batteries par pas de 5\u00A0kWh.',
     },
