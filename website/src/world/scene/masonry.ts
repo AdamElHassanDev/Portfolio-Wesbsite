@@ -3,7 +3,7 @@
 // plan from a small picture, see render/shaders/stone.ts. All lengths here are whole centimetres.
 import type { Style } from '../builder.ts';
 import { random, type Random } from '../math.ts';
-import { ASHLAR, CORNER_STONE, DRESSED } from './materials.ts';
+import { ASHLAR, BLEACHED, CORNER_STONE, DRESSED } from './materials.ts';
 import { OPENINGS } from './openings.ts';
 import { COURSES, EAST, INNER, LIVING_SOUTH, NOTCH, SIDES, SOUTH, TERRACE, UPPER_SOUTH, WEST } from './plan.ts';
 import type { Opening } from './walls.ts';
@@ -246,14 +246,14 @@ const middle = (r: Random) => {
   return x * (0.35 + 2.6 * x * x);
 };
 
-/** Most stones are cream, some honey and some a cool grey. The roughest have veins of rust. */
+/** Most stones are cream, some honey and some a cool grey. The roughest have veins of rust, but none behind the cables. */
 function paint(face: Face, isWord: boolean, r: Random): number[] {
-  const { colour } = face === 'corner' ? CORNER_STONE : face === 'smooth' || isWord ? DRESSED : ASHLAR;
-  const rough = face === 'smooth' ? 0.35 : face === 'corner' || isWord ? 0.6 : 0.8;
+  const { colour } = face === 'corner' ? CORNER_STONE : isWord ? BLEACHED : face === 'smooth' ? DRESSED : ASHLAR;
+  const rough = { smooth: 0.35, corner: 0.6, rough: 0.8 }[face];
   const light = 0.3 * middle(r);
   const warm = middle(r);
   const tint = warm > 0 ? [0.08, 0, -0.22] : [0.056, -0.02, -0.12];
-  const isRusty = face === 'rough' && r() > 0.9;
+  const isRusty = face === 'rough' && !isWord && r() > 0.9;
   const mixed = linear(colour).map((c, i) => c * (1 + 1.25 * rough * (light + warm * tint[i])));
   return [...mixed, isRusty ? rough + 0.2 : rough].map((part) => Math.round(part * 255));
 }
@@ -303,8 +303,8 @@ const COLUMNS = Math.ceil(cm(SOUTH) / CELL) + 1;
 /** The outside of one side of the house. */
 export const clad = (name: Name): Style => ({
   ...ASHLAR,
-  // The wall that the cables write on is dressed more finely than the others, and the evening sun has bleached it.
-  colour: (name === 'west' ? DRESSED : ASHLAR).colour,
+  // The evening sun has bleached the wall that the cables write on.
+  colour: (name === 'west' ? BLEACHED : ASHLAR).colour,
   extra: Object.keys(WALLS).indexOf(name),
 });
 
