@@ -497,13 +497,13 @@ const drawing = (name: string) => `${file}#${name}`;
 
   /* --- The storeroom --- */
 
-  /* With large letters the button stands below the name. */
+  /* With large letters the button stands below the name. At the bottom is room for the dots of Arabic letters. */
   .store {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    padding-block-end: 0.125rem;
+    padding-block-end: 0.3125rem;
   }
 
   .store ul,
@@ -571,7 +571,7 @@ const drawing = (name: string) => `${file}#${name}`;
 
   .pieces {
     display: flex;
-    margin-block-end: calc(var(--thick) + 0.375rem);
+    margin-block-end: calc(var(--thick) + 0.25rem);
   }
 
   .pieces .coffee + .coffee,
