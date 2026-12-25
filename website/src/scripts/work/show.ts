@@ -303,7 +303,7 @@ export class Show {
     if (isMoving) film?.play();
     else film?.pause();
     // Nothing moves away from somebody who looks closely.
-    if (isMoving && !this.isEnlarged) pass?.play(turn.length);
+    if (isMoving && !this.isEnlarged) pass?.play(turn.rest);
     else pass?.pause();
     if (!this.isGoing || this.frame) return;
     this.last = performance.now();

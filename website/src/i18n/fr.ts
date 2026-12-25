@@ -100,10 +100,10 @@ export const fr: Messages = {
     name: 'Contact',
     title: 'Dites-nous ce qu’il vous faut.',
     text: [
-      'Vous traitez directement avec la personne qui dirige l’entreprise, du début à la fin. Nous répondons en arabe ou en anglais.',
-      'Nous nous déplaçons dans tout le pays depuis le Liban-Nord, en équipe pour les grands chantiers.',
+      'Vous traitez directement avec la personne qui fait le travail. Nous répondons en arabe ou en anglais.',
+      'Du Liban-Nord, nous venons dans tout le pays, en équipe pour les grands chantiers.',
     ],
-    photo: 'Une photo du toit, du tableau électrique ou du routeur nous aide à évaluer les travaux.',
+    photo: 'Une photo du toit, du tableau ou du routeur nous aide.',
     phone: 'Téléphone et WhatsApp',
     email: 'E-mail',
   },

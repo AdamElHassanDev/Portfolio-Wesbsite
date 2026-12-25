@@ -112,11 +112,14 @@ export async function sharpen({ picture, room, wake, arrange, signal }: Scene) {
     if (size) await new Promise((done) => setTimeout(done, (CALM / speed) * 1000));
     work.signal.throwIfAborted();
     if (size && (await isStrong(picture, work.signal))) {
-      const { refine } = await import('../../world/finer.ts');
-      await refine(picture.renderer, { size, signal: work.signal, rest, arrived: (show) => fades.push(fade(show)) });
-      await Promise.all(fades);
-      await rest();
-      work.signal.throwIfAborted();
+      // The plain programs of a weak card know no surfaces.
+      if (!picture.renderer.isPlain) {
+        const { refine } = await import('../../world/finer.ts');
+        await refine(picture.renderer, { size, signal: work.signal, rest, arrived: (show) => fades.push(fade(show)) });
+        await Promise.all(fades);
+        await rest();
+        work.signal.throwIfAborted();
+      }
       await picture.enrich(work.signal);
       await rest();
       arrange();

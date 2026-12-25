@@ -12,9 +12,9 @@ import type { Movement } from './clock.ts';
 import type { Control } from './control.ts';
 import { vanish } from './cut.ts';
 import { heightOf, isNear, momentAt } from './day.ts';
+import { Epilogue } from './epilogue.ts';
 import { Press, type Place, type Side } from './press.ts';
 import { indexOfQuote, isBrought, QUOTE } from './quote.ts';
-import { Rest } from './rest.ts';
 import { groundOf, isClear, type Room } from './room.ts';
 import { Hand, RUN, Tape } from './tape.ts';
 import type { Touch } from './touch.ts';
@@ -80,7 +80,7 @@ export class Player {
   private readonly press: Press;
   private readonly tape = new Tape();
   private readonly hand = new Hand();
-  private readonly rest: Rest;
+  private readonly epilogue: Epilogue;
   /** The visitor moves the page themselves. The last sign of it came at this second. */
   private isHeld = false;
   private turned = 0;
@@ -115,7 +115,7 @@ export class Player {
     this.press = new Press(day, [chapters.stage, ...chapters.sections], signal);
     this.attention = new Attention(chapters, control.element, wake, signal);
     this.awake = new Awake(signal);
-    this.rest = new Rest(control, (isDisturbed) => this.passOn(isDisturbed), signal);
+    this.epilogue = new Epilogue(chapters, control, () => this.isBusy, signal);
     const options = { passive: true, signal };
     this.listen(signal);
     // A press on the scroll bar arrives as a press on the page itself.
@@ -253,27 +253,19 @@ export class Player {
     if (!('lit' in root.dataset)) root.dataset.lit = '';
   }
 
-  /** The day is over. Whoever has seen it sees the phone number for a while, and nothing has stopped yet. */
+  /** The day is over. For whoever has seen it nothing stops here: after a while the page goes on to the photos. */
   private end() {
-    const { attention, parts, rest } = this;
+    const { attention, epilogue, parts } = this;
     const { chapters, control } = parts;
-    if (control.state !== 'playing' || rest.isOn) return;
+    if (control.state !== 'playing' || epilogue.isOn) return;
     if (this.isSent || chapters.isPast) control.state = 'ended';
-    else if (!attention.isPressed) rest.begin();
+    else if (!attention.isPressed) epilogue.begin();
   }
 
-  /** Then the page goes on to the photos, unless somebody has shown that they want to stay. */
-  private passOn(isDisturbed: boolean) {
+  /** Somebody would lose what they are busy with if the page went on now. */
+  private get isBusy() {
     const { attention, parts } = this;
-    const { chapters, control } = parts;
-    const photos = chapters.sections[chapters.sections.length - 1].nextElementSibling;
-    const isBusy = attention.isAiming || attention.look() || !!document.querySelector(':focus-visible');
-    if (!photos || !chapters.live || isDisturbed || isBusy) {
-      control.state = 'ended';
-      return;
-    }
-    this.giveWay(photos);
-    photos.scrollIntoView();
+    return !parts.chapters.live || attention.isAiming || attention.look() || !!document.querySelector(':focus-visible');
   }
 
   private get isAtEnd() {
@@ -345,7 +337,9 @@ export class Player {
     const { deltaY, ctrlKey, cancelable } = event;
     if (!deltaY || ctrlKey) return;
     const isLarge = (visualViewport?.scale ?? 1) > 1.01;
-    if (control.state !== 'playing' || !chapters.live || !cancelable || isLarge) return this.take();
+    // While the scene opens again after a long pause, nobody would answer the wheel.
+    const plays = control.state === 'playing' && 'ready' in root.dataset;
+    if (!plays || !chapters.live || !cancelable || isLarge) return this.take();
     event.preventDefault();
     attention.release();
     if (this.isHeld) tape.letGo(chapters.moment, hand.speed(now()));
@@ -407,7 +401,7 @@ export class Player {
   private leave() {
     this.arrive = null;
     this.parts.control.goal = null;
-    this.rest.stop();
+    this.epilogue.stop();
   }
 
   /** Somebody pulls the line, or has let go of it. The day comes along, and goes on from there. */

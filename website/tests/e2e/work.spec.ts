@@ -51,6 +51,23 @@ async function expectGoingOn(page: Page, why?: string) {
   await expect(page.locator('#work [data-job][data-lit]'), why).not.toHaveAttribute('id', before!, { timeout: TURN });
 }
 
+/** Goes to the first photo that is larger than its place in this window, in one of these directions. */
+async function bringLarge(page: Page, directions: ('--wide' | '--high')[]) {
+  const large = await row(page).evaluate(
+    (element, names) =>
+      [...element.querySelectorAll<HTMLElement>('[data-job]')]
+        .filter((item) => !item.querySelector('video'))
+        .filter((item) => names.some((name) => Number(item.style.getPropertyValue(name)) > 1.06))
+        .map((item) => item.id.replace('work-', '')),
+    directions,
+  );
+  expect(large.length, 'there is one in this window').toBeGreaterThan(0);
+  const job = large[0] as Job;
+  for (let at = 0; at < WORKS.indexOf(job); at++) await part(page, 'ahead').click();
+  await expectLit(page, job);
+  return job;
+}
+
 /** The pictures that are in the window, in points from the corner of the row, and what they leave empty. */
 const seen = (page: Page) =>
   row(page).evaluate((element) => {
@@ -315,16 +332,7 @@ for (const size of [PHONE, LAPTOP])
 
     test('a photo that is larger than its place shows all of itself, from its strong side', async ({ page }) => {
       await openPaused(page);
-      const large = await row(page).evaluate((element) =>
-        [...element.querySelectorAll<HTMLElement>('[data-job]')]
-          .filter((item) => !item.querySelector('video'))
-          .filter((item) => ['--wide', '--high'].some((name) => Number(item.style.getPropertyValue(name)) > 1.06))
-          .map((item) => item.id.replace('work-', '')),
-      );
-      expect(large.length, 'there is one in this window').toBeGreaterThan(0);
-      const job = large[0] as Job;
-      for (let at = 0; at < WORKS.indexOf(job); at++) await part(page, 'ahead').click();
-      await expectLit(page, job);
+      const job = await bringLarge(page, ['--wide', '--high']);
       await arrive(page);
       const place = () =>
         itemOf(page, job).evaluate((item) => {
@@ -441,6 +449,29 @@ test.describe('with fingers', () => {
       .locator('picture img')
       .evaluate((image: HTMLImageElement) => image.naturalWidth);
     expect(pixels).toBeGreaterThan(width * 1.8);
+  });
+
+  test('the bars of the browser come and go, and a photo that passes by does not jump', async ({ page }) => {
+    await open(page);
+    const photo = itemOf(page, await bringLarge(page, ['--high']));
+    const hidden = () =>
+      photo.evaluate((item) => {
+        const [place, image] = ['figure', 'picture img'].map((part) =>
+          item.querySelector(part)!.getBoundingClientRect(),
+        );
+        return place.top - image.top;
+      });
+    await expect.poll(hidden, 'it is on its way').toBeGreaterThan(20);
+    await part(page, 'move').click();
+    const before = await hidden();
+    for (const bars of [60, 0, 60]) {
+      const size = await photo.getAttribute('style');
+      await page.setViewportSize({ width: PHONE.width, height: PHONE.height - bars });
+      await expect.poll(() => photo.getAttribute('style')).not.toBe(size);
+      expect(Math.abs((await hidden()) - before), `${bars} points less`).toBeLessThan(1);
+    }
+    await part(page, 'move').click();
+    await expect.poll(hidden, 'it goes on').toBeGreaterThan(before + 20);
   });
 
   test('a phone that is turned keeps the work, and a very low window shows it in the list', async ({ page }) => {

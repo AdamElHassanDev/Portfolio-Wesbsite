@@ -17,6 +17,8 @@ const STEP = 4 / 3;
 const LEAST = 0.6e6;
 /** Smaller windows than this, in pixels of the page, are phones. Their shadow maps are half as wide. */
 export const PHONE = 0.45e6;
+/** On a phone a weak card may draw so many pixels for one of the page: a little soft, but everything moves smoothly. */
+const SOFT = 0.72;
 /** With less than half as many pixels again, nobody sees that there are more than the screen has. */
 const WORTH = 1.5;
 
@@ -26,21 +28,23 @@ export const PLENTY = 5;
 /**
  * All levels for a screen, from the finest to the quickest, in even steps of about a quarter of the pixels. With `plenty`,
  * the pixels a card draws in that time, there are finer shadows and up to two by two pixels for every one of the page.
- * The plain programs for weak cards choose their leaves themselves, by what is in the picture.
+ * The last level saves on the small things: the leaves, or with the plain programs, which choose their leaves
+ * themselves, the edges of the shadows.
  */
 export function levels(width: number, height: number, density: number, plenty = 0, isPlain = false): Quality[] {
   const area = width * height;
   const screen = Math.min(area * Math.min(density, 2) ** 2, MOST);
   const more = Math.min(area * 4, MOST, plenty);
   const most = more > screen * WORTH ? more : screen;
-  const least = Math.min(most, Math.max(Math.min(area, LEAST), most / 6));
+  const soft = isPlain && area < PHONE ? SOFT : 1;
+  const least = Math.min(most, Math.max(Math.min(area * soft, LEAST), most / 6));
   const steps = Math.ceil(Math.log(most / least) / Math.log(STEP));
   const map = area < PHONE || isPlain ? 1024 : 2048;
   const list = Array.from({ length: steps + 1 }, (_, i) => {
     const pixels = most * (least / most) ** (i / Math.max(1, steps));
     return { ratio: Math.sqrt(pixels / area), shadow: plenty >= screen && pixels >= screen ? map * 2 : map, leaves: 1 };
   });
-  return isPlain ? list : [...list, { ...list[steps], shadow: 1024, leaves: 0.6 }];
+  return [...list, isPlain ? { ...list[steps], shadow: 512 } : { ...list[steps], shadow: 1024, leaves: 0.6 }];
 }
 
 /** Milliseconds a picture may take, so the browser keeps enough of its 16 for the page itself. */
@@ -52,7 +56,7 @@ const BEARABLE = 33;
  * two pictures at the same time, so the card has more time than that says: so many times the turn of the screen. It is
  * not asked again and again before it may begin. `Pace` sees soon enough what it can do.
  */
-export const WEAK = { good: 1.2, bearable: 45, isBrief: true };
+export const WEAK = { good: 1.35, bearable: 45, isBrief: true };
 /** A processor without a graphics card. Asking it again would only stop the page once more. */
 const HOPELESS = 100;
 
@@ -94,6 +98,11 @@ export const BEAT = 1000 / 60;
 const ENOUGH = 9.5;
 /** A picture stays at most so long, or everything seems to jerk. */
 const LONGEST = 34;
+/**
+ * At the beginning the browser is busy with the rest of the page: on a cheap phone every fourth picture is late then, in
+ * any quality. So many milliseconds say nothing about the card.
+ */
+const BEGINNING = 1500;
 /** So many pictures are judged together, and so many are left out after every change. */
 const GROUP = 24;
 const SETTLE = 4;
@@ -102,13 +111,27 @@ const LATE = 8;
 const NOTICED = 3;
 /** Pictures in time before a finer level is tried: about ten seconds of scrolling. */
 const PATIENCE = 600;
+/**
+ * The last ten groups at the quickest level, about three seconds, show whether a weak card holds every turn of the
+ * screen. It may miss one of eight. Where only 30 pictures a second would be left, one of three: a few late ones of 60
+ * look better than those.
+ */
+const PROOF = 10;
+const MISSED = [(PROOF * GROUP) / 8, (PROOF * GROUP) / 3];
+const FEW = 30;
+/** So many milliseconds with half of the turns, and then all of them are tried again. After a failure it takes longer. */
+const AGAIN = 3000;
+const LATER = 2;
+/** A new chapter is another picture. So long it may settle before the card has to show what it can do with it. */
+const ARRIVAL = 1000;
 
 /**
  * Watches the pictures while the page moves. Late ones lead to a quicker level, a long time without them back to a finer
  * one. Whatever does not help is taken back, and what has failed is tried less and less often, so nothing flickers.
  *
- * Every picture stays for the same time, because the eye forgives a slow rhythm but not an uneven one. When even the
- * quickest level of a weak card comes too late again and again, each picture stays for one more turn of the screen.
+ * For a weak card smooth movement comes first. It gives up pixels, then the edges of the shadows, and only when even the
+ * quickest level cannot hold the turns of the screen, every second one of them: the eye forgives a slow rhythm, but not
+ * an uneven one. Soon it tries all of them again.
  */
 export class Pace {
   level: number;
@@ -121,6 +144,7 @@ export class Pace {
   private readonly first: number;
   private readonly quickest: number;
   private readonly least: number;
+  private beginning = BEGINNING;
   private group: number[] = [];
   /** Shortest work of the graphics card in this group. */
   private work = Infinity;
@@ -132,6 +156,11 @@ export class Pace {
   private failures = 0;
   /** Where the present steps towards quicker levels began, and how late the pictures were there. */
   private began: { level: number; lateness: number } | null = null;
+  /** Turns of the screen that the last groups at the quickest level have missed. */
+  private missed: number[] = [];
+  /** Milliseconds until every turn is tried again, and how often that has failed. */
+  private wait = 0;
+  private falls = 0;
 
   constructor(first: number, quickest: number, { beat = BEAT, isWeak = false } = {}) {
     this.first = this.level = first;
@@ -148,6 +177,11 @@ export class Pace {
 
   /** Milliseconds between two pictures that followed each other, and for the work of the graphics card, if it is known. */
   note(interval: number, work = Infinity) {
+    if (this.beginning > 0) {
+      this.beginning -= interval;
+      return;
+    }
+    if (this.every > this.least && (this.wait -= interval) <= 0) return this.quicken();
     if (this.skip-- > 0) return;
     this.group.push(Math.min(interval / this.rhythm, 4));
     this.work = Math.min(this.work, work);
@@ -155,12 +189,19 @@ export class Pace {
     const late = this.group.filter((time) => time > 1 + 0.5 / this.every).length;
     const lateness = this.group.reduce((sum, time) => sum + time, 0) / GROUP;
     const isSlow = this.isSlow(late, lateness);
+    if (this.isWeak && this.level === this.quickest && !this.holds(lateness)) this.slacken();
     // A slow graphics card is late all the time, a busy device only for a moment.
-    if (isSlow && this.wasSlow) this.slower(lateness);
+    else if (isSlow && this.wasSlow) this.slower(lateness);
     else if (!isSlow && late < this.late) this.steady();
     this.wasSlow = isSlow;
     this.group = [];
     this.work = Infinity;
+  }
+
+  /** Another chapter: whatever was too much before may be easy now. */
+  renew() {
+    this.falls = 0;
+    this.wait = Math.min(this.wait, ARRIVAL);
   }
 
   /** So many late pictures of a group are too many. A weak card is the reason more often than anything else. */
@@ -173,7 +214,7 @@ export class Pace {
     // A card that tells its time speaks for itself.
     if (this.work < Infinity) return late >= NOTICED && this.work > (late < LATE ? this.good : this.good / 2);
     // Every second turn from the start: a phone that saves its battery shows 30 pictures a second, whatever is drawn.
-    const isHalf = late === GROUP && lateness < 2.2 && !this.began;
+    const isHalf = !this.isWeak && late === GROUP && lateness < 2.2 && !this.began;
     return late >= this.late && !isHalf;
   }
 
@@ -185,25 +226,49 @@ export class Pace {
     this.level = level;
     this.inTime = 0;
     this.skip = SETTLE;
+    this.missed = [];
   }
 
   private get patience() {
     return PATIENCE * 2 ** Math.min(this.failures, 5);
   }
 
+  /** Whether the quickest level is quick enough for the present rhythm. */
+  private holds(lateness: number) {
+    const { missed } = this;
+    missed.push((lateness - 1) * GROUP);
+    if (missed.length > PROOF) missed.shift();
+    const isLong = this.rhythm + this.beat > FEW;
+    const holds = missed.reduce((sum, turns) => sum + turns, 0) <= MISSED[isLong ? 1 : 0];
+    if (holds && missed.length === PROOF && this.every === this.least) this.falls = 0;
+    return holds;
+  }
+
+  /** Even the quickest level is too slow: each picture stays for one more turn, and there is time for more pixels. */
+  private slacken() {
+    if (this.rhythm + this.beat >= LONGEST) return this.change(this.level);
+    this.every++;
+    this.wait = AGAIN * 2 ** Math.min(this.falls++, LATER);
+    this.change(Math.max(0, this.quickest - 2));
+  }
+
+  private quicken() {
+    this.every--;
+    this.group = [];
+    this.change(this.quickest);
+  }
+
   private slower(lateness: number) {
     if (this.isTrying) this.failures++;
     this.isTrying = false;
+    if (this.isWeak) {
+      if (this.level < this.quickest) this.change(this.level + 1);
+      return;
+    }
     this.began ??= { level: this.level, lateness };
     const { began } = this;
     // Three steps without a gain: something else is slow than the painting of pixels.
-    const isUseless = this.level >= Math.min(this.quickest, began.level + 3) && lateness > began.lateness * 0.93;
-    if (this.isWeak && (isUseless || this.level === this.quickest) && this.rhythm + this.beat < LONGEST) {
-      // With one more turn for every picture there is time for a finer one.
-      this.every++;
-      this.began = null;
-      this.change(isUseless ? began.level : Math.max(0, this.quickest - 2));
-    } else if (isUseless) {
+    if (this.level >= Math.min(this.quickest, began.level + 3) && lateness > began.lateness * 0.93) {
       this.change(began.level);
       this.began = null;
       this.failures += 2;
@@ -215,15 +280,9 @@ export class Pace {
     this.began = null;
     this.inTime += GROUP;
     if (this.inTime > PATIENCE / 2) this.isTrying = false;
-    if (this.every > this.least) {
-      if (this.inTime < this.patience) return;
-      this.every--;
-      this.change(this.quickest);
-      this.isTrying = true;
-      return;
-    }
     const isKnown = this.work < Infinity;
-    if (this.level <= (isKnown || this.isWeak ? 0 : this.first)) return;
+    // The rhythm comes first.
+    if (this.every > this.least || this.level <= (isKnown || this.isWeak ? 0 : this.first)) return;
     // Who knows the time of the card does not have to guess, only to be careful after a failure.
     if (isKnown && this.work * STEP > this.good * 0.8) return;
     if (this.inTime < (isKnown && !this.failures ? GROUP * 2 : this.patience)) return;
