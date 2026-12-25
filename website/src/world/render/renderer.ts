@@ -344,12 +344,18 @@ export class Renderer {
         // one by one they leave room for others: the workers cannot open a canvas while the driver is busy.
         gl.flush();
       }
+      // What lives around the house comes when the day plays already. A weak card would stand still for its programs then.
+      let life: typeof import('./bodies.ts') | undefined;
+      if (isWeak) void import('./bodies.ts').then((module) => (life = module)).catch(() => undefined);
       const made = await coming;
       const later: (() => void)[] = [];
       const renderer = new Renderer(gl, made, programs, later);
       later.push(
         () => createTextures(gl, made),
         () => renderer.setShadowSize(options.shadowSize ?? (isWeak ? 1024 : 2048)),
+        () => {
+          if (life) renderer.bodies = new life.Bodies(renderer);
+        },
       );
       for (const send of later) {
         await breathe();
