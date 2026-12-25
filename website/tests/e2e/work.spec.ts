@@ -1,6 +1,6 @@
 // Our work: photos and films fill the window, and one of them has the light. It goes on by itself, everybody can take it
 // over, and only Pause stops it. Who does not want movement or has a poor line gets a list of whole pictures.
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { whatsapp } from '../../src/content/business.ts';
 import { filmOf, jobsOf, jobText, photoOf, type Job } from '../../src/content/jobs.ts';
 import { messages } from '../../src/i18n/index.ts';
@@ -516,6 +516,22 @@ test.describe('with fingers', () => {
     await setHidden(true);
     await setHidden(false);
     await expectGoingOn(page, 'nobody holds a page that was in the background');
+  });
+
+  test('one that rests on a photo or on the handle opens no menu of the browser', async ({ page }) => {
+    await open(page);
+    const opens = (place: Locator, pointerType: string) =>
+      place.evaluate(
+        (element, pointerType) =>
+          element.dispatchEvent(new PointerEvent('contextmenu', { bubbles: true, cancelable: true, pointerType })),
+        pointerType,
+      );
+    const photo = itemOf(page, WORKS[0]).locator('figure');
+    expect(await opens(photo, 'touch')).toBe(false);
+    expect(await opens(part(page, 'line'), 'touch')).toBe(false);
+    // A link can be copied, and a mouse has another button for this.
+    expect(await opens(part(page, 'ask'), 'touch')).toBe(true);
+    expect(await opens(photo, 'mouse')).toBe(true);
   });
 
   test('a phone that is turned keeps the work, and a very low window shows it in the list', async ({ page }) => {
