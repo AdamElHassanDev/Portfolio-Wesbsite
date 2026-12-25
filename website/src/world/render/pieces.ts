@@ -1,6 +1,7 @@
 // Cuts a large mesh into small pieces that lie together and look the same way, and picks those a camera can see.
 // A weak graphics card spends much of its time on corners that never reach the picture.
-import { dot, sub, type Matrix, type Vec } from '../math.ts';
+import type { Vec } from '../math.ts';
+import { Choice, isOutside } from './choice.ts';
 import { breathe, type Mesh } from './gl.ts';
 
 export interface Pieces {
@@ -137,46 +138,19 @@ export async function cut(
   return { index: sorted, from, boxes, turns, groups: Uint8Array.from(kinds) };
 }
 
-/** Left, bottom, right and top of a part of the picture, which goes from -1 to 1. */
-export type Part = [number, number, number, number];
-const ALL: Part = [-1, -1, 1, 1];
-
-/** The four sides of what a camera sees in one part of its picture, each as a direction inwards and a distance. */
-export function sidesOf(m: Matrix, [left, bottom, right, top] = ALL) {
-  const side = (row: number, at: number, sign: number) => {
-    const p = [0, 1, 2, 3].map((k) => sign * (m[k * 4 + row] - at * m[k * 4 + 3]));
-    const length = Math.hypot(p[0], p[1], p[2]);
-    return p.map((x) => x / length);
-  };
-  return [side(0, left, 1), side(0, right, -1), side(1, bottom, 1), side(1, top, -1)];
-}
-
-/** From where a selection is made. */
-export interface Aim {
-  eye: Vec;
-  sides: Vec[];
-  /** The corners of the view, as directions. */
-  corners: Vec[];
-}
-
-/** The eye may move so many metres, and what it sees may turn so far, before everything is chosen again. */
-const SLACK = 1;
-/** For the light, which is far away: so far it may turn, as a sine. */
-const TURN = 0.03;
-
 /** The triangles that one camera or one light can see, in an index of their own. */
-export class Selection {
+export class Selection extends Choice {
   private readonly gl: WebGL2RenderingContext;
   private readonly pieces: Pieces;
   private readonly room: Uint32Array<ArrayBuffer>;
   readonly mesh: Mesh;
   /** Where each group begins in the index, and at the end where the last one ends. */
   readonly starts: number[] = [];
-  private aim: Aim | null = null;
   private readonly far: Float32Array;
 
   /** `vao` already knows the corners. */
   constructor(gl: WebGL2RenderingContext, pieces: Pieces, vao: WebGLVertexArrayObject, room: Uint32Array<ArrayBuffer>) {
+    super();
     this.gl = gl;
     this.pieces = pieces;
     this.room = room;
@@ -189,56 +163,18 @@ export class Selection {
     gl.bindVertexArray(null);
   }
 
-  /** `wide` is a little more than the camera sees. As long as `now` stays inside it, nothing has to be done. */
-  look(now: Aim, wide: () => Aim) {
-    const { aim } = this;
-    if (
-      aim &&
-      Math.hypot(...sub(now.eye, aim.eye)) < SLACK &&
-      now.corners.every((corner) => aim.sides.every((side) => dot(corner, side) >= 0))
-    )
-      return this.mesh;
-    this.aim = wide();
-    this.choose(this.aim.sides, this.aim.eye, SLACK, 0);
-    return this.mesh;
-  }
-
-  /** The same for a light. */
-  shine(sides: Vec[], direction: Vec, middle: Vec, reach: number) {
-    const { aim } = this;
-    if (
-      aim &&
-      dot(aim.eye, direction) > Math.sqrt(1 - TURN * TURN) &&
-      Math.hypot(...sub(aim.corners[0], middle)) + Math.abs(aim.corners[0][3] - reach) < SLACK
-    )
-      return this.mesh;
-    this.aim = { eye: direction, sides, corners: [[...middle, reach]] };
-    this.choose(
-      sides,
-      direction.map((x) => x * 1e5),
-      SLACK + TURN * 40,
-      TURN,
-    );
-    return this.mesh;
-  }
-
-  private choose(sides: Vec[], [ex, ey, ez]: Vec, slack: number, turn: number) {
+  protected choose(sides: Vec[], [ex, ey, ez]: Vec, slack: number, turn: number) {
     const { gl, room, mesh, far } = this;
     const { index, from, boxes, turns, groups } = this.pieces;
     const chosen: number[] = [];
-    next: for (let p = 0, o = 0; p < turns.length; p++, o += 9) {
-      const x = boxes[o];
-      const y = boxes[o + 1];
-      const z = boxes[o + 2];
+    for (let p = 0, o = 0; p < turns.length; p++, o += 9) {
+      if (isOutside(boxes, o, sides, slack)) continue;
+      const dx = ex - boxes[o];
+      const dy = ey - boxes[o + 1];
+      const dz = ez - boxes[o + 2];
       const hx = boxes[o + 3] + slack;
       const hy = boxes[o + 4] + slack;
       const hz = boxes[o + 5] + slack;
-      for (const s of sides)
-        if (s[0] * x + s[1] * y + s[2] * z + s[3] < -(Math.abs(s[0]) * hx + Math.abs(s[1]) * hy + Math.abs(s[2]) * hz))
-          continue next;
-      const dx = ex - x;
-      const dy = ey - y;
-      const dz = ez - z;
       const middle = Math.sqrt(dx * dx + dy * dy + dz * dz);
       const size = Math.sqrt(hx * hx + hy * hy + hz * hz);
       if (turns[p] <= 1) {

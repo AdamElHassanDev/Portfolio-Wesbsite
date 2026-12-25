@@ -26,7 +26,7 @@ export const PLENTY = 5;
 /**
  * All levels for a screen, from the finest to the quickest, in even steps of about a quarter of the pixels. With `plenty`,
  * the pixels a card draws in that time, there are finer shadows and up to two by two pixels for every one of the page.
- * With the plain programs for weak cards there are always fewer leaves, which cost much and are missed by nobody.
+ * The plain programs for weak cards choose their leaves themselves, by what is in the picture.
  */
 export function levels(width: number, height: number, density: number, plenty = 0, isPlain = false): Quality[] {
   const area = width * height;
@@ -36,12 +36,11 @@ export function levels(width: number, height: number, density: number, plenty = 
   const least = Math.min(most, Math.max(Math.min(area, LEAST), most / 6));
   const steps = Math.ceil(Math.log(most / least) / Math.log(STEP));
   const map = area < PHONE || isPlain ? 1024 : 2048;
-  const leaves = isPlain ? 0.6 : 1;
   const list = Array.from({ length: steps + 1 }, (_, i) => {
     const pixels = most * (least / most) ** (i / Math.max(1, steps));
-    return { ratio: Math.sqrt(pixels / area), shadow: plenty >= screen && pixels >= screen ? map * 2 : map, leaves };
+    return { ratio: Math.sqrt(pixels / area), shadow: plenty >= screen && pixels >= screen ? map * 2 : map, leaves: 1 };
   });
-  return [...list, { ...list[steps], shadow: 1024, leaves: leaves - (isPlain ? 0.2 : 0.4) }];
+  return isPlain ? list : [...list, { ...list[steps], shadow: 1024, leaves: 0.6 }];
 }
 
 /** Milliseconds a picture may take, so the browser keeps enough of its 16 for the page itself. */

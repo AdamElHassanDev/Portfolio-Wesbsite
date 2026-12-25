@@ -5,8 +5,8 @@ import { STREET, TRAFFIC } from './block.ts';
 import { CURRENT, TUBE } from './cable.ts';
 import { COMMON, CORNERS } from './common.ts';
 import { LEVER, MOVED } from './moved.ts';
-import { SPILL } from './sign.ts';
 import { SIGNAL } from './signal.ts';
+import { FULL, LEAST } from '../thicket.ts';
 import { ASHLAR_PLAIN } from './stonePlain.ts';
 
 // The same scene for weak graphics cards, most of them in phones. The light, the colours and the shapes are those of the
@@ -197,10 +197,10 @@ const { columns, rows, cell } = SHEET;
 export const PLAIN_LEAVES: Shader = {
   attributes: ['aCorner', 'aCentre', 'aRight', 'aUp', 'aNormal', 'aColour', 'aLight'],
   vertex: `${CORNERS}${AIR}${LIGHT}${SHADED}${MOVED}
-in vec2 aCorner, aLight; in vec4 aCentre, aNormal, aColour; in vec3 aRight, aUp; uniform mat4 uView; uniform vec2 uLightSize; uniform float uWind; out vec2 vU; out float vShown; const float FULL = 40.; out vec3 vP; flat out vec3 vC; flat out vec4 vAir;
+in vec2 aCorner, aLight; in vec4 aCentre, aNormal, aColour; in vec3 aRight, aUp; uniform mat4 uView; uniform vec2 uLightSize; uniform float uWind; out vec2 vU; out float vShown; out vec3 vP; flat out vec3 vC; flat out vec4 vAir;
 void main() {
-  // Far away half of the cards do, and are larger for it.
-  float share = clamp(FULL / distance(uEye, aCentre.xyz), .5, 1.); if (fract(float(gl_InstanceID) * .618034) > share) { gl_Position = vec4(2., 2., 2., 1.); return; }
+  // Far away there are fewer of them, see thicket.ts. They are larger for it.
+  float share = clamp(${FULL}. / distance(uEye, aCentre.xyz), ${LEAST}, 1.);
   vec3 c = aCentre.xyz, right = aRight / sqrt(share), up = aUp / sqrt(share), p = c + right * aCorner.x + up * aCorner.y, v = normalize(uEye - c), n = normalize(aNormal.xyz);
   p += vec3(sin(uTime * 1.1 + c.x * .35 + c.z * .2) * .06 + sin(uTime * 2.9 + c.y * 2.1 + c.x) * .022, sin(uTime * 2.3 + c.x * 1.7) * .014, cos(uTime * .9 + c.z * .4) * .05) * aCentre.w * uWind; move(p, n);
   float i = float(int(aColour.a * 255. + .5) & 7); vU = (aCorner * .5 + .5 + vec2(mod(i, ${columns}.), floor(i / ${columns}.))) / vec2(${columns}., ${rows}.);
@@ -421,15 +421,16 @@ void main() {
  * and its mirror image at the corners.
  */
 export const PLAIN_LETTERS: Shader = {
-  attributes: ['aPosition', 'aNormal'],
-  vertex: `${CORNERS}${AIR}${SPILL}
+  attributes: ['aPosition', 'aNormal', 'aSpill'],
+  vertex: `${CORNERS}${AIR}
+in vec4 aSpill; uniform vec4 uGroups; uniform float uLit[16]; // the light of the letters, see spill.ts
 in vec3 aPosition; in vec4 aNormal; uniform mat4 uView, uPlace; uniform vec3 uAmbient, uGlow, uFront, uBallColour; uniform vec4 uHaloBox, uBall, uTown;
 out vec3 vC, vShine, vWall; out vec4 vQ; out vec2 vU, vH; flat out vec2 vTone; flat out float vLit; flat out int vK;
 const vec3 WARM = vec3(1., .78, .52);
 void main() {
   vK = int(aNormal.w + .5); int k = vK & 31; vec3 q = aPosition, p = (uPlace * vec4(q, 1.)).xyz, n = normalize(mat3(uPlace) * aNormal.xyz), v = normalize(uEye - p), west = normalize(vec3(uSunSide.x, .1, uSunSide.y));
   gl_Position = uView * vec4(p, 1.); vLit = vK < 64 && k < 16 ? uLit[k] : 0.; vTone = vec2(1., 0.); vWall = vec3(0.); vH = vec2(q.y * .62, 0.); vU = (q.xy - uHaloBox.xy) / (uHaloBox.zw - uHaloBox.xy);
-  float fall = vK > 64 ? 2.8 * exp(-max(q.z, 0.) * .085) : vK == 64 ? 2.6 : 1., lamps = vK < 16 ? 0. : spill(q, aNormal.xyz / 127., vK == 64 || vK > 67 ? .25 : 0.) * fall, front = dot(n, uFront);
+  float fall = vK > 64 ? 2.8 * exp(-max(q.z, 0.) * .085) : vK == 64 ? 2.6 : 1., lamps = vK < 16 ? 0. : dot(aSpill, uGroups) * fall, front = dot(n, uFront);
   vec3 to = uBall.xyz - p, ball = uBallColour * vec3(9., 12., 9.) * (vK < 64 ? 1. : .3) / (1. + dot(to, to) / (uBall.w * uBall.w * .16));
   vec3 mirror = skyLight(normalize(reflect(-v, n) + vec3(0., .1, 0.))), glow = uGlow * max(dot(n, west), 0.) * .5; float sun = max(dot(n, uSunDir), 0.); vec4 far = air(mix(uEye, p, .5));
   vQ = vec4(q.xy * .031 + .4, q.xy * .11 + .7);
@@ -464,12 +465,13 @@ void main() {
 
 /** The needles and leaves around the sign: dark against the sky, bright on the side of the letters. */
 export const PLAIN_NEEDLES: Shader = {
-  attributes: ['aPosition', 'aNormal'],
-  vertex: `${CORNERS}${AIR}${SPILL}
+  attributes: ['aPosition', 'aNormal', 'aSpill'],
+  vertex: `${CORNERS}${AIR}
+in vec4 aSpill; uniform vec4 uGroups;
 in vec3 aPosition; in vec4 aNormal; uniform mat4 uView, uPlace; uniform vec3 uAmbient, uBallColour; uniform vec4 uBall; out vec3 vC; out vec2 vU; flat out vec4 vAir;
 void main() {
   int k = int(aNormal.w + .5); vec3 n = aNormal.xyz / 127., p = (uPlace * vec4(aPosition, 1.)).xyz, to = uBall.xyz - p; gl_Position = uView * vec4(p, 1.); vU = (n.xy * .5 + .5 + vec2(float(k - 66), 0.)) * vec2(.25, 1.); vAir = air(mix(uEye, p, .5));
-  float lamps = spill(aPosition, n, 1.) * 2.8 * exp(-max(aPosition.z, 0.) * .085);
+  float lamps = dot(aSpill, uGroups) * 2.8 * exp(-max(aPosition.z, 0.) * .085);
   vC = (k == 66 ? vec3(.066, .084, .036) : vec3(.080, .082, .042)) * (uAmbient * (.25 + .75 * n.z) + uSunColour * (.05 + .30 * n.z * n.z) + vec3(1., .78, .52) * lamps * (.2 + .6 * n.z) + uBallColour * vec3(2.7, 3.6, 2.7) / (1. + dot(to, to) / (uBall.w * uBall.w * .16)));
 }`,
   fragment: `${COMMON}

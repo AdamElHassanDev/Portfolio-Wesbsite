@@ -29,15 +29,14 @@ for (const { name, width, height, density } of SCREENS)
       }
     });
 
-test('the plain programs save on shadows and leaves from the first level', () => {
+test('the plain programs have a small shadow map from the first level, and choose their leaves themselves', () => {
   for (const { width, height, density } of SCREENS) {
     const [full, plain] = [levels(width, height, density), levels(width, height, density, 0, true)];
     assert.deepEqual(
       plain.map(({ ratio }) => ratio),
-      full.map(({ ratio }) => ratio),
+      full.slice(0, -1).map(({ ratio }) => ratio),
     );
-    assert.ok(plain.every(({ shadow, leaves }) => shadow === 1024 && leaves <= 0.6));
-    assert.ok(plain.at(-1)!.leaves < 0.6);
+    assert.ok(plain.every(({ shadow, leaves }) => shadow === 1024 && leaves === 1));
   }
 });
 
