@@ -1,7 +1,6 @@
-import { BREAKERS } from '../../scene/switchboard.ts';
 import type { Shader } from '../gl.ts';
 import { COMMON, LIGHTING } from './common.ts';
-import { MOVED } from './moved.ts';
+import { LEVER, MOVED } from './moved.ts';
 
 /** Share of a pixel that a line covers. x: distance to its middle, r: half its width, w: width of a pixel. Far lines turn into an even tone and never flicker. */
 const LINE = `
@@ -56,14 +55,6 @@ void refine(vec2 q, vec3 a, bool upright, inout vec3 base, inout vec3 relief) {
   vec3 g = grain(SMALL[kind], q, pixel, mat2(1.), piece) + grain(LARGE[kind], q, pixel, mat2(.28, -.96, .96, .28), piece);
   base *= 1. + strength * g.x; g *= -strength;
   relief = !upright ? vec3(g.y, 0., g.z) : a.x > a.z ? vec3(0., g.z, g.y) : vec3(g.yz, 0.);
-}`;
-
-/** Turns the lever of a breaker around its axis: 0 is up, 1 is down. */
-const LEVER = `
-uniform float uLevers[${BREAKERS.length}]; const float AXIS[${BREAKERS.length}] = float[${BREAKERS.length}](${BREAKERS.map(({ axis }) => axis.toFixed(4)).join()});
-void turn(int i, inout vec3 p, inout vec3 n) {
-  float turned = 1. - 2. * uLevers[i], up = p.y - AXIS[i];
-  p.xy = vec2(p.x - abs(up) * sqrt(max(1. - turned * turned, 0.)), AXIS[i] + up * turned); n.y *= turned;
 }`;
 
 /**
