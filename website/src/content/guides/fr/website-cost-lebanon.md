@@ -105,7 +105,7 @@ Le prix monte avec :
 
 - **Une deuxième langue.** L’arabe s’écrit de droite à gauche : chaque page doit fonctionner dans les deux sens.
 - **Des textes et des photos réalisés pour vous.** Une liste demande 50 à 200 dollars pour le texte d’une page [7], une autre 250 pour 100 photos [6].
-- **Le paiement par carte.** Il faut pour cela un contrat avec un prestataire de paiement. Le paiement à la livraison n’en demande pas.
+- **Le paiement par carte.** Il faut pour cela un contrat avec un prestataire de paiement. Le paiement à la livraison n’en demande pas. Voyez [quels moyens de paiement fonctionnent au Liban](/fr/guides/online-shop-lebanon/).
 - **Une liaison** avec votre stock ou votre caisse.
 - **Les demandes ajoutées après la commande.**
 

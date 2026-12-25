@@ -119,7 +119,7 @@ Vous devez pouvoir tout exporter, à tout moment, dans un format de fichier cour
 
 Quel que soit votre choix, gardez l’ancienne méthode en parallèle pendant quelques jours avant de l’abandonner.
 
-Pour un site web, voyez [ce qu’il coûte au Liban](/fr/guides/website-cost-lebanon/).
+Pour un site web, voyez [ce qu’il coûte au Liban](/fr/guides/website-cost-lebanon/). Pour y vendre, voyez [comment marchent le paiement et la livraison](/fr/guides/online-shop-lebanon/).
 
 ## Sept essais avant de payer
 

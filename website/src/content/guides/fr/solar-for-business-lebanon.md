@@ -1,7 +1,7 @@
 ---
 service: solar
 title: 'Solaire pour commerce, boulangerie ou atelier au Liban'
-description: 'Un petit commerce et un atelier en triphasé, calculés pas à pas : ce que le solaire économise, ce qu’il coûte et quand il est amorti.'
+description: 'Un petit commerce et un atelier en triphasé, calculés pas à pas : ce que le solaire fait économiser, ce qu’il coûte et quand il est amorti.'
 heading: 'Le solaire est-il rentable pour un commerce, une boulangerie ou un atelier au Liban ?'
 answer: 'Le plus souvent, oui, si vous travaillez le jour et qu’une bonne part de votre électricité vient d’un générateur. En novembre 2026, un kWh coûtait environ 56 cents avec un abonnement, et 44 cents de mazout avec son propre générateur. Dans deux exemples, un petit commerce et un atelier en triphasé, l’installation est amortie en moins de deux ans, ou en trois ans et demi au plus avec les prix plus bas de janvier 2026.'
 sources:
@@ -108,9 +108,9 @@ En décembre et en janvier, les panneaux ne couvrent qu’environ la moitié de 
 - **Le triphasé.** Les machines marquées 380 V demandent en général un onduleur triphasé. Un modèle de 12 kW donne au plus 6 kW sur une ligne [11]. Il faut donc [répartir la charge sur les trois lignes](/fr/guides/three-phase-electricity-lebanon/).
 - **Un gros générateur à côté.** Au-dessous d’environ 30 % de sa puissance, un générateur s’use plus vite et brûle plus de mazout par kWh [2][12]. Avec une batterie, il peut rester arrêté à ces moments-là. Sans batterie, un régulateur doit limiter les panneaux quand le générateur est trop peu chargé [12].
 - **Le toit.** 16 panneaux couvrent environ 43 m² sur une seule structure surélevée, et demandent à peu près le double en rangées. Pour un toit en tôle, un ingénieur civil calcule d’abord s’il peut porter les panneaux, même par vent fort. Personne ne doit marcher sur de vieilles plaques de fibrociment, car elles peuvent casser [13].
-- **La protection.** Une seule surtension peut arrêter toutes les machines à la fois. La mise à la terre et les parafoudres ont donc leur place dans chaque devis : [Mise à la terre et protection](/fr/guides/earthing-voltage-protection/).
+- **La protection.** Une seule surtension peut arrêter toutes les machines à la fois. La mise à la terre et les parafoudres ont donc leur place dans chaque devis. Voyez le guide [prise de terre et protection des appareils](/fr/guides/earthing-voltage-protection/).
 - **La poussière et la chaleur.** L’onduleur et la batterie vont dans une pièce propre et fraîche, pas à côté de la scie ou du four. Au-dessus de 45 °C, l’onduleur donne moins [11].
-- **Le jour de fermeture.** Ce que les panneaux produisent le dimanche est perdu une fois la batterie pleine. Pour l’injecter dans le réseau de l’État, il faut une autorisation : [Net metering](/fr/guides/net-metering-lebanon/).
+- **Le jour de fermeture.** Ce que les panneaux produisent le dimanche est perdu une fois la batterie pleine. Pour l’injecter dans le réseau de l’État, il faut une autorisation : voyez le guide sur le [net metering](/fr/guides/net-metering-lebanon/).
 
 ## Quand cela ne vaut pas la peine
 

@@ -55,7 +55,7 @@ sources:
 | Du générateur [2] | 56 | 11,20 |
 | Essence, pour comparer [3] | 119 le litre | 10,70 |
 
-: Pour 20 kWh ou 9 litres aux 100 km. Toit : plus rien à payer une fois les panneaux achetés. État : les 100 premiers kWh du mois ne coûtent que 10 cents chacun, mais la maison les consomme en général sans la voiture. Générateur : tarif officiel avec compteur de novembre 2026. Essence : 2 129 000 livres les 20 litres le 22 décembre 2026, à 89 700 livres pour un dollar.
+: Pour 20 kWh ou 9 litres aux 100 km. Toit : plus rien à payer une fois les panneaux achetés. État : les 100 premiers kWh du mois ne coûtent que 10 cents chacun, mais la maison les consomme en général sans la voiture. Générateur : tarif officiel avec compteur de novembre 2026. Essence : 2 129 000 livres les 20 litres le 22 décembre 2026, à 89 700 livres pour un dollar. Ce ne sont pas nos prix.
 
 Avec le générateur, un kilomètre en voiture électrique coûte à peu près autant qu’avec l’essence, et avec l’électricité de l’État environ moitié moins. C’est avec le soleil de votre toit que l’on économise le plus. Le guide [solaire ou générateur](/fr/guides/solar-or-generator/) explique ces prix.
 

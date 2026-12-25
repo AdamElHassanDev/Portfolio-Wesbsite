@@ -3,7 +3,7 @@ service: solar
 title: 'Climatisation solaire au Liban : combien de panneaux ?'
 description: 'Avec un climatiseur de 12 000 BTU, une maison demande environ 8 panneaux et 10 kWh de batterie. Tableaux de 9 000 à 24 000 BTU, le jour et la nuit.'
 heading: 'Peut-on alimenter un climatiseur au solaire, et combien de panneaux et de batteries faut-il ?'
-answer: 'Oui, de préférence un climatiseur inverter. Un appareil de 12 000 BTU prend 1 000 à 1 100 W à pleine puissance et consomme en moyenne environ 0,6 kWh par heure. Au Liban, une maison qui s’en sert le jour, six heures la nuit et pour chauffer en hiver demande en tout environ 8 panneaux de 600 W et une batterie de 10 kWh. Avec 24 000 BTU, il faut 10 panneaux et 15 kWh.'
+answer: 'Oui, de préférence avec un climatiseur inverter. Un appareil de 12 000 BTU prend 1 000 à 1 100 W à pleine puissance et consomme en moyenne environ 0,6 kWh par heure. Au Liban, une maison qui s’en sert le jour, six heures la nuit et pour chauffer en hiver demande en tout environ 8 panneaux de 600 W et une batterie de 10 kWh. Avec 24 000 BTU, il faut 10 panneaux et 15 kWh.'
 sources:
   - name: 'Mitsubishi Electric, manuel d’entretien de climatiseurs inverter de 2,5 à 7,1 kW, soit environ 9 000 à 24 000 BTU (en anglais)'
     url: https://library.mitsubishielectric.co.uk/pdf/download_full/5120
@@ -105,7 +105,7 @@ Sur un climatiseur, « inverter » veut dire que le moteur change de vitesse
 
 : Démarrage de l’ancien modèle : son courant de 7,5 A [7] multiplié par cinq à sept, comme pour un moteur ordinaire [8].
 
-Un onduleur de 5 kW donne 23 A, et beaucoup de modèles environ le double pendant cinq à dix secondes [9][10]. Un ancien climatiseur de 18 000 BTU peut donc couper le courant dans toute la maison quand il démarre. Un ancien modèle de 12 000 BTU prend 24 à 34 A [11][8]. Cela passe si peu d’autres appareils marchent à ce moment-là.
+Un onduleur de 5 kW donne 23 A. Beaucoup de modèles fournissent environ le double pendant cinq à dix secondes [9][10]. Un ancien climatiseur de 18 000 BTU peut donc couper le courant dans toute la maison quand il démarre. Un ancien modèle de 12 000 BTU prend 24 à 34 A [11][8]. Cela passe si peu d’autres appareils marchent à ce moment-là.
 
 Dans un bureau en Arabie saoudite, deux climatiseurs de 18 000 BTU ont été comparés pendant 108 jours. Le modèle inverter a consommé jusqu’à 44 % de moins [12]. L’ancien peut donc prendre à la batterie presque deux fois plus dans la même nuit. Avant d’acheter une batterie plus grande pour lui, comparez [son prix](/fr/guides/lithium-battery-price-lebanon/) avec celui d’un climatiseur neuf.
 
@@ -131,4 +131,4 @@ Dans un bureau en Arabie saoudite, deux climatiseurs de 18 000 BTU ont été 
 
 ## Avant d’acheter
 
-Lisez sur la plaque du climatiseur les watts et le courant maximal en ampères. Demandez quelle puissance la batterie peut fournir d’un coup : certaines batteries de 5 kWh ne donnent que 2,6 kW, trop peu pour un climatiseur et une machine à laver ensemble. Et dites à l’installateur combien d’heures le climatiseur doit marcher la nuit. Avec huit heures au lieu de six, la maison avec 12 000 BTU demande déjà 15 kWh.
+Lisez sur la plaque du climatiseur les watts et le courant maximal en ampères. Demandez quelle puissance la batterie peut fournir à la fois : certaines batteries de 5 kWh ne donnent que 2,6 kW, trop peu pour un climatiseur et une machine à laver ensemble. Et dites à l’installateur combien d’heures le climatiseur doit marcher la nuit. Avec huit heures au lieu de six, la maison avec 12 000 BTU demande déjà 15 kWh.

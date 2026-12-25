@@ -102,7 +102,7 @@ Ce sont les prix d’autres entreprises, pas les nôtres. Nous n’avons pas tes
 
 Le paiement à la livraison reste courant : les clients le préfèrent, et la confiance manque encore [4]. Mais la carte progresse : de janvier à août 2026, les paiements par carte ont augmenté de 130 % sur un an, selon la banque centrale [5].
 
-**Portefeuilles.** Whish et Suyool proposent aux entreprises un module de paiement pour leur site, sans en indiquer le prix [6][7]. La page d’OMT Pay mentionne le code à scanner en magasin et les transferts gratuits entre portefeuilles, mais rien pour les sites [8]. Ouvrez un compte professionnel, n’utilisez pas votre compte personnel : dans l’application Whish, le paiement par carte et le lien de paiement sont réservés à un usage personnel et non commercial [9].
+**Portefeuilles.** Whish et Suyool proposent aux entreprises un module de paiement pour leur site, sans en indiquer le prix [6][7]. La page d’OMT Pay mentionne le code à scanner en magasin et les transferts gratuits entre portefeuilles, mais rien pour les sites [8]. Ouvrez un compte professionnel au lieu d’utiliser votre compte personnel : dans l’application Whish, le paiement par carte et le lien de paiement sont réservés à un usage personnel et non commercial [9].
 
 **Cartes.** Il vous faut un contrat. Une banque [10] et quatre sociétés de paiement indiquent sur leurs pages qu’elles offrent ce service aux entreprises du Liban : MontyPay [11], NetCommerce [12], Suyool [7] et Tap [13]. Aucune de ces pages n’indique la commission. Demandez le pourcentage pour les cartes locales et étrangères, les frais fixes, et quand l’argent arrive sur votre compte. Préparez vos documents : NetCommerce demande le numéro au registre du commerce, le numéro fiscal et un compte bancaire [14].
 
@@ -161,7 +161,7 @@ Une commande sur le site doit retirer l’article du stock dans lequel vous vend
 
 1. Mettez vos dix meilleurs articles dans un catalogue WhatsApp, avec photo, taille et prix.
 2. Demandez une offre écrite à une société de livraison, et vendez avec paiement à la livraison.
-3. Ouvrez un compte professionnel chez un portefeuille, pour les clients qui veulent payer tout de suite.
+3. Ouvrez un compte professionnel auprès d’un portefeuille électronique, pour les clients qui veulent payer tout de suite.
 4. Résumez en cinq lignes la livraison, les frais et les retours, et envoyez-les avec chaque commande.
 5. Comptez les commandes, les retours et les questions pendant deux mois.
-6. Ne commandez une boutique et un contrat pour les cartes que si ces chiffres le justifient.
+6. Ne commandez une boutique et ne signez un contrat pour les cartes que si ces chiffres le justifient.

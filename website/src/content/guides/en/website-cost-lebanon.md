@@ -105,7 +105,7 @@ The price rises with:
 
 - **A second language.** Arabic runs from right to left, so every page has to work mirrored too.
 - **Texts and photos that others make for you.** One list asks 50 to 200 dollars for the text of a page [7], another 250 for 100 photos [6].
-- **Payment by card.** It needs a contract with a payment company. Payment on delivery does not.
+- **Payment by card.** It needs a contract with a payment company. Payment on delivery does not. See [which ways of payment work in Lebanon](/guides/online-shop-lebanon/).
 - **A connection** to your stock or your till.
 - **Wishes that come after the order.**
 

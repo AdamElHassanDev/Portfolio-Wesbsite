@@ -117,7 +117,7 @@ You must be able to export all of it into a common file at any time. Otherwise y
 
 Whichever you choose, use it beside your old way for a few days before you give up the old one.
 
-For a website, see [what it costs in Lebanon](/guides/website-cost-lebanon/).
+For a website, see [what it costs in Lebanon](/guides/website-cost-lebanon/). To sell there, see [how payment and delivery work](/guides/online-shop-lebanon/).
 
 ## Seven tests before you pay
 

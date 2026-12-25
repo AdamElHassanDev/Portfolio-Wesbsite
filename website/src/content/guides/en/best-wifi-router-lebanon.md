@@ -1,7 +1,7 @@
 ---
 service: networks
 title: 'Best Wi-Fi router in Lebanon: router, mesh, extender prices'
-description: 'What fits your home, and what it costs in six shops in Lebanon: a Wi-Fi 6 router from 16 dollars, a repeater from 12, a mesh set of three from 118.'
+description: 'What fits your home, and its price at six other companies in Lebanon: a Wi-Fi 6 router from 16 dollars, a repeater from 12, a mesh set of three from 118.'
 heading: 'Router, repeater, mesh or access point: what should I buy in Lebanon, and what does it cost?'
 answer: 'A flat on one floor needs one router with Wi-Fi 6. In six shops in Lebanon, seen on 25 December 2026, an ordinary one costs 16 to 190 dollars, half of the offers less than 50. A repeater is enough for one weak room. For two or three floors take a mesh set and join its devices by cable: about 120 dollars for two, 170 for three. These are not our prices.'
 sources:

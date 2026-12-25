@@ -70,7 +70,7 @@ Un autre devis peut compter une lampe et son interrupteur comme un seul point 
 | Entrée | 1 | 1 | Sonnette |
 | Coin buanderie | 0 | 1 | Lampe, pompe à eau |
 
-: Ces nombres sont des minimums, tirés d’un guide international [3]. La dernière colonne est de nous.
+: Ces nombres sont des minimums, tirés d’un guide international [3]. La dernière colonne vient de nous.
 
 {{rooms}}
 
@@ -108,8 +108,8 @@ En 2024, un fabricant libanais a mis en garde contre des câbles contrefaits, qu
 ## Ce que l’on oublie facilement
 
 - **Le fil de terre**, vert et jaune, jusqu’à chaque prise, et le piquet dans le sol.
-- **Des gaines vides.** Une du toit à la place de l’onduleur, une du routeur à [chaque étage](/fr/guides/wifi-stone-house/).
-- **Une place pour l’onduleur et son tableau**, au sec, où l’air circule.
+- **Des gaines vides.** Une du toit jusqu’à l’emplacement de l’onduleur, une du routeur jusqu’à [chaque étage](/fr/guides/wifi-stone-house/).
+- **Un emplacement pour l’onduleur et son tableau**, au sec et bien aéré.
 - **Des câbles vers l’extérieur** pour le balcon, la pompe et le portail.
 - **L’ouverture et la fermeture des murs.** Dans l’un des appels d’offres, les saignées, les reprises et la peinture font partie du prix [1].
 - **Une photo de chaque mur ouvert** avant de le refermer, avec un mètre ruban dans l’image.

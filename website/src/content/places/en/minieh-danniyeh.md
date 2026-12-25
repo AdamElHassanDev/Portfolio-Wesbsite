@@ -40,7 +40,7 @@ sources:
 
 : kWh from 1 kW of panels that face south at 30 degrees, without shade or lying snow [1]. For Danniyeh’s winter we count with the sun of the coast.
 
-If you live in Danniyeh only in summer, the same consumption takes less than half the [panels](/solar/) of a house that has to get through December: 2.4 ÷ 5.7 = 0.42.
+If you live in Danniyeh only in summer, you need less than half the [panels](/solar/) for the same consumption, because a day then makes 5.7 instead of 2.4.
 
 ## Hail, snow and frost in Danniyeh
 

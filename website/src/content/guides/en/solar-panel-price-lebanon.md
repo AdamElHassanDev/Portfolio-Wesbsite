@@ -1,7 +1,7 @@
 ---
 service: solar
 title: 'Solar panel price in Lebanon, per panel and per watt'
-description: 'A new panel of 590 to 650 W costs 100 to 130 dollars in three shops in Lebanon, 17 to 20 cents per watt. Which size to take and what the label means.'
+description: 'A new panel of 590 to 650 W costs 100 to 130 dollars at other companies in Lebanon, 17 to 20 cents per watt. Which size to take and what the label means.'
 heading: 'How much does a solar panel cost in Lebanon, and which one should I take?'
 answer: 'In three shops in Lebanon, seen on 25 December 2026, a new solar panel of 590 to 650 W costs 100 to 130 dollars without installation, 17 to 20 cents per watt. We found no public price for 450 or 700 W. For most houses take the common size, about 2.3 by 1.13 m, with a written warranty and its serial number on the invoice. These are not our prices.'
 figures:

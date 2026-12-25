@@ -1,7 +1,7 @@
 ---
 service: networks
 title: 'Quel routeur ou répéteur Wi-Fi acheter au Liban ? Prix 2026'
-description: 'Quel appareil choisir, et son prix dans six magasins au Liban : routeur Wi-Fi 6 dès 16 dollars, répéteur dès 12, mesh de trois appareils dès 118.'
+description: 'Quel appareil choisir, et son prix chez six autres entreprises au Liban : routeur Wi-Fi 6 dès 16 dollars, répéteur dès 12, mesh de trois appareils dès 118.'
 heading: 'Routeur, répéteur, mesh ou borne Wi-Fi : que faut-il acheter au Liban, et à quel prix ?'
 answer: 'Pour un appartement sur un seul niveau, un routeur Wi-Fi 6 suffit. Le 25 décembre 2026, dans six magasins au Liban, un modèle courant coûtait de 16 à 190 dollars, et la moitié des offres moins de 50. Un répéteur suffit pour une seule pièce mal couverte. Sur deux ou trois niveaux, prenez un mesh aux appareils reliés par câble : environ 120 dollars pour deux, 170 pour trois. Ce ne sont pas nos prix.'
 sources:

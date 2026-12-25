@@ -1,7 +1,7 @@
 ---
 service: solar
 title: 'Prix d’un panneau solaire au Liban, par panneau et par watt'
-description: 'Un panneau neuf de 590 à 650 W coûte 100 à 130 dollars dans trois magasins au Liban, 17 à 20 cents le watt. Quelle taille choisir et que dit l’étiquette ?'
+description: 'Un panneau de 590 à 650 W coûte 100 à 130 dollars chez d’autres entreprises au Liban, 17 à 20 cents le watt. Quelle taille choisir et que dit l’étiquette ?'
 heading: 'Combien coûte un panneau solaire au Liban, et lequel choisir ?'
 answer: 'Dans trois magasins au Liban, le 25 décembre 2026, un panneau solaire neuf de 590 à 650 W coûte 100 à 130 dollars sans la pose, 17 à 20 cents le watt. Nous n’avons trouvé aucun prix public pour 450 ou 700 W. Pour la plupart des maisons, prenez la taille courante, environ 2,3 × 1,13 m, avec une garantie écrite et le numéro de série sur la facture. Ce ne sont pas nos prix.'
 figures:
@@ -97,7 +97,7 @@ Un panneau plus grand ne fait pas gagner de place : au mètre carré, les troi
 
 ## Lequel choisir
 
-- **Pour la plupart des maisons, 590 à 650 W.** C’est la taille que l’on trouve en magasin, un panneau cassé est donc plus facile à remplacer.
+- **Pour la plupart des maisons, 590 à 650 W.** C’est la taille que l’on trouve en magasin : un panneau cassé est donc plus facile à remplacer.
 - **Environ 450 W** si le toit est petit ou encombré de réservoirs, ou si l’accès est étroit.
 - **700 W seulement avec une bonne raison.** Il est plus large et plus lourd, et ne donne pas plus au mètre carré.
 - **Un seul modèle pour tout le toit,** avec les normes IEC 61215 et IEC 61730 sur sa fiche technique [6][7].
@@ -121,4 +121,4 @@ Les signes d’un panneau d’occasion sont dans le guide [Choisir un installate
 
 Avec huit panneaux, les installations complètes d’autres entreprises coûtent 3 900 à 4 800 dollars, pose comprise, comme le montre le guide sur le [prix d’une installation solaire](/fr/guides/solar-cost-lebanon/). Les huit panneaux en représentent 800 à 1 040, soit environ un cinquième. Cinq dollars de moins par panneau font une économie de 40 dollars, environ 1 %.
 
-La [batterie au lithium](/fr/guides/lithium-battery-price-lebanon/) coûte plus que tous les panneaux réunis. Comparez d’abord son prix, puis l’[onduleur](/fr/guides/inverter-price-lebanon/), la structure et la protection.
+La [batterie au lithium](/fr/guides/lithium-battery-price-lebanon/) coûte plus que tous les panneaux réunis. Comparez d’abord son prix, puis l’[onduleur](/fr/guides/inverter-price-lebanon/), la structure et les protections.

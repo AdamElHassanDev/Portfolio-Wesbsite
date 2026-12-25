@@ -97,7 +97,7 @@ La comptabilité, les factures, le stock, les salaires et la caisse se ressemble
 
 : Des exemples, pas une liste complète. Prix de décembre 2026, sauf le système pour restaurants : octobre.
 
-Dans la formule la moins chère, il manque souvent ce dont une entreprise d’ici a besoin. Dans une liste, la formule à 240 dollars par an gère deux monnaies, celle à 120 ne le fait pas [9]. Dans une autre, les caisses qui vendent sans internet ne figurent que dans la formule la plus chère [11].
+Dans la formule la moins chère, il manque souvent ce dont une entreprise d’ici a besoin. Dans une liste, la formule à 240 dollars par an gère deux monnaies, celle à 120 non [9]. Dans une autre, les caisses qui vendent sans internet ne figurent que dans la formule la plus chère [11].
 
 Prenez le logiciel prêt à l’emploi s’il réussit nos [sept essais pour un logiciel de caisse](/fr/guides/shop-software-lebanon/), s’il vous remet toutes vos données dans un fichier et s’il ne change que de petites habitudes.
 
@@ -109,7 +109,7 @@ Demandez un devis si vous vous reconnaissez dans l’un de ces cas :
 - Votre travail comporte une étape qu’aucun logiciel ne connaît.
 - Vous payez pour chaque personne, mais la plupart n’utilisent qu’une petite partie du logiciel.
 
-Les abonnements économisés suffisent rarement : avec 4 500 dollars, vous payez un logiciel à 600 dollars par an pendant sept ans et demi. Ce sont les heures gagnées qui comptent. Un exemple : une heure de moins sur chacun des 300 jours de travail, à 5 dollars l’heure, fait 1 500 dollars par an. Après trois ans, les 4 500 dollars sont récupérés, sans compter les frais annuels.
+L’économie sur les abonnements suffit rarement : avec 4 500 dollars, vous payez un logiciel à 600 dollars par an pendant sept ans et demi. Ce sont les heures gagnées qui comptent. Un exemple : une heure de moins sur chacun des 300 jours de travail, à 5 dollars l’heure, fait 1 500 dollars par an. Après trois ans, les 4 500 dollars sont récupérés, sans compter les frais annuels.
 
 ## Ce qui fait monter le prix
 

@@ -41,16 +41,16 @@ sources:
 
 : En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre ni neige [1]. Pour l’hiver de Denniyé, le calcul prend le soleil de la côte.
 
-Si vous n’habitez à Denniyé que l’été, il vous faut, pour la même consommation, moins de la moitié des [panneaux](/fr/solar/) d’une maison qui doit passer décembre : 2,4 ÷ 5,7 = 0,42.
+Si vous n’habitez à Denniyé que l’été, moins de la moitié des [panneaux](/fr/solar/) suffit pour la même consommation : un jour donne alors 5,7 au lieu de 2,4.
 
 ## Grêle, neige et gel à Denniyé
 
-Dans la nuit du 30 novembre au 1er décembre 2026, de gros grêlons sont tombés sur les hauteurs de Denniyé, et la neige a couvert les sommets [2]. La plupart des panneaux résistent à la grêle de l’essai prévu par la norme IEC 61215, mais il tombe parfois de plus gros grêlons [3]. Ensuite, faites contrôler le verre et ne touchez pas un panneau cassé : à la lumière du jour, il est sous tension [4]. Une batterie au lithium ne doit pas être chargée au-dessous de 0 °C environ [5]. Ici, il lui faut une pièce à l’abri du gel, et à Minieh une pièce fraîche. Pour en savoir plus : [soleil, neige, vent et sel](/fr/guides/sun-snow-salt-north-lebanon/).
+Dans la nuit du 30 novembre au 1er décembre 2026, de gros grêlons sont tombés sur les hauteurs de Denniyé, et la neige a couvert les sommets [2]. La plupart des panneaux réussissent l’essai à la grêle de la norme IEC 61215, mais il tombe parfois de plus gros grêlons [3]. Après la grêle, faites contrôler le verre et ne touchez jamais un panneau cassé : à la lumière du jour, il est sous tension [4]. Une batterie au lithium ne doit pas être chargée au-dessous de 0 °C environ [5]. À Denniyé, il lui faut une pièce à l’abri du gel, à Minieh une pièce fraîche. Pour en savoir plus : [soleil, neige, vent et sel](/fr/guides/sun-snow-salt-north-lebanon/).
 
 ## L’électricité
 
-Deir Ammar a l’une des plus grandes centrales d’EDL, prévue pour 465 MW [6]. Les villages voisins n’ont pas plus d’heures pour autant : EDL dit ne favoriser aucune région [7]. Nous faisons [l’installation électrique et les réparations](/fr/electrical/) dans les maisons et les commerces, et nous raccordons [les pompes triphasées](/fr/guides/water-pump-three-phase-solar/) et les machines.
+Deir Ammar a l’une des plus grandes centrales d’EDL, construite pour 465 MW [6]. Les villages voisins n’ont pas plus d’heures de courant pour autant : EDL dit ne favoriser aucune région [7]. Nous faisons [l’installation électrique et les réparations](/fr/electrical/) dans les maisons et les commerces, et nous raccordons [les pompes triphasées](/fr/guides/water-pump-three-phase-solar/) et les machines.
 
 ## Internet
 
-Minieh figure dans le plan d’Ogero pour la fibre de 2026 à 2028, Denniyé non [8]. Le plan ne donne pas de mois. À Minieh, le propriétaire d’un immeuble peut déjà poser une gaine vide jusqu’à chaque appartement. À Denniyé, nous [tirons le meilleur du DSL](/fr/networks/), avec le Wi-Fi à chaque étage. Pour les commerces et les ateliers, nous créons aussi [des logiciels et des sites web](/fr/software/).
+Minieh figure dans le plan d’Ogero pour la fibre de 2026 à 2028, Denniyé non [8]. Le plan n’indique aucun mois. À Minieh, le propriétaire d’un immeuble peut déjà poser une gaine vide jusqu’à chaque appartement. À Denniyé, nous [tirons le meilleur du DSL](/fr/networks/), avec le Wi-Fi à chaque étage. Pour les commerces et les ateliers, nous créons aussi [des logiciels et des sites web](/fr/software/).

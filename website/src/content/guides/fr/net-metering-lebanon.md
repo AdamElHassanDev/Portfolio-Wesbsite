@@ -3,7 +3,7 @@ service: solar
 title: 'Net metering au Liban : vendre son électricité solaire à EDL'
 description: 'EDL déduit votre surplus solaire de la facture, mais ne le paie pas. Ce que promet la loi de 2023, ce qui manque encore, et ce qu’un foyer y gagne.'
 heading: 'Peut-on vendre son électricité solaire à EDL au Liban, et est-ce rentable ?'
-answer: 'Pas contre de l’argent. Avec le net metering, EDL, la compagnie publique, déduit le surplus que vous injectez de ce que vous lui prenez. Ce qui reste en fin d’année est perdu. Une loi de 2023 promet un paiement, mais au 25 décembre 2026 nous n’avons trouvé aucun prix. Avec quatre heures de courant de l’État par jour, un foyer économise environ 12 dollars par mois ensoleillé. Consommer ce courant soi-même rapporte en général plus.'
+answer: 'Pas contre de l’argent. Avec le net metering, EDL, la compagnie publique, déduit le surplus que vous injectez de ce que vous lui prenez. Ce qui reste en fin d’année est perdu. Une loi de 2023 promet un paiement, mais au 25 décembre 2026, nous n’avons trouvé aucun prix. Avec quatre heures de courant de l’État par jour, un foyer économise environ 12 dollars par mois ensoleillé. Consommer ce courant soi-même rapporte en général plus.'
 sources:
   - name: 'EDL, portail du net metering : règles, normes et demande (en anglais et en arabe)'
     url: http://www.edlnetmetering.com/

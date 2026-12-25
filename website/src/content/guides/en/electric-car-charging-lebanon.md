@@ -55,7 +55,7 @@ sources:
 | Generator [2] | 56 | 11.20 |
 | Gasoline, to compare [3] | 119 a liter | 10.70 |
 
-: 20 kWh or 9 liters for 100 km. Your own roof costs nothing more once it is paid. State power: each of the first 100 kWh a month costs only 10 cents, but the house usually needs those itself. Generator: official tariff with a meter for November 2026. Gasoline: 2,129,000 LBP for 20 liters on 22 December 2026, at 89,700 LBP for a dollar.
+: 20 kWh or 9 liters for 100 km. Your own roof costs nothing more once it is paid. State power: each of the first 100 kWh a month costs only 10 cents, but the house usually needs those itself. Generator: official tariff with a meter for November 2026. Gasoline: 2,129,000 LBP for 20 liters on 22 December 2026, at 89,700 LBP for a dollar. These are not our prices.
 
 On the generator an electric car costs about as much per kilometer as one with gasoline, on state power about half. It pays off most with your own sun. The guide [Solar or generator](/guides/solar-or-generator/) says more about these prices.
 
