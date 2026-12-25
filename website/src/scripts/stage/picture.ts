@@ -73,7 +73,7 @@ export class Picture {
     await breathe();
     // Early in its chapter the block writes only one text, so asking for it is quick.
     const { block } = CHAPTERS.software(0.3, placeAt(room, now.moment), now.clock);
-    const renderer = await openWorld(canvas, { language, block }, signal);
+    const renderer = await openWorld(canvas, block, signal);
     try {
       const picture = new Picture(renderer, room, names, await beat);
       await picture.rehearse(now.clock, signal);

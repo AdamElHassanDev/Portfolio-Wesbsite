@@ -22,6 +22,8 @@ export class Control {
   readonly line: Line;
   /** Called when somebody has pressed Pause or Play. */
   onpress: (() => void) | null = null;
+  /** Called when the day begins to play or stops, for whatever reason. */
+  onstate: (() => void) | null = null;
   private readonly chapters: Chapters;
   private readonly back: HTMLAnchorElement;
   private readonly next: HTMLAnchorElement;
@@ -67,6 +69,7 @@ export class Control {
   set state(state: State | undefined) {
     if (state) root.dataset.play = state;
     else delete root.dataset.play;
+    this.onstate?.();
     this.show(state !== 'paused' && state !== 'ended');
   }
 
