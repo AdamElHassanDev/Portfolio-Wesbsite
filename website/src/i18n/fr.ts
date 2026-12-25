@@ -114,7 +114,7 @@ export const fr: Messages = {
     name: 'Contact',
     title: 'Dites-nous ce qu’il vous faut.',
     text: [
-      'Vous traitez directement avec le propriétaire de l’entreprise, du début à la fin. Nous répondons en arabe ou en anglais.',
+      'Du début à la fin, votre interlocuteur est le chef d’entreprise en personne. Nous répondons en arabe ou en anglais.',
       'Basés au Liban-Nord, nous intervenons partout, en équipe pour les gros chantiers.',
     ],
     photo: 'Une photo du toit, du tableau ou du routeur nous aide.',
@@ -125,7 +125,7 @@ export const fr: Messages = {
     title: 'Nos réalisations',
     ask: 'En parler',
     on: 'sur WhatsApp',
-    message: (caption) => `Bonjour, j’ai une question sur cette réalisation\u00A0: ${caption}`,
+    message: (caption) => `Bonjour, j’ai une question sur cette réalisation\u202F: ${caption}`,
     items: {
       roof: {
         caption: 'Installation solaire sur toit plat',
@@ -209,7 +209,7 @@ export const fr: Messages = {
     know: 'Bon à savoir',
     question: 'Vous avez une question à ce sujet\u202F?',
     ask: 'Écrire sur WhatsApp',
-    message: (heading) => `Bonjour, j’ai une question sur ce guide\u00A0: ${heading}`,
+    message: (heading) => `Bonjour, j’ai une question sur ce guide\u202F: ${heading}`,
   },
   footer: {
     area: 'Où nous travaillons',
@@ -278,9 +278,9 @@ export const fr: Messages = {
       heating: 'En hiver, heures de chauffage',
       state: 'Électricité de l’État, heures par jour',
     },
-    bill: 'Si vous avez les factures\u00A0: kWh d’un mois sans climatisation, État et générateur ensemble',
-    less: '{a}\u00A0: moins',
-    more: '{a}\u00A0: plus',
+    bill: 'Si vous avez les factures\u202F: kWh d’un mois sans climatisation, État et générateur ensemble',
+    less: '{a}\u202F: moins',
+    more: '{a}\u202F: plus',
     several: '{a}\u00A0×\u00A0{n}',
     running: {
       all: '{a} ({h})',
@@ -289,12 +289,12 @@ export const fr: Messages = {
       heating: '{a}\u00A0h de chauffage en hiver',
     },
     billed: '{a}\u00A0kWh par mois sans climatisation, d’après les factures',
-    pair: '{a}\u00A0: {b}',
+    pair: '{a}\u202F: {b}',
     range: '{a}\u00A0à\u00A0{b}',
     kWh: '{a}\u00A0kWh',
     kW: '{a}\u00A0kW',
     panels: { name: 'Panneaux', unit: 'de 600\u00A0W', note: 'Il leur faut {a} à {b}\u00A0m² de toit sans ombre.' },
-    battery: { name: 'Batterie', unit: 'kWh', note: 'Au lithium, pour la nuit la plus chargée\u00A0: {a}\u00A0kWh.' },
+    battery: { name: 'Batterie', unit: 'kWh', note: 'Au lithium, pour la nuit la plus chargée\u202F: {a}\u00A0kWh.' },
     inverter: {
       name: 'Onduleur',
       unit: 'kW',
@@ -322,7 +322,7 @@ export const fr: Messages = {
         '{a} suffisent si l’électricité de l’État arrive comme d’habitude, mais il en faut {b} si elle n’arrive pas du tout.',
       mean: 'En moyenne sur l’année, {a} suffiraient.',
     },
-    sun: '{t}\u00A0: 1\u00A0kW de panneaux donne {a}\u00A0kWh par jour en décembre et janvier, {b} de juin à septembre et {c} en moyenne sur l’année.',
+    sun: '{t}\u202F: 1\u00A0kW de panneaux donne {a}\u00A0kWh par jour en décembre et janvier, {b} de juin à septembre et {c} en moyenne sur l’année.',
     heater:
       'Environ {a} de ces panneaux ne servent qu’à lui. Faites-le chauffer à midi, quand le soleil est fort, et pas la nuit.',
     cooker:
@@ -347,7 +347,7 @@ export const fr: Messages = {
       small:
         'L’éclairage, la télévision, internet et les petits appareils consomment 2,5\u00A0kWh par jour dans un appartement, 3,5 dans une maison, 5 dans une grande maison et 3 dans un commerce.',
       things:
-        'En kWh par jour\u00A0: réfrigérateur ou congélateur 1,5, machine à laver 0,8, pompe à eau 1, four ou plaque 1,5, chauffe-eau 5, vitrine réfrigérée 4. Ce sont des ordres de grandeur, comparés à [une enquête auprès de 1\u202F006 foyers au Liban].',
+        'En kWh par jour\u202F: réfrigérateur ou congélateur 1,5, machine à laver 0,8, pompe à eau 1, four ou plaque 1,5, chauffe-eau 5, vitrine réfrigérée 4. Ce sont des ordres de grandeur, comparés à [une enquête auprès de 1\u202F006 foyers au Liban].',
       air: 'Un climatiseur de 12\u202F000 BTU consomme 0,6\u00A0kWh en une heure. Un radiateur électrique consomme trois fois plus et n’est pas dans la liste. L’onduleur lui-même demande 1\u00A0kWh par jour.',
       battery:
         'Une batterie donne 90\u00A0% de sa capacité ([fiche technique]), et un dixième du courant se perd à la charge et à la décharge. L’électricité de l’État n’est pas comptée la nuit, car personne ne sait quand elle arrive.',
