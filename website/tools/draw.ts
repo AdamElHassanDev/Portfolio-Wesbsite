@@ -1,6 +1,7 @@
 // Makes the line drawings of the site from the 3D model. Run it after a change of the house or of the story:
 //   node tools/draw.ts                        all of them, about a minute
 //   node tools/draw.ts services               the drawings that explain a service
+//   node tools/draw.ts shop                   the pieces of the small shop to try
 //   node tools/draw.ts sketches solar,sunset  the sketches that stand in for a picture while it loads
 // --lang    en,ar,fr         --shape   wide,tall         only for sketches
 // --out     another folder than src/assets/drawings
@@ -10,6 +11,7 @@ import { parseArgs } from 'node:util';
 import { SERVICES, type Service } from '../src/content/business.ts';
 import { LANGUAGES, type Language } from '../src/i18n/languages.ts';
 import { MOMENTS, motif, type Name, type Shape } from './draw/moments.ts';
+import { pieces } from './draw/pieces.ts';
 import { PLATES } from './draw/services/index.ts';
 import { plate } from './draw/services/plate.ts';
 import { sketch } from './draw/sketch.ts';
@@ -25,6 +27,7 @@ const { values, positionals } = parseArgs({
   },
 });
 const [kind, names] = positionals;
+const wants = (one: string) => !kind || kind === one;
 
 function save(folder: string, name: string, text: string) {
   const file = join(resolve(values.out), folder, `${name}.svg`);
@@ -33,11 +36,13 @@ function save(folder: string, name: string, text: string) {
   console.log(`${file}  ${(text.length / 1000).toFixed(1)} kB`);
 }
 
-if (kind !== 'sketches')
+if (wants('services'))
   for (const service of (names?.split(',') ?? SERVICES) as Service[])
     save('services', service, plate(PLATES[service]()));
 
-if (kind !== 'services') {
+if (wants('shop')) save('.', 'shop', pieces());
+
+if (wants('sketches')) {
   const world = createWorld();
   for (const name of (names?.split(',') ?? Object.keys(MOMENTS)) as Name[])
     for (const shape of values.shape.split(',') as Shape[])
