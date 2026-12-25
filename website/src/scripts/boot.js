@@ -10,6 +10,13 @@
     }
   };
   var isFromHere = !document.referrer.indexOf(location.origin);
+  // styles/change.css allows the browser to turn one page into the next. Chrome wants to know it before the first style
+  // sheet has arrived, or it often refuses.
+  if ('onpagereveal' in window) {
+    var early = new CSSStyleSheet();
+    early.replaceSync('@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }');
+    document.adoptedStyleSheets = [early];
+  }
   try {
     var theme = saved('theme');
     if (theme) data.theme = theme;
