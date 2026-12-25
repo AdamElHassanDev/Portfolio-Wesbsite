@@ -138,26 +138,33 @@ for (const [name, { device, others }] of Object.entries(DEVICES))
       await expect(page.locator('[data-to][aria-current]')).toHaveCount(0);
     });
 
-    test('as soon as a text stands still, the navigation and the control name its chapter', async ({ page }) => {
+    test('the navigation and the control name the text that covers more of its place', async ({ page }) => {
       await open(page);
-      const here = page.locator('[aria-current="true"]:visible');
-      const next = page.locator(HOOKS.ahead);
+      const expectNamed = async (chapter: string, after: string) => {
+        await expect(page.locator('[aria-current="true"]:visible')).toHaveAttribute('data-to', chapter);
+        await expect(page.locator(`${HOOKS.line} [data-now]`)).toHaveAttribute('data-from', chapter);
+        await expect(page.locator(HOOKS.ahead)).toHaveAttribute('href', `#${after}`);
+      };
       for (const [before, chapter, after] of [
         ['solar', 'electrical', 'networks'],
         ['networks', 'software', 'contact'],
       ]) {
+        const section = page.locator(`#${chapter}`);
+        const text = section.locator('> [data-panel]');
         await scrollToMoment(page, chapter, 0.3);
-        // Back to the last pixel of the way that its text has come.
-        await page.locator(`#${chapter}`).evaluate((section) => {
-          const [text] = section.querySelectorAll('[data-panel]');
-          const way = section.getBoundingClientRect().top - text.getBoundingClientRect().top;
-          scrollBy({ top: Math.ceil(way) + 1, behavior: 'instant' });
-        });
-        await expect(here).toHaveAttribute('data-to', chapter);
-        await expect(next).toHaveAttribute('href', `#${after}`);
-        await page.evaluate(() => scrollBy({ top: -10, behavior: 'instant' }));
-        await expect(here).toHaveAttribute('data-to', before);
-        await expect(next).toHaveAttribute('href', `#${chapter}`);
+        const place = (await text.boundingBox())!;
+        const middle = place.y + place.height / 2;
+        /** The text comes up from below, and its upper edge is at this height of the window. */
+        const setEdge = async (y: number) => {
+          await section.evaluate((element, y) => {
+            scrollBy({ top: element.getBoundingClientRect().top - y, behavior: 'instant' });
+          }, y);
+          expect(Math.abs((await text.boundingBox())!.y - y)).toBeLessThan(2);
+        };
+        await setEdge(middle - 6);
+        await expectNamed(chapter, after);
+        await setEdge(middle + 6);
+        await expectNamed(before, chapter);
       }
     });
 
