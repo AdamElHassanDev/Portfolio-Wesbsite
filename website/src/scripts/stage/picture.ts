@@ -10,7 +10,7 @@ import { beatOf } from './beat.ts';
 import type { Name } from './chapters.ts';
 import { split } from './day.ts';
 import type { Box } from './place.ts';
-import { Pace } from './pace.ts';
+import { StrongPace, WeakPace, rhythmOf, type Pace } from './pace.ts';
 import { BEAT, GOOD, PLENTY, WEAK, choose, levels, type Quality } from './quality.ts';
 import type { Room } from './room.ts';
 import { Stopwatch } from './stopwatch.ts';
@@ -52,7 +52,7 @@ export class Picture {
   /** Milliseconds that this screen shows one picture. */
   private readonly beat: number;
   private list: Quality[] = [];
-  private pace = new Pace(0, 0);
+  private pace: Pace = new StrongPace(0, 0);
   private present: Quality = { ratio: 1, shadow: 2048, leaves: 1 };
   /** Pixels this graphics card draws in time. */
   private budget = Infinity;
@@ -115,7 +115,7 @@ export class Picture {
     const { flight } = this;
     if (flight) flight.second += seconds;
     const { chapter } = split(moment, this.names.length);
-    if (chapter !== this.chapter) this.follow((pace) => pace.renew());
+    if (chapter !== this.chapter) this.follow((pace) => pace.renew?.(!!flight));
     this.chapter = chapter;
     [this.before, this.passed] = [this.last, seconds];
     this.repeat = () => {
@@ -195,7 +195,10 @@ export class Picture {
     this.interval = mix(this.interval, interval, 0.1);
     // A flight is short, and the browser changes the page meanwhile. It says nothing about the chapter where it lands.
     if (this.flight) return;
-    this.follow((pace) => pace.note(interval, this.watch.taken));
+    this.follow((pace) => {
+      pace.weigh?.(this.renderer.corners);
+      pace.note(interval, this.watch.taken);
+    });
   }
 
   /** Whatever the pace learns, the canvas follows. */
@@ -212,9 +215,12 @@ export class Picture {
     if (size === this.measured) return;
     this.measured = size;
     this.list = this.levelsWith(this.plenty);
-    const last = this.list.length - 1;
-    const level = this.list.findIndex(({ ratio }) => ratio ** 2 * width * height <= this.budget);
-    this.pace = new Pace(level < 0 ? last : level, last, { beat: this.beat, isWeak: this.renderer.isPlain });
+    const { beat } = this;
+    const counts = this.list.map(({ ratio }) => ratio ** 2 * width * height);
+    const last = counts.length - 1;
+    const level = counts.findIndex((count) => count <= this.budget);
+    const first = level < 0 ? last : level;
+    this.pace = this.renderer.isPlain ? new WeakPace(first, counts, beat) : new StrongPace(first, last, beat);
     this.apply(this.list[this.pace.level]);
   }
 
@@ -303,7 +309,7 @@ export class Picture {
     const list = this.levelsWith(0);
     // The sun moves a little every time, so each picture draws its own shadows, as while scrolling.
     const draw = (i: number) => this.paint(this.frameAt(moment + i / 100, clock));
-    const { rhythm } = new Pace(0, 0, { beat: this.beat });
+    const rhythm = rhythmOf(this.beat);
     const time = async (quality: Quality) => {
       this.apply(quality);
       this.renderer.leaves = quality.leaves;

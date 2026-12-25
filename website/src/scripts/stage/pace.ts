@@ -1,4 +1,5 @@
 // Watches the pictures while the page moves, and chooses how finely the next ones are drawn: see quality.ts.
+import { mix } from '../../world/math.ts';
 import { BEAT, GOOD, STEP } from './quality.ts';
 
 /** Nobody sees more pictures than one in so many milliseconds. Quicker screens show each of ours twice, or more often. */
@@ -18,6 +19,176 @@ const LATE = 8;
 const NOTICED = 3;
 /** Pictures in time before a finer level is tried: about ten seconds of scrolling. */
 const PATIENCE = 600;
+
+/** So many turns of the screen every picture stays at least. */
+const turnsOf = (beat: number) => Math.ceil(ENOUGH / beat);
+/** Milliseconds from one picture to the next when none is late. */
+export const rhythmOf = (beat: number) => turnsOf(beat) * beat;
+
+/** What a group of pictures has shown. */
+interface Group {
+  /** So many have missed their turn, and so many turns each of them took on average, in shares of the rhythm. */
+  late: number;
+  lateness: number;
+  /** Shortest work of the graphics card in milliseconds. Infinity when nobody knows. */
+  work: number;
+}
+
+export abstract class Pace {
+  level: number;
+  /** So many turns of the screen each picture stays. */
+  every: number;
+  /** Milliseconds of one turn of the screen. */
+  protected readonly beat: number;
+  protected readonly quickest: number;
+  protected readonly least: number;
+  private beginning = BEGINNING;
+  private group: number[] = [];
+  private work = Infinity;
+  protected skip = SETTLE;
+
+  constructor(first: number, quickest: number, beat = BEAT) {
+    this.level = first;
+    this.quickest = quickest;
+    this.beat = beat;
+    this.least = this.every = turnsOf(beat);
+  }
+
+  /** Milliseconds from one picture to the next when none is late. */
+  get rhythm() {
+    return this.every * this.beat;
+  }
+
+  /** So many corners the last picture has sent to the card. A weak one goes by them. */
+  weigh?(corners: number): void;
+
+  /** Milliseconds between two pictures that followed each other, and for the work of the graphics card, if it is known. */
+  note(interval: number, work = Infinity) {
+    if (this.beginning > 0) {
+      this.beginning -= interval;
+      return;
+    }
+    if (this.skip-- > 0) return;
+    const isLate = (time: number) => time > 1 + 0.5 / this.every;
+    const time = Math.min(interval / this.rhythm, 4);
+    this.learn?.(isLate(time));
+    this.group.push(time);
+    this.work = Math.min(this.work, work);
+    if (this.group.length < GROUP) return;
+    const late = this.group.filter(isLate).length;
+    const lateness = this.group.reduce((sum, time) => sum + time, 0) / GROUP;
+    this.judge({ late, lateness, work: this.work });
+    this.group = [];
+    this.work = Infinity;
+  }
+
+  /** What a single picture shows. */
+  protected learn?(isLate: boolean): void;
+
+  protected abstract judge(group: Group): void;
+
+  /** Another chapter has begun, or a flight to one. Most cards go on as they are. */
+  renew?(isFlight: boolean): void;
+
+  protected change(level: number) {
+    this.level = level;
+    this.group = [];
+    this.work = Infinity;
+    this.skip = SETTLE;
+  }
+}
+
+/**
+ * Late pictures lead to a quicker level, a long time without them back to a finer one. Whatever does not help is taken
+ * back, and what has failed is tried less and less often, so nothing flickers.
+ */
+export class StrongPace extends Pace {
+  /** The first level. A finer one is tried only with a graphics card that tells its own time. */
+  private readonly first: number;
+  private wasSlow = false;
+  private inTime = 0;
+  /** A finer level is being tried, and how often that has failed. */
+  private isTrying = false;
+  private failures = 0;
+  /** Where the present steps towards quicker levels began, and how late the pictures were there. */
+  private began: { level: number; lateness: number } | null = null;
+
+  constructor(first: number, quickest: number, beat?: number) {
+    super(first, quickest, beat);
+    this.first = first;
+  }
+
+  protected judge(group: Group) {
+    const isSlow = this.isSlow(group);
+    // A slow graphics card is late all the time, a busy device only for a moment.
+    if (isSlow && this.wasSlow) this.slower(group.lateness);
+    else if (!isSlow && group.late < LATE) this.steady(group.work);
+    this.wasSlow = isSlow;
+  }
+
+  /** Whether the graphics card is the reason for so many late pictures. */
+  private isSlow({ late, lateness, work }: Group) {
+    // A card that tells its time speaks for itself.
+    if (work < Infinity) return late >= NOTICED && work > (late < LATE ? this.good : this.good / 2);
+    // Every second turn from the start: a phone that saves its battery shows 30 pictures a second, whatever is drawn.
+    const isHalf = late === GROUP && lateness < 2.2 && !this.began;
+    return late >= LATE && !isHalf;
+  }
+
+  private get good() {
+    return (GOOD * this.rhythm) / BEAT;
+  }
+
+  protected override change(level: number) {
+    super.change(level);
+    this.inTime = 0;
+  }
+
+  private get patience() {
+    return PATIENCE * 2 ** Math.min(this.failures, 5);
+  }
+
+  private slower(lateness: number) {
+    if (this.isTrying) this.failures++;
+    this.isTrying = false;
+    this.began ??= { level: this.level, lateness };
+    const { began } = this;
+    // Three steps without a gain: something else is slow than the painting of pixels.
+    if (this.level >= Math.min(this.quickest, began.level + 3) && lateness > began.lateness * 0.93) {
+      this.change(began.level);
+      this.began = null;
+      this.failures += 2;
+      this.skip = this.patience;
+    } else this.change(Math.min(this.quickest, this.level + 1));
+  }
+
+  private steady(work: number) {
+    this.began = null;
+    this.inTime += GROUP;
+    if (this.inTime > PATIENCE / 2) this.isTrying = false;
+    const isKnown = work < Infinity;
+    if (this.level <= (isKnown ? 0 : this.first)) return;
+    // Who knows the time of the card does not have to guess, only to be careful after a failure.
+    if (isKnown && work * STEP > this.good * 0.8) return;
+    if (this.inTime < (isKnown && !this.failures ? GROUP * 2 : this.patience)) return;
+    this.change(this.level - 1);
+    this.isTrying = true;
+  }
+}
+
+/**
+ * How much a weak card holds in one turn of the screen shows in every picture that asks for nearly so much. After a late
+ * one it is less. After one in time it is at least about what was asked for, and may be a little more: a hundredth in a
+ * second, and four of them as long as it has never been too much.
+ */
+const NEAR = 0.7;
+const LESS = 0.96;
+const PROVEN = 0.01;
+const [MORE, EARLY] = [1.000125, 1.0004];
+/** So much the pictures before count for the number of corners. */
+const EVEN = 0.7;
+/** A finer level has to leave some room, or the next picture would be too much again. Three late ones are an excess. */
+const [ROOM, EXCESS] = [0.97, 1.05];
 /**
  * The last ten groups at the quickest level, about three seconds, show whether a weak card holds every turn of the
  * screen. It may miss one of eight. Where only 30 pictures a second would be left, one of three: a few late ones of 60
@@ -31,119 +202,86 @@ const AGAIN = 3000;
 const LATER = 2;
 
 /**
- * Watches the pictures while the page moves. Late ones lead to a quicker level, a long time without them back to a finer
- * one. Whatever does not help is taken back, and what has failed is tried less and less often, so nothing flickers.
- *
  * For a weak card smooth movement comes first. It gives up pixels, and only when even the quickest level cannot hold the
- * turns of the screen, every second one of them: the eye forgives a slow rhythm, but not an uneven one. Soon it tries
- * all of them again.
+ * turns of the screen, every second one of them: the eye forgives a slow rhythm, but not an uneven one. Soon it tries all
+ * of them again.
+ *
+ * It works on a corner of the scene about as long as on a pixel. So the corners tell beforehand how many pixels there is
+ * time for, and nothing has to be tried blindly.
  */
-export class Pace {
-  level: number;
-  /** So many turns of the screen each picture stays. */
-  every: number;
-  /** Milliseconds of one turn of the screen. */
-  private readonly beat: number;
-  private readonly isWeak: boolean;
-  /** The first level. A finer one is tried only with a graphics card that tells its own time. */
+export class WeakPace extends Pace {
   private readonly first: number;
-  private readonly quickest: number;
-  private readonly least: number;
-  private beginning = BEGINNING;
-  private group: number[] = [];
-  /** Shortest work of the graphics card in this group. */
-  private work = Infinity;
-  private skip = SETTLE;
-  private wasSlow = false;
-  private inTime = 0;
-  /** A finer level is being tried, and how often that has failed. */
-  private isTrying = false;
-  private failures = 0;
-  /** Where the present steps towards quicker levels began, and how late the pictures were there. */
-  private began: { level: number; lateness: number } | null = null;
+  /** The pixels of every level. */
+  private readonly pixels: number[];
+  /** Corners of a picture, on average. */
+  private corners = 0;
+  /** So many corners and pixels together the card holds in one turn of the screen, as far as it has shown. 0 at first. */
+  private limit = 0;
+  /** It has been given too much once, so the limit is known. */
+  private hasFailed = false;
   /** Turns of the screen that the last groups at the quickest level have missed. */
   private missed: number[] = [];
   /** Milliseconds until every turn is tried again, and how often that has failed. */
   private wait = 0;
   private falls = 0;
 
-  constructor(first: number, quickest: number, { beat = BEAT, isWeak = false } = {}) {
-    this.first = this.level = first;
-    this.quickest = quickest;
-    this.beat = beat;
-    this.isWeak = isWeak;
-    this.least = this.every = Math.ceil(ENOUGH / beat);
+  constructor(first: number, pixels: number[], beat?: number) {
+    super(first, pixels.length - 1, beat);
+    this.first = first;
+    this.pixels = pixels;
   }
 
-  /** Milliseconds from one picture to the next when none is late. */
-  get rhythm() {
-    return this.every * this.beat;
+  override weigh(corners: number) {
+    // The shadow map comes in shares that are not equal, so a single picture says little.
+    this.corners = mix(corners, this.corners || corners, EVEN);
   }
 
-  /** Milliseconds between two pictures that followed each other, and for the work of the graphics card, if it is known. */
-  note(interval: number, work = Infinity) {
-    if (this.beginning > 0) {
-      this.beginning -= interval;
-      return;
-    }
+  override note(interval: number) {
     if (this.every > this.least && (this.wait -= interval) <= 0) return this.quicken();
-    if (this.skip-- > 0) return;
-    this.group.push(Math.min(interval / this.rhythm, 4));
-    this.work = Math.min(this.work, work);
-    if (this.group.length < GROUP) return;
-    const late = this.group.filter((time) => time > 1 + 0.5 / this.every).length;
-    const lateness = this.group.reduce((sum, time) => sum + time, 0) / GROUP;
-    const isSlow = this.isSlow(late, lateness);
-    if (this.isWeak && this.level === this.quickest && !this.holds(lateness)) this.slacken();
-    // A slow graphics card is late all the time, a busy device only for a moment.
-    else if (isSlow && this.wasSlow) this.slower(lateness);
-    else if (!isSlow && late < this.late) this.steady();
-    this.wasSlow = isSlow;
-    this.group = [];
-    this.work = Infinity;
+    super.note(interval);
+    if (!this.limit) return;
+    // Where the scene has more corners than before, the pixels have to go before a picture comes late.
+    let { level } = this;
+    while (level < this.quickest && this.load(level) > this.limit * EXCESS) level++;
+    if (level > this.level) this.change(level);
+  }
+
+  /** What a picture of a level asks for in one turn of the screen. */
+  private load(level: number) {
+    return (this.corners + this.pixels[level]) / this.every;
   }
 
   /**
-   * Another chapter: whatever was too much before may be easy now, so a weak card gets all turns of the screen at once.
-   * What was easy may be too much, so it begins as carefully as at the start of the day.
+   * Whatever was too much before may be easy in another chapter, so it gets all turns of the screen at once. A flight
+   * there shows more of the scene than any chapter, so it begins as carefully as the day.
    */
-  renew() {
-    if (!this.isWeak) return;
+  override renew(isFlight: boolean) {
     this.every = this.least;
     this.falls = 0;
-    this.wasSlow = this.isTrying = false;
-    this.change(Math.max(this.level, this.first));
+    this.change(isFlight ? Math.max(this.level, this.first) : this.level);
   }
 
-  /** So many late pictures of a group are too many. A weak card is the reason more often than anything else. */
-  private get late() {
-    return this.isWeak ? NOTICED : LATE;
+  protected override learn(isLate: boolean) {
+    const now = this.load(this.level);
+    this.limit ||= now;
+    if (now < this.limit * NEAR) return;
+    if (isLate) {
+      this.limit = Math.min(this.limit, now * EXCESS) * LESS;
+      this.hasFailed ||= now > this.limit * EXCESS;
+    } else if (now > this.limit) this.limit += (now - this.limit) * PROVEN;
+    else this.limit *= this.hasFailed ? MORE : EARLY;
   }
 
-  /** Whether the graphics card is the reason for so many late pictures. */
-  private isSlow(late: number, lateness: number) {
-    // A card that tells its time speaks for itself.
-    if (this.work < Infinity) return late >= NOTICED && this.work > (late < LATE ? this.good : this.good / 2);
-    // Every second turn from the start: a phone that saves its battery shows 30 pictures a second, whatever is drawn.
-    const isHalf = !this.isWeak && late === GROUP && lateness < 2.2 && !this.began;
-    return late >= this.late && !isHalf;
+  protected judge({ lateness }: Group) {
+    if (this.level === this.quickest && !this.holds(lateness)) return this.slacken();
+    // With half of the turns the rhythm comes first.
+    if (this.every > this.least || this.level === 0) return;
+    if (this.load(this.level - 1) < this.limit * ROOM) this.change(this.level - 1);
   }
 
-  private get good() {
-    return (GOOD * this.rhythm) / BEAT;
-  }
-
-  private change(level: number) {
-    this.level = level;
-    this.group = [];
-    this.work = Infinity;
-    this.inTime = 0;
-    this.skip = SETTLE;
+  protected override change(level: number) {
+    super.change(level);
     this.missed = [];
-  }
-
-  private get patience() {
-    return PATIENCE * 2 ** Math.min(this.failures, 5);
   }
 
   /** Whether the quickest level is quick enough for the present rhythm. */
@@ -162,43 +300,13 @@ export class Pace {
     if (this.rhythm + this.beat >= LONGEST) return this.change(this.level);
     this.every++;
     this.wait = AGAIN * 2 ** Math.min(this.falls++, LATER);
+    // So many late pictures have pressed the limit down too far.
+    this.limit = 0;
     this.change(Math.max(0, this.quickest - 2));
   }
 
   private quicken() {
     this.every--;
     this.change(this.quickest);
-  }
-
-  private slower(lateness: number) {
-    if (this.isTrying) this.failures++;
-    this.isTrying = false;
-    if (this.isWeak) {
-      if (this.level < this.quickest) this.change(this.level + 1);
-      return;
-    }
-    this.began ??= { level: this.level, lateness };
-    const { began } = this;
-    // Three steps without a gain: something else is slow than the painting of pixels.
-    if (this.level >= Math.min(this.quickest, began.level + 3) && lateness > began.lateness * 0.93) {
-      this.change(began.level);
-      this.began = null;
-      this.failures += 2;
-      this.skip = this.patience;
-    } else this.change(Math.min(this.quickest, this.level + 1));
-  }
-
-  private steady() {
-    this.began = null;
-    this.inTime += GROUP;
-    if (this.inTime > PATIENCE / 2) this.isTrying = false;
-    const isKnown = this.work < Infinity;
-    // The rhythm comes first.
-    if (this.every > this.least || this.level <= (isKnown || this.isWeak ? 0 : this.first)) return;
-    // Who knows the time of the card does not have to guess, only to be careful after a failure.
-    if (isKnown && this.work * STEP > this.good * 0.8) return;
-    if (this.inTime < (isKnown && !this.failures ? GROUP * 2 : this.patience)) return;
-    this.change(this.level - 1);
-    this.isTrying = true;
   }
 }
