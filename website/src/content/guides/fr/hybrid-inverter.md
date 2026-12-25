@@ -83,7 +83,7 @@ Certains onduleurs ont une entrée réservée au générateur [2]. D’autres n�
 
 ## Ce qu’il peut alimenter
 
-La puissance nominale est celle qu’il fournit pendant des heures : 5 kW font environ 23 A à 220 V. Au démarrage d’un moteur, l’onduleur donne environ le double pendant cinq à dix secondes [1][2]. Ensuite, il s’arrête. Par forte chaleur, il donne moins : à partir de 45 °C pour l’un des modèles [4].
+La puissance nominale est celle qu’il fournit pendant des heures : 5 kW font environ 23 A à 220 V. Au démarrage d’un moteur, l’onduleur donne un instant davantage, et beaucoup de modèles environ le double pendant cinq à dix secondes [1][2]. Ensuite, il s’arrête. Par forte chaleur, il donne moins : à partir de 45 °C pour l’un des modèles [4].
 
 La plupart des maisons sont en monophasé. En triphasé, regardez chaque phase : sur le même modèle, une phase seule fournit au plus la moitié de la puissance nominale [4], soit 6 kW avec un onduleur de 12 kW. Un onduleur monophasé ne fait pas tourner une pompe triphasée. Voyez le guide sur les [pompes solaires](/fr/guides/water-pump-three-phase-solar/).
 

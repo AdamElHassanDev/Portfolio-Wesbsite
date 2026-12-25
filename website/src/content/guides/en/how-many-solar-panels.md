@@ -41,7 +41,7 @@ The example is the house with 10 A in Tripoli, North Lebanon. It has a refrigera
 
 These are rules of thumb. Your bills know better: add the kWh of January from state power and generator, divide by 31, add 1 for the inverter, and use the result in place of step 1.
 
-When the pump starts, it draws 28 to 38 A for a moment. A [hybrid inverter](/guides/hybrid-inverter/) of 5 kW gives 23 A, and about twice as much for five to ten seconds [2][3]. That is enough if little else is running at that moment.
+When the pump starts, it draws 28 to 38 A for a moment. A [hybrid inverter](/guides/hybrid-inverter/) of 5 kW gives 23 A, and many models about twice as much for five to ten seconds [2][3]. That is enough if little else is running at that moment.
 
 Real homes are not far from this. In a survey of 2025, the middle one of 581 homes with solar had 7 panels, and the middle lithium battery held about 12 kWh [4].
 
