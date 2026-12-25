@@ -20,8 +20,12 @@
       var isGrey = brush.getImageData(0, 0, 1, 1).data[0] < 240;
       root.toggleAttribute('data-repainted', isGrey);
       // The next page knows it before its first paint.
-      if (isGrey) sessionStorage.setItem('repainted', 'yes');
-      else sessionStorage.removeItem('repainted');
+      try {
+        if (isGrey) sessionStorage.setItem('repainted', 'yes');
+        else sessionStorage.removeItem('repainted');
+      } catch {
+        // Then it asks again.
+      }
     };
     white.src = '/white.svg';
   }
