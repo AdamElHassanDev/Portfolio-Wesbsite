@@ -46,7 +46,7 @@ questions:
       guide: solar-or-generator
     - question: Can the battery run the air conditioner at night?
       answer: Yes, if the battery is sized for it. An air conditioner uses more power than the lights, refrigerator and television together.
-      guide: how-many-solar-panels
+      guide: air-conditioner-on-solar
     - question: What happens when the power goes out?
       answer: The battery takes over in a fraction of a second. Most appliances keep running.
       guide: hybrid-inverter

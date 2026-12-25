@@ -15,7 +15,7 @@ interface Entry {
 export const GUIDES = {
   'how-many-solar-panels': {
     service: 'solar',
-    related: ['solar-cost-lebanon', 'inverter-price-lebanon', 'lithium-battery-price-lebanon'],
+    related: ['solar-cost-lebanon', 'air-conditioner-on-solar', 'inverter-price-lebanon'],
   },
   'solar-cost-lebanon': {
     service: 'solar',
@@ -25,6 +25,10 @@ export const GUIDES = {
   'solar-or-generator': {
     service: 'solar',
     related: ['how-many-solar-panels', 'solar-cost-lebanon', 'hybrid-inverter'],
+  },
+  'air-conditioner-on-solar': {
+    service: 'solar',
+    related: ['how-many-solar-panels', 'lithium-battery-price-lebanon', 'solar-or-generator'],
   },
   'hybrid-inverter': {
     service: 'solar',
@@ -37,7 +41,7 @@ export const GUIDES = {
   },
   'lithium-or-lead-acid': {
     service: 'solar',
-    related: ['lithium-battery-price-lebanon', 'hybrid-inverter', 'choose-solar-installer'],
+    related: ['lithium-battery-price-lebanon', 'hybrid-inverter', 'air-conditioner-on-solar'],
   },
   'lithium-battery-price-lebanon': {
     service: 'solar',
@@ -79,7 +83,7 @@ export const GUIDES = {
   'wifi-stone-house': { service: 'networks', related: ['fiber-internet-lebanon', 'hybrid-inverter', 'how-many-amps'] },
   'fiber-internet-lebanon': {
     service: 'networks',
-    related: ['wifi-stone-house', 'shop-software-lebanon', 'website-cost-lebanon'],
+    related: ['wifi-stone-house', 'hybrid-inverter', 'website-cost-lebanon'],
     othersPrices: true,
   },
   'shop-software-lebanon': {

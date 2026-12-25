@@ -46,7 +46,7 @@ questions:
       guide: solar-or-generator
     - question: هل تشغّل البطارية المكيّف في الليل؟
       answer: نعم، إذا اخترنا حجمها على هذا الأساس. فالمكيّف يستهلك أكثر من الإنارة والبرّاد والتلفزيون معًا.
-      guide: how-many-solar-panels
+      guide: air-conditioner-on-solar
     - question: ماذا يحدث عند انقطاع الكهرباء؟
       answer: تنتقل أجهزتكم إلى البطارية في جزء من الثانية، ومعظمها لا ينطفئ.
       guide: hybrid-inverter
