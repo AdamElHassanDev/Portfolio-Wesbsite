@@ -55,6 +55,9 @@ export const NAMES = [
   ...['Solar first', 'Utility first', 'surge', 'peak', 'overload', 'DoD', 'Cycles'],
   // The ends of addresses, the longer one first.
   ...['.com.lb', '.com'],
+  // As it stands on the label of a solar panel, and in talk about its maker.
+  ...['N-type', 'Bifacial', 'Tier 1', 'Product warranty', 'Power warranty', 'BloombergNEF'],
+  ...['JA Solar', 'Jinko', 'Trina', 'Astronergy'],
 ];
 
 /** The two ways the home page can be. boot.js chooses before the first picture, scripts/stage.ts may change it later. */

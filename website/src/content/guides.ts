@@ -19,7 +19,7 @@ export const GUIDES = {
   },
   'solar-cost-lebanon': {
     service: 'solar',
-    related: ['inverter-price-lebanon', 'lithium-battery-price-lebanon', 'choose-solar-installer'],
+    related: ['solar-panel-price-lebanon', 'inverter-price-lebanon', 'lithium-battery-price-lebanon'],
     othersPrices: true,
   },
   'solar-or-generator': {
@@ -29,6 +29,11 @@ export const GUIDES = {
   'air-conditioner-on-solar': {
     service: 'solar',
     related: ['how-many-solar-panels', 'lithium-battery-price-lebanon', 'solar-or-generator'],
+  },
+  'solar-panel-price-lebanon': {
+    service: 'solar',
+    related: ['how-many-solar-panels', 'solar-cost-lebanon', 'inverter-price-lebanon'],
+    othersPrices: true,
   },
   'hybrid-inverter': {
     service: 'solar',
@@ -50,7 +55,7 @@ export const GUIDES = {
   },
   'choose-solar-installer': {
     service: 'solar',
-    related: ['solar-cost-lebanon', 'solar-roof-rules-lebanon', 'how-many-solar-panels'],
+    related: ['solar-cost-lebanon', 'solar-panel-price-lebanon', 'solar-roof-rules-lebanon'],
   },
   'solar-roof-rules-lebanon': {
     service: 'solar',
