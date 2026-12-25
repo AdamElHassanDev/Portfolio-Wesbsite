@@ -72,6 +72,23 @@
     if (location.pathname === '/' && /^(ar|fr)$/.test(language) && !isFromHere)
       location.replace('/' + language + '/' + location.search + location.hash);
 
+    // On a slow line our Arabic letters arrive after the words. With those of the device a line can end at another word, and
+    // everything below it would move. So whoever comes from elsewhere sees the words in our letters, or in the others after
+    // two seconds. On the home page every text has its place.
+    if (root.lang === 'ar' && !isHome && !isFromHere)
+      requestAnimationFrame(function (now) {
+        if (now > 2000) return;
+        var show = function () {
+          delete data.waits;
+        };
+        data.waits = '';
+        setTimeout(show, 2000 - now);
+        var ours = [400, 600].map(function (weight) {
+          return document.fonts.load(weight + ' 1em "EH Sans Arabic"');
+        });
+        Promise.all(ours).then(show, show);
+      });
+
     var line = navigator.connection || {};
     var style = getComputedStyle(root);
     var letters = parseFloat(style.fontSize);

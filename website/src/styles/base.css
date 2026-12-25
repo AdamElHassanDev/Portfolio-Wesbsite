@@ -155,6 +155,15 @@ body::after {
   pointer-events: none;
 }
 
+/* Our letters are on their way: see scripts/boot.js. The bars, with WhatsApp, and the picture have their places already. */
+[data-waits] main {
+  visibility: hidden;
+}
+
+[data-waits] main > header > .window {
+  visibility: visible;
+}
+
 /* For links on the page. Whoever comes from elsewhere, or loads the page again, does not see all of it pass by. */
 @media (prefers-reduced-motion: no-preference) {
   html[data-arrived] {
