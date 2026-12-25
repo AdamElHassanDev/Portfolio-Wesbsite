@@ -27,10 +27,10 @@ sources:
   - name: 'Schneider Electric, Electrical installation guide 2016, chapitres F et G (en anglais)'
     url: https://download.se.com/doc/Electrical_Installation_Guide_2016/Electrical%20Installation%20Guide%202016.pdf
     date: 2016-01-01
-  - name: 'Voltronic Power, manuel d’une série d’onduleurs hybrides de 3 et 5 kVA (en anglais)'
+  - name: 'Voltronic Power, manuel d’une série d’onduleurs hybrides (en anglais)'
     url: https://voltronicpower.com/content/download/Manual/AxpertVMII-PF1_manual.pdf
     date: 2026-12-25
-  - name: 'Deye, manuel d’une série d’onduleurs hybrides de 3 à 6 kW (en anglais)'
+  - name: 'Deye, manuel d’une série d’onduleurs hybrides (en anglais)'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
   - name: 'Legrand, pourquoi le disjoncteur saute quand il fait chaud'
@@ -84,7 +84,7 @@ Si toutes vos manettes sont relevées et que le courant du générateur n’arri
 
 Un abonnement de 5 A fournit 5 × 220 = 1 100 W. Une bouilloire de 2 200 W demande à elle seule 10 A. Après le passage, le réfrigérateur, le climatiseur et la pompe démarrent ensemble, et un moteur ordinaire prend un instant cinq à sept fois son courant normal [6].
 
-La batterie consomme aussi, sans que cela se voie. Un modèle d’onduleur la charge avec 30 A au plus, à moins que quelqu’un n’ait réglé moins [7]. Avec une batterie de 48 V, cela fait environ 1 600 W, plus que tout l’abonnement. Lisez [ce que fait un onduleur hybride](/fr/guides/hybrid-inverter/) et [combien d’ampères il vous faut](/fr/guides/how-many-amps/).
+La batterie consomme aussi, sans que cela se voie. Un modèle d’onduleur la charge avec 30 A au plus, à moins que quelqu’un n’ait réglé moins [7]. Avec une batterie de 48 V, cela fait environ 1 600 W, plus que tout l’abonnement. Lisez [ce que fait un onduleur hybride](/fr/guides/hybrid-inverter/) et [ce qui décide de votre abonnement au générateur](/fr/guides/how-many-amps/).
 
 ## Quand l’onduleur bipe
 

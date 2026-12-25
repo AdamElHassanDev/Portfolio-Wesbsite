@@ -1,9 +1,9 @@
 ---
 service: electrical
-title: 'Triphasé ou monophasé au Liban : de quoi ai-je besoin ?'
-description: 'Une ligne, jusqu’à 60 A, suffit à la plupart des maisons. Les machines de 380 V demandent le triphasé. Ce que donnent 3 × 15 A, ce que coûte le compteur.'
+title: 'Triphasé ou monophasé au Liban : que choisir ?'
+description: 'Une ligne, jusqu’à 60 A, suffit à la plupart des maisons. Les machines de 380 V demandent le triphasé. Ce que donnent 3 × 15 A, et comment les répartir.'
 heading: 'Ai-je besoin du triphasé, et qu’est-ce que cela change ?'
-answer: 'Le plus souvent, non. Il faut du triphasé quand la plaque d’une machine indique 380 V ou 3~, comme sur une grosse pompe, un pétrin ou une scie, ou quand une seule ligne ne suffit plus : la compagnie publique, EDL, propose le monophasé jusqu’à 60 A, environ 12 kW. 3 × 15 A donnent environ 9 kW, mais un appareil ordinaire ne dispose que des 15 A de sa propre ligne.'
+answer: 'Le plus souvent, non. Il faut du triphasé quand la plaque d’une machine indique 380 V ou 3~, comme sur une grosse pompe, un pétrin ou une scie, ou quand une seule ligne, jusqu’à 60 A auprès de l’État, ne suffit plus. Le bon abonnement dépend d’une étude de vos moteurs et de ce qui marche en même temps. Envoyez-nous sur WhatsApp des photos de leurs plaques et du tableau électrique.'
 figures:
   phases:
     component: Phases
@@ -57,10 +57,10 @@ sources:
   - name: 'L’Orient Today, tarif des générateurs pour août 2026 (en anglais)'
     url: https://today.lorientlejour.com/article/1546224/generator-rates-in-lebanon-at-highest-since-april.html
     date: 2026-09-01
-  - name: 'Deye, fiche technique d’une série triphasée de 5 à 12 kW (en anglais)'
+  - name: 'Deye, fiche technique d’une série d’onduleurs triphasés (en anglais)'
     url: https://www.deyeinverter.com/deyeinverter/2026/09/15/BDatasheetSUN-5-12K-SG04LP3-EU-AM2-LV20260911en.pdf
     date: 2026-09-11
-  - name: 'Deye, manuel d’une série d’onduleurs hybrides de 3 à 6 kW (en anglais)'
+  - name: 'Deye, manuel d’une série d’onduleurs hybrides (en anglais)'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
 ---
@@ -73,7 +73,7 @@ Le triphasé arrive par trois fils sous tension au lieu d’un. L’électricien
 |---|---|---|
 | Appartement ou maison, jusqu’à 15 A | Suffit | Inutile |
 | Maison avec beaucoup de climatiseurs | Suffit jusqu’à 60 A | Au-delà, ou pour répartir la charge |
-| Voiture électrique | Borne de 7 kW | [Borne de 11 kW](/fr/guides/electric-car-charging-lebanon/) |
+| [Voiture électrique](/fr/guides/electric-car-charging-lebanon/) | Borne de 7 kW | Borne de 11 kW |
 | Pompe ou compresseur | Jusqu’à 3 chevaux environ | Au-delà, en général |
 | Ascenseur | Certains modèles, avec 500 W seulement [2] | Moteur marqué 380 V |
 | Chambre froide | Groupe frigorifique jusqu’à 3 chevaux environ | Tous les plus gros, d’après un catalogue [3] |
@@ -101,20 +101,20 @@ Une maison a rarement besoin du triphasé parce qu’elle consomme beaucoup. Six
 
 Électricité du Liban (EDL), la compagnie publique, propose une ligne de 15 à 60 A, ou trois lignes de 3 × 10 à 3 × 800 A [6].
 
-| Abonnement | Puissance | Part fixe par mois |
-|---|---:|---:|
-| 1 × 15 A | 3 kW | 3,75 dollars |
-| 1 × 30 A | 6 kW | 7,50 dollars |
-| 3 × 10 A | 6 kW | 7,50 dollars |
-| 3 × 15 A | 9 kW | 11,25 dollars |
-| 1 × 60 A | 12 kW | 15 dollars |
-| 3 × 20 A | 12 kW | 15 dollars |
-| 3 × 30 A | 18 kW | 22,50 dollars |
-| 3 × 60 A | 36 kW | 45 dollars |
+| Abonnement | Puissance |
+|---|---:|
+| 1 × 15 A | 3 kW |
+| 1 × 30 A | 6 kW |
+| 3 × 10 A | 6 kW |
+| 3 × 15 A | 9 kW |
+| 1 × 60 A | 12 kW |
+| 3 × 20 A | 12 kW |
+| 3 × 30 A | 18 kW |
+| 3 × 60 A | 36 kW |
 
-: Puissances de la liste d’EDL [6]. Nous avons calculé la part fixe, hors taxe : 25 cents de dollar par ampère [7], en additionnant les trois lignes, comme EDL le fait pour le dépôt de garantie [6].
+: Puissances de la liste d’EDL [6].
 
-À puissance égale, on paie donc autant avec une ligne qu’avec trois. C’est vrai aussi du kWh : 10 cents pour les 100 premiers du mois, puis 27 cents [7]. Au tarif industriel et au tarif agricole, chaque kWh coûte 27 cents [7]. Demandez ce que vous y gagneriez avant d’en choisir un.
+La part fixe de la facture augmente avec les ampères [7]. D’après notre calcul, à puissance égale, on paie autant avec une ligne qu’avec trois, et chaque kWh coûte aussi le même prix [7]. Il existe également un tarif industriel et un tarif agricole. Demandez ce que vous y gagneriez avant d’en choisir un.
 
 - **Plus d’ampères :** apportez la carte d’identité et la dernière facture. Les factures en retard se paient d’abord. Si vous demandez plus que ce qui est permis pour l’immeuble, EDL fait vérifier les lieux avant [6][8].
 - **Un terrain sans bâtiment :** il existe un abonnement pour l’irrigation. Il faut pour cela le titre de propriété ou le bail, et une facture de l’abonné le plus proche [9].
@@ -124,7 +124,7 @@ Les frais de ces démarches figurent sans date sur les pages d’EDL, demandez d
 
 ## Le triphasé du générateur
 
-Le tarif officiel prévoit une règle pour les ascenseurs et les parties communes. Avec un disjoncteur de 3 × 15 A, la part fixe se calcule sur 15 A et non sur 45. Cela fait 985 000 livres par mois au lieu de 2 785 000, environ 11 dollars au lieu de 31 [12]. En septembre 2026, rien n’avait changé [13].
+Le tarif officiel prévoit une règle pour les ascenseurs et les parties communes. Avec un disjoncteur de 3 × 15 A, la part fixe se calcule sur 15 A et non sur 45 [12]. En septembre 2026, rien n’avait changé [13].
 
 Le texte du ministère ne parle ni des maisons ni des ateliers. Mettez-vous d’accord par écrit : comment les lignes sont comptées, combien d’ampères chacune reçoit et à quelles heures les trois sont alimentées.
 
@@ -138,18 +138,18 @@ L’électricien mesure les trois lignes quand beaucoup d’appareils marchent, 
 
 ## Atelier, boulangerie, ferme : partir du plus gros moteur
 
-| Moteur | Par ligne | Abonnement |
-|---|---:|---:|
-| 3 chevaux (2,2 kW) | 5 A | 3 × 10 A |
-| 5,5 chevaux (4 kW) | 9 A | 3 × 15 A |
-| 7,5 chevaux (5,5 kW) | 12 A | 3 × 15 A |
-| 10 chevaux (7,5 kW) | 16 A | 3 × 20 A |
-| 15 chevaux (11 kW) | 23 A | 3 × 30 A |
-| 20 chevaux (15 kW) | 31 A | 3 × 40 A |
+| Moteur | Par ligne |
+|---|---:|
+| 3 chevaux (2,2 kW) | 5 A |
+| 5,5 chevaux (4 kW) | 9 A |
+| 7,5 chevaux (5,5 kW) | 12 A |
+| 10 chevaux (7,5 kW) | 16 A |
+| 15 chevaux (11 kW) | 23 A |
+| 20 chevaux (15 kW) | 31 A |
 
-: Pour le moteur seul, démarré en douceur, avec environ un quart de réserve. Moteurs ordinaires d’après le guide d’un fabricant [1], convertis à 380 V. Les pompes de puits profonds prennent un peu plus.
+: Pour le moteur seul, une fois lancé. Moteurs ordinaires d’après le guide d’un fabricant [1], convertis à 380 V. Les pompes de puits profonds prennent un peu plus.
 
-Un exemple pour une petite boulangerie : un pétrin et le moteur d’une chambre froide, de 3 chevaux chacun, prennent chacun 5 A sur chaque ligne. Les lampes, les réfrigérateurs et la caisse prennent 10 A. Répartis sur les trois lignes, ils ajoutent environ 3,5 A à chacune. On arrive à 13,5 A environ, et 3 × 15 A suffisent tout juste. 3 × 20 A coûtent 3,75 dollars de plus par mois chez EDL et laissent de la marge. Un four électrique n’est pas compris.
+Commencez par le plus gros moteur. Les autres machines, les lampes et les réfrigérateurs s’y ajoutent, avec une réserve pour le démarrage. Dans une boulangerie, par exemple, ce sont le pétrin, le moteur de la chambre froide, les lampes et la caisse, et peut-être un four électrique.
 
 Un moteur démarré en direct prend, l’espace d’un instant, 5 à 10 fois son courant [1]. Comment adoucir son démarrage, et quand une petite machine se passe de compteur triphasé : voyez le guide sur [les pompes et les ateliers](/fr/guides/water-pump-three-phase-solar/).
 
@@ -161,7 +161,7 @@ Un moteur démarré en direct prend, l’espace d’un instant, 5 à 10 fois son
 | Une ligne reçoit au plus | La moitié de la puissance [14] | Toute la puissance de son onduleur |
 | Ce qu’il faut | Un seul appareil | Trois fois le même modèle, chacun réglé sur sa ligne [15] |
 
-Pour une nouvelle installation solaire avec des machines, un seul onduleur triphasé est plus simple. Trois onduleurs reliés se justifient si une ligne porte beaucoup plus que les autres. Trois onduleurs qui ne sont pas reliés ne font jamais tourner un moteur de 380 V. Pendant une coupure, leurs courants peuvent aussi s’additionner dans le neutre, commun aux trois lignes, et le faire chauffer dangereusement. Les prix des onduleurs sont dans le guide [Prix d’un onduleur](/fr/guides/inverter-price-lebanon/).
+Pour une nouvelle installation solaire avec des machines, un seul onduleur triphasé est plus simple. Trois onduleurs reliés se justifient si une ligne porte beaucoup plus que les autres. Trois onduleurs qui ne sont pas reliés ne font jamais tourner un moteur de 380 V. Pendant une coupure, leurs courants peuvent aussi s’additionner dans le neutre, commun aux trois lignes, et le faire chauffer dangereusement. Ce qui compte aussi à l’achat est dans le guide sur [les onduleurs](/fr/guides/inverter-price-lebanon/).
 
 ## Ce qui ne doit pas arriver
 
@@ -172,4 +172,4 @@ Pour une nouvelle installation solaire avec des machines, un seul onduleur triph
 
 ## Avant de commander
 
-Machine arrêtée, photographiez la plaque de chaque moteur, et notez ce qui marche en même temps. Un électricien en déduit l’abonnement, le câble depuis le compteur et le tableau électrique triphasé. Si vous construisez ou rénovez, faites poser un câble à cinq fils depuis le compteur, même si vous commencez avec une seule ligne.
+Machine arrêtée, photographiez la plaque de chaque moteur, et notez ce qui marche en même temps. Envoyez-nous le tout sur WhatsApp, avec des photos du tableau électrique et de la dernière facture. Nous étudions chaque cas, puis nous vous disons quel abonnement, quel câble depuis le compteur et quel tableau électrique triphasé il faut. Si vous construisez ou rénovez, faites poser un câble à cinq fils depuis le compteur, même si vous commencez avec une seule ligne.

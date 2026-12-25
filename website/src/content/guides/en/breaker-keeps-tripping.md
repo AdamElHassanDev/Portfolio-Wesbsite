@@ -27,10 +27,10 @@ sources:
   - name: 'Schneider Electric, Electrical installation guide 2016, chapters F and G'
     url: https://download.se.com/doc/Electrical_Installation_Guide_2016/Electrical%20Installation%20Guide%202016.pdf
     date: 2016-01-01
-  - name: 'Voltronic Power, manual of a hybrid inverter series with 3 and 5 kVA'
+  - name: 'Voltronic Power, manual of a hybrid inverter series'
     url: https://voltronicpower.com/content/download/Manual/AxpertVMII-PF1_manual.pdf
     date: 2026-12-25
-  - name: 'Deye, manual of a hybrid inverter series with 3 to 6 kW'
+  - name: 'Deye, manual of a hybrid inverter series'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
   - name: 'Legrand, why the breaker trips when it is hot (in French)'
@@ -84,7 +84,7 @@ If all your breakers are up and no power comes from the generator, the subscript
 
 A subscription of 5 A carries 5 × 220 = 1,100 W. A kettle of 2,200 W alone takes 10 A. After the change the fridge, the air conditioner and the pump start together, and an ordinary motor briefly draws five to seven times its normal current [6].
 
-The battery is a hidden consumer, too. One inverter model charges it with up to 30 A, unless somebody sets less [7]. With a 48 V battery that is about 1,600 W, more than the whole subscription. Read [what a hybrid inverter does](/guides/hybrid-inverter/) and [how many amperes you need](/guides/how-many-amps/).
+The battery is a hidden consumer, too. One inverter model charges it with up to 30 A, unless somebody sets less [7]. With a 48 V battery that is about 1,600 W, more than the whole subscription. Read [what a hybrid inverter does](/guides/hybrid-inverter/) and [what decides your generator subscription](/guides/how-many-amps/).
 
 ## When the inverter beeps
 

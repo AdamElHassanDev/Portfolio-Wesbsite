@@ -1,9 +1,9 @@
 ---
 service: electrical
-title: 'Three-phase electricity in Lebanon: who needs it and why'
-description: 'Most homes manage with one line, up to 60 A. Machines marked 380 V need three. What 3 × 15 A can carry, what the meter costs and how to share the load.'
+title: 'Three-phase electricity in Lebanon: who needs it'
+description: 'Most homes manage with one line, up to 60 A. Machines marked 380 V need three. What 3 × 15 A can carry, and how the load is shared over the lines.'
 heading: 'Do I need three-phase electricity, and what changes with it?'
-answer: 'Most homes do not. You need three-phase power when a machine has 380 V or 3~ on its plate, such as a large pump, a dough mixer or a saw, or when one line is no longer enough: the state company offers one line up to 60 A, about 12 kW. 3 × 15 A give about 9 kW, but a normal appliance still gets only the 15 A of its own line.'
+answer: 'Most homes do not. You need three-phase power when a machine has 380 V or 3~ on its plate, such as a large pump, a dough mixer or a saw, or when one line, up to 60 A from the state, is no longer enough. Which subscription fits depends on a study of your motors and of what runs at once. Send us photos of their plates and of the breaker box on WhatsApp.'
 figures:
   phases:
     component: Phases
@@ -57,10 +57,10 @@ sources:
   - name: 'L’Orient Today, generator rates for August 2026'
     url: https://today.lorientlejour.com/article/1546224/generator-rates-in-lebanon-at-highest-since-april.html
     date: 2026-09-01
-  - name: 'Deye, data sheet of a three-phase series with 5 to 12 kW'
+  - name: 'Deye, data sheet of a three-phase inverter series'
     url: https://www.deyeinverter.com/deyeinverter/2026/09/15/BDatasheetSUN-5-12K-SG04LP3-EU-AM2-LV20260911en.pdf
     date: 2026-09-11
-  - name: 'Deye, manual of a hybrid inverter series with 3 to 6 kW'
+  - name: 'Deye, manual of a hybrid inverter series'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
 ---
@@ -73,7 +73,7 @@ Three-phase power comes on three live wires instead of one. An electrician calls
 |---|---|---|
 | Flat or house with up to 15 A | Enough | No need |
 | House with many air conditioners | Enough up to 60 A | Above that, or to share the load |
-| Electric car | Wall box with 7 kW | [Wall box with 11 kW](/guides/electric-car-charging-lebanon/) |
+| [Electric car](/guides/electric-car-charging-lebanon/) | Wall box with 7 kW | Wall box with 11 kW |
 | Pump or compressor | Up to about 3 hp | Usually above that |
 | Lift | Some models, with only 500 W [2] | Motor marked 380 V |
 | Cold room | Cooling unit up to about 3 hp | In one catalogue, all larger ones [3] |
@@ -101,20 +101,20 @@ So 3 × 15 A are not 45 A for one appliance. If one line takes too much, the bre
 
 EDL, the state electricity company, offers one line with 15 to 60 A, and three lines with 3 × 10 to 3 × 800 A [6].
 
-| Subscription | Power | Fixed part a month |
-|---|---:|---:|
-| 1 × 15 A | 3 kW | 3.75 dollars |
-| 1 × 30 A | 6 kW | 7.50 dollars |
-| 3 × 10 A | 6 kW | 7.50 dollars |
-| 3 × 15 A | 9 kW | 11.25 dollars |
-| 1 × 60 A | 12 kW | 15 dollars |
-| 3 × 20 A | 12 kW | 15 dollars |
-| 3 × 30 A | 18 kW | 22.50 dollars |
-| 3 × 60 A | 36 kW | 45 dollars |
+| Subscription | Power |
+|---|---:|
+| 1 × 15 A | 3 kW |
+| 1 × 30 A | 6 kW |
+| 3 × 10 A | 6 kW |
+| 3 × 15 A | 9 kW |
+| 1 × 60 A | 12 kW |
+| 3 × 20 A | 12 kW |
+| 3 × 30 A | 18 kW |
+| 3 × 60 A | 36 kW |
 
-: Power from the list of EDL [6]. The fixed part is our calculation, before tax: 25 US cents for each ampere [7], with the three lines added together, as EDL does for the deposit [6].
+: Power from the list of EDL [6].
 
-So the same power costs the same, with one line or with three. That is also true of the kWh: 10 cents for the first 100 a month, then 27 cents [7]. On the industrial and the agricultural tariff every kWh costs 27 cents [7]. Ask what you would gain before you apply for one of them.
+The fixed part of the bill grows with the amperes [7]. By our calculation the same power costs the same, with one line or with three, and so does every kWh [7]. There are also an industrial and an agricultural tariff. Ask what you would gain before you apply for one of them.
 
 - **More amperes:** bring your identity card and the last bill. Old bills must be paid first. If you want more than your building is allowed, EDL inspects first [6][8].
 - **A field without a building:** there is a subscription for irrigation. It takes the title deed or the lease, and a bill from the nearest subscriber [9].
@@ -124,7 +124,7 @@ The fees for this stand on EDL’s pages without a date, so ask for today’s am
 
 ## Three phases from the generator
 
-The official tariff has a rule for lifts and common areas. With a breaker of 3 × 15 A, the fixed part is counted for 15 A and not for 45. That makes 985,000 LBP a month instead of 2,785,000, about 11 dollars instead of 31 [12]. In September 2026 this had not changed [13].
+The official tariff has a rule for lifts and common areas. With a breaker of 3 × 15 A, the fixed part is counted for 15 A and not for 45 [12]. In September 2026 this had not changed [13].
 
 The ministry’s text does not mention homes and workshops. Agree in writing how the lines are counted, how many amperes each of them gets, and at which hours all three are there.
 
@@ -138,18 +138,18 @@ The electrician measures the three lines while much is running and moves circuit
 
 ## Workshop, bakery, farm: the largest motor counts
 
-| Motor | Per line | Subscription |
-|---|---:|---:|
-| 3 hp (2.2 kW) | 5 A | 3 × 10 A |
-| 5.5 hp (4 kW) | 9 A | 3 × 15 A |
-| 7.5 hp (5.5 kW) | 12 A | 3 × 15 A |
-| 10 hp (7.5 kW) | 16 A | 3 × 20 A |
-| 15 hp (11 kW) | 23 A | 3 × 30 A |
-| 20 hp (15 kW) | 31 A | 3 × 40 A |
+| Motor | Per line |
+|---|---:|
+| 3 hp (2.2 kW) | 5 A |
+| 5.5 hp (4 kW) | 9 A |
+| 7.5 hp (5.5 kW) | 12 A |
+| 10 hp (7.5 kW) | 16 A |
+| 15 hp (11 kW) | 23 A |
+| 20 hp (15 kW) | 31 A |
 
-: For the motor alone, with a gentle start and about a quarter in reserve. Ordinary motors from a manufacturer’s handbook [1], converted to 380 V. Pumps in deep wells take a little more.
+: For the motor alone, once it runs. Ordinary motors from a manufacturer’s handbook [1], converted to 380 V. Pumps in deep wells take a little more.
 
-An example for a small bakery: a mixer and the motor of a cold room, both with 3 hp, take 5 A each from every line. Lamps, refrigerators and cash register take 10 A. Spread over the three lines, they add about 3.5 A to each. That makes about 13.5 A, and 3 × 15 A carry this only just. 3 × 20 A cost 3.75 dollars more a month at EDL and leave room. An electric oven is not included.
+Begin with the largest motor. The other machines, the lamps and the refrigerators come on top, and a reserve for the start. In a bakery, for example, these are the mixer, the motor of the cold room, the lamps and the cash register, and perhaps an electric oven.
 
 A motor that is switched on directly draws 5 to 10 times its current for a moment [1]. How it starts gently, and when a small machine runs without a three-phase meter, is in the guide on [pumps and workshops](/guides/water-pump-three-phase-solar/).
 
@@ -161,7 +161,7 @@ A motor that is switched on directly draws 5 to 10 times its current for a momen
 | One line gets at most | Half of the power [14] | All the power of its own inverter |
 | What it takes | One device | The same model three times, each set to its line [15] |
 
-For a new system with machines, one three-phase inverter is simpler. Three linked ones make sense if one line carries much more than the others. Three inverters that are not linked never run a motor for 380 V. In a power cut their currents can also add up in the neutral wire, which all three lines share, and overheat it. What inverters cost is in the guide [Inverter price](/guides/inverter-price-lebanon/).
+For a new system with machines, one three-phase inverter is simpler. Three linked ones make sense if one line carries much more than the others. Three inverters that are not linked never run a motor for 380 V. In a power cut their currents can also add up in the neutral wire, which all three lines share, and overheat it. What else matters when you buy one is in the guide on [inverters](/guides/inverter-price-lebanon/).
 
 ## What must not happen
 
@@ -172,4 +172,4 @@ For a new system with machines, one three-phase inverter is simpler. Three linke
 
 ## Before you order
 
-Photograph the plate of every motor while the machine is off, and write down what runs at the same time. From this an electrician works out the subscription, the cable from the meter and the three-phase breaker box. If you are building or renovating, have a cable with five wires laid from the meter, even if you begin with one line.
+Photograph the plate of every motor while the machine is off, and write down what runs at the same time. Send us this on WhatsApp, with photos of the breaker box and of the last bill. We study every case and then tell you which subscription, which cable from the meter and which three-phase breaker box it needs. If you are building or renovating, have a cable with five wires laid from the meter, even if you begin with one line.

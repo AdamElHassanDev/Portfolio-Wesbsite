@@ -27,10 +27,10 @@ sources:
   - name: 'NDU, data sheet of a voltage protector for 25 to 63 A'
     url: https://ndu.cl/img/ficha_tecnica/0506021FTR.pdf
     date: 2018-09-25
-  - name: 'Deye, manual of a hybrid inverter series with 3 to 6 kW'
+  - name: 'Deye, manual of a hybrid inverter series'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
-  - name: 'Voltronic Power, manual of a hybrid inverter series with 3 and 5 kVA'
+  - name: 'Voltronic Power, manual of a hybrid inverter series'
     url: https://voltronicpower.com/content/download/Manual/AxpertVMII-PF1_manual.pdf
     date: 2026-12-25
   - name: 'Selectra, how to check the earthing of a home (in French)'
@@ -128,6 +128,6 @@ An RCD also needs a link between neutral and earth at the source in use. Without
 
 : You can see this with the breaker box closed. Opening it and measuring is work for an electrician.
 
-Ask for the numbers in writing. The same tests are usual before a new installation goes into service [2]. What an offer for new wiring must contain is explained in [the cost of wiring a home](/guides/electrical-wiring-cost-lebanon/). With an RCD of 30 mA the international limit for the earthing is 50 V ÷ 0.03 A, about 1,666 Ω [2]. It must hold at the end of summer too, because drought can triple the value near the surface [2]. Much lower is better.
+Ask for the numbers in writing. The same tests are usual before a new installation goes into service [2]. What an offer for new wiring must contain is explained in the guide to [wiring a home](/guides/electrical-wiring-cost-lebanon/). With an RCD of 30 mA the international limit for the earthing is 50 V ÷ 0.03 A, about 1,666 Ω [2]. It must hold at the end of summer too, because drought can triple the value near the surface [2]. Much lower is better.
 
 Press the test button of the RCD twice a year. If it does not trip at once, switch off the power and call an electrician [13]. Read on with [why a breaker keeps tripping](/guides/breaker-keeps-tripping/), [what a hybrid inverter does](/guides/hybrid-inverter/) and [how to choose a solar installer](/guides/choose-solar-installer/).

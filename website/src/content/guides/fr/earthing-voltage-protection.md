@@ -27,10 +27,10 @@ sources:
   - name: 'NDU, fiche technique d’un protecteur de tension de 25 à 63 A (en anglais)'
     url: https://ndu.cl/img/ficha_tecnica/0506021FTR.pdf
     date: 2018-09-25
-  - name: 'Deye, manuel d’une série d’onduleurs hybrides de 3 à 6 kW (en anglais)'
+  - name: 'Deye, manuel d’une série d’onduleurs hybrides (en anglais)'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
-  - name: 'Voltronic Power, manuel d’une série d’onduleurs hybrides de 3 et 5 kVA (en anglais)'
+  - name: 'Voltronic Power, manuel d’une série d’onduleurs hybrides (en anglais)'
     url: https://voltronicpower.com/content/download/Manual/AxpertVMII-PF1_manual.pdf
     date: 2026-12-25
   - name: 'Selectra, prise de terre, comment vérifier son installation'
@@ -128,6 +128,6 @@ Pour qu’un différentiel fonctionne, le neutre doit aussi être relié à la t
 
 : Tout cela se voit sans ouvrir le tableau. L’ouvrir et mesurer, c’est le travail de l’électricien.
 
-Demandez ces chiffres par écrit. Les mêmes essais se font d’habitude avant la mise en service d’une installation neuve [2]. Le guide [prix d’une installation électrique](/fr/guides/electrical-wiring-cost-lebanon/) explique ce qu’un devis doit comprendre. Avec un différentiel de 30 mA, la limite internationale pour la terre est de 50 V ÷ 0,03 A, soit environ 1 666 Ω [2]. Elle doit être respectée même à la fin de l’été, car la sécheresse peut tripler la résistance près de la surface [2]. Mieux vaut une valeur bien plus basse.
+Demandez ces chiffres par écrit. Les mêmes essais se font d’habitude avant la mise en service d’une installation neuve [2]. Le guide sur [l’installation électrique d’une maison](/fr/guides/electrical-wiring-cost-lebanon/) explique ce qu’un devis doit comprendre. Avec un différentiel de 30 mA, la limite internationale pour la terre est de 50 V ÷ 0,03 A, soit environ 1 666 Ω [2]. Elle doit être respectée même à la fin de l’été, car la sécheresse peut tripler la résistance près de la surface [2]. Mieux vaut une valeur bien plus basse.
 
 Appuyez deux fois par an sur le bouton de test du différentiel. S’il ne coupe pas aussitôt, coupez le courant et appelez un électricien [13]. À lire ensuite : [pourquoi un disjoncteur saute](/fr/guides/breaker-keeps-tripping/), [ce que fait un onduleur hybride](/fr/guides/hybrid-inverter/) et [comment choisir un installateur solaire](/fr/guides/choose-solar-installer/).

@@ -31,10 +31,10 @@ sources:
   - name: 'Schneider Electric، Electrical installation guide 2016، الفصلان F وG'
     url: https://download.se.com/doc/Electrical_Installation_Guide_2016/Electrical%20Installation%20Guide%202016.pdf
     date: 2016-01-01
-  - name: 'Voltronic Power، كتيّب إنفرترات هجينة بقدرة 3 و5 كيلو فولت أمبير (بالإنكليزية)'
+  - name: 'Voltronic Power، كتيّب إنفرترات هجينة (بالإنكليزية)'
     url: https://voltronicpower.com/content/download/Manual/AxpertVMII-PF1_manual.pdf
     date: 2026-12-25
-  - name: 'Deye، كتيّب إنفرترات هجينة من 3 إلى 6 كيلوواط (بالإنكليزية)'
+  - name: 'Deye، كتيّب إنفرترات هجينة (بالإنكليزية)'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
   - name: 'Legrand, pourquoi le disjoncteur saute quand il fait chaud'
@@ -89,7 +89,7 @@ sources:
 
 اشتراك 5 أمبير يحمل 5 × 220 = 1,100 واط. وغلّاية مياه بقدرة 2,200 واط تأخذ وحدها 10 أمبير. وبعد الانتقال يقلع البرّاد والمكيّف والمضخّة معًا، والمحرّك العادي يسحب للحظة من خمسة إلى سبعة أضعاف تيّاره المعتاد [6].
 
-والبطارية أيضًا حمل لا ينتبه إليه أحد. فأحد موديلات الإنفرتر يشحنها بتيّار يصل إلى 30 أمبير، إلا إذا خُفّض هذا الرقم [7]. ومع بطارية 48 فولت يكون ذلك نحو 1,600 واط، أي أكثر من الاشتراك كلّه. اقرؤوا [كيف يعمل الإنفرتر الهجين](/ar/guides/hybrid-inverter/) [وكم أمبير يحتاج البيت](/ar/guides/how-many-amps/).
+والبطارية أيضًا حمل لا ينتبه إليه أحد. فأحد موديلات الإنفرتر يشحنها بتيّار يصل إلى 30 أمبير، إلا إذا خُفّض هذا الرقم [7]. ومع بطارية 48 فولت يكون ذلك نحو 1,600 واط، أي أكثر من الاشتراك كلّه. اقرؤوا [كيف يعمل الإنفرتر الهجين](/ar/guides/hybrid-inverter/) و[ما الذي يحدّد اشتراك المولّد](/ar/guides/how-many-amps/).
 
 ## عندما يصفر الإنفرتر
 

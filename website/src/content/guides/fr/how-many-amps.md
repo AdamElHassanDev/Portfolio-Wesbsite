@@ -1,9 +1,9 @@
 ---
 service: electrical
-title: 'Abonnement au générateur au Liban : 5, 10 ou 15 ampères ?'
-description: 'Avec 5 A : réfrigérateur, lampes, télévision, internet. Avec 10 A : un gros appareil en plus. Avec 15 A : deux. Tableau des watts et des ampères.'
-heading: 'Combien d’ampères faut-il à une maison ou à un commerce : 5, 10 ou 15 ?'
-answer: 'Au Liban, un abonnement de 5 ampères au générateur donne 1 100 watts : le réfrigérateur, les lampes, la télévision et internet marchent ensemble, et guère plus. Avec 10 ampères, on ajoute un gros appareil à la fois, comme un climatiseur, une pompe ou un fer à repasser. Avec 15 ampères, deux. Comptez ce qui marche en même temps, pas tout ce que vous possédez. Un commerce avec plusieurs réfrigérateurs demande souvent 10 ou 15 ampères.'
+title: 'Ampères du générateur au Liban : que choisir ?'
+description: 'Combien d’ampères prennent le réfrigérateur, le climatiseur, la pompe ou le fer, ce qui marche ensemble, et pourquoi le disjoncteur saute.'
+heading: 'Combien d’ampères faut-il à une maison ou à un commerce au générateur ?'
+answer: 'Comptez ce qui marche en même temps, pas tout ce que vous possédez. Au Liban, un abonnement de 5 ampères au générateur donne 1 100 watts : réfrigérateur, lampes, télévision et internet marchent ensemble, et guère plus. Avec 10 ampères, on ajoute un gros appareil à la fois, comme un climatiseur, une pompe ou un fer à repasser. Avec 15 ampères, deux. Nous étudions chaque cas, puis nous vous disons ce qui convient.'
 figures:
   amperes:
     component: Amperes
@@ -48,12 +48,6 @@ sources:
   - name: 'Banque mondiale, étude sur les générateurs et le solaire au Liban (en anglais)'
     url: https://documents1.worldbank.org/curated/en/353531589865018948/pdf/Distributed-Power-Generation-for-Lebanon-Market-Assessment-and-Policy-Pathways.pdf
     date: 2020-05-01
-  - name: 'Safir Al-Chamal, le tarif des générateurs du ministère de l’Énergie pour octobre 2026 (en arabe)'
-    url: https://www.safiralchamal.com/2026/10/30/736952/
-    date: 2026-10-30
-  - name: 'Zenodo, enquête sur la consommation d’électricité des foyers au Liban (données en anglais, notre propre décompte)'
-    url: https://doi.org/10.5281/zenodo.16906657
-    date: 2025-08-19
   - name: 'DAB, fiche technique d’une pompe à eau d’un demi-cheval (en anglais)'
     url: https://cdn.shopify.com/s/files/1/2623/1694/files/DAB-K20-41M_Spec_Sheet.pdf
     date: 2020-07-13
@@ -95,7 +89,7 @@ Les quatre premières lignes sont ce qui marche en permanence : 330 W, soit 1,
 | 10 A | Un seul de ces appareils : climatiseur, pompe, fer, chauffe-eau | Deux à la fois, ou un four pendant une heure |
 | 15 A | Deux de ces appareils, ou un four | Fer et chauffe-eau ensemble, ou four et climatiseur |
 
-Dans une étude de la Banque mondiale de 2020, des propriétaires de générateurs disent qu’environ 60 % de leurs abonnés ont 5 A, 25 % en ont 10 et 15 % en ont 15 [9]. Avec un compteur, passer de 5 à 10 A ajoute 300 000 livres par mois à la part fixe du tarif officiel, environ 3,30 dollars [10]. Le prix du kWh ne change pas. Ce qu’il coûte aujourd’hui, à l’État et au générateur : [prix du kWh et facture](/fr/guides/electricity-bill-lebanon/).
+Dans une étude de la Banque mondiale de 2020, des propriétaires de générateurs disent qu’environ 60 % de leurs abonnés ont 5 A, 25 % en ont 10 et 15 % en ont 15 [9]. Un abonnement plus grand augmente aussi la part fixe de la facture du générateur. Ce que veulent dire les lignes des factures : [comment lire la facture](/fr/guides/electricity-bill-lebanon/).
 
 ## Pourquoi le disjoncteur saute alors que le total est bon
 
@@ -107,23 +101,25 @@ Un disjoncteur plus fort n’est jamais la solution, car le câble placé après
 
 ## Tirer le meilleur parti de 5 ampères
 
-En douze heures, 5 A peuvent donner 5 × 220 × 12 ÷ 1 000 = 13,2 kWh. Dans une enquête au Liban, les foyers prenaient au générateur environ 5 kWh par jour, valeur médiane de 165 foyers [11]. Ce n’est donc pas l’électricité qui manque : on en demande trop au même moment.
+En général, ce n’est pas l’électricité qui manque : on en demande trop au même moment.
 
 - **L’un après l’autre.** La machine à laver à l’eau froide, l’aspirateur, une petite pompe : jamais deux à la fois.
 - **Chauffer avec l’électricité de l’État.** Le chauffe-eau, le fer et la lessive à 60 °C peuvent l’attendre. Un électricien peut mettre le chauffe-eau sur un circuit que seule l’électricité de l’État alimente.
-- **Remplir le réservoir avec l’électricité de l’État.** Une pompe d’un cheval est trop puissante pour 5 A. Une petite, d’un demi-cheval, prend environ 3 A [12] et peut aussi tourner sur le générateur quand aucun autre gros appareil ne marche. Un électricien peut adoucir son démarrage.
+- **Remplir le réservoir avec l’électricité de l’État.** Une pompe d’un cheval est trop puissante pour 5 A. Une petite, d’un demi-cheval, prend environ 3 A [10] et peut aussi tourner sur le générateur quand aucun autre gros appareil ne marche. Un électricien peut adoucir son démarrage.
 - **Des lampes LED.** Cinq vieilles ampoules de 60 W prennent 300 W, cinq lampes LED environ 50 W [2].
 - **Limiter le climatiseur.** Certains modèles inverter ont un réglage pour cela. À mi-puissance, un appareil de 12 000 BTU prend environ 3 A, et cela passe avec 5 A.
 - **Une batterie avec un onduleur hybride.** Elle se charge quand peu d’appareils marchent, et fournit ce qui manque quand il y en a beaucoup. L’onduleur doit être réglé pour ne pas prendre plus que ce que donne l’abonnement : voyez [ce que fait un onduleur hybride](/fr/guides/hybrid-inverter/).
 
-## L’exemple d’un commerce
+## Ce qui décide dans un commerce
 
-Trois vitrines réfrigérées de 350 W chacune, un congélateur de 150 W, dix lampes LED de 10 W, internet et la caisse pour 50 W : cela fait 1 350 W, environ 6 A. Un jour de grande chaleur, tous ces moteurs tournent en même temps. Le climatiseur ajoute 5,5 A, comme dans le tableau plus haut. On arrive à 11,5 A, et il faut donc 15 A. Une grande machine à café de 3 000 W prend à elle seule environ 13,5 A.
+Dans un commerce, ce sont les vitrines réfrigérées, le congélateur et le climatiseur qui décident. Un jour de grande chaleur, tous leurs moteurs tournent en même temps : additionnez-les donc tous, et pas seulement le plus gros. Les lampes, internet et la caisse prennent peu à côté. Une grande machine à café est un cas à part : à 3 000 W, elle prend à elle seule environ 13,5 A.
 
 ## Quand le triphasé est la réponse
 
-Le triphasé arrive par trois fils sous tension au lieu d’un. Il est fait pour les gros moteurs : puits profonds, ascenseurs, machines d’atelier, en général à partir d’environ 3 chevaux. Il aide aussi quand une seule ligne ne suffit plus, car la charge se répartit alors sur trois. Un abonnement de 10 A en triphasé donne 6 600 W en tout, mais chaque appareil ordinaire, en monophasé, ne dispose que des 10 A de sa propre ligne. Qui en a besoin et ce que coûte l’abonnement : voyez le guide [Triphasé ou monophasé](/fr/guides/three-phase-electricity-lebanon/). Voyez le guide sur [les pompes, les ateliers et le solaire](/fr/guides/water-pump-three-phase-solar/).
+Le triphasé arrive par trois fils sous tension au lieu d’un. Il est fait pour les gros moteurs : puits profonds, ascenseurs, machines d’atelier, en général à partir d’environ 3 chevaux. Il aide aussi quand une seule ligne ne suffit plus, car la charge se répartit alors sur trois. Un abonnement de 10 A en triphasé donne 6 600 W en tout, mais chaque appareil ordinaire, en monophasé, ne dispose que des 10 A de sa propre ligne. Qui en a besoin : voyez le guide [Triphasé ou monophasé](/fr/guides/three-phase-electricity-lebanon/). Voyez aussi le guide sur [les pompes, les ateliers et le solaire](/fr/guides/water-pump-three-phase-solar/).
 
 ## Mesurer plutôt que deviner
 
 Beaucoup de tableaux électriques ont un petit afficheur à chiffres rouges : les volts et, dessous, les ampères utilisés. Un soir, allumez ce qui marche d’habitude et lisez les ampères. C’est plus fiable que n’importe quel tableau de valeurs.
+
+Envoyez-nous ensuite sur WhatsApp une photo de cet afficheur et du tableau électrique, avec la liste de vos gros appareils.
