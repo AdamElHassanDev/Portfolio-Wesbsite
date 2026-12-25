@@ -22,7 +22,8 @@ const words = wordsOf(texts);
 const home = example('house');
 const said = report(home, words, language);
 
-/** What can be counted, and how far. */
+/** What can be counted, and how far. There may be any number of a thing, because the result says when it is too much. */
+const MANY = 99;
 const stepper = (name: keyof typeof things | keyof typeof hours, most: number) => {
   const label = { ...things, ...hours }[name];
   return {
@@ -80,8 +81,8 @@ const table = {
   rows: KINDS.map((kind) => {
     const place = example(kind);
     const { things: runs, panels, stored, carried } = report(place, words, language);
-    const [least, most] = size(place).roof;
-    const roof = fill(texts.range, { a: String(least), b: String(most) });
+    const [frame, rows] = size(place).roof;
+    const roof = fill(examples.roof.value, { a: String(frame), b: String(rows) });
     return [texts.kinds[kind], runs, panels, stored, carried, roof];
   }),
   numbers: [false, false, false, false, false, false],
@@ -150,10 +151,10 @@ const table = {
           </span>
         </summary>
         <div class="row">
-          <Stepper {...stepper('fridges', 9)} />
+          <Stepper {...stepper('fridges', MANY)} />
         </div>
         <div class="row" data-only="shop" hidden>
-          <Stepper {...stepper('showcases', 12)} />
+          <Stepper {...stepper('showcases', MANY)} />
         </div>
         {SWITCHES.map((name) => (
           <div class="row choice">
@@ -162,7 +163,7 @@ const table = {
           </div>
         ))}
         <div class="row">
-          <Stepper {...stepper('air', 9)} />
+          <Stepper {...stepper('air', MANY)} />
         </div>
         <div class="row more" data-only="air">
           <Stepper {...stepper('byDay', 14)} />
@@ -175,16 +176,27 @@ const table = {
         </div>
         <div class="row">
           <label for="sizer-bill">{texts.bill}</label>
-          <input id="sizer-bill" name="bill" type="text" inputmode="numeric" autocomplete="off" data-most="5000" />
+          <input
+            id="sizer-bill"
+            name="bill"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="6"
+            data-most="99999"
+          />
         </div>
       </details>
       <div class="short" aria-hidden="true">
         {SHORT.map((name) => (
-          <p>
+          <p data-only="result">
             {texts[name].name}
             <b data-say={name}>{said[name]}</b>
           </p>
         ))}
+        <p data-only="beyond" data-say="why" hidden>
+          {said.why}
+        </p>
       </div>
     </form>
     <div class="result">
@@ -196,9 +208,11 @@ const table = {
           </div>
         ))}
       </dl>
-      <p class="first">{texts.first}</p>
+      <p class="first" data-say="first">
+        {said.first}
+      </p>
       <Ask message={said.message} data-sizer-ask>
-        {texts.ask}
+        <span data-say="ask">{said.ask}</span>
       </Ask>
       <p class="unseen" role="status"></p>
     </div>
@@ -507,8 +521,11 @@ const table = {
   }
 
   .short b {
-    color: var(--ink);
     font-size: 1em;
+  }
+
+  .short :is(b, [data-say]) {
+    color: var(--ink);
   }
 
   /* The house stands on the numbers. Where letters are enlarged, what has no room beside the others goes below them. */

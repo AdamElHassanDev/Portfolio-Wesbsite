@@ -276,26 +276,39 @@ export const en: Messages = {
     billed: '{a}\u00A0kWh in a month without air conditioning, from the bills',
     pair: '{a}: {b}',
     range: '{a}\u00A0to\u00A0{b}',
+    counts: {
+      panels: { few: '{a}\u00A0panels', many: '{a}\u00A0panels' },
+      days: { few: '{a}\u00A0days', many: '{a}\u00A0days' },
+    },
     kWh: '{a}\u00A0kWh',
     kW: '{a}\u00A0kW',
-    panels: { name: 'Panels', unit: 'of 600\u00A0W', note: 'They take {a} to {b}\u00A0m² of roof without shade.' },
+    panels: {
+      name: 'Panels',
+      unit: 'of 600\u00A0W',
+      note: '{n} take {a}\u00A0m² of roof without shade on one raised frame, or {b}\u00A0m² in rows.',
+    },
     battery: { name: 'Battery', unit: 'kWh', note: 'Lithium, for the {a}\u00A0kWh of the hardest night.' },
     inverter: {
       name: 'Inverter',
       unit: 'kW',
       note: 'What runs at once needs about {a}\u00A0kW, that is {b}\u00A0A.',
-      larger: 'But so many panels need a larger inverter.',
+      supply:
+        'The inverter gives this from the battery. The {c}\u00A0A of your subscription are the limit only when it is empty.',
+      larger: 'But so many panels need an inverter of more than {a}\u00A0kW.',
     },
     generator: {
       name: 'Generator',
-      few: 'Needed on about {a} days a year.',
-      many: 'Needed on about {a} days a year.',
+      needed: 'Needed on about {a} a year.',
       note: 'Most of them from November to March. Without state power about {b}.',
       alone: 'Most of them from November to March.',
-      never: 'Not needed as long as the state power comes. Without it about {b} days a year.',
+      never: 'Not needed as long as the state power comes. Without it about {b} a year.',
       snow: 'Snow on the panels adds more days.',
     },
-    energy: { name: 'Consumption', value: '{a}\u00A0kWh a day.', note: 'On a hot day {b}, on a cold day {c}.' },
+    energy: {
+      name: 'Consumption',
+      value: '{a}\u00A0kWh a day.',
+      note: 'On a hot day {b}\u00A0kWh, on a cold day {c}\u00A0kWh.',
+    },
     reasons: {
       dark: 'The number of panels is for December and January, the darkest months.',
       hot: 'The number of panels is for the summer, when the air conditioners run.',
@@ -309,12 +322,19 @@ export const en: Messages = {
     first: 'This is a first estimate. The real size follows from your bills and a look at the house.',
     ask: 'Send the result on WhatsApp',
     message: 'Hello, I used the calculator on your website. Is this right for me?',
+    beyond: {
+      more: 'This is more than a home or a small shop.',
+      less: 'This is less than a home uses in a month.',
+      send: 'Send us your bills on WhatsApp, and we work it out.',
+      ask: 'Send the bills on WhatsApp',
+      message: 'Hello, I used the calculator on your website. Can you work it out from my bills?',
+    },
     examples: {
       title: 'Four examples',
-      note: 'In Tripoli, with 4 hours of state power a day. In summer an air conditioner runs for 4 hours by day and 6 at night, in the shop for 8 by day. In winter it heats for 4 hours, but not in the shop. Light, television, internet and small things are in every number.',
+      note: 'In Tripoli, with 4 hours of state power a day. In summer an air conditioner runs for 4 hours by day and 6 at night, in the shop for 8 by day. In winter it heats for 4 hours, but not in the shop. Light, television, internet and small things are in every number. The roof is for the larger number of panels.',
       home: 'Place',
       runs: 'What runs there',
-      roof: { name: 'Roof', unit: 'm²' },
+      roof: { name: 'Roof, on a frame or in rows', unit: 'm²', value: '{a} or {b}' },
     },
     basis: {
       title: 'How this is calculated',
@@ -328,11 +348,11 @@ export const en: Messages = {
         'kWh a day: fridge or freezer 1.5, washing machine 0.8, water pump 1, oven or cooker 1.5, water heater 5, glass-door fridge 4. These are rules of thumb, checked against [a survey of 1,006 homes in Lebanon].',
       air: 'An air conditioner of 12,000 BTU uses 0.6\u00A0kWh in an hour. An electric heater uses three times as much and is not in the list. The inverter itself needs 1\u00A0kWh a day.',
       battery:
-        '90% of a battery can be used ([data sheet]), and a tenth is lost on the way in and out. State power is not counted for the night, because nobody knows when it comes.',
+        '90% of a battery can be used ([data sheet]), and about a tenth is lost on the way in and out, inverter included. State power is not counted for the night, because nobody knows when it comes.',
       inverter:
         'Everything that runs all day, all air conditioners, and two of the other things run at once. The panels may have up to 1.6 times the power of the inverter ([data sheet]).',
       panels:
-        'A panel measures 2.4 × 1.1\u00A0m ([data sheet]). On one raised frame the smaller roof is enough, in rows it takes the larger one. Panels come in pairs, batteries in steps of 5\u00A0kWh.',
+        'A panel measures 2.38 × 1.13\u00A0m, that is 2.7\u00A0m² ([data sheet]). Rows need twice the roof, so that none shades the next one in December. Panels come in pairs, batteries in steps of 5\u00A0kWh.',
     },
   },
 };
