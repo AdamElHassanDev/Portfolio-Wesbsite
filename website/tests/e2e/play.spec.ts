@@ -490,12 +490,13 @@ test.describe('with a mouse', () => {
   });
 
   test('a click on the picture stops the day, and the next one lets it go on', async ({ page }) => {
-    await play(page, '/#solar');
+    // Here nothing answers a click itself: see tricks.spec.ts.
+    await play(page, '/#electrical');
     for (const [state, sign] of [
       ['paused', 'pause'],
       ['playing', 'play'],
     ]) {
-      await page.mouse.move(1000, 400);
+      await page.mouse.move(1000, 500);
       await page.mouse.down();
       await page.waitForTimeout(TAP);
       await page.mouse.up();
@@ -506,7 +507,7 @@ test.describe('with a mouse', () => {
     }
     await expectPlaying(page);
     // The texts are for reading: there a click means nothing.
-    await page.locator('#solar h2').click();
+    await page.locator('#electrical h2').click();
     await expectState(page, 'playing');
   });
 
@@ -581,9 +582,9 @@ test.describe('with a finger', () => {
   });
 
   test('a tap on the picture or on a text stops the day, and the next one lets it go on', async ({ page }) => {
-    await play(page, '/#solar');
+    await play(page, '/#electrical');
     const touch = await takeFinger(page);
-    const text = await boxOf(page.locator('#solar h2'));
+    const text = await boxOf(page.locator('#electrical h2'));
     for (const y of [200, text.y + text.height / 2])
       for (const [state, sign] of [
         ['paused', 'pause'],
