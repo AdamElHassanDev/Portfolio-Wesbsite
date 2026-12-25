@@ -113,7 +113,7 @@ Vous devez pouvoir tout exporter, à tout moment, dans un format de fichier cour
 | Logiciel prêt à l’emploi (POS) | Commerces et restaurants qui travaillent comme la plupart des autres | C’est vous qui vous adaptez |
 | Sur mesure | Un travail qu’aucun logiciel ne connaît, avec pièces, heures et acomptes par exemple | Il faut du temps, et quelqu’un qui s’en occupe pendant des années |
 
-: Notre avis. Pour la plupart des commerces, la deuxième solution est la bonne.
+: Notre avis. Pour la plupart des commerces, un logiciel prêt à l’emploi est le bon choix.
 
 ## Sept essais avant de payer
 

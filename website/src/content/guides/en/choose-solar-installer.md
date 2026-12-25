@@ -97,7 +97,7 @@ Let the payments follow the work: a part with the order, a part when the goods f
 
 The Lebanese Center for Energy Conservation (LCEC), a government body, publishes a list of recommended solar companies. The one of November 2026 has 51 names. It demands, among other things, a registered electrical engineer, a trained technician, more than 1,200 kWp of installed solar power and two systems above 150 kWp [9].
 
-A home often has 5–10 kWp, so 1,200 kWp are the panels of 120 homes or more. Small firms are therefore usually not on the list. That is no verdict on their work. With them, the quote, the papers and a finished job tell you more.
+The kWp say what the panels give in full sun. Eight panels of 600 W are 4.8 kWp, so 1,200 kWp are the panels of 250 such houses. Small firms are therefore usually not on the list. That is no verdict on their work. With them, the quote, the papers and a finished job tell you more.
 
 If you have a complaint about a company on the list, the center says that it checks the installation free of charge [9].
 

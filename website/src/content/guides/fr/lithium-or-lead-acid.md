@@ -3,7 +3,7 @@ service: solar
 title: 'Batterie lithium ou plomb pour le solaire au Liban ?'
 description: 'Le lithium donne environ 90 % de sa capacité et dure environ 10 ans ou plus, le plomb la moitié et 2 à 5 ans. Ce qui les use, et que vérifier.'
 heading: 'Batterie au lithium ou au plomb pour le solaire au Liban, et combien de temps dure-t-elle ?'
-answer: 'Là où le courant est coupé chaque jour, la batterie au lithium (LiFePO4) est le meilleur choix. Environ 90 % de sa capacité est utilisable et, avec une charge par jour, elle dure environ 10 ans, souvent plus. Une batterie au plomb ne devrait en donner que la moitié et dure alors environ 2 à 5 ans. Elle convient encore à une petite réserve qui sert rarement. La chaleur use les deux plus vite.'
+answer: 'Là où le courant est coupé chaque jour, la batterie au lithium (LiFePO4) est le meilleur choix. Environ 90 % de sa capacité est utilisable et, avec une charge par jour, elle dure environ 10 ans, souvent plus. Une batterie au plomb ne devrait être vidée qu’à moitié, et elle dure alors environ 2 à 5 ans. Elle convient encore à une petite réserve qui sert rarement. La chaleur use les deux plus vite.'
 figures:
   battery:
     photo: battery

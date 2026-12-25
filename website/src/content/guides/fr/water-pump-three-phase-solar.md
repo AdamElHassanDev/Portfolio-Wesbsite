@@ -95,7 +95,7 @@ Quand la lumière est faible, la pompe tourne, mais l’eau n’arrive pas jusqu
 
 Dans l’exemple, le moteur fait 5,5 kW et le puits doit donner 10 m³ par heure pendant une bonne partie de la journée. Faites tester le puits avant d’acheter des panneaux. Si vous pompez plus d’eau qu’il n’en arrive, il se vide [1]. Sans eau, la pompe est vite détruite, car c’est l’eau qui refroidit le moteur et lubrifie la pompe. Un capteur dans le puits l’arrête à temps, un autre l’arrête quand le réservoir est plein. Les bons variateurs solaires ont une entrée pour chacun des deux [6].
 
-Un nouveau puits demande une démarche auprès du ministère de l’Énergie et de l’Eau : une autorisation si l’on prévoit plus de 150 m de profondeur [8], sinon une déclaration [9]. Les règles pour les panneaux sont en train de changer : voyez le guide sur les [règles du solaire](/fr/guides/solar-roof-rules-lebanon/).
+Un nouveau puits demande une démarche auprès du ministère de l’Énergie et de l’Eau : une autorisation si l’on prévoit plus de 150 m de profondeur [8], sinon une déclaration [9]. Les règles pour les panneaux ne sont pas encore fixées : voyez le guide sur les [règles du solaire](/fr/guides/solar-roof-rules-lebanon/).
 
 ## La longueur du câble
 

@@ -3,7 +3,7 @@ service: electrical
 title: 'How many amperes do I need in Lebanon: 5, 10 or 15?'
 description: 'With 5 A a flat runs refrigerator, lamps, television and internet. 10 A adds one large appliance at a time, 15 A two. With a table in watts and amperes.'
 heading: 'How many amperes does a home or a shop need: 5, 10 or 15?'
-answer: 'With 5 amperes, which is 1,100 watts, the refrigerator, lamps, television and internet run together, and little else. 10 amperes add one large appliance at a time, such as an air conditioner, a pump or an iron. With 15 amperes two of them can run together. What counts is what runs at the same moment, not what you own. A shop with several refrigerators usually needs 10 or 15.'
+answer: 'In Lebanon, a generator subscription of 5 amperes gives 1,100 watts: refrigerator, lamps, television and internet run together, and little else. 10 amperes add one large appliance at a time, such as an air conditioner, a pump or an iron. With 15 amperes two of them can run together. What counts is what runs at the same moment, not what you own. A shop with several refrigerators usually needs 10 or 15.'
 figures:
   amperes:
     component: Amperes

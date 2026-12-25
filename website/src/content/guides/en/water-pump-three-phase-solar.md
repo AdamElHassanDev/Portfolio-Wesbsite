@@ -94,7 +94,7 @@ In weak light the pump turns, but no water reaches the top. We therefore also ca
 
 In the example the motor has 5.5 kW, and the well must give 10 m³ an hour for most of the day. Have it tested before you buy panels. If you pump more than flows in, the well runs dry [1], and without water the pump is soon destroyed: the water cools the motor and lubricates the pump. A sensor in the well stops it in time, and a second one stops it when the tank is full. Good solar drives have connections for both [6].
 
-A new well needs papers from the Ministry of Energy and Water: a permit if it is expected to go deeper than 150 m [8], otherwise a notification [9]. The rules for panels are in motion, see the guide to [solar rules](/guides/solar-roof-rules-lebanon/).
+A new well needs papers from the Ministry of Energy and Water: a permit if it is expected to go deeper than 150 m [8], otherwise a notification [9]. The rules for panels are not settled yet, see the guide to [solar rules](/guides/solar-roof-rules-lebanon/).
 
 ## The long cable
 

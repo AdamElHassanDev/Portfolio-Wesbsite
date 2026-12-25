@@ -1,9 +1,9 @@
 ---
 service: solar
 title: 'Is solar worth it in Lebanon compared with a generator?'
-description: 'Every generator kWh that your own roof replaces saves about 56 cents. What solar covers, what it does not, and how to work out in how many years it pays.'
+description: 'Every generator kWh that your own roof replaces saves about 56 US cents. What solar covers, what it does not, and in how many years it pays for itself.'
 heading: 'Is solar worth it in Lebanon compared with a generator subscription?'
-answer: 'For a home that is lived in all year and gets a generator bill every month, solar is usually worth it. Every kWh from the generator that your own roof replaces saves about 56 cents, at the official tariff of November 2026. Panels with a battery cover day, evening and night for most of the year. They do not cover a dark week in January, so a small subscription stays useful.'
+answer: 'For a home that is lived in all year and gets a generator bill every month, solar is usually worth it. Every kWh from the generator that your own roof replaces saves about 56 US cents, at the official tariff of November 2026. Panels with a battery cover day, evening and night for most of the year. They do not cover a dark week in January, so a small subscription stays useful.'
 sources:
   - name: 'The National, report on the generator business in Lebanon'
     url: https://www.thenationalnews.com/news/mena/2026/10/14/wake-up-and-smell-the-diesel-multibillion-dollar-generators-industry-fuelling-lebanons-corruption/

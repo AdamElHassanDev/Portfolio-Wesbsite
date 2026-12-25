@@ -64,12 +64,12 @@ sources:
 
 ## Ce que les murs et les dalles font au signal
 
-Chaque mur absorbe une partie des ondes et en renvoie une autre. Les valeurs du parpaing et des plaques de plâtre [1], comme celles du mur de pierre [2], ont été mesurées. Celles du béton sont calculées d’après un tableau de l’UIT, l’agence des Nations unies pour les télécommunications [3].
+Chaque mur absorbe une partie des ondes et en renvoie une autre. Les valeurs du bloc de béton creux et des plaques de plâtre [1], comme celles du mur de pierre [2], ont été mesurées. Celles du béton sont calculées d’après un tableau de l’UIT, l’agence des Nations unies pour les télécommunications [3].
 
 | Entre le routeur et le téléphone | Signal restant à 2,4 GHz | Signal restant à 5 GHz |
 |---|---|---|
 | Cloison en plâtre, une plaque de chaque côté | Environ 80 % | Environ 80 % |
-| Mur en parpaings creux, 20 cm | Environ 20 % | Environ 9 % |
+| Mur en blocs de béton creux, 20 cm | Environ 20 % | Environ 9 % |
 | Dalle de béton, 20 cm | 3 % au plus | 0,3 % au plus |
 | Vieux mur de pierre à remplissage en vrac, 40 cm | Non mesuré | Moins de 0,2 % |
 

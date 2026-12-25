@@ -3,7 +3,7 @@ service: electrical
 title: 'Abonnement au générateur au Liban : 5, 10 ou 15 ampères ?'
 description: 'Avec 5 A : réfrigérateur, lampes, télévision, internet. Avec 10 A : un gros appareil en plus. Avec 15 A : deux. Tableau des watts et des ampères.'
 heading: 'Combien d’ampères faut-il à une maison ou à un commerce : 5, 10 ou 15 ?'
-answer: 'Au Liban, avec 5 ampères, soit 1 100 watts, le réfrigérateur, les lampes, la télévision et internet marchent ensemble, et guère plus. Avec 10 ampères, on ajoute un gros appareil à la fois, comme un climatiseur, une pompe ou un fer à repasser. Avec 15 ampères, deux. Ce qui compte, c’est ce qui marche au même moment, pas ce que vous possédez. Un commerce avec plusieurs réfrigérateurs demande souvent 10 ou 15 ampères.'
+answer: 'Au Liban, un abonnement au générateur de 5 ampères donne 1 100 watts : le réfrigérateur, les lampes, la télévision et internet marchent ensemble, et guère plus. Avec 10 ampères, on ajoute un gros appareil à la fois, comme un climatiseur, une pompe ou un fer. Avec 15 ampères, deux. Ce qui compte, c’est ce qui marche au même moment, pas ce que vous possédez. Un commerce avec plusieurs réfrigérateurs demande souvent 10 ou 15 ampères.'
 figures:
   amperes:
     component: Amperes
