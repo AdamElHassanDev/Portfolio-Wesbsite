@@ -98,6 +98,6 @@ Cherchez d’abord dans le manuel le numéro ou le symbole affiché à l’écra
 
 - Un disjoncteur, une prise ou une fiche chauffe anormalement ou sent le brûlé.
 - Le disjoncteur saute alors que rien n’est branché, ou chaque fois qu’il pleut.
-- Un appareil ou un robinet donne une décharge, même légère. Abaissez aussitôt toutes les manettes, et ne touchez ni l’appareil ni aucun robinet tant que le défaut n’est pas trouvé. Le guide [prise de terre et protection des appareils](/fr/guides/earthing-voltage-protection/) explique quelle protection manque alors.
+- Un appareil ou un robinet donne une décharge, même légère. Ne touchez ni l’appareil ni aucun robinet tant que le défaut n’est pas trouvé. Si le tableau électrique est en métal, n’y touchez pas non plus. S’il est en plastique, abaissez aussitôt toutes les manettes, avec les mains sèches. Le guide [prise de terre et protection des appareils](/fr/guides/earthing-voltage-protection/) explique quelle protection manque alors.
 - Des lampes deviennent soudain beaucoup trop vives, ou les unes vives et les autres faibles. Abaissez d’abord toutes les manettes, car le fil neutre est peut-être desserré.
 - Il n’y a pas d’interrupteur différentiel, ou il ne saute pas quand vous appuyez sur son bouton de test. Essayez-le deux fois par an [5].

@@ -98,6 +98,6 @@ First compare the number or symbol on its display with the manual. In one manual
 
 - A breaker, a socket or a plug is unusually warm or smells burnt.
 - The breaker trips with nothing plugged in, or whenever it rains.
-- A device or a tap gives a shock, even a slight one. Switch off all breakers at once, and touch neither the device nor any tap until the fault is found. Which protection is missing then is explained in [earthing and voltage protection](/guides/earthing-voltage-protection/).
+- A device or a tap gives a shock, even a slight one. Touch neither the device nor any tap until the fault is found. If the breaker box is made of metal, leave that alone too. If it is made of plastic, switch off all breakers at once, with dry hands. Which protection is missing then is explained in [earthing and voltage protection](/guides/earthing-voltage-protection/).
 - Lamps suddenly shine far too bright, or some bright and others dim. Switch off all breakers first, because the neutral wire may be loose.
 - There is no RCD, or it does not trip when you press its test button. Try it twice a year [5].
