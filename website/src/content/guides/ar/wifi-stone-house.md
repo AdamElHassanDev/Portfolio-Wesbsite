@@ -20,14 +20,12 @@ sources:
     url: https://www.am1.us/wp-content/uploads/Documents/E10589_Propagation_Losses_2_and_5GHz.pdf
     date: 2002-08-01
     language: en
-  - name: 'ITU, Report ITU-R P.2346-6, Compilation of measurement data relating to building entry loss (table 26)'
+  - name: 'الاتحاد الدولي للاتصالات، Report ITU-R P.2346-6، Compilation of measurement data relating to building entry loss، الجدول 26'
     url: https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-P.2346-6-2026-PDF-E.pdf
     date: 2026-06-01
-    language: en
-  - name: 'ITU, Recommendation ITU-R P.2040-4, Effects of building materials and structures on radio-wave propagation (table 3)'
+  - name: 'الاتحاد الدولي للاتصالات، Recommendation ITU-R P.2040-4، Effects of building materials and structures on radio-wave propagation، الجدول 3'
     url: https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.2040-4-202509-I!!PDF-E.pdf
     date: 2025-09-01
-    language: en
   - name: 'NIST, Electromagnetic Signal Attenuation in Construction Materials (NISTIR 6055)'
     url: https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir6055.pdf
     date: 1997-10-01

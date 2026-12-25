@@ -16,25 +16,21 @@ sources:
   - name: النهار، بيان وزارة الطاقة والمياه عن تركيب أنظمة الطاقة الشمسية
     url: https://www.annahar.com/arabic/section/111-%D8%A3%D8%AD%D8%AF%D8%AB-%D8%A7%D9%84%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1/14102021121100221
     date: 2021-10-14
-  - name: IEC 61215-1, solar panels, design qualification
+  - name: IEC 61215-1، مواصفة فحص تصميم الألواح الشمسية (بالإنكليزية)
     url: https://webstore.iec.ch/en/publication/61345
     date: 2026-12-25
-    language: en
-  - name: IEC 61730-1, solar panels, safety qualification
+  - name: IEC 61730-1، مواصفة فحص سلامة الألواح الشمسية (بالإنكليزية)
     url: https://webstore.iec.ch/en/publication/59803
     date: 2026-12-25
-    language: en
   - name: المرسوم رقم 6997 عن المواصفات الإلزامية للطاقة الشمسية، الجريدة الرسمية، العدد 39
     url: https://lcec.org.lb/sites/default/files/2021-10/%D9%85%D8%B1%D8%B3%D9%88%D9%85%20%D8%B1%D9%82%D9%85%206997.pdf
     date: 2020-10-08
-  - name: IEC 62619, safety of lithium batteries in industrial and stationary use
+  - name: IEC 62619، مواصفة سلامة بطاريات الليثيوم في الصناعة والأنظمة الثابتة (بالإنكليزية)
     url: https://webstore.iec.ch/en/publication/64073
     date: 2026-12-25
-    language: en
-  - name: LCEC, circular 006/2021 of the Industrial Research Institute on used and damaged solar products
+  - name: المركز اللبناني لحفظ الطاقة، تعميم معهد البحوث الصناعية رقم 006/2021 عن معدّات الطاقة الشمسية المستعملة والمتضرّرة (بالإنكليزية)
     url: https://lcec.org.lb/node/3000
     date: 2021-10-14
-    language: en
   - name: The National, Desperate Lebanese caught out by solar energy scams
     url: https://www.thenationalnews.com/mena/lebanon/2022/10/04/desperate-lebanese-caught-out-by-solar-energy-scams
     date: 2022-10-04

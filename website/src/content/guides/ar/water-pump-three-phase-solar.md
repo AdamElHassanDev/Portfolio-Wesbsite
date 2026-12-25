@@ -28,32 +28,27 @@ sources:
     url: https://staff-old.najah.edu/sites/default/files/Solar_Powered_Induction_Motor-Driven_Water_Pump_Operating_On_A_Desert_Well,_Simulation_And_Field_Tests.pdf
     date: 2004-11-23
     language: en
-  - name: 'Franklin Electric, manual for submersible motors'
+  - name: 'Franklin Electric، كتيّب المحرّكات الغاطسة (بالإنكليزية)'
     url: https://dwee.nebraska.gov/sites/default/files/water/2026_60Hz_AIM_Manual_Submersible_Systems.pdf
     date: 2026-06-26
-    language: en
-  - name: 'Schneider Electric, Electrical installation guide 2016 (figure N63)'
+  - name: 'Schneider Electric، Electrical installation guide 2016، الرسم N63'
     url: https://download.se.com/doc/Electrical_Installation_Guide_2016/Electrical%20Installation%20Guide%202016.pdf
     date: 2016-01-01
-    language: en
-  - name: 'INVT, manual of a series of drives for solar pumps'
+  - name: 'INVT، كتيّب إنفرترات للمضخّات الشمسية (بالإنكليزية)'
     url: https://www.invt.com/uploads/file1/20200413/Goodrive100-PV%20Series%20Solar%20Pumping%20Inverters_V1.6.pdf
     date: 2019-07-03
-    language: en
-  - name: 'PVWatts, yield of solar panels, calculated for Halba'
+  - name: 'PVWatts، إنتاج الألواح الشمسية محسوبًا لحلبا (بالإنكليزية)'
     url: https://pvwatts.nlr.gov/
     date: 2026-12-25
-    language: en
   - name: 'وزارة الطاقة والمياه، طلب الترخيص لحفر بئر يتجاوز عمقها 150 مترًا'
     url: https://energyandwater.gov.lb/mediafiles/articles/doc-99856-20161212051422.pdf
     date: 2016-12-12
   - name: 'وزارة الطاقة والمياه، علم وخبر عن حفر بئر'
     url: https://energyandwater.gov.lb/mediafiles/articles/doc-99853-20161212050150.pdf
     date: 2016-12-12
-  - name: 'Deye, data sheet of a three-phase series with 5 to 12 kW'
+  - name: 'Deye، ورقة مواصفات إنفرترات 3 فاز من 5 إلى 12 كيلوواط (بالإنكليزية)'
     url: https://www.deyeinverter.com/deyeinverter/2026/09/15/BDatasheetSUN-5-12K-SG04LP3-EU-AM2-LV20260911en.pdf
     date: 2026-09-11
-    language: en
 ---
 
 ## كيف تعرفون كهرباء 3 فاز؟

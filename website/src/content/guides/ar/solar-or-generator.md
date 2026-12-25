@@ -5,10 +5,9 @@ description: 'كل كيلوواط ساعة من سطحكم بدل المولّد
 heading: 'هل الطاقة الشمسية في لبنان مجدية أكثر من اشتراك المولّد؟'
 answer: 'في الغالب نعم: الطاقة الشمسية مجدية في لبنان لبيت مسكون طوال السنة تصله كل شهر فاتورة مولّد. فكل كيلوواط ساعة تأخذونه من سطحكم بدل المولّد يوفّر نحو 56 سنتًا، بحسب التسعيرة الرسمية لشهر تشرين الثاني 2026. والألواح مع بطارية تغطّي النهار والمساء والليل في معظم السنة. لكنها لا تكفي في أسبوع غائم من كانون الثاني، لذلك يبقى اشتراك صغير مفيدًا.'
 sources:
-  - name: 'The National, report on the generator business in Lebanon'
+  - name: 'The National، تقرير عن قطاع المولّدات في لبنان (بالإنكليزية)'
     url: https://www.thenationalnews.com/news/mena/2026/10/14/wake-up-and-smell-the-diesel-multibillion-dollar-generators-industry-fuelling-lebanons-corruption/
     date: 2026-10-14
-    language: en
   - name: 'النهار، التعرفة المتحرّكة للكهرباء إلى مجلس الوزراء بعد رأي الشورى'
     url: https://www.annahar.com/economy/368007/%D8%A7%D9%84%D8%AA%D8%B9%D8%B1%D9%81%D8%A9-%D8%A7%D9%84%D9%85%D8%AA%D8%AD%D8%B1%D9%83%D8%A9-%D9%84%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%A7-%D8%A5%D9%84%D9%89-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D9%88%D8%B2%D8%B1%D8%A7-%D8%A8%D8%B9%D8%AF-%D8%B1%D8%A3%D9%8A-%D8%A7%D9%84%D8%B4%D9%88%D8%B1%D9%89-%D9%85%D9%86-%D9%8A%D8%B6%D8%A8%D8%B7-%D8%A7%D9%84%D8%B2%D9%8A%D8%A7%D8%AF%D8%A9
     date: 2026-11-20
@@ -18,14 +17,12 @@ sources:
   - name: 'وزارة الطاقة والمياه، تسعيرة المولّدات لكانون الثاني 2026 وشروطها'
     url: https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc
     date: 2026-01-30
-  - name: 'National Laboratory of the Rockies (formerly NREL), PVWatts calculator'
+  - name: 'National Laboratory of the Rockies (سابقًا NREL)، حاسبة PVWatts (بالإنكليزية)'
     url: https://pvwatts.nlr.gov/
     date: 2026-12-25
-    language: en
-  - name: 'Olleik and others, survey of 984 households in Lebanon (preprint)'
+  - name: 'Olleik وآخرون، مسح شمل 984 بيتًا في لبنان (نسخة قبل النشر، بالإنكليزية)'
     url: https://arxiv.org/html/2606.17807
     date: 2026-06-16
-    language: en
 ---
 
 ## ماذا يعطي كل مصدر؟

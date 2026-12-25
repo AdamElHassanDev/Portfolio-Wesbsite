@@ -8,22 +8,18 @@ figures:
   calculator:
     component: Sizer
 sources:
-  - name: 'National Laboratory of the Rockies (formerly NREL), PVWatts with the satellite data of the NSRDB'
+  - name: 'National Laboratory of the Rockies (سابقًا NREL)، حاسبة PVWatts مع بيانات الأقمار الصناعية NSRDB (بالإنكليزية)'
     url: https://pvwatts.nlr.gov/
     date: 2026-12-25
-    language: en
-  - name: 'Voltronic Power, manual of a hybrid inverter series with 3 and 5 kVA'
+  - name: 'Voltronic Power، كتيّب إنفرترات هجينة بقدرة 3 و5 كيلو فولت أمبير (بالإنكليزية)'
     url: https://voltronicpower.com/content/download/Manual/AxpertVMII-PF1_manual.pdf
     date: 2026-12-25
-    language: en
-  - name: 'Deye, manual of a hybrid inverter series with 3 to 6 kW'
+  - name: 'Deye، كتيّب إنفرترات هجينة من 3 إلى 6 كيلوواط (بالإنكليزية)'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
-    language: en
-  - name: 'Zenodo, Survey on household electricity demand patterns in Lebanon (data, our own count)'
+  - name: 'Zenodo، Survey on household electricity demand patterns in Lebanon (بيانات أحصيناها بأنفسنا)'
     url: https://doi.org/10.5281/zenodo.16906657
     date: 2025-08-19
-    language: en
 ---
 
 ## كم يحتاج بيتكم أنتم؟

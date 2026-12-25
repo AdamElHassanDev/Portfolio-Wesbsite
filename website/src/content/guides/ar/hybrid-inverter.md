@@ -16,22 +16,18 @@ figures:
       generator: 'المولّد'
       feeds: 'يغذّي البيت'
 sources:
-  - name: 'Voltronic Power, manual of a hybrid inverter series with 3 and 5 kVA'
+  - name: 'Voltronic Power، كتيّب إنفرترات هجينة بقدرة 3 و5 كيلو فولت أمبير (بالإنكليزية)'
     url: https://voltronicpower.com/content/download/Manual/AxpertVMII-PF1_manual.pdf
     date: 2026-12-25
-    language: en
-  - name: 'Deye, manual of a hybrid inverter series with 3 to 6 kW'
+  - name: 'Deye، كتيّب إنفرترات هجينة من 3 إلى 6 كيلوواط (بالإنكليزية)'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
-    language: en
-  - name: 'Victron Energy, manual of an inverter with charger, chapter on configuration'
+  - name: 'Victron Energy، كتيّب إنفرتر مع شاحن، فصل الإعدادات (بالإنكليزية)'
     url: https://www.victronenergy.com/media/pg/MultiPlus-II_230V/en/configuration.html
     date: 2026-12-25
-    language: en
-  - name: 'Deye, data sheet of a three-phase series with 5 to 12 kW'
+  - name: 'Deye، ورقة مواصفات إنفرترات 3 فاز من 5 إلى 12 كيلوواط (بالإنكليزية)'
     url: https://www.deyeinverter.com/deyeinverter/2026/09/15/BDatasheetSUN-5-12K-SG04LP3-EU-AM2-LV20260911en.pdf
     date: 2026-09-11
-    language: en
 ---
 
 ## جهاز واحد لأربعة مصادر

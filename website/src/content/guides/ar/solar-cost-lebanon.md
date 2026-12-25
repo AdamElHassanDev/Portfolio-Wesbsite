@@ -5,41 +5,33 @@ description: 'نظام كامل لبيت على 10 أمبير: من 2,800 إلى
 heading: 'كم تكلفة الطاقة الشمسية في لبنان؟'
 answer: 'نظام طاقة شمسية كامل لبيت على اشتراك مولّد 10 أمبير يكلّف في لبنان من 2,800 إلى 4,800 دولار تقريبًا مع التركيب، بحسب ثمانية عروض منشورة لشركات أخرى رأيناها في كانون الأول 2026. فيه من ستّة إلى ثمانية ألواح، وغالبًا بطارية ليثيوم من 10 إلى 16 كيلوواط ساعة. والكلفة من 1,700 إلى 1,900 دولار لشقّة على 5 أمبير، ومن 6,000 إلى 7,500 تقريبًا لبيت كبير على 15 أمبير، بحسابنا من أسعار كهذه. هذه ليست أسعارنا.'
 sources:
-  - name: 'Compuline Technology, Beirut, complete solar systems with prices'
+  - name: 'Compuline Technology، بيروت، أنظمة طاقة شمسية كاملة مع أسعارها (بالإنكليزية)'
     url: https://compuline-lb.com/en/solar
     date: 2026-12-25
-    language: en
-  - name: 'Active Tech Solutions, solar packages with prices'
+  - name: 'Active Tech Solutions، أنظمة طاقة شمسية جاهزة مع أسعارها (بالإنكليزية)'
     url: https://active-techs.com/product-category/solar-products/solar-energy-system-packages/
     date: 2026-12-25
-    language: en
-  - name: 'LCC Solar Energy, Zouk Mosbeh, complete solar systems with prices'
+  - name: 'LCC Solar Energy، زوق مصبح، أنظمة طاقة شمسية كاملة مع أسعارها (بالإنكليزية)'
     url: https://lcc-electric.com/product-category/uncategorized/special-offers/
     date: 2026-12-25
-    language: en
   - name: 'الأخبار، أزمة الكهرباء تُنعش سوق الطاقة الشمسية'
     url: https://www.al-akhbar.com/NewspaperArticles/lebanon/910981/%D8%A3%D8%B2%D9%85%D8%A9-%D8%A7%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A1-%D8%AA%D9%86%D8%B9%D8%B4-%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D8%B4%D9%85%D8%B3%D9%8A%D8%A9
     date: 2026-11-20
-  - name: 'Fakih Energy Plus, shop for panels, inverters and batteries'
+  - name: 'Fakih Energy Plus، متجر ألواح وإنفرترات وبطاريات (بالإنكليزية)'
     url: https://www.fakihenergyplus.com/
     date: 2026-12-25
-    language: en
-  - name: 'Enora, shop for inverters and lithium batteries'
+  - name: 'Enora، متجر إنفرترات وبطاريات ليثيوم (بالإنكليزية)'
     url: https://enoraleb.com/collections/lithium-battery
     date: 2026-12-25
-    language: en
-  - name: 'Metas, shop for solar panels'
+  - name: 'Metas، متجر ألواح شمسية (بالإنكليزية)'
     url: https://metastech.com/collections/solar-panels-accessories
     date: 2026-12-25
-    language: en
-  - name: 'LCEC, The 2023 Solar PV Status Report for Lebanon, pages 24 and 28'
+  - name: 'المركز اللبناني لحفظ الطاقة، The 2023 Solar PV Status Report for Lebanon، الصفحتان 24 و28'
     url: https://lcec.org.lb/sites/default/files/2025-10/Solar%20PV%20Status%20Report%202023_VF.pdf
     date: 2025-04-01
-    language: en
-  - name: 'Ghaddar, inverter and battery prices of one brand'
+  - name: 'Ghaddar، أسعار إنفرترات وبطاريات من ماركة واحدة (بالإنكليزية)'
     url: https://shop.ghaddar.com/sungrow-inverter-prices-sizing-lebanon/
     date: 2026-12-21
-    language: en
   - name: 'وزارة الطاقة والمياه، التسعيرة الحالية للمولّدات الخاصة'
     url: https://energyandwater.gov.lb/ar/home
     date: 2026-11-26

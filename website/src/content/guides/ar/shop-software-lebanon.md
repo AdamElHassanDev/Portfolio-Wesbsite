@@ -5,10 +5,9 @@ description: 'فاتورة واحدة بالدولار والليرة مع سع�
 heading: 'ما المطلوب من برنامج المحلّ في لبنان: دولار وليرة، ومخزون، وعمل بدون إنترنت؟'
 answer: 'يجب أن يقبل برنامج المحلّ الدولار والليرة على الفاتورة نفسها، وأن يحفظ معها سعر الصرف في ذلك اليوم. ويجب أن يطبع ما تطلبه وزارة المالية، ويستمرّ في البيع إذا انقطعت الكهرباء أو الإنترنت، ويحفظ نسخة احتياطية كل يوم، ويسلّمكم بياناتكم كاملة متى أردتم. إذا وجدتم برنامجًا جاهزًا يفعل ذلك، فخذوه. أما البرنامج الخاصّ فلا يستحقّ كلفته إلا لعمل لا يغطّيه أي برنامج جاهز.'
 sources:
-  - name: 'Institut des Finances and Ministry of Finance, Citizen Budget 2026'
+  - name: 'معهد باسل فليحان المالي والاقتصادي ووزارة المالية، Citizen Budget 2026'
     url: https://www.finance.gov.lb/en-us/Finance/BI/ABDP/Annual%20Budget%20Documents%20and%20Process/Citizen%20Budget%202026-Apr26-En-final.pdf
     date: 2026-04-14
-    language: en
   - name: 'وزارة المالية، إعلام رقم 114/ص1 عن إصدار الفواتير بالليرة اللبنانية'
     url: https://www.finance.gov.lb/en-us/Taxation/LRT/VAT/Documents/114.pdf
     date: 2021-01-15
@@ -28,10 +27,9 @@ sources:
   - name: 'الجامعة اللبنانية، مركز المعلوماتية القانونية، قانون تعديل واستحداث بعض الضرائب والرسوم، المادّة 1'
     url: https://legiliban.ul.edu.lb/LawArticles.aspx?LawArticleID=1082240&LawID=273985&language=ar
     date: 2017-10-26
-  - name: 'Lookuptax, VAT in Lebanon, state of 13 December 2026'
+  - name: 'Lookuptax، الضريبة على القيمة المضافة في لبنان بحسب الوضع في 13 كانون الأول 2026 (بالإنكليزية)'
     url: https://lookuptax.com/docs/country/lebanon-vat-guidelines-indirect-tax
     date: 2026-12-13
-    language: en
   - name: 'وزارة المالية، القرار رقم 453/1 عن تطبيق قانون الإجراءات الضريبية، الموادّ 32 إلى 36'
     url: https://www.finance.gov.lb/en-us/taxation/LRT/Documents/453.pdf
     date: 2009-04-22
