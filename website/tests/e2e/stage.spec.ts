@@ -238,6 +238,8 @@ test.describe('a phone', () => {
     await openPlaying(page, '/#electrical');
     await page.setViewportSize({ width: 844, height: 390 });
     await expect(page.locator('[data-stage]')).toBeHidden();
+    // Nobody turns a phone twice before the page has drawn itself once.
+    await settle(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => moment(page)).toBeCloseTo(2 + READABLE.electrical, 2);
     await expect(page.locator('html')).toHaveAttribute('data-play', 'playing');
