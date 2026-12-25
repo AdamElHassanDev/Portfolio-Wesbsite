@@ -170,7 +170,7 @@ test('no car touches another one, or the dog', () => {
   };
   const frame = visit(80, LAPTOP);
   for (const time of seconds(0, 600, 0.1)) {
-    const cars = traffic({ frame, time } as Now)
+    const cars = traffic({ frame, place: LAPTOP, time } as Now)
       .bodies.filter(({ model }) => all.some(({ body }) => body === model))
       .map(({ joints: [m] }) => m);
     const now = since(time, FIRST, DAY_OF_DOG);

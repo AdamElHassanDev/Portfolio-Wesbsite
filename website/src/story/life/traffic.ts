@@ -7,15 +7,20 @@ import type { Beam, Flare } from '../../world/render/frame.ts';
 import type { Body } from '../../world/render/bodies.ts';
 import { since, type Life, type Now } from './now.ts';
 
-/** Which car sets off when, in seconds of the clock, and which way it goes. */
+/**
+ * Which car sets off when for the first time, in seconds of the clock, and which way it goes. In the first seconds the
+ * words of the opening stand over the road, so nobody comes past until they leave.
+ */
 interface Trip {
   car: number;
   way: 1 | -1;
   at: number;
+  /** On wide screens, where the words of the opening stay a little longer. */
+  wide?: number;
 }
 
 const TRIPS: Trip[] = [
-  { car: 0, way: 1, at: -6 },
+  { car: 0, way: 1, at: -6, wide: -5 },
   { car: 1, way: -1, at: 4 },
   { car: 2, way: 1, at: 22 },
   { car: 0, way: -1, at: 28 },
@@ -30,15 +35,16 @@ export function createTraffic(lent: Lent) {
   const ways = { 1: drive(1), [-1]: drive(-1) } as Record<1 | -1, ReturnType<typeof drive>>;
   const models = [SHADE, ...all.flatMap(({ body, lamps }) => [body, lamps])];
 
-  function traffic({ frame, time }: Now): Life {
+  function traffic({ frame, place: { width, height: tall }, time }: Now): Life {
     const bodies: Body[] = [];
     const glints: Flare[] = [];
     const beams: Beam[] = [];
     const { azimuth, height } = frame.sun;
     const dark = smooth(3, -2.5, height);
-    for (const { car, way, at } of TRIPS) {
-      const now = since(time, at, ROUND);
-      if (now > ways[way].long) continue;
+    for (const { car, way, at, wide = at } of TRIPS) {
+      const first = width > tall ? wide : at;
+      const now = since(time, first, ROUND);
+      if (time < first || now > ways[way].long) continue;
       const { place, angle, pitch, steers, metres } = ways[way].at(now);
       const body = joint(placed(place, angle, 1), [0, 0, 0], pitch);
       const { body: model, lamps, nose, tail } = all[car];
