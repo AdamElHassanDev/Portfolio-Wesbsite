@@ -188,8 +188,11 @@ const PROVEN = 0.01;
 const [MORE, EARLY] = [1.000125, 1.0004];
 /** So much the pictures before count for the number of corners. */
 const EVEN = 0.7;
-/** A finer level has to leave some room, or the next picture would be too much again. Three late ones are an excess. */
-const [ROOM, EXCESS] = [0.97, 1.05];
+/**
+ * A finer level has to leave some room, or it would soon be too much again, and every change makes a picture late. Three
+ * late ones are an excess.
+ */
+const [ROOM, EXCESS] = [0.92, 1.05];
 /** Groups after a quick movement, about a second: the text of the new chapter comes up, and the picture stays as it is. */
 const CALM = 4;
 /**
