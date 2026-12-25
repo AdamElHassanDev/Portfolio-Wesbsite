@@ -128,8 +128,8 @@
 @media (max-width: 47.5rem) {
   :root {
     --bar: calc(4rem + env(safe-area-inset-bottom));
-    /* The button for WhatsApp in it. */
-    --write: clamp(5.5rem, 50vw - 4.5rem, 31vw);
+    /* The button for WhatsApp in it. Its word grows with the letters of the device. */
+    --write: max(5.5rem + 1.5 * var(--grown), min(50vw - 4.5rem, 31vw));
     --player: 4.25rem;
   }
 }
