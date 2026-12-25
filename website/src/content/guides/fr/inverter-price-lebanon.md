@@ -40,7 +40,7 @@ sources:
 
 ## Ce qui rend un onduleur plus ou moins cher
 
-Il y a deux types d’onduleurs. Les deux alimentent la maison à partir du soleil, de la batterie, de l’électricité de l’État et du générateur. Un **hybride complet** peut aussi injecter du courant dans le réseau de l’État, et son boîtier arrête la poussière et l’eau. Nous appelons **simple** tout autre onduleur, même si le magasin l’appelle « hybride ».
+Il y a deux types d’onduleurs. Les deux alimentent la maison à partir du soleil, de la batterie, de l’électricité de l’État et du générateur. Un **hybride complet** peut aussi injecter du courant dans le réseau de l’État. Nous appelons **simple** tout autre onduleur, même si le magasin l’appelle « hybride ».
 
 L’hybride complet est nettement plus cher, et dans chaque type le prix monte avec la puissance. Le mot « hybride » n’explique pas l’écart à lui seul, car les magasins l’emploient pour les deux types. Dans notre guide sur l’[onduleur hybride](/fr/guides/hybrid-inverter/), il désigne aussi les deux, car les modèles simples utilisent eux aussi les quatre sources d’électricité [1][2].
 

@@ -120,4 +120,4 @@ Access points can receive their electricity through the network cable (PoE). The
 
 ## When the line itself is slow
 
-If a computer on a cable beside the router is slow as well, no access point will help. DSL loses speed with the distance from the telephone exchange, fiber does not. In October 2026 work on fiber had begun in nine areas of the country, and 16 more were planned by the end of the year [10]. Here is [how to check your address](/guides/fiber-internet-lebanon/). Starlink is no way out for a home yet: the regulator allows it only to companies and institutions [11]. Here is [who may order it](/guides/starlink-lebanon/).
+If a computer on a cable beside the router is slow as well, no access point will help. DSL loses speed with the distance from the telephone exchange, fiber does not. In October 2026 work on fiber had begun in nine areas of the country, and 16 more were planned by the end of the year [10]. Here is [how to check your address](/guides/fiber-internet-lebanon/). Starlink is no way out for a home yet. [Who may order it](/guides/starlink-lebanon/) is up to the regulator, and it allows only companies and institutions [11].

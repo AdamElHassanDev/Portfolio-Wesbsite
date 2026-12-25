@@ -3,7 +3,7 @@ service: software
 title: 'Online shop in Lebanon: payment and delivery'
 description: 'Cash on delivery, wallets, cards: what works in Lebanon and what does not, like Stripe and PayPal. What to ask a delivery company, and returns.'
 heading: 'How do I sell online in Lebanon: shop, payment and delivery?'
-answer: 'In Lebanon a business can be paid in cash on delivery, through a business account with a wallet such as Whish or Suyool, and by card through a local payment company. Stripe, PayPal and Shopify Payments do not list Lebanon. A WhatsApp catalogue is enough to begin. A shop of your own pays once orders get lost in the chat. We study every case and then tell you its price.'
+answer: 'In Lebanon a business can be paid in cash on delivery, through a business account with a wallet such as Whish or Suyool, and by card through a local payment company. Stripe, PayPal and Shopify Payments do not list Lebanon. A WhatsApp catalogue is enough to begin. A shop of your own pays off once orders get lost in the chat. We study every case and then tell you its price.'
 sources:
   - name: 'Wakilni, delivery company, public offer for online shops'
     url: https://wiki.wakilni.com/quotations/online-stores-proposal

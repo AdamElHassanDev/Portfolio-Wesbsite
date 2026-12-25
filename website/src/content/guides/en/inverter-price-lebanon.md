@@ -40,7 +40,7 @@ sources:
 
 ## What makes an inverter cheaper or dearer
 
-There are two kinds of inverters. Both run a home from the sun, the battery, the state and the generator. A **full hybrid** can also feed power into the state grid, and its housing keeps out dust and water. We call every other one **simple**, even if the shop writes “hybrid” on it.
+There are two kinds of inverters. Both run a home from the sun, the battery, the state and the generator. A **full hybrid** can also feed power into the state grid. We call every other one **simple**, even if the shop writes “hybrid” on it.
 
 The full hybrid is clearly dearer, and within each kind more power costs more. The word “hybrid” alone does not explain it, because shops write it on both kinds. In our guide [Hybrid inverter](/guides/hybrid-inverter/) it means both, too, because the simple ones also work with all four sources of power [1][2].
 
