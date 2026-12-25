@@ -100,7 +100,7 @@ Les paiements doivent suivre les travaux : une partie à la commande, une part
 
 Le Centre libanais pour la conservation de l’énergie (LCEC), un organisme public, publie une liste d’entreprises solaires recommandées. Celle de novembre 2026 compte 51 noms. Pour y figurer, il faut notamment un ingénieur électricien inscrit à l’Ordre, un technicien formé, plus de 1 200 kWc (kilowatts de panneaux) déjà installés et deux installations de plus de 150 kWc [9].
 
-Une maison a souvent de 5 à 10 kWc : ces 1 200 kWc représentent donc les panneaux d’au moins 120 maisons. C’est pourquoi les petites entreprises ne sont généralement pas sur la liste. Cela ne dit rien de leur travail. Le devis, les documents et une installation terminée vous en apprendront davantage.
+Huit panneaux de 600 W font 4,8 kWc : les 1 200 kWc demandés représentent donc les panneaux de 250 maisons ainsi équipées. C’est pourquoi les petites entreprises ne sont généralement pas sur la liste. Cela ne dit rien de leur travail. Le devis, les documents et une installation terminée vous en apprendront davantage.
 
 Si vous avez une réclamation contre une entreprise de la liste, le centre annonce qu’il contrôle l’installation gratuitement [9].
 

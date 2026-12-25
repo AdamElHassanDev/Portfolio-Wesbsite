@@ -16,15 +16,15 @@ figures:
       cable: 'Câble'
       point: 'Borne Wi-Fi'
 sources:
-  - name: 'University of Southern California for Magis Networks, Propagation Losses Through Common Building Materials: 2.4 GHz vs 5 GHz'
+  - name: 'University of Southern California pour Magis Networks, Propagation Losses Through Common Building Materials: 2.4 GHz vs 5 GHz'
     url: https://www.am1.us/wp-content/uploads/Documents/E10589_Propagation_Losses_2_and_5GHz.pdf
     date: 2002-08-01
     language: en
-  - name: 'ITU, Report ITU-R P.2346-6, Compilation of measurement data relating to building entry loss (table 26)'
+  - name: 'UIT (ITU), Report ITU-R P.2346-6, Compilation of measurement data relating to building entry loss (tableau 26)'
     url: https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-P.2346-6-2026-PDF-E.pdf
     date: 2026-06-01
     language: en
-  - name: 'ITU, Recommendation ITU-R P.2040-4, Effects of building materials and structures on radio-wave propagation (table 3)'
+  - name: 'UIT (ITU), Recommendation ITU-R P.2040-4, Effects of building materials and structures on radio-wave propagation (tableau 3)'
     url: https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.2040-4-202509-I!!PDF-E.pdf
     date: 2025-09-01
     language: en
@@ -64,7 +64,7 @@ sources:
 
 ## Ce que les murs et les dalles font au signal
 
-Chaque mur absorbe une partie des ondes et en renvoie une autre. Les valeurs du bloc de béton creux et des plaques de plâtre [1], comme celles du mur de pierre [2], ont été mesurées. Celles du béton sont calculées d’après un tableau de l’UIT, l’agence des Nations unies pour les télécommunications [3].
+Chaque mur absorbe une partie des ondes et en renvoie une autre. Les valeurs des blocs de béton creux et des plaques de plâtre [1], comme celles du mur de pierre [2], ont été mesurées. Celles du béton sont calculées d’après un tableau de l’UIT, l’agence des Nations unies pour les télécommunications [3].
 
 | Entre le routeur et le téléphone | Signal restant à 2,4 GHz | Signal restant à 5 GHz |
 |---|---|---|

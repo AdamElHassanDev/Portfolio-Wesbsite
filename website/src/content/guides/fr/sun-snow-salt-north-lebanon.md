@@ -18,15 +18,15 @@ sources:
   - name: 'National Laboratory of the Rockies (ancien NREL), PVWatts avec les données de satellites NSRDB (en anglais) ; pour Batroun et Bcharré, nos propres calculs avec les mêmes données'
     url: https://pvwatts.nlr.gov/
     date: 2026-12-25
-  - name: 'LCEC, The 2023 Solar PV Status Report for Lebanon, page 41'
+  - name: 'Centre libanais pour la conservation de l’énergie (LCEC), The 2023 Solar PV Status Report for Lebanon, page 41'
     url: https://lcec.org.lb/sites/default/files/2025-10/Solar%20PV%20Status%20Report%202023_VF.pdf
     date: 2025-04-01
     language: en
-  - name: 'NOAA satellite service, Clouds or Snow? Here Are a Few Ways to Tell the Difference'
+  - name: 'Service des satellites de la NOAA, Clouds or Snow? Here Are a Few Ways to Tell the Difference'
     url: https://www.nesdis.noaa.gov/news/clouds-or-snow-here-are-few-ways-tell-the-difference
     date: 2018-12-07
     language: en
-  - name: 'Earth System Science Data, observations de la neige au Mont-Liban de 2011 à 2016, et nos propres calculs avec ses données ouvertes (en anglais)'
+  - name: 'Earth System Science Data, observations de la neige au Mont-Liban de 2011 à 2016 (en anglais), et nos propres calculs avec ces données ouvertes'
     url: https://essd.copernicus.org/articles/9/573/2017/
     date: 2017-08-15
   - name: 'NASA POWER, ensoleillement de Tripoli de 2001 à 2025 (en anglais)'
