@@ -32,7 +32,7 @@ const ROUND = 520;
 
 export function street(cars: Car[], { frame, place, time }: Now): Life {
   // From the house, across the valley, nobody can see the street.
-  const close = frame.block ? smooth(212, 190, len(sub(frame.eye, AT))) : 0;
+  const close = frame.block ? (frame.block.seen ?? 1) * smooth(212, 190, len(sub(frame.eye, AT))) : 0;
   if (close <= 0) return { bodies: [] };
   const half = (windows(place)[0] * CELL[0]) / 2;
   const bodies: Body[] = [];

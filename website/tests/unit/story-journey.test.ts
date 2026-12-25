@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { USUAL, journey, swingOf, type Journey } from '../../src/story/journey.ts';
+import { flock } from '../../src/story/life/flock.ts';
+import { people } from '../../src/story/life/people.ts';
 import { LENGTH, secondOf } from '../../src/story/pace.ts';
 import type { Place } from '../../src/story/place.ts';
 import { EARLIER, READABLE } from '../../src/story/readable.ts';
@@ -125,6 +127,30 @@ test('on the way it is never darker than at both ends, unless a night lies betwe
       const heights = times(way).map((second) => show(second).sun.height);
       const lowest = Math.min(heights[0], heights[heights.length - 1]);
       assert.ok(Math.min(...heights) > lowest - 2, `${name}: the sun sinks to ${Math.min(...heights)}`);
+    }
+});
+
+test('nobody appears or vanishes at once, neither at the table nor in the sky, and a new morning begins without them', () => {
+  /** How much of them is there: they fade, and the birds become small. */
+  const presence = (frame: Frame, place: Place) =>
+    [people, flock].map((life) => {
+      const [body] = life({ frame, place, time: 20, lively: 1 }).bodies;
+      return body ? (body.seen ?? 1) * Math.min(1, Math.hypot(...body.joints[0].slice(0, 3))) : 0;
+    });
+  for (const place of SCREENS)
+    for (const { name, way, show } of ways(place)) {
+      const all = [...times(way), way.seconds].map((second) => presence(show(second), place));
+      for (const [i, now] of all.entries())
+        for (const [k, there] of now.entries()) {
+          const jump = Math.abs(there - (all[i - 1] ?? now)[k]);
+          assert.ok(
+            jump < 0.65,
+            `${name}, after ${(i * FRAME).toFixed(2)} s: ${jump} of the ${k ? 'birds' : 'people'}`,
+          );
+        }
+      const isNight = show(0).sun.height < -8;
+      if (isNight && name.includes('to solar'))
+        assert.ok(!all.slice(all.length >> 1).some(([sitting]) => sitting), `${name}: somebody sits there at dawn`);
     }
 });
 
