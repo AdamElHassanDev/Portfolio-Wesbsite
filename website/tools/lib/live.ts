@@ -19,8 +19,16 @@ const HEADERS = [
   'x-robots-tag',
   'set-cookie',
 ];
+/** What a switch at Cloudflare puts into our pages, and where that switch is. */
+const SWITCHES: [trace: string, place: string][] = [
+  ['/cdn-cgi/challenge-platform/', 'Security > Settings > Bot fight mode: off'],
+  ['static.cloudflareinsights.com', 'Analytics & logs > Web Analytics > Manage site: Disable'],
+  ['/cdn-cgi/l/email-protection', 'Security > Settings > Email Address Obfuscation: off'],
+];
 const LANES = 8;
 const PATIENCE = 20_000;
+/** Some of what Cloudflare adds comes only to those who ask like a browser. */
+const LIKE_A_BROWSER = { accept: 'text/html,*/*' };
 
 const ask = (url: URL | string, options: RequestInit = {}) =>
   fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(PATIENCE), ...options });
@@ -29,6 +37,15 @@ const reason = (error: unknown) => {
   const { cause, message } = error as Error & { cause?: { code?: string } };
   return `cannot be reached (${cause?.code ?? message})`;
 };
+
+/** Why the content of an answer is not the one of this computer. */
+function strange(headers: Headers, body: string) {
+  if (!headers.get('content-type')?.startsWith('text/html')) return ['has other content'];
+  const found = SWITCHES.filter(([trace]) => body.includes(trace));
+  return found.length
+    ? found.map(([, place]) => `has code of Cloudflare in it. ${place}`)
+    : ['has other content: it is an older version, or a switch at Cloudflare changes the pages on their way'];
+}
 
 /** How an answer from the internet differs from the one of this computer. */
 async function differences(url: URL, wanted: Answer, real: Response) {
@@ -43,13 +60,9 @@ async function differences(url: URL, wanted: Answer, real: Response) {
     return is === should ? [] : [`${name} is ${is ?? 'missing'} instead of ${should ?? 'nothing'}`];
   });
   // Nobody needs to load whole films for this.
-  if (!url.pathname.startsWith('/media/') && !wanted.body.equals(Buffer.from(await real.arrayBuffer())))
-    found.push(
-      real.headers.get('content-type')?.startsWith('text/html')
-        ? 'has other content: it is an older version, or a switch at Cloudflare changes the pages on their way'
-        : 'has other content',
-    );
-  return found;
+  if (url.pathname.startsWith('/media/')) return found;
+  const body = Buffer.from(await real.arrayBuffer());
+  return body.equals(wanted.body) ? found : [...found, ...strange(real.headers, body.toString())];
 }
 
 /** Every address of a built site: its files, its pages, a wrong address in each language and the redirects. */
@@ -69,7 +82,7 @@ export async function compare(folder: string, origin: string) {
     for (const address of queue) {
       const url = new URL(address, origin);
       const method = address.startsWith('/media/') ? 'HEAD' : 'GET';
-      const found = await ask(url, { method })
+      const found = await ask(url, { method, headers: LIKE_A_BROWSER })
         .then((real) => differences(url, answer(url, new Headers(), method), real))
         .catch((error: unknown) => [reason(error)]);
       faults.push(...found.map((fault) => `${address} ${fault}`));

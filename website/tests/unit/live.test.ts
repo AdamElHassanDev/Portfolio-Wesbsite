@@ -58,6 +58,13 @@ const FAULTS: Record<string, [change: (answer: Answer, path: string) => void, fa
     },
     /^\/solar\/ has other content/,
   ],
+  'code that a switch at Cloudflare adds': [
+    (answer, path) => {
+      if (path === '/solar/')
+        answer.body = Buffer.from(`${answer.body}<script src="https://static.cloudflareinsights.com/beacon.min.js">`);
+    },
+    /^\/solar\/ has code of Cloudflare in it\. Analytics & logs > Web Analytics/,
+  ],
   'a cookie': [({ headers }) => headers.set('set-cookie', 'a=b'), /^\/ set-cookie is a=b instead of nothing/m],
   'a lost security policy': [
     ({ headers }) => headers.delete('content-security-policy'),

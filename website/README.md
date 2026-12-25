@@ -124,15 +124,16 @@ Only needed again for a new account or another domain.
 2. **Connect the domain.** In the project open Custom domains > Set up a custom domain. Type `elhassanservices.com`, select Continue and confirm the new DNS record. Do the same with `www.elhassanservices.com`. Do not change anything else under DNS: the MX and TXT records there bring the email.
 3. **Set the switches.** Open the domain `elhassanservices.com` in the dashboard and go through this list:
 
-   | Where                       | What                                                                           |
-   | --------------------------- | ------------------------------------------------------------------------------ |
-   | SSL/TLS > Edge Certificates | Always Use HTTPS: on                                                           |
-   | Rules > Overview            | Create rule > Redirect Rule, template "Redirect from WWW to root", then Deploy |
-   | Security > Settings         | Email Address Obfuscation: off. Bot fight mode: off                            |
-   | Speed > Settings            | Speed Brain: off. Rocket Loader: off                                           |
-   | Caching > Configuration     | Browser Cache TTL: Respect Existing Headers                                    |
+   | Where                            | What                                                                           |
+   | -------------------------------- | ------------------------------------------------------------------------------ |
+   | SSL/TLS > Edge Certificates      | Always Use HTTPS: on                                                           |
+   | Rules > Overview                 | Create rule > Redirect Rule, template "Redirect from WWW to root", then Deploy |
+   | Security > Settings              | Email Address Obfuscation: off. Bot fight mode: off                            |
+   | Speed > Settings                 | Speed Brain: off. Rocket Loader: off                                           |
+   | Caching > Configuration          | Browser Cache TTL: Respect Existing Headers                                    |
+   | Analytics & logs > Web Analytics | Manage site > Disable. It is on from the first day                             |
 
-   What is off here would put code of Cloudflare into our pages, set a cookie although the privacy page promises none, or make pages slower. For the same reason leave Web Analytics off.
+   What is off here would put code of Cloudflare into our pages, set a cookie although the privacy page promises none, or make pages slower.
 
 4. **Check.** Run `pnpm live`. It says which switch is still wrong. A new domain may need some minutes before it answers.
 5. **Be found.** Go on with [LAUNCH.md](LAUNCH.md). It says how search engines and the map get to know the site.
