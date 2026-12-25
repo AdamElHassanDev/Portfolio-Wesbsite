@@ -115,7 +115,7 @@ test('ranges and sums stay together, in the text and in what is shown without on
   /** What belongs together stands in brackets. */
   const kept = (text: string, language: Language = 'en') =>
     finish(text, language, (number) => number)
-      .replace(/<span class="numbers">(.*?)<\/span>/g, '($1)')
+      .replace(/<span class="amount">(.*?)<\/span>/g, '($1)')
       .replace(/<[^>]*>/g, '')
       .replace(/[\u00A0\u202F]/g, '~');
   assert.equal(kept('It costs 2,800 to 4,800 dollars.'), 'It costs (2,800 to 4,800~dollars).');
@@ -138,8 +138,14 @@ test('ranges and sums stay together, in the text and in what is shown without on
     { text: 'With ' },
     { text: 'Wi-Fi', kind: 'whole' },
     { text: ', ' },
-    { text: '5 to 6', kind: 'numbers' },
+    { text: '5 to 6', kind: 'amount' },
     { text: ' rooms' },
+  ]);
+  // Without its last part the name of a standard would be read in the wrong order in Arabic.
+  assert.deepEqual(pieces('معيار IEC 61215-1، 2021'), [
+    { text: 'معيار ' },
+    { text: 'IEC 61215-1', kind: 'whole' },
+    { text: '، 2021' },
   ]);
 });
 
