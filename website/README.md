@@ -32,14 +32,14 @@ A text that is missing in one language stops the build. There is no silent fallb
 ### Add a photo of our work
 
 1. Put the photo into the folder `Solar` beside `website`, as it comes from the camera.
-2. Write its entry into `src/content/jobs.ts`, at the place it should have in the row: a name, its services and its file. `frame` leaves out what stands at the edge, and `upright` chooses the part that phones show. Both can be left away.
+2. Write its entry into `src/content/jobs.ts`, at the place it should have in the row: a name, its services and its file. `frame` leaves out what stands at the edge, and `begins` says where a photo that is larger than its place shows the work best. Both can be left away.
 3. Run `node tools/jobs.ts`. It makes the files for the site, without the place and the time that the camera wrote into the photo, and says which words are missing.
 4. Write these words under `jobs.items` in `src/i18n/en.ts`, `ar.ts` and `fr.ts`: a caption that names the work, a short line of detail that says what was installed, and a description for people who do not see the photo.
-5. Run `pnpm check`. It stops when something is missing.
+5. Run `pnpm check`. It stops when something is missing, and when the photo and its neighbours do not fill the window well together. Then another place in the list helps.
 
 To take a photo away, delete its entry and its words, then run `node tools/jobs.ts`.
 
-A film stands in the same list, with `film` instead of `photo`, and needs the same words. Its name comes from `src/content/films.ts`, and `node tools/films.ts` makes its files. Until then the page leaves it out.
+A film stands in the same list, with `film` instead of `photo`, and needs the same words, and with `still` a description of its last picture, which people see where the film cannot play. So let a film end with the finished work. Its name comes from `src/content/films.ts`, and `node tools/films.ts` makes its files. Until then the page leaves it out.
 
 ## Where things are
 
@@ -76,6 +76,15 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 - **Loading.** Text first, then a tiny picture out of focus, then the still, then the 3D scene. Each step is optional.
 
 Once the scene stands and the browser has time, photo scans of grass, plaster, stone, earth and wood make its surfaces clearer, and a strong graphics card draws finer shadows and edges (`scripts/stage/sharpen.ts`). Slow lines, data savers and busy graphics cards go without. `assets/surfaces/sources.json` names the scans, and `tools/surfaces.ts` makes the pictures from them.
+
+## How our work works
+
+`components/Jobs.astro` stands on the home page and on the pages of the services. Without scripts it is a list of whole pictures with their words. It stays that list for everybody who wants less movement or less data, on very slow lines and in very small windows: `<html data-films="still">`.
+
+- **The show.** For everybody else `scripts/work.ts` turns the list into a row of windows, as soon as somebody comes near it. `scripts/work/compose.ts` puts up to four neighbours together so that they fill a window of any shape from edge to edge, and hide as little of the pictures as possible.
+- **The light.** One work after the other has the light, and all others wait in half of it. A film plays once or twice, and a photo that is larger than its place passes by slowly. After the last work the first one comes again.
+- **Taking over.** A swipe, Back, Next, the arrow keys, the line, a link such as `/#work-solar` or a press on a waiting picture bring the light to a work, and it goes on from there. Only Pause stops it, or a press on the picture in the light, and then every picture has its full light. It waits while a finger lies on it, while somebody looks at an enlarged photo, and while the mouse or the keyboard is on the question about this work.
+- **One control.** `components/Strip.astro` with `scripts/stage/line.ts` is the same strip that leads through the day.
 
 ## Rules of the code
 
