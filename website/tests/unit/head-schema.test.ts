@@ -63,6 +63,8 @@ test('the home page offers the four services in their order and in its own langu
 });
 
 const photos = ['https://elhassanservices.com/roof.webp', 'https://elhassanservices.com/house.webp'];
+const sources = [{ name: 'ITU, a table', url: 'https://example.com/table' }];
+const article = { service: 'networks', heading: 'Why is it weak?', published: '2026-12-25', sources } as const;
 
 test('only the home page describes the business', () => {
   const home = find(make('en', '', { photos }), 'Electrician')!;
@@ -72,6 +74,9 @@ test('only the home page describes the business', () => {
 });
 
 test('our photos show what a page is about, and the first one stands for the page', () => {
+  const guide = PAGES.find((name) => name.startsWith('guides/'))!;
+  assert.equal(find(make('en', guide, { article, photos }), 'Article')!.image, photos[0]);
+  assert.equal(find(make('en', guide, { article }), 'Article')!.image, 'https://elhassanservices.com/a.jpg');
   for (const [page, type] of [
     ['', 'Electrician'],
     ['solar', 'Service'],
@@ -118,9 +123,6 @@ test('a service page leads back to the home page of its language', () => {
   );
   assert.equal(find(make('fr', 'privacy'), 'BreadcrumbList'), undefined);
 });
-
-const sources = [{ name: 'ITU, a table', url: 'https://example.com/table' }];
-const article = { service: 'networks', heading: 'Why is it weak?', published: '2026-12-25', sources } as const;
 
 test('a guide is an article of the business about one of its services, with its sources', () => {
   const page = PAGES.find((name) => name.startsWith('guides/'))!;

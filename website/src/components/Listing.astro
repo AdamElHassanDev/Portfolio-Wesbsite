@@ -8,7 +8,7 @@ import { graph, toScript, type PageFacts } from '../content/schema.ts';
 import { absolute, address, alternates, chatTitle, siteName, type PageName } from '../content/site.ts';
 import { guideText, serviceText } from '../content/texts.ts';
 import { messages, type Language } from '../i18n/index.ts';
-import { photo, sources } from './photo.ts';
+import { photo, sources, stillOf } from './photo.ts';
 
 interface Props {
   language: Language;
@@ -32,8 +32,11 @@ if (!picture) throw new Error(`src/assets/share/${file} is missing. Run node too
 const image = absolute(picture.src);
 
 /** The photos on this page, each under the one address that the page itself uses. */
-const jobs = page === '' || service ? jobsOf(service).filter(photoOf) : [];
-const files = await Promise.all(jobs.map((job) => sources(photo(job))));
+const photos =
+  page === '' || service
+    ? jobsOf(service).filter(photoOf).map(photo)
+    : Object.values(article?.figures ?? {}).flatMap(({ photo: job }) => (job ? stillOf(job) : []));
+const files = await Promise.all(photos.map(sources));
 
 const facts: PageFacts = {
   language,

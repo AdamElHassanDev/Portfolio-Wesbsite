@@ -1,9 +1,11 @@
 // The files of a picture of our work: two formats in several widths, and a tiny one to begin with.
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
-import type { Job } from '../content/jobs.ts';
+import { FILMS } from '../content/films.ts';
+import { filmOf, type Job } from '../content/jobs.ts';
 
 const FILES = import.meta.glob<{ default: ImageMetadata }>('../assets/jobs/*.webp', { eager: true });
+const POSTERS = import.meta.glob<{ default: ImageMetadata }>('../assets/posters/*-last.webp', { eager: true });
 
 /** Best format first, as the browser takes the first one it understands. Few need the second, so it has fewer widths. */
 const FORMATS = [
@@ -14,6 +16,15 @@ const FORMATS = [
 export function photo(job: Job) {
   const found = FILES[`../assets/jobs/${job}.webp`]?.default;
   if (!found) throw new Error(`There is no photo "${job}" yet. Run: node tools/jobs.ts ${job}`);
+  return found;
+}
+
+/** The photo of a job, or the last picture of its film, which shows the finished work. */
+export function stillOf(job: Job) {
+  const film = filmOf(job);
+  if (!film) return photo(job);
+  const found = POSTERS[`../assets/posters/${film}-${FILMS[film].wide ? 'wide' : 'tall'}-last.webp`]?.default;
+  if (!found) throw new Error(`There is no picture of the film "${film}" yet. Run: node tools/films.ts`);
   return found;
 }
 

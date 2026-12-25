@@ -153,15 +153,21 @@ test('what the structured data says also stands in the text of the page', () => 
 });
 
 test('picture search finds our photos under the same addresses in the data and on the page', () => {
-  for (const { place, document, data } of pages) {
+  for (const { place, document, data, meta } of pages) {
     const shown = find(document, 'li')
       .filter(({ attributes }) => 'data-job' in attributes)
       .filter((job) => !find(job, 'div').some(({ attributes }) => 'data-film' in attributes))
       .map((job) => find(job, 'img').find(({ attributes }) => attributes.alt)?.attributes.src)
       .map((src) => src && new URL(src, BUSINESS.site).href);
-    // A guide names the picture for chats, as Google asks for one.
     const named = data[0]['@graph'].flatMap(({ '@type': type, image }) => (type === 'Article' ? [] : (image ?? [])));
     assert.deepEqual(named, shown, place);
+    // A guide always names one: a photo in its text, or else the picture for chats.
+    const article = data[0]['@graph'].find(({ '@type': type }) => type === 'Article');
+    const pictures = find(document, 'article')
+      .flatMap((text) => find(text, 'img'))
+      .map(({ attributes }) => new URL(attributes.src, BUSINESS.site).href);
+    if (article)
+      assert.ok([...pictures, ...meta('og:image')].includes(String(article.image)), `${place} ${article.image}`);
   }
 });
 
