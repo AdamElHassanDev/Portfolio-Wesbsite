@@ -50,7 +50,7 @@ In Tannourine the frame also has to carry snow. More about [solar](/solar/), and
 
 ## Electricity
 
-State electricity comes from EDL, which has an office in Batroun [6]. If a storm takes the grid down, [a hybrid inverter with a battery](/guides/hybrid-inverter/) keeps the lights and the refrigerator running. We also [wire and repair](/electrical/) houses, restaurants and shops.
+For state electricity, EDL has an office in Batroun [6]. Until a broken line is repaired, [a hybrid inverter with a battery](/guides/hybrid-inverter/) keeps the lights and the refrigerator running. We also [wire and repair](/electrical/) houses, restaurants and shops.
 
 ## Internet
 

@@ -50,8 +50,8 @@ Au premier rang face à la mer, le sel s’ajoute au vent. Un grand fabricant de
 
 ## L’électricité
 
-L’électricité de l’État vient d’EDL, qui a un bureau à Batroun [6]. Si une tempête coupe le réseau, [un onduleur hybride avec batterie](/fr/guides/hybrid-inverter/) maintient l’éclairage et le réfrigérateur. Nous faisons aussi [l’installation électrique et les réparations](/fr/electrical/) dans les maisons, les restaurants et les commerces.
+Pour l’électricité de l’État, EDL a un bureau à Batroun [6]. En attendant qu’une ligne soit réparée, [un onduleur hybride avec batterie](/fr/guides/hybrid-inverter/) alimente l’éclairage et le réfrigérateur. Nous faisons aussi [l’installation électrique et les réparations](/fr/electrical/) dans les maisons, les restaurants et les commerces.
 
 ## Internet
 
-Batroun ne figure pas dans le plan d’Ogero pour la fibre de 2026 à 2028 [7]. Par la ligne du téléphone, le DSL atteint environ 50 Mbit/s, et beaucoup moins si le central est loin [8]. Nous [installons le Wi-Fi](/fr/networks/) dans chaque pièce, [même derrière de vieux murs en pierre](/fr/guides/wifi-stone-house/), avec un réseau séparé pour les clients. Pour les maisons d’hôtes et les restaurants, nous créons [des sites web et des réservations en ligne](/fr/software/).
+Batroun ne figure pas dans le plan d’Ogero pour la fibre de 2026 à 2028 [7]. Par la ligne du téléphone, le DSL atteint au mieux 50 Mbit/s environ, et moins si le central est loin [8]. Nous [installons le Wi-Fi](/fr/networks/) dans chaque pièce, [même derrière de vieux murs en pierre](/fr/guides/wifi-stone-house/), avec un réseau séparé pour les clients. Pour les maisons d’hôtes et les restaurants, nous créons [des sites web et des réservations en ligne](/fr/software/).

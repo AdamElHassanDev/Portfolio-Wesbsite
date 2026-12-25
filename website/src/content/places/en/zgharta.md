@@ -17,6 +17,9 @@ sources:
   - name: 'Pacific Northwest National Laboratory (US Department of Energy), Analysis of Small-Scale Storage Options'
     url: https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-33634.pdf
     date: 2022-10-01
+  - name: 'Qadisha company, tender with its area of operation, article 20, at the Public Procurement Authority (in Arabic)'
+    url: https://pe.ppa.gov.lb/storage/tenders/files/OSfIqHcs6uit7dfbCXKGil9rLvLWAclKsNcq-1772450673.doc
+    date: 2026-03-02
   - name: 'Électricité du Liban (EDL), telephone numbers of the regional offices (in Arabic)'
     url: http://www.edl.gov.lb/page.php?pid=2
     date: 2026-12-25
@@ -50,8 +53,8 @@ At 1,430 m near Laqlouq, about as high as Ehden, researchers measured 67 cm of s
 
 ## Electricity
 
-State electricity comes from EDL, which has an office in Zgharta [5]. Above 700 m the official price of generator power is 10% higher [6], one more reason for panels in Ehden. We [wire and repair](/electrical/) old and new houses. In a summer house, one switch can turn everything off for the winter, except what has to stay on.
+For state electricity, the Qadisha company works in the district of Zgharta [5], and EDL has an office there too [6]. Above 700 m the official price of generator power is 10% higher [7], one more reason for panels in Ehden. We [wire and repair](/electrical/) old and new houses, for example so that one switch in Ehden turns everything off for the winter, except what has to stay on.
 
 ## Internet
 
-Neither town is in Ogero’s fiber plan for 2026 to 2028 [7]. Over the telephone line, DSL brings up to about 50 Mbps, but less if the exchange is far away [8]. We [bring the line to your router](/networks/) and give each floor of a stone house [its own access point](/guides/wifi-stone-house/). For shops and restaurants we also develop [software and websites](/software/).
+Neither town is in Ogero’s fiber plan for 2026 to 2028 [8]. Over the telephone line, DSL brings up to about 50 Mbps, but less if the exchange is far away [9]. We [bring the line to your router](/networks/) and give each floor of a stone house [its own access point](/guides/wifi-stone-house/). For shops and restaurants we also develop [software and websites](/software/).

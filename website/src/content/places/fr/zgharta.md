@@ -18,6 +18,9 @@ sources:
     url: https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-33634.pdf
     date: 2022-10-01
     language: en
+  - name: 'Société Kadicha, appel d’offres avec sa zone d’exploitation, article 20, à l’Autorité des marchés publics (en arabe)'
+    url: https://pe.ppa.gov.lb/storage/tenders/files/OSfIqHcs6uit7dfbCXKGil9rLvLWAclKsNcq-1772450673.doc
+    date: 2026-03-02
   - name: 'Électricité du Liban (EDL), numéros de téléphone des bureaux régionaux (en arabe)'
     url: http://www.edl.gov.lb/page.php?pid=2
     date: 2026-12-25
@@ -43,16 +46,16 @@ Zghorta et Ehden ont les mêmes habitants : l’été à Ehden, le reste de l�
 
 : En kWh, pour 1 kW de panneaux orientés au sud et inclinés à 30 degrés, sans ombre ni neige [2]. Pour l’hiver d’Ehden, le calcul prend le soleil de la côte.
 
-À Zghorta, l’[installation solaire](/fr/solar/) doit suffire en décembre : c’est donc la plus grande des deux. À Ehden, vous êtes là quand le soleil est le plus fort, et il faut moins de panneaux.
+À Zghorta, l’[installation solaire](/fr/solar/) doit suffire en décembre, elle est donc plus grande. À Ehden, vous êtes là quand le soleil est le plus fort, et moins de panneaux suffisent.
 
 ## Ehden en hiver
 
-À 1 430 m près de Laqlouq, presque à l’altitude d’Ehden, des chercheurs ont mesuré 67 cm de neige en février 2015, soit environ 270 kg par mètre carré [3]. Le toit et la structure doivent porter ce poids. Au-dessous de 0 °C environ, une batterie au lithium ne doit pas être chargée [4] : dans une maison sans chauffage, il lui faut une pièce où il ne gèle pas. Pour en savoir plus : [soleil, neige, vent et sel](/fr/guides/sun-snow-salt-north-lebanon/).
+À 1 430 m près de Laqlouq, presque à l’altitude d’Ehden, des chercheurs ont mesuré 67 cm de neige en février 2015, soit environ 270 kg par mètre carré [3]. Le toit et la structure doivent porter ce poids. Une batterie au lithium ne doit pas être chargée au-dessous de 0 °C environ [4] : il lui faut une pièce où il ne gèle pas. Pour en savoir plus : [soleil, neige, vent et sel](/fr/guides/sun-snow-salt-north-lebanon/).
 
 ## L’électricité
 
-L’électricité de l’État vient d’EDL, qui a un bureau à Zghorta [5]. Au-dessus de 700 m, le tarif officiel des générateurs est plus élevé de 10 % [6], une raison de plus de poser des panneaux à Ehden. Nous faisons [l’installation électrique et les réparations](/fr/electrical/) dans les maisons anciennes et neuves. Dans une maison d’été, un seul interrupteur peut tout couper pour l’hiver, sauf ce qui doit rester sous tension.
+Pour l’électricité de l’État, la société Kadicha travaille dans le caza de Zghorta [5], et EDL y a aussi un bureau [6]. Au-dessus de 700 m, le tarif officiel des générateurs est plus élevé de 10 % [7], une raison de plus de poser des panneaux à Ehden. Nous faisons [l’installation électrique et les réparations](/fr/electrical/) dans les maisons anciennes et neuves. À Ehden, par exemple, un seul interrupteur peut tout couper pour l’hiver, sauf ce qui doit rester sous tension.
 
 ## Internet
 
-Ni Zghorta ni Ehden ne figurent dans le plan d’Ogero pour la fibre de 2026 à 2028 [7]. Par la ligne du téléphone, le DSL atteint environ 50 Mbit/s, et beaucoup moins si le central est loin [8]. Nous [installons la ligne jusqu’à votre routeur](/fr/networks/), et chaque étage d’une maison en pierre reçoit [sa propre borne Wi-Fi](/fr/guides/wifi-stone-house/). Pour les commerces et les restaurants, nous créons aussi [des logiciels et des sites web](/fr/software/).
+Ni Zghorta ni Ehden ne figurent dans le plan d’Ogero pour la fibre de 2026 à 2028 [8]. Par la ligne du téléphone, le DSL atteint au mieux 50 Mbit/s environ, et moins si le central est loin [9]. Nous [installons la ligne jusqu’à votre routeur](/fr/networks/), et chaque étage d’une maison en pierre reçoit [sa propre borne Wi-Fi](/fr/guides/wifi-stone-house/). Pour les commerces et les restaurants, nous créons aussi [des logiciels et des sites web](/fr/software/).

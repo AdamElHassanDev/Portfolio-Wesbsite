@@ -6,7 +6,15 @@ export type Place = (typeof DISTRICTS)[number];
  * Those with a page that says what is true there and nowhere else. Its texts stand in places/<language>/<name>.md, and
  * the name is also the address: /area/batroun/.
  */
-export const PLACES: readonly Place[] = ['zgharta', 'koura', 'batroun'];
+export const PLACES: readonly Place[] = [
+  'tripoli',
+  'akkar',
+  'minieh-danniyeh',
+  'zgharta',
+  'koura',
+  'batroun',
+  'bsharri',
+];
 
 /** Where somebody may live who has opened the page of the district beside theirs, the nearest first. */
 const NEAR: Record<Place, readonly Place[]> = {
