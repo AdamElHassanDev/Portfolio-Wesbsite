@@ -37,6 +37,8 @@ const id = `sizer-${name}`;
     inline-size: var(--touch);
     block-size: var(--touch);
     border: 1px solid var(--line);
+    /* Quick taps count, and do not enlarge the page. */
+    touch-action: manipulation;
   }
 
   /* Minus and plus are borders: those keep their colour when somebody chooses the colours of the device. */
