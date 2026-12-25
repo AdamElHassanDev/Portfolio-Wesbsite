@@ -17,7 +17,7 @@ export const GET: APIRoute<{ language: Language }> = ({ props: { language } }) =
     // An ordinary page in the browser. Any other value makes Android offer to install the site, with a banner that
     // covers the WhatsApp button.
     display: 'browser',
-    theme_color: colour(tokens, 'band', 'light'),
+    theme_color: colour(tokens, 'band', 'dark'),
     background_color: colour(tokens, 'paper', 'light'),
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },

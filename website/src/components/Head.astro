@@ -15,16 +15,14 @@ interface Props {
 }
 const { language, page = '', title, description } = Astro.props;
 
-/** The bar of the browser continues our own bar. */
-const bars = (['light', 'dark'] as const).map((theme) => ({ theme, band: colour(tokens, 'band', theme) }));
+/** The bar of the browser continues our own bar, which is red in both themes. */
+const bar = colour(tokens, 'band', 'dark');
 ---
 
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="format-detection" content="telephone=no" />
-{bars.map(({ theme, band }) => (
-  <meta name="theme-color" media={`(prefers-color-scheme: ${theme})`} content={band} />
-))}
+<meta name="theme-color" content={bar} />
 {/* Search results want an icon of more than 48 pixels. The smaller two in this file are left out here: with them Chrome
     takes this file and not the next one, which follows the theme. */}
 <link rel="icon" href="/favicon.ico" sizes="48x48 96x96" />

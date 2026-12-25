@@ -16,7 +16,7 @@
   --line: #8b9296;
   --dot: #8e3b22;
 
-  /* The bar at the top, and the one at the bottom on phones. */
+  /* The bar at the bottom on phones. The one at the top is red in both themes: see below. */
   --band: #fff;
   --band-ink: #15120f;
   --band-soft: #5b6064;
@@ -171,6 +171,21 @@
     --play: #464c50;
     --focus: #fff;
     --focus-gap: #15120f;
+  }
+}
+
+/* The bar at the top is the same in the light as in the dark. */
+@media screen {
+  :root:not([data-repainted]) body > header {
+    --band: #8e3b22;
+    --band-ink: #fff;
+    --band-soft: #f3dcd3;
+    --band-idle: #d6a18e;
+    --band-dot: #fff;
+    --band-rule: #8e3b22;
+    --band-button: #fff;
+    --band-button-ink: #15120f;
+    --band-button-down: #f3dcd3;
   }
 }
 
