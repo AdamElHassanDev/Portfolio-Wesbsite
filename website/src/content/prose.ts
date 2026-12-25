@@ -49,10 +49,13 @@ const NOWRAP = new RegExp(`${WHOLE.source}|\\d[\\d.,]*–[\\d.,]*\\d`, 'gu');
 const UNITS =
   'kWh|Wh|kWp|kWc|kW|MW|kVA|W|mAh|Ah|A|V|Hz|mm²|m²|m³|mm|cm|km|m|kg|dBm|dB|GHz|MHz|Mbps|Gbps|Mbit/s|Gbit/s|°C|°|%';
 const UNIT = `(?:${UNITS})(?![\\p{L}\\d])`;
-/** A number does not count these, so a line may begin with them: "5 or 10", but "10 amperes" stays together. */
+/**
+ * A number does not count these, so a line may begin with them: "5 or 10", but "10 amperes" stays together. The number of
+ * a standard counts nothing.
+ */
 const LOOSE =
   'and|or|to|on|of|at|in|the|is|are|was|were|has|et|ou|à|de|du|la|le|les|sur|par|ont|أو|إلى|حتى|عن|على|من|في|و(?=\\d)';
-const COUNTED = new RegExp(`(\\d) (?=${UNIT}|(?!(?:${LOOSE})(?!\\p{L}))\\p{L})`, 'gu');
+const COUNTED = new RegExp(`(?<!IEC \\d*)(\\d) (?=${UNIT}|(?!(?:${LOOSE})(?!\\p{L}))\\p{L})`, 'gu');
 /** In Arabic text these would be read from the wrong end: 220 V, 2.4 GHz. */
 const FOREIGN = new RegExp(`\\d[\\d.,]*\\u00A0${UNIT}`, 'gu');
 
@@ -62,9 +65,12 @@ const FOREIGN = new RegExp(`\\d[\\d.,]*\\u00A0${UNIT}`, 'gu');
  */
 export const unbroken = (text: string) => text.replace(COUNTED, '$1\u00A0').replace(/([×÷+=−]) (?=[\d(])/g, '$1\u00A0');
 
-/** The same for our own words. Only French has a space before the sign for percent. */
+/** The same for our own words. Only French has a space before the sign for percent, and in Arabic a kWh has two words. */
 export const measured = (text: string, language: Language) =>
-  unbroken(text.replace(/(\d)[ \u00A0\u202F]?%/g, language === 'fr' ? '$1 %' : '$1%'));
+  unbroken(text.replace(/(\d)[ \u00A0\u202F]?%/g, language === 'fr' ? '$1 %' : '$1%')).replace(
+    /(واط|أمبير) ساعة(?!\p{L})/gu,
+    '$1\u00A0ساعة',
+  );
 
 /** [1] leads to the first source. In brackets, because a small 2 after a measure would make square metres of it. */
 const mark = (number: string, name: string) =>
