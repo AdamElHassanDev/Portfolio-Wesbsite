@@ -6,7 +6,7 @@ import { messages } from '../../src/i18n/index.ts';
 import { LENGTH, momentAfter, secondOf } from '../../src/story/pace.ts';
 import { EARLIER, READABLE } from '../../src/story/readable.ts';
 import { HOOKS, LAPTOP, MODE, PHONE, PLAY, READY } from './contract.ts';
-import { expectMoment, expectPlaying, expectRest, moment, watch } from './day.ts';
+import { expectMoment, expectPlaying, expectRest, moment, scrollToMoment, watch } from './day.ts';
 import { expect, test } from './fixtures.ts';
 import { HOMES, SCENE } from './site.ts';
 import { openLiving } from './visit.ts';
@@ -44,6 +44,11 @@ async function expectArrival(page: Page, chapter: number, readable: number) {
 async function expectWaiting(page: Page) {
   await expect.poll(async () => new Set(await watch(page, 0.5)).size, { timeout: 10_000 }).toBe(1);
   await expectRest(page, 3);
+}
+
+/** The page has come to rest somewhere else. */
+async function expectRestAfter(page: Page) {
+  await expect.poll(async () => new Set(await watch(page, 0.3)).size, { timeout: 10_000 }).toBe(1);
 }
 
 /** What the button offers from now on, every offer once. */
@@ -229,7 +234,7 @@ for (const { name, size, use } of DEVICES)
         await expectMoment(page, 6);
         await expect(back).toHaveAccessibleName(player.backTo(services.software.name));
         await expect(next).toHaveAccessibleName(actions.next(actions.photos));
-        await expectState(page, 'ended');
+        await expectOffer(page, 'Pause');
         await next.click();
         const work = page.locator(HOOKS.work);
         await expect(page).toHaveURL(`${path}#${await work.getAttribute('id')}`);
@@ -373,21 +378,84 @@ for (const { name, size, use } of DEVICES)
       await expectWaiting(page);
     });
 
-    test('at the end only the visitor moves the page, and Play begins once more', async ({ page }) => {
+    test('whoever has come for the phone number keeps it, and Play begins the day', async ({ page }) => {
+      await page.clock.install();
       await open(page, '/#contact');
       await expectMoment(page, 6);
       await expectState(page, 'ended');
-      await expectRest(page, 5, 'the day has ended');
-      // Whoever goes back from there sees it play again.
-      await page.evaluate(() => scrollBy({ top: -500, behavior: 'instant' }));
-      await expectState(page, 'playing');
-      await expectOffer(page, 'Pause');
-      await expectPlaying(page, 'from here to the end');
-      await expect(page.locator('html')).toHaveAttribute(PLAY, 'ended', { timeout: 20_000 });
       await expectOffer(page, 'Play');
+      await page.clock.fastForward(30_000);
+      await expectRest(page, 2);
+      await expectMoment(page, 6);
       await page.locator(HOOKS.move).click();
       await expectMoment(page, 0);
       await expectState(page, 'playing');
+    });
+
+    /** The day comes to its end by itself. */
+    async function expectEnd(page: Page, chapter = 'software', t = 0.98) {
+      await scrollToMoment(page, chapter, t);
+      await expectState(page, 'playing');
+      await expectMoment(page, 6, 20_000);
+      await expectOffer(page, 'Pause');
+    }
+
+    test('after the day the phone number stands for a while, and then the photos come', async ({ page }) => {
+      await page.clock.install();
+      await open(page, '/#software');
+      for (const time of ['the first time', 'after going back']) {
+        await expectEnd(page);
+        await page.clock.fastForward(7000);
+        await expectRest(page, 1, time);
+        await expectOffer(page, 'Pause');
+        await page.clock.fastForward(3000);
+        await expectState(page, 'ended');
+        await expectRestAfter(page);
+        const place = await page.evaluate(() => scrollY);
+        await page.locator(HOOKS.work).evaluate((work) => work.scrollIntoView({ behavior: 'instant' }));
+        expect(isNear(place, await page.evaluate(() => scrollY)), 'where a link leads').toBe(true);
+        await page.clock.fastForward(30_000);
+        await expectRest(page, 1, 'nothing takes it further or back');
+      }
+    });
+
+    test('whoever does anything while the phone number stands there keeps it', async ({ page }) => {
+      await page.clock.install();
+      await open(page, '/#software');
+      const { x, y } = await boxOf(page.locator('[data-stage]'));
+      const deeds: [string, () => Promise<void>][] = [
+        ['a key', () => page.keyboard.press('Shift')],
+        ['a focus', () => page.locator(HOOKS.ahead).focus()],
+        ['another window', () => page.evaluate(() => void dispatchEvent(new Event('blur')))],
+        size.touch
+          ? ['a touch', () => page.touchscreen.tap(x + 40, y + 40)]
+          : ['the mouse', () => page.mouse.move(x + 40, y + 40, { steps: 3 })],
+      ];
+      await expectEnd(page);
+      for (const [name, act] of deeds) {
+        await act();
+        await expectState(page, 'ended');
+        await page.clock.fastForward(30_000);
+        await expectRest(page, 1, name);
+        await expectMoment(page, 6);
+        await page.evaluate(() => {
+          (document.activeElement as HTMLElement).blur();
+          dispatchEvent(new Event('focus'));
+        });
+        // Whoever goes back from there sees the day play again, and what comes after it.
+        await expectEnd(page, 'contact', 0.1);
+      }
+    });
+
+    test('Pause keeps the phone number too', async ({ page }) => {
+      await page.clock.install();
+      await open(page, '/#software');
+      await expectEnd(page);
+      await page.locator(HOOKS.move).dispatchEvent('click');
+      await expectState(page, 'paused');
+      await page.clock.fastForward(30_000);
+      await expectRest(page, 1);
+      await expectMoment(page, 6);
     });
 
     test('the control never covers a word of the page', async ({ page }) => {
@@ -751,7 +819,7 @@ test.describe('for somebody who does not want movement', () => {
   });
 });
 
-test('the whole day, from the first picture to the phone number', { tag: '@full' }, async ({ page }) => {
+test('the whole day, from the first picture to the photos', { tag: '@full' }, async ({ page }) => {
   test.setTimeout(150_000);
   await open(page, '/');
   const way = await watch(page, 105);
@@ -759,6 +827,6 @@ test('the whole day, from the first picture to the phone number', { tag: '@full'
     way.every((y, i) => !i || y >= way[i - 1]),
     'always forwards',
   ).toBe(true);
-  await expectMoment(page, 6);
+  await expect(page.locator(HOOKS.work)).toBeInViewport({ ratio: 0.3 });
   await expectState(page, 'ended');
 });
