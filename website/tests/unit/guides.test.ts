@@ -185,6 +185,15 @@ test('a table stays a table on a phone when it is narrow enough', () => {
     ]),
     'phone',
   );
+  // Digits are wider than many letters, and a line ends at no space of an amount.
+  const battery = (size: string, price: string) =>
+    fits([
+      ['Battery', 'Dollars', 'Per kWh', 'Shops'],
+      [size, price, '105–135', '5'],
+    ]);
+  assert.equal(battery('14 to 16 kWh', 'about two'), 'small');
+  assert.equal(battery('14 to 16 kWh', '1,650–2,200'), 'phone');
+  assert.equal(battery('<span class="amount">14 to 16\u00A0kWh</span>', '1,650–2,200'), 'tablet');
   // The place and the range stay whole, the last column may break between its words.
   const prices = (source: string) =>
     fits([
@@ -197,7 +206,7 @@ test('a table stays a table on a phone when it is narrow enough', () => {
       ],
     ]);
   assert.equal(prices('An offer that anybody can read'), 'tablet');
-  assert.equal(prices('Several manufacturers’ recommendations'), 'laptop');
+  assert.equal(prices('Several manufacturers’ recommendations-in-writing'), 'laptop');
 });
 
 test('what a guide cannot have stops the build and says what to do', () => {
