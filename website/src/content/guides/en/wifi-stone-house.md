@@ -53,11 +53,11 @@ sources:
 
 ## What walls and floors do to the signal
 
-Every wall swallows one part of the radio waves and throws another part back. The values for blocks and gypsum [1] and for the stone wall [2] were measured. Those for concrete are calculated from a table of the ITU, the United Nations agency for telecommunications [3].
+Every wall swallows one part of the radio waves and throws another part back. The values for blocks and gypsum boards [1] and for the stone wall [2] were measured. Those for concrete are calculated from a table of the ITU, the United Nations agency for telecommunications [3].
 
 | Between router and phone | Left at 2.4 GHz | Left at 5 GHz |
 |---|---|---|
-| Gypsum partition | About 90 % | About 90 % |
+| Gypsum partition, a board on each side | About 80 % | About 80 % |
 | Hollow block wall, 20 cm | About 20 % | About 9 % |
 | Concrete floor, 20 cm | 3 % or less | 0.3 % or less |
 | Old stone wall, 40 cm, loose fill inside | Not measured | Less than 0.2 % |
@@ -66,12 +66,12 @@ Every wall swallows one part of the radio waves and throws another part back. Th
 
 Laboratory measurements in concrete gave even less, with steel inside or without [4]. Wi-Fi manages with a small remainder, so one concrete floor may still be bearable. After the second, nothing useful is left: 3 % of 3 % is less than a thousandth.
 
-The 2.4 GHz band reaches farther, but it is slower, and the neighbours use it too. The 5 GHz band is fast in the same room and stops at the next heavy wall. That is why a new and expensive router often disappoints in an old house.
+The 2.4 GHz band reaches farther, but it is slower, and the neighbors use it too. The 5 GHz band is fast in the same room and stops at the next heavy wall. That is why a new and expensive router often disappoints in an old house.
 
 ## Find the weak place in ten minutes
 
 1. Switch off mobile data on your phone. Otherwise you may measure the wrong network.
-2. Stand two metres from the router, run a speed test in the browser and write down the download speed.
+2. Stand two meters from the router, run a speed test in the browser and write down the download speed.
 3. Do the same in every room where you need the internet, with the door closed.
 
 | What you find | Where the speed is lost | What helps |
@@ -104,9 +104,9 @@ Mesh only means that several devices form one network. Connected by cables they 
 
 {{floors}}
 
-Every access point gets its own cable from the router, not from the access point below it. The standard allows up to 100 metres, more than any house needs. Often the way exists already: the pipe of an old telephone or antenna line, the stairwell, or the outside wall, with a cable made for sun and rain. The pipes of the electrical wiring are not meant for it.
+Every access point gets its own cable from the router, not from the access point below it. The standard allows up to 100 meters, more than any house needs. Often the way exists already: the pipe of an old telephone or antenna line, the stairwell, or the outside wall, with a cable made for sun and rain. The pipes of the electrical wiring are not meant for it.
 
-Cheap cables are often aluminium with a thin skin of copper. They do not meet the standard for network cables [8], so ask for pure copper. If walls are open for a renovation, have an empty pipe laid to every floor.
+Cheap cables are often aluminum with a thin skin of copper. They do not meet the standard for network cables [8], so ask for pure copper. If walls are open for a renovation, have an empty pipe laid to every floor.
 
 ## Guests and customers
 
