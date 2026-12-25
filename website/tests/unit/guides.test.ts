@@ -258,6 +258,7 @@ test('a number stays with what it counts, and percent is written as the language
   assert.equal(measured('20 cm leave 3 % of 5 GHz, 7 mice', 'en'), '20\u00A0cm leave 3% of 5\u00A0GHz, 7\u00A0mice');
   assert.equal(measured('5 or 10 at 220 V, 15 orders', 'en'), '5 or 10 at 220\u00A0V, 15\u00A0orders');
   assert.equal(measured('5 و10 أمتار أو 20 مترًا', 'ar'), '5 و10\u00A0أمتار أو 20\u00A0مترًا');
+  assert.equal(measured('إلى 30,000 وأكثر أو 5 واط', 'ar'), 'إلى 30,000 وأكثر أو 5\u00A0واط');
   assert.equal(measured('10 كيلوواط ساعة في الساعة', 'ar'), '10\u00A0كيلوواط\u00A0ساعة في الساعة');
   assert.equal(measured('3%, 4 % et 5\u202F%', 'fr'), '3\u00A0%, 4\u00A0% et 5\u00A0%');
   assert.equal(measured('نحو 90 % أو 20%', 'ar'), 'نحو 90% أو 20%');

@@ -55,7 +55,7 @@ const UNIT = `(?:${UNITS})(?![\\p{L}\\d])`;
  * a standard counts nothing.
  */
 const LOOSE =
-  'and|or|to|on|of|at|in|the|is|are|was|were|has|et|ou|à|de|du|la|le|les|sur|par|ont|أو|إلى|حتى|عن|على|من|في|و(?=\\d)';
+  'and|or|to|on|of|at|in|the|is|are|was|were|has|et|ou|à|de|du|la|le|les|sur|par|ont|أو|إلى|حتى|عن|على|من|في|وأكثر|و(?=\\d)';
 const COUNTED = new RegExp(`(?<!IEC \\d*)(\\d) (?=${UNIT}|(?!(?:${LOOSE})(?!\\p{L}))\\p{L})`, 'gu');
 /** In Arabic text these would be read from the wrong end: 220 V, 2.4 GHz, .com.lb. */
 const FOREIGN = new RegExp(`\\d[\\d.,]*\\u00A0${UNIT}|(?<![\\p{L}\\d])(?:\\.[a-z]{2,})+`, 'gu');
