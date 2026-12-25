@@ -626,6 +626,8 @@ test.describe('with the keyboard', () => {
       await part(page, 'back').focus();
       await page.keyboard.press('Shift+Tab');
       await expect(row(page)).toBeFocused();
+      await expect(row(page)).toHaveRole('group');
+      await expect(row(page)).toHaveAccessibleName(/./);
       const mark = () =>
         page
           .locator('#work [data-lit] figure')
