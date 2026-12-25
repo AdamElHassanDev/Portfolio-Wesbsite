@@ -256,6 +256,37 @@ function strokeEnds(word: Float32Array, l: number, flat: number) {
   return found;
 }
 
+/** The same shapes with half the rings and half the sides. Rings where a stroke ends stay, or its light would end too early. */
+export function coarse({ vertices, index, round }: Cable) {
+  const row = SIDES + 1;
+  const [tubes, bands]: number[][] = [[], []];
+  let flat = round;
+  for (let lane = 0, first = 0; lane < 3; lane++) {
+    let last = first + RINGS * row;
+    const kept = new Set(Array.from({ length: RINGS / 2 }, (_, i) => i * 2).concat(RINGS - 1));
+    for (; vertices[last * 3 + 2] === lane; last++) for (const way of [-1, 0, 1]) kept.add(vertices[last * 3] + way);
+    const rings = [...kept].filter((ring) => ring >= 0 && ring < RINGS).sort((a, b) => a - b);
+    for (let i = 1; i < rings.length; i++)
+      for (let k = 0; k < SIDES; k += 2) {
+        const [a, b] = [first + rings[i - 1] * row + k, first + rings[i] * row + k];
+        tubes.push(a, a + 2, b + 2, a, b + 2, b);
+        if (k % (SIDES / 2) < 2) {
+          const [c, d] = [
+            first + rings[i - 1] * row + (k ? SIDES / 2 : 0),
+            first + rings[i] * row + (k ? SIDES / 2 : 0),
+          ];
+          bands.push(c, c + SIDES / 2, d + SIDES / 2, c, d + SIDES / 2, d);
+        }
+      }
+    const own = (RINGS - 1) * 2 * 6;
+    const ends = (last - first - RINGS * row) * 2;
+    bands.push(...index.subarray(flat + own, flat + own + ends));
+    flat += own + ends;
+    first = last;
+  }
+  return { round: new Uint32Array(tubes), flat: new Uint32Array(bands) };
+}
+
 /** Which corner of a round end a vertex is: beside the last ring, ahead of it, or behind it. */
 const CORNER = { beside: 1, ahead: 2, behind: 3 };
 
