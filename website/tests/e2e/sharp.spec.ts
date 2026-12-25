@@ -80,13 +80,15 @@ test('a graphics card without a clock that was only busy at the start ends with 
     WebGL2RenderingContext.prototype.getExtension = function (this: WebGL2RenderingContext, name: string) {
       return name === 'EXT_disjoint_timer_query_webgl2' ? null : (getExtension.call(this, name as never) as unknown);
     } as typeof getExtension;
-    // In the first five seconds every picture misses a turn of the screen, later none, whatever this computer does.
+    // While the scene is loaded, the turns are as uneven as there: after a late one comes a short gap. In the first five
+    // seconds of the day every picture misses a turn of the screen, later none, whatever this computer does.
     const ask = window.requestAnimationFrame.bind(window);
-    let [turn, last, begun] = [0, 0, Infinity];
+    const uneven = [29, 4, 17];
+    let [turn, last, begun, count] = [0, 0, Infinity, 0];
     window.requestAnimationFrame = (paint) =>
       ask((now) => {
         if (begun === Infinity && document.documentElement.hasAttribute(ready)) begun = now;
-        if (now !== last) turn += (1000 / 60) * (now >= begun && now < begun + 5000 ? 2 : 1);
+        if (now !== last) turn += now < begun ? uneven[count++ % 3] : (1000 / 60) * (now < begun + 5000 ? 2 : 1);
         last = now;
         paint(turn);
       });
