@@ -78,7 +78,7 @@ Pour ces tailles, le prix d’un même modèle varie de 150 dollars au plus d’
 
 Une batterie au lithium donne environ 90 % de sa capacité, et l’onduleur en perd environ 5 % au passage : 5,12 × 0,9 × 0,95 = 4,4 kWh.
 
-Avec 5 kWh, un appartement qui n’a qu’un réfrigérateur passe donc la nuit. Une maison avec un congélateur en plus, et un climatiseur pendant six heures, a besoin de 10 kWh. Avec deux climatiseurs, il en faut 15. Le guide [Combien de panneaux solaires ?](/fr/guides/how-many-solar-panels/) contient un calculateur pour votre maison.
+Avec 5 kWh, un appartement qui n’a qu’un réfrigérateur passe donc la nuit. Une maison avec un congélateur en plus, et un climatiseur pendant six heures, a besoin de 10 kWh. Avec deux climatiseurs, il en faut 15. Pour d’autres tailles, voyez le guide sur [la climatisation et le solaire](/fr/guides/air-conditioner-on-solar/). Le guide [Combien de panneaux solaires ?](/fr/guides/how-many-solar-panels/) contient un calculateur pour votre maison.
 
 ## Batterie de 5 ou 10 kW : combien d’ampères-heures ?
 

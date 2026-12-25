@@ -95,7 +95,7 @@ Les quatre premières lignes sont ce qui marche en permanence : 330 W, soit 1,
 | 10 A | Un seul de ces appareils : climatiseur, pompe, fer, chauffe-eau | Deux à la fois, ou un four pendant une heure |
 | 15 A | Deux de ces appareils, ou un four | Fer et chauffe-eau ensemble, ou four et climatiseur |
 
-Dans une étude de la Banque mondiale de 2020, des propriétaires de générateurs disent qu’environ 60 % de leurs abonnés ont 5 A, 25 % en ont 10 et 15 % en ont 15 [9]. Avec un compteur, passer de 5 à 10 A ajoute 300 000 livres par mois à la part fixe du tarif officiel, environ 3,30 dollars [10]. Le prix du kWh ne change pas.
+Dans une étude de la Banque mondiale de 2020, des propriétaires de générateurs disent qu’environ 60 % de leurs abonnés ont 5 A, 25 % en ont 10 et 15 % en ont 15 [9]. Avec un compteur, passer de 5 à 10 A ajoute 300 000 livres par mois à la part fixe du tarif officiel, environ 3,30 dollars [10]. Le prix du kWh ne change pas. Ce qu’il coûte aujourd’hui, à l’État et au générateur : [prix du kWh et facture](/fr/guides/electricity-bill-lebanon/).
 
 ## Pourquoi le disjoncteur saute alors que le total est bon
 
@@ -122,7 +122,7 @@ Trois vitrines réfrigérées de 350 W chacune, un congélateur de 150 W, dix la
 
 ## Quand le triphasé est la réponse
 
-Le triphasé arrive par trois fils sous tension au lieu d’un. Il est fait pour les gros moteurs : puits profonds, ascenseurs, machines d’atelier, en général à partir d’environ 3 chevaux. Il aide aussi quand une seule ligne ne suffit plus, car la charge se répartit alors sur trois. Un abonnement de 10 A en triphasé donne 6 600 W en tout, mais chaque appareil ordinaire, en monophasé, ne dispose que des 10 A de sa propre ligne. Voyez le guide sur [les pompes, les ateliers et le solaire](/fr/guides/water-pump-three-phase-solar/).
+Le triphasé arrive par trois fils sous tension au lieu d’un. Il est fait pour les gros moteurs : puits profonds, ascenseurs, machines d’atelier, en général à partir d’environ 3 chevaux. Il aide aussi quand une seule ligne ne suffit plus, car la charge se répartit alors sur trois. Un abonnement de 10 A en triphasé donne 6 600 W en tout, mais chaque appareil ordinaire, en monophasé, ne dispose que des 10 A de sa propre ligne. Qui en a besoin et ce que coûte l’abonnement : voyez le guide [Triphasé ou monophasé](/fr/guides/three-phase-electricity-lebanon/). Voyez le guide sur [les pompes, les ateliers et le solaire](/fr/guides/water-pump-three-phase-solar/).
 
 ## Mesurer plutôt que deviner
 

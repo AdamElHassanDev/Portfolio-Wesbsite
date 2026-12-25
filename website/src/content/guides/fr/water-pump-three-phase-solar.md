@@ -106,7 +106,7 @@ Un câble trop fin prive le moteur d’une partie de sa puissance. Sur 150 m, av
 Un atelier doit pouvoir travailler même par temps couvert. Il lui faut un [onduleur hybride](/fr/guides/hybrid-inverter/) triphasé avec une batterie, qui utilise aussi l’électricité de l’État et celle du générateur.
 
 - **Le plus gros démarrage.** Un onduleur courant de 12 kW fournit 24 kW pendant dix secondes [10]. Un moteur de 3,7 kW démarré en direct demande, l’espace d’un instant, près de 40 kVA. C’est trop, et l’onduleur s’arrête. Avec un variateur, le moteur peut tourner, et aussi avec un démarreur progressif réglé assez bas.
-- **Chaque phase à part.** Une phase fournit au plus la moitié de la puissance nominale [10]. Il faut donc répartir les lampes, les prises et les petites machines sur les trois.
+- **Chaque phase à part.** Une phase fournit au plus la moitié de la puissance nominale [10]. Il faut donc répartir les lampes, les prises et les petites machines sur les trois. Un exemple et l’abonnement qui convient à chaque moteur : voyez le guide [Triphasé ou monophasé](/fr/guides/three-phase-electricity-lebanon/).
 - **L’heure.** Si les grosses machines tournent vers midi, l’une après l’autre, la batterie peut être plus petite.
 
 Une petite machine peut parfois se passer de ligne triphasée : si sa plaque indique 220/380 V, certains variateurs, jusqu’à 2,2 kW, créent les trois phases à partir d’une seule [6].

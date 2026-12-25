@@ -105,7 +105,7 @@ A thin cable takes power away from the motor. Over 150 m and at the 14 A of the 
 A workshop has to work under clouds too. It needs a three-phase [hybrid inverter](/guides/hybrid-inverter/) with a battery, which also takes state power and the generator.
 
 - **The largest start counts.** A common 12 kW inverter gives 24 kW for ten seconds [10]. A 3.7 kW motor that is switched on directly asks for almost 40 kVA for a moment. That is too much, and the inverter switches off. With a drive the motor can run, and also with a soft starter that is set low enough.
-- **Each phase counts by itself.** One phase carries at most half of the rated power [10]. Lamps, sockets and small machines have to be spread over all three.
+- **Each phase counts by itself.** One phase carries at most half of the rated power [10]. Lamps, sockets and small machines have to be spread over all three. An example, and the right subscription for each motor, is in the guide [Three-phase electricity](/guides/three-phase-electricity-lebanon/).
 - **The hour counts.** If the large machines run around noon and one after the other, the battery can be smaller.
 
 A small machine may not need a three-phase line at all: if its plate says 220/380 V, some drives up to 2.2 kW make the three phases out of one [6].

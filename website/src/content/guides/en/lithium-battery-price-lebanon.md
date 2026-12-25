@@ -78,7 +78,7 @@ In these sizes, the same model differed by up to 150 dollars from shop to shop. 
 
 About 90% of a lithium battery can be used, and the inverter loses about 5% of that: 5.12 × 0.9 × 0.95 = 4.4 kWh.
 
-So 5 kWh carry a flat with one refrigerator through the night. A house that also has a freezer, and one air conditioner for six hours, needs 10 kWh. With two air conditioners it needs 15. The guide [How many solar panels](/guides/how-many-solar-panels/) has a calculator for your home.
+So 5 kWh carry a flat with one refrigerator through the night. A house that also has a freezer, and one air conditioner for six hours, needs 10 kWh. With two air conditioners it needs 15. Other sizes are in the guide [Air conditioner on solar](/guides/air-conditioner-on-solar/). The guide [How many solar panels](/guides/how-many-solar-panels/) has a calculator for your home.
 
 ## A 5 kW or 10 kW battery: how many ampere-hours is that?
 

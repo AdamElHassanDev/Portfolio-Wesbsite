@@ -34,13 +34,13 @@ sources:
 | Panneaux solaires sans batterie | Tant que le soleil brille | Rien, une fois payés | Des interruptions au passage des nuages, rien la nuit |
 | Panneaux solaires avec batterie | Jour, soir et nuit, presque toute l’année | Rien, tant qu’aucune pièce n’est à remplacer | Une semaine sombre en hiver |
 
-: Le kWh est l’unité de votre compteur. Générateur : tarif officiel avec compteur de novembre 2026, soit 50 382 livres, à 89 700 livres pour un dollar. Dans les villages et au-dessus de 700 m, il est plus élevé de 10 % [4]. L’État et le générateur facturent aussi une part fixe chaque mois.
+: Le kWh est l’unité de votre compteur. Générateur : tarif officiel avec compteur de novembre 2026, soit 50 382 livres, à 89 700 livres pour un dollar. Dans les villages et au-dessus de 700 m, il est plus élevé de 10 % [4]. L’État et le générateur facturent aussi une part fixe chaque mois. Les deux factures sont calculées ligne par ligne dans [le prix du kWh et la facture expliquée](/fr/guides/electricity-bill-lebanon/).
 
 ## Ce que le solaire remplace, et ce qu’il ne remplace pas
 
 Un jour ordinaire, votre toit suffit pour l’éclairage, le réfrigérateur, internet, la télévision et la machine à laver. Vous disposez aussi de plus de puissance : un onduleur de 5 kW fournit environ 23 A (5 000 W ÷ 220 V), plus que quatre abonnements de 5 A réunis.
 
-Utilisez les gros appareils quand le soleil est haut, par exemple la machine à laver, le fer à repasser et le chauffe-eau. Ce courant-là se passe de batterie. Pour la même raison, tout est plus simple pour un commerce qui travaille le jour.
+Utilisez les gros appareils quand le soleil est haut, par exemple la machine à laver, le fer à repasser et le chauffe-eau. Ce courant-là se passe de batterie. Pour la même raison, tout est plus simple pour un commerce qui travaille le jour. Le guide [Le solaire pour un commerce ou un atelier](/fr/guides/solar-for-business-lebanon/) calcule pas à pas ce qu’ils économisent. C’est aussi le moment de recharger une voiture : [recharger une voiture électrique à la maison](/fr/guides/electric-car-charging-lebanon/).
 
 Trois usages restent difficiles :
 

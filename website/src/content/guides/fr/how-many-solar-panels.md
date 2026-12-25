@@ -49,7 +49,7 @@ Les maisons réelles n’en sont pas loin. Dans une enquête de 2025, la valeur 
 
 - **Un chauffe-eau électrique.** Pour que 80 litres d’eau gagnent 45 °C, il faut 80 × 45 × 1,163 ÷ 1 000 = 4,2 kWh, et le chauffe-eau en perd encore un peu. C’est pourquoi il faut alors 10 à 12 panneaux. Faites-le chauffer à midi, pas la nuit.
 - **Un four à toute heure.** Il demande 2 à 2,5 kW d’un coup. Servez-vous-en le jour, et pas pendant que la machine à laver chauffe son eau.
-- **La climatisation toute la nuit dans toutes les pièces.** Un climatiseur consomme environ 0,6 kWh en une heure, donc 4,8 kWh en huit heures. À lui seul, il vide une batterie de 5 kWh.
+- **La climatisation toute la nuit dans toutes les pièces.** Un climatiseur consomme environ 0,6 kWh en une heure, donc 4,8 kWh en huit heures. À lui seul, il vide une batterie de 5 kWh. Voyez le guide sur [la climatisation et le solaire](/fr/guides/air-conditioner-on-solar/).
 - **Des radiateurs électriques.** Un seul consomme autant que trois climatiseurs en mode chauffage.
 
 ## Les semaines sombres

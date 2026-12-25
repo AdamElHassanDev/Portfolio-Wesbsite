@@ -95,7 +95,7 @@ The first four lines are what is always on: 330 W, which is 1.5 A.
 | 10 A | One of these: air conditioner, pump, iron, water heater | Two of them at once, or an oven for an hour |
 | 15 A | Two of these, or an oven | Iron and water heater together, or oven and air conditioner |
 
-In a World Bank study of 2020, generator owners said that about 60% of their customers have 5 A, 25% 10 A and 15% 15 A [9]. With a meter, the step from 5 to 10 A adds 300,000 LBP a month to the fixed part of the official tariff, about 3.30 dollars [10]. The kWh cost the same.
+In a World Bank study of 2020, generator owners said that about 60% of their customers have 5 A, 25% 10 A and 15% 15 A [9]. With a meter, the step from 5 to 10 A adds 300,000 LBP a month to the fixed part of the official tariff, about 3.30 dollars [10]. The kWh cost the same. What it costs today, from the state and from the generator: [electricity price and bill](/guides/electricity-bill-lebanon/).
 
 ## Why the breaker trips although the sum fits
 
@@ -122,7 +122,7 @@ Three refrigerators with glass doors of 350 W each, a freezer of 150 W, ten LED 
 
 ## When three-phase is the answer
 
-Three-phase power comes on three live wires. It is made for large motors: deep wells, lifts, workshop machines, usually from about 3 hp. It also helps where one line is no longer enough. Then the load is spread over three. A subscription of 10 A on three phases gives 6,600 W in all, but each single-phase appliance still has only the 10 A of its own line. More in the guide to [pumps, workshops and solar](/guides/water-pump-three-phase-solar/).
+Three-phase power comes on three live wires. It is made for large motors: deep wells, lifts, workshop machines, usually from about 3 hp. It also helps where one line is no longer enough. Then the load is spread over three. A subscription of 10 A on three phases gives 6,600 W in all, but each single-phase appliance still has only the 10 A of its own line. Who needs it and what the subscription costs is in the guide [Three-phase electricity](/guides/three-phase-electricity-lebanon/). More in the guide to [pumps, workshops and solar](/guides/water-pump-three-phase-solar/).
 
 ## Measure instead of guessing
 

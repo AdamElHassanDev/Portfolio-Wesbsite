@@ -128,6 +128,6 @@ An RCD also needs a link between neutral and earth at the source in use. Without
 
 : You can see this with the breaker box closed. Opening it and measuring is work for an electrician.
 
-Ask for the numbers in writing. The same tests are usual before a new installation goes into service [2]. With an RCD of 30 mA the international limit for the earthing is 50 V ÷ 0.03 A, about 1,666 Ω [2]. It must hold at the end of summer too, because drought can triple the value near the surface [2]. Much lower is better.
+Ask for the numbers in writing. The same tests are usual before a new installation goes into service [2]. What an offer for new wiring must contain is explained in [the cost of wiring a home](/guides/electrical-wiring-cost-lebanon/). With an RCD of 30 mA the international limit for the earthing is 50 V ÷ 0.03 A, about 1,666 Ω [2]. It must hold at the end of summer too, because drought can triple the value near the surface [2]. Much lower is better.
 
 Press the test button of the RCD twice a year. If it does not trip at once, switch off the power and call an electrician [13]. Read on with [why a breaker keeps tripping](/guides/breaker-keeps-tripping/), [what a hybrid inverter does](/guides/hybrid-inverter/) and [how to choose a solar installer](/guides/choose-solar-installer/).
