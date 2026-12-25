@@ -138,6 +138,13 @@ export const en: Messages = {
         still:
           'A white Deye inverter. Below it are the breaker boxes, beside it a tall white Dyness battery. A small box with one breaker links the two.',
       },
+      village: {
+        caption: 'This website',
+        detail: 'A village in 3D, drawn by code in your browser.',
+        alt: 'Video: slow flight over a village drawn in thin white lines. Then color spreads from the terrace of a stone house over the village, the hills and the sea, and the lamps go on.',
+        still:
+          'A village in 3D at dusk, seen from the air. In front is a stone house with lamps on its terrace and solar panels on its roof. Behind it are hills full of lights, and the sea.',
+      },
       office: {
         caption: 'An app for the office',
         detail: 'Jobs, equipment and invoices, with or without internet.',

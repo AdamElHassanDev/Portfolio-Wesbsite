@@ -27,7 +27,8 @@ export interface Film {
  * The name of the finished film without its shape: roof-wide.mp4 and roof-tall.mp4 are the film "roof". A film with words
  * to read has another one for every language: office-ar-tall.mp4 is the film "office-ar".
  */
-export type FilmName = 'roof' | 'house' | 'battery' | 'cupboard' | 'sunset' | 'office' | 'office-ar' | 'office-fr';
+export type FilmName =
+  'roof' | 'house' | 'battery' | 'cupboard' | 'sunset' | 'village' | 'office' | 'office-ar' | 'office-fr';
 
 /** The folder of every film, in media/. */
 export const foldersOfFilms = () =>
@@ -125,6 +126,32 @@ export const FILMS: Record<FilmName, Partial<Record<Shape, Film>>> = {
         { name: '960', width: 540, height: 960, peak: 118850 },
         { name: '1280', width: 720, height: 1280, peak: 237084 },
         { name: '1920', width: 1080, height: 1920, peak: 468625 },
+      ],
+    },
+  },
+  village: {
+    wide: {
+      folder: 'village-wide-231b62e4',
+      seconds: 6.8,
+      bytes: 5763279,
+      qualities: [
+        { name: '240', width: 426, height: 240, peak: 23469 },
+        { name: '360', width: 640, height: 360, peak: 54958 },
+        { name: '540', width: 960, height: 540, peak: 122690 },
+        { name: '720', width: 1280, height: 720, peak: 228099 },
+        { name: '1080', width: 1920, height: 1080, peak: 449756 },
+      ],
+    },
+    tall: {
+      folder: 'village-tall-3afb6755',
+      seconds: 6.8,
+      bytes: 4842776,
+      qualities: [
+        { name: '358', width: 286, height: 358, peak: 24239 },
+        { name: '538', width: 430, height: 538, peak: 55671 },
+        { name: '806', width: 644, height: 806, peak: 119278 },
+        { name: '1072', width: 858, height: 1072, peak: 233591 },
+        { name: '1350', width: 1080, height: 1350, peak: 334248 },
       ],
     },
   },
