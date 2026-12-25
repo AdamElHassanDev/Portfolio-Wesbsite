@@ -160,7 +160,7 @@ const [country, network, ...number] = BUSINESS.phoneShown.split(' ');
     }
   }
 
-  @media (orientation: landscape) and (min-width: 40rem) {
+  @media screen and (orientation: landscape) and (min-width: 40rem) {
     .text {
       gap: calc(1.5 * var(--beat));
       padding-block: calc(1.75 * var(--beat) + 0.75rem);
@@ -177,7 +177,7 @@ const [country, network, ...number] = BUSINESS.phoneShown.split(' ');
     }
   }
 
-  @media (orientation: landscape) and (min-width: 40rem) and (max-height: 40rem) {
+  @media screen and (orientation: landscape) and (min-width: 40rem) and (max-height: 40rem) {
     .text {
       padding-block: calc(1.5 * var(--beat));
       font-size: 1rem;
@@ -186,7 +186,7 @@ const [country, network, ...number] = BUSINESS.phoneShown.split(' ');
 
   /* In the column beside the picture the number needs two lines to be large. */
   @container contact (max-width: 40rem) {
-    @media (orientation: landscape) and (min-width: 40rem) and (min-height: 47rem) {
+    @media screen and (orientation: landscape) and (min-width: 40rem) and (min-height: 47rem) {
       .number {
         font-size: max(1.25rem, min(27.3cqi, 12.5svh) - 5 * var(--grown));
       }

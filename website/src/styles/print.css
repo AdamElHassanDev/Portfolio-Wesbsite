@@ -1,5 +1,12 @@
 /* On paper: no bars, nothing that can only be pressed, and no chapter, picture or sentence cut in two. The colours for it
-   stand in tokens.css. What belongs to the living day is for screens alone, see story.css. */
+   stand in tokens.css. What belongs to the living day is for screens alone, see story.css, and so are the rules for wide
+   windows: Safari asks the window how wide it is, and not the sheet. It takes "vw" and "svh" from there too, so the
+   lengths that would be far too large or small stand here in centimetres. */
+@page {
+  /* The opening is too high for a sheet that lies on its side. */
+  size: portrait;
+}
+
 @media print {
   /* Whatever a component says. */
   .skip,
@@ -13,6 +20,14 @@
   body > header > :not(.home),
   body::after {
     display: none !important;
+  }
+
+  :root {
+    --edge: 0.7cm;
+  }
+
+  [data-chapter] {
+    --beat: 0.4cm;
   }
 
   body {
@@ -31,6 +46,7 @@
   li,
   img,
   svg,
+  footer,
   [data-chapter] {
     break-inside: avoid;
   }
@@ -43,7 +59,13 @@
   /* The opening has the first sheet, with the words below the picture. */
   [data-chapter='open'] {
     display: block;
+    min-block-size: 0;
     break-after: page;
+  }
+
+  [data-chapter='open'] > [data-panel] h1 {
+    max-inline-size: none;
+    font-size: 1.7cm;
   }
 
   [data-chapter='open'] > [data-still] {
@@ -76,25 +98,37 @@
     aspect-ratio: auto;
   }
 
-  [data-chapter='contact'] {
-    min-block-size: 0;
-    break-before: page;
+  [data-chapter]:not([data-chapter='open'], [data-chapter='contact']) .text {
+    padding-block: 0;
   }
 
-  /* Our work: rows of three pictures, all equally high. Of an upright one the middle is seen. */
+  [data-chapter='contact'] {
+    min-block-size: 0;
+  }
+
+  /* Our work: rows of three pictures, all equally high. Of an upright one the middle is seen. They stand in lines like
+     words, because Safari keeps nothing else whole at the end of a sheet, neither the parts of a grid nor floats. */
   #work h2 {
     padding-block: 1cm 0.4cm;
   }
 
   #work ul {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5cm;
+    display: block;
+    columns: auto;
     padding: 0 var(--edge);
   }
 
   #work li {
+    display: inline-block;
+    inline-size: calc((100% - 1cm) / 3);
+    margin-block: 0 0.5cm;
+    margin-inline: 0 0.5cm;
     padding: 0;
+    vertical-align: top;
+  }
+
+  #work li:nth-child(3n) {
+    margin-inline-end: 0;
   }
 
   #work img {
@@ -113,6 +147,10 @@
 
   #work figcaption > strong {
     font-size: var(--text);
+  }
+
+  :root main > header > .window {
+    block-size: 13cm;
   }
 
   /* The last words of a service page, which are red on the screen. */

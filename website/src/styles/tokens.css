@@ -197,10 +197,12 @@
   }
 }
 
-/* Paper is white, and a browser prints no grounds: all words are ink. */
+/* Paper is white and all words are ink, also when somebody asks the browser to print the grounds. */
 @media print {
   :root {
     color-scheme: light;
+    --red: transparent;
+    --night: transparent;
     --on-red: var(--ink);
     --on-red-soft: var(--line);
     --on-picture: var(--ink);
@@ -215,7 +217,7 @@
 
 /* One rem grows on large screens, so a 4K monitor shows the same design and not a small page in the middle.
    The height counts too: on a very wide and low screen the text still fits beside the pictures. */
-@media (min-width: 1440px) {
+@media screen and (min-width: 1440px) {
   html {
     font-size: clamp(100%, min(1.111vw, 1.9vh), 250%);
   }
