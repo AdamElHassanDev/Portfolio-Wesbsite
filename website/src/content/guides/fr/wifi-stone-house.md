@@ -109,7 +109,7 @@ Il se trouve en général là où la ligne entre dans la maison, souvent dans un
 
 Un répéteur suffit pour une seule pièce et pour des messages. Placez-le à mi-chemin entre le routeur et cette pièce [7] : là où il n’y a pas de signal, il n’a rien à répéter.
 
-Mesh (réseau maillé) veut seulement dire que plusieurs appareils forment un même réseau. Reliés par câble, ils valent des bornes Wi-Fi. Sans câble, ils ne sont qu’une chaîne de répéteurs.
+Mesh (réseau maillé) veut seulement dire que plusieurs appareils forment un même réseau. Reliés par câble, ils valent des bornes Wi-Fi. Sans câble, ils ne sont qu’une chaîne de répéteurs. Voici [quel appareil convient à quel logement, et son prix au Liban](/fr/guides/best-wifi-router-lebanon/).
 
 ## Un câble vers chaque étage
 
@@ -117,7 +117,7 @@ Mesh (réseau maillé) veut seulement dire que plusieurs appareils forment un m�
 
 Chaque borne a son propre câble, tiré depuis le routeur et non depuis la borne du dessous. La norme admet jusqu’à 100 mètres, plus qu’il n’en faut dans une maison. Le passage existe souvent déjà : la gaine d’une ancienne ligne de téléphone ou d’antenne, la cage d’escalier, ou le mur extérieur, avec un câble prévu pour le soleil et la pluie. Les gaines des fils électriques ne sont pas faites pour cela.
 
-Les câbles bon marché sont souvent en aluminium, recouvert d’une fine couche de cuivre. Ils ne respectent pas la norme des câbles réseau [8] : demandez du cuivre pur. Si vous ouvrez des murs pour des travaux, faites poser une gaine vide vers chaque étage.
+Les câbles bon marché sont souvent en aluminium, recouvert d’une fine couche de cuivre. Ils ne respectent pas la norme des câbles réseau [8] : demandez du cuivre pur. Si vous ouvrez des murs pour des travaux, faites poser une gaine vide vers chaque étage. Le guide [prix d’une installation électrique](/fr/guides/electrical-wiring-cost-lebanon/) dit quoi prévoir d’autre tant que les murs sont ouverts.
 
 ## Invités et clients
 
@@ -131,4 +131,4 @@ Les bornes Wi-Fi peuvent recevoir leur courant par le câble réseau (PoE). Une 
 
 ## Quand la ligne elle-même est lente
 
-Si un ordinateur relié par câble au routeur est lent lui aussi, aucune borne n’y changera rien. Le DSL devient plus lent à mesure que l’on s’éloigne du central téléphonique, la fibre non. En octobre 2026, les travaux de la fibre avaient commencé dans neuf zones du pays, et 16 autres étaient prévues avant la fin de l’année [10]. Voici [comment vérifier votre adresse et ce que coûte la fibre](/fr/guides/fiber-internet-lebanon/). Pour une maison, Starlink n’est pas encore une solution : l’autorité de régulation ne l’autorise qu’aux entreprises et aux institutions [11].
+Si un ordinateur relié par câble au routeur est lent lui aussi, aucune borne n’y changera rien. Le DSL devient plus lent à mesure que l’on s’éloigne du central téléphonique, la fibre non. En octobre 2026, les travaux de la fibre avaient commencé dans neuf zones du pays, et 16 autres étaient prévues avant la fin de l’année [10]. Voici [comment vérifier votre adresse et ce que coûte la fibre](/fr/guides/fiber-internet-lebanon/). Pour une maison, Starlink n’est pas encore une solution : l’autorité de régulation ne l’autorise qu’aux entreprises et aux institutions [11]. Voici [qui peut s’y abonner, et à quel prix](/fr/guides/starlink-lebanon/).

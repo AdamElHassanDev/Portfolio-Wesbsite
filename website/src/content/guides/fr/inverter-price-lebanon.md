@@ -1,6 +1,6 @@
 ---
 service: solar
-title: 'Prix d’un onduleur hybride au Liban : 3 à 12 kW, 2026'
+title: 'Prix d’un onduleur hybride au Liban : Deye, Felicity, 2026'
 description: 'Chez d’autres entreprises, un onduleur de 6 kW coûte 360 à 650 dollars en modèle simple, 850 à 990 en hybride complet. Pourquoi, et quelle taille choisir.'
 heading: 'Combien coûte un onduleur au Liban, et quelle taille choisir ?'
 answer: 'Au Liban, un onduleur de 5 à 6,6 kW coûte 360 à 650 dollars en modèle simple, et 850 à 990 en hybride complet, capable d’injecter aussi dans le réseau de l’État, selon cinq magasins (25 décembre 2026). Il faut environ 3,6 kW pour un appartement à 5 ampères, 5 kW pour une maison à 10 ampères et 10 kW pour une grande maison à 15 ampères. Ce ne sont pas nos prix.'
@@ -81,9 +81,9 @@ Chez l’un de ces magasins, nous avons laissé de côté les pages de 2024 et d
 
 Le mot « hybride » n’explique pas l’écart : un même magasin l’emploie pour un modèle de 6,2 kW à 360 dollars et pour un modèle de 6 kW à 850 [5]. Dans notre guide sur l’[onduleur hybride](/fr/guides/hybrid-inverter/), il désigne les deux types, car les modèles simples utilisent eux aussi les quatre sources d’électricité [6][7].
 
-Deux modèles montrent ce qu’apporte le type le plus cher :
+Deux modèles Deye montrent ce qu’apporte le type le plus cher :
 
-| Même fabricant, même magasin | Simple, 6,6 kW | Hybride complet, 6 kW |
+| Deye, dans un même magasin | Simple, 6,6 kW | Hybride complet, 6 kW |
 |---|---|---|
 | Prix [1] | 450 dollars | 860 dollars |
 | Panneaux acceptés | Jusqu’à 10,6 kW, sur deux entrées | Jusqu’à 9,6 kW, sur deux entrées |
@@ -96,7 +96,7 @@ Deux modèles montrent ce qu’apporte le type le plus cher :
 
 Les 410 dollars de plus ne paient donc pas plus de puissance, mais la possibilité d’injecter dans le réseau de l’État, un refroidissement sans ventilateur et peut-être une garantie plus longue. L’injection [demande une autorisation](/fr/guides/solar-roof-rules-lebanon/) d’Électricité du Liban (EDL), la compagnie publique, et en mai 2026 les nouvelles règles étaient encore attendues [10]. Si vous ne prévoyez pas d’injecter, un modèle simple suffit souvent, dans un endroit sec et propre.
 
-Chez un autre fabricant, l’écart de garantie est plus grand : 2 ans pour le modèle simple de 8 kW, « 10 ans (5+5) » pour l’hybride [11][12]. Dans un même magasin, ils coûtent 600 et 1 120 dollars [1].
+Chez Felicity, l’écart de garantie est plus grand : 2 ans pour le modèle simple de 8 kW, « 10 ans (5+5) » pour l’hybride [11][12]. Dans un même magasin, ils coûtent 600 et 1 120 dollars [1].
 
 {{hybrid}}
 
@@ -124,7 +124,7 @@ En triphasé, regardez chaque phase : un onduleur de 12 kW donne au plus 6 kW 
 Demandez la fiche technique du modèle exact et vérifiez-y ces points :
 
 - **Deux entrées pour les panneaux.** Deux groupes peuvent alors être orientés différemment, et l’onduleur tire le maximum de chacun [15]. Avec une seule entrée, tous les panneaux doivent être tournés du même côté.
-- **La tension de la batterie.** Les petits modèles travaillent souvent en 24 V, les plus grands en 48 V [7]. Certains hybrides exigent une batterie à haute tension : dans une offre, 10 kWh coûtent 2 800 dollars [16]. En 48 V, une batterie de même capacité coûte [1 250 à 1 550 dollars](/fr/guides/lithium-battery-price-lebanon/).
+- **La tension de la batterie.** Les petits modèles travaillent souvent en 24 V, les plus grands en 48 V [7]. Certains hybrides exigent une batterie à haute tension : dans une offre, 10 kWh coûtent 2 800 dollars [16]. Une [batterie au lithium en 48 V](/fr/guides/lithium-battery-price-lebanon/) de même capacité coûte 1 250 à 1 550 dollars.
 - **La poussière et l’eau.** IP20 arrête les doigts, mais ni la poussière ni l’eau. IP65 arrête la poussière et les jets d’eau [15]. Faites-le quand même installer à l’ombre : au-dessus de 45 °C, il fournit moins [8].
 - **Une limite pour le courant extérieur.** Certains ne prennent à l’État ou au générateur que ce que vous avez fixé, et complètent avec le soleil et la batterie [6]. Avec un abonnement de 5 A, le disjoncteur saute ainsi moins souvent.
 - **Plusieurs appareils ensemble.** Dans une série, jusqu’à 6 onduleurs peuvent travailler en parallèle [11], dans une autre jusqu’à 16 [8], toujours du même modèle [6]. C’est utile si votre consommation risque d’augmenter.

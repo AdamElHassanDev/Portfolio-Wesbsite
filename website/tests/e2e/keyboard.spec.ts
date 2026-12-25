@@ -4,17 +4,7 @@ import { HOOKS, LAPTOP, PHONE } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { openEyes } from './page/eyes.ts';
 import { HOMES, PAGES, SCENE } from './site.ts';
-import { openLiving } from './visit.ts';
-
-/** Waits until the page stands still after it moved to something. */
-const still = (page: Page) =>
-  page.evaluate(async () => {
-    for (let same = 0, before = -1; same < 4;) {
-      await new Promise(requestAnimationFrame);
-      same = scrollY === before ? same + 1 : 0;
-      before = scrollY;
-    }
-  });
+import { openLiving, still } from './visit.ts';
 
 /** Goes from the first to the last control of a page. Returns a list of faults. */
 async function walk(page: Page) {
@@ -67,7 +57,25 @@ async function walk(page: Page) {
 }
 
 /** One of each kind, and the calculator, which has the most controls of all. */
-const PLACES = ['', 'solar', 'software', 'guides/wifi-stone-house', 'guides/how-many-solar-panels', '404'];
+const PLACES = [
+  '',
+  'solar',
+  'software',
+  'area/batroun',
+  'guides/wifi-stone-house',
+  'guides/how-many-solar-panels',
+  '404',
+];
+
+test('whoever takes a name away with a key goes on in its field', async ({ page }) => {
+  await page.goto('/');
+  const field = page.locator(HOOKS.naming);
+  await field.fill('My shop');
+  await field.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(field).toHaveValue('');
+  await expect(field).toBeFocused();
+});
 
 for (const size of [PHONE, LAPTOP])
   test.describe(`${size.width} x ${size.height}`, () => {

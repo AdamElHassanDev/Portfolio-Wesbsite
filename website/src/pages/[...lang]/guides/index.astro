@@ -1,9 +1,9 @@
 ---
 import AskAgain from '../../../components/AskAgain.astro';
 import Guides from '../../../components/Guides.astro';
+import Text from '../../../components/Text.astro';
 import { SERVICES } from '../../../content/business.ts';
 import { guidesOf } from '../../../content/guides.ts';
-import { siteName } from '../../../content/site.ts';
 import { languagePaths, messages, type Language } from '../../../i18n/index.ts';
 import Page from '../../../layouts/Page.astro';
 
@@ -16,11 +16,20 @@ const { language } = Astro.props;
 const { guides, services } = messages(language);
 ---
 
-<Page {language} page="guides" title={`${guides.title} | ${siteName(language)}`} description={guides.description}>
+<Page {language} page="guides" title={guides.title} description={guides.description}>
   <main>
-    <h1>{guides.title}</h1>
+    <h1>
+      <Text text={guides.heading} />
+    </h1>
+    <nav aria-label={guides.name}>
+      {SERVICES.map((service) => (
+        <>
+          <a href={`#${service}`}>{services[service].name}</a>{' '}
+        </>
+      ))}
+    </nav>
     {SERVICES.map((service) => (
-      <Guides {language} title={services[service].name} guides={guidesOf(service)} lines />
+      <Guides {language} id={service} title={services[service].name} guides={guidesOf(service)} lines />
     ))}
     <AskAgain {language} />
   </main>
@@ -32,5 +41,25 @@ const { guides, services } = messages(language);
     margin-inline: var(--edge);
     padding-block-start: var(--space-6);
     font-size: clamp(1.875rem, 1.35rem + 2.7vw, 4rem);
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-4);
+    margin: var(--space-4) var(--edge) calc(-1 * var(--space-4));
+  }
+
+  /* Large enough for a finger. */
+  a {
+    min-inline-size: var(--touch);
+    padding-block: 0.7rem;
+    text-decoration-color: var(--line);
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      text-decoration-color: currentColor;
+    }
   }
 </style>

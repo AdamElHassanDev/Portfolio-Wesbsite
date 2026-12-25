@@ -1,8 +1,8 @@
 service: software
-title: Logiciels et sites web sur mesure au Liban-Nord | ElHassan Services
+title: Logiciel et création de site web à Tripoli, Liban | ElHassan Services
 description: Logiciels sur mesure pour la caisse, la comptabilité, les commandes, le stock et les réservations, sites web et applications. Développés au Liban-Nord.
 heading: Commandes et stock dans un seul logiciel
-intro: ElHassan Services développe au Liban-Nord des logiciels, des sites web et des applications sur mesure, pour les entreprises d’ici et de l’étranger. Vous travaillez directement avec l’ingénieur logiciel qui les réalise.
+intro: ElHassan Services développe au Liban-Nord des logiciels, des sites web et des applications sur mesure, pour les commerces et les entreprises d’ici et de l’étranger. Vous travaillez directement avec l’ingénieur logiciel qui les réalise.
 
 work:
   title: Ce que nous créons
@@ -45,6 +45,7 @@ questions:
       answer: Oui. Nous créons tout logiciel dont votre entreprise a besoin, adapté à votre façon de travailler.
     - question: Pourquoi ne pas prendre un logiciel existant ?
       answer: S’il vous convient, prenez-le. Le sur-mesure répond aux besoins qu’aucun logiciel existant ne couvre.
+      guide: custom-software-cost-lebanon
     - question: Faut-il arriver avec un plan précis ?
       answer: Non. Montrez-nous le cahier ou la liste que vous utilisez aujourd’hui, et nous établirons le plan.
     - question: Le logiciel peut-il gérer les dollars et les livres ?

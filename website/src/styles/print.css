@@ -17,7 +17,7 @@
   [data-chapter] :is(.photos, .more),
   #work li > a,
   main > section:last-child:not(#work) > ul,
-  article nav,
+  main nav,
   body > header > :not(.home),
   body::after {
     display: none !important;

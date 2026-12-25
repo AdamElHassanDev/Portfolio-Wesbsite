@@ -196,6 +196,7 @@ export const fr: Messages = {
   guides: {
     name: 'Guides',
     title: 'Guides\u202F: solaire, électricité et Wi-Fi au Liban',
+    heading: 'Guides\u202F: solaire, électricité, Wi-Fi et logiciels au Liban',
     description:
       'Des réponses courtes aux questions de tous les jours sur le solaire, l’électricité, le Wi-Fi et les logiciels au Liban, avec chiffres et sources.',
     way: 'Vous êtes ici',
@@ -209,6 +210,20 @@ export const fr: Messages = {
     question: 'Vous avez une question à ce sujet\u202F?',
     ask: 'Écrire sur WhatsApp',
     message: (heading) => `Bonjour, j’ai une question sur ce guide\u202F: ${heading}`,
+  },
+  places: {
+    names: {
+      tripoli: 'Tripoli',
+      akkar: 'Akkar',
+      'minieh-danniyeh': 'Minieh-Denniyé',
+      zgharta: 'Zghorta',
+      koura: 'Koura',
+      batroun: 'Batroun',
+      bsharri: 'Bcharré',
+    },
+    others: 'Autres régions',
+    all: 'Tout le Liban',
+    message: (name) => `Bonjour, j’ai une question. Lieu\u202F: ${name}.`,
   },
   footer: {
     area: 'Où nous travaillons',

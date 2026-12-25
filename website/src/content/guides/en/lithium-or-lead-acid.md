@@ -52,6 +52,8 @@ sources:
 
 ## Side by side
 
+Gel and AGM batteries are lead-acid too, but the acid in them does not flow [4].
+
 | What counts | Lithium (LiFePO4) | Lead-acid |
 |---|---|---|
 | Usable share of the capacity | About 90% [1] | About 50% [1] |
@@ -61,8 +63,6 @@ sources:
 | Half empty for days | No harm [3] | Wears out early [3] |
 | Below 0 °C | Must not be charged [2] | Much weaker [4] |
 | Gas while charging | None | Hydrogen, most of all from liquid ones [5] |
-
-: Lead-acid means liquid batteries, AGM and gel.
 
 ## How the years come about
 

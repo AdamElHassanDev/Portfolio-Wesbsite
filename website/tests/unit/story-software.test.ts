@@ -8,7 +8,7 @@ import { add, len, placed, sub, transform, type Vec } from '../../src/world/math
 import type { Frame } from '../../src/world/render/frame.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
 import { CELL } from '../../src/world/render/storey.ts';
-import { CLOCK, PLACES, nameOf } from './solar-screens.ts';
+import { CLOCK, PLACES, nameOf } from './screens.ts';
 
 const TEXTS = [
   '',

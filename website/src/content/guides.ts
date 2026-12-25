@@ -15,16 +15,30 @@ interface Entry {
 export const GUIDES = {
   'how-many-solar-panels': {
     service: 'solar',
-    related: ['solar-cost-lebanon', 'inverter-price-lebanon', 'lithium-battery-price-lebanon'],
+    related: ['solar-cost-lebanon', 'air-conditioner-on-solar', 'inverter-price-lebanon'],
   },
   'solar-cost-lebanon': {
     service: 'solar',
-    related: ['inverter-price-lebanon', 'lithium-battery-price-lebanon', 'choose-solar-installer'],
+    related: ['solar-panel-price-lebanon', 'inverter-price-lebanon', 'lithium-battery-price-lebanon'],
     othersPrices: true,
   },
   'solar-or-generator': {
     service: 'solar',
-    related: ['how-many-solar-panels', 'solar-cost-lebanon', 'hybrid-inverter'],
+    related: ['how-many-solar-panels', 'electricity-bill-lebanon', 'solar-cost-lebanon'],
+  },
+  'air-conditioner-on-solar': {
+    service: 'solar',
+    related: ['how-many-solar-panels', 'lithium-battery-price-lebanon', 'how-many-amps'],
+  },
+  'solar-for-business-lebanon': {
+    service: 'solar',
+    related: ['water-pump-three-phase-solar', 'solar-cost-lebanon', 'three-phase-electricity-lebanon'],
+    othersPrices: true,
+  },
+  'solar-panel-price-lebanon': {
+    service: 'solar',
+    related: ['solar-cost-lebanon', 'how-many-solar-panels', 'choose-solar-installer'],
+    othersPrices: true,
   },
   'hybrid-inverter': {
     service: 'solar',
@@ -37,7 +51,7 @@ export const GUIDES = {
   },
   'lithium-or-lead-acid': {
     service: 'solar',
-    related: ['lithium-battery-price-lebanon', 'hybrid-inverter', 'choose-solar-installer'],
+    related: ['lithium-battery-price-lebanon', 'hybrid-inverter', 'air-conditioner-on-solar'],
   },
   'lithium-battery-price-lebanon': {
     service: 'solar',
@@ -46,11 +60,15 @@ export const GUIDES = {
   },
   'choose-solar-installer': {
     service: 'solar',
-    related: ['solar-cost-lebanon', 'solar-roof-rules-lebanon', 'how-many-solar-panels'],
+    related: ['solar-cost-lebanon', 'solar-panel-price-lebanon', 'solar-roof-rules-lebanon'],
   },
   'solar-roof-rules-lebanon': {
     service: 'solar',
-    related: ['choose-solar-installer', 'sun-snow-salt-north-lebanon', 'how-many-solar-panels'],
+    related: ['choose-solar-installer', 'net-metering-lebanon', 'sun-snow-salt-north-lebanon'],
+  },
+  'net-metering-lebanon': {
+    service: 'solar',
+    related: ['solar-or-generator', 'how-many-solar-panels', 'electricity-bill-lebanon'],
   },
   'sun-snow-salt-north-lebanon': {
     service: 'solar',
@@ -62,7 +80,11 @@ export const GUIDES = {
   },
   'how-many-amps': {
     service: 'electrical',
-    related: ['breaker-keeps-tripping', 'how-many-solar-panels', 'solar-or-generator'],
+    related: ['electricity-bill-lebanon', 'three-phase-electricity-lebanon', 'breaker-keeps-tripping'],
+  },
+  'electricity-bill-lebanon': {
+    service: 'electrical',
+    related: ['solar-or-generator', 'how-many-amps', 'net-metering-lebanon'],
   },
   'breaker-keeps-tripping': {
     service: 'electrical',
@@ -70,25 +92,62 @@ export const GUIDES = {
   },
   'earthing-voltage-protection': {
     service: 'electrical',
-    related: ['breaker-keeps-tripping', 'hybrid-inverter', 'choose-solar-installer'],
+    related: ['breaker-keeps-tripping', 'electrical-wiring-cost-lebanon', 'hybrid-inverter'],
+  },
+  'electrical-wiring-cost-lebanon': {
+    service: 'electrical',
+    related: ['earthing-voltage-protection', 'how-many-amps', 'three-phase-electricity-lebanon'],
+    othersPrices: true,
+  },
+  'three-phase-electricity-lebanon': {
+    service: 'electrical',
+    related: ['how-many-amps', 'water-pump-three-phase-solar', 'electric-car-charging-lebanon'],
   },
   'water-pump-three-phase-solar': {
     service: 'electrical',
-    related: ['how-many-solar-panels', 'hybrid-inverter', 'how-many-amps'],
+    related: ['three-phase-electricity-lebanon', 'solar-for-business-lebanon', 'how-many-solar-panels'],
   },
-  'wifi-stone-house': { service: 'networks', related: ['fiber-internet-lebanon', 'hybrid-inverter', 'how-many-amps'] },
+  'electric-car-charging-lebanon': {
+    service: 'electrical',
+    related: ['how-many-amps', 'earthing-voltage-protection', 'solar-or-generator'],
+    othersPrices: true,
+  },
+  'wifi-stone-house': {
+    service: 'networks',
+    related: ['best-wifi-router-lebanon', 'fiber-internet-lebanon', 'hybrid-inverter'],
+  },
+  'best-wifi-router-lebanon': {
+    service: 'networks',
+    related: ['wifi-stone-house', 'fiber-internet-lebanon', 'starlink-lebanon'],
+    othersPrices: true,
+  },
   'fiber-internet-lebanon': {
     service: 'networks',
-    related: ['wifi-stone-house', 'hybrid-inverter', 'website-cost-lebanon'],
+    related: ['best-wifi-router-lebanon', 'starlink-lebanon', 'wifi-stone-house'],
+    othersPrices: true,
+  },
+  'starlink-lebanon': {
+    service: 'networks',
+    related: ['fiber-internet-lebanon', 'wifi-stone-house', 'best-wifi-router-lebanon'],
     othersPrices: true,
   },
   'shop-software-lebanon': {
     service: 'software',
-    related: ['website-cost-lebanon', 'wifi-stone-house', 'hybrid-inverter'],
+    related: ['online-shop-lebanon', 'custom-software-cost-lebanon', 'website-cost-lebanon'],
+  },
+  'custom-software-cost-lebanon': {
+    service: 'software',
+    related: ['shop-software-lebanon', 'website-cost-lebanon', 'online-shop-lebanon'],
+    othersPrices: true,
   },
   'website-cost-lebanon': {
     service: 'software',
-    related: ['shop-software-lebanon', 'fiber-internet-lebanon', 'wifi-stone-house'],
+    related: ['online-shop-lebanon', 'custom-software-cost-lebanon', 'shop-software-lebanon'],
+    othersPrices: true,
+  },
+  'online-shop-lebanon': {
+    service: 'software',
+    related: ['website-cost-lebanon', 'shop-software-lebanon', 'custom-software-cost-lebanon'],
     othersPrices: true,
   },
 } satisfies Record<string, Entry>;

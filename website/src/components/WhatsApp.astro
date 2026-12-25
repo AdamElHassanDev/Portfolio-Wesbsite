@@ -8,13 +8,14 @@ interface Props extends HTMLAttributes<'a'> {
   language: Language;
   /** The first message asks about this service. Without it the message stays general. */
   service?: Service;
+  /** Another first message, for a page that is about something else. */
+  first?: string;
   /** Where the button stands: it has the colours that are strongest there. */
   place?: 'panel' | 'picture' | 'header' | 'bar';
 }
-const { language, service, place = 'panel', ...rest } = Astro.props;
+const { language, service, first, place = 'panel', ...rest } = Astro.props;
 const { actions, message, services } = messages(language);
 const label = service ? services[service].ask : actions.whatsapp;
-const first = service ? services[service].message : message;
 
 // The name of the app stands large, on a line of its own. In the bars it stands alone, but the whole label is read aloud.
 const [, before, name, after] = /^(.*?)(WhatsApp|واتساب)(.*)$/.exec(label) ?? [];
@@ -22,7 +23,12 @@ if (!name) throw new Error(`The label of a WhatsApp button must name WhatsApp: $
 const short = place === 'header' || place === 'bar';
 ---
 
-<a {...rest} class="whatsapp" data-place={place} href={whatsapp(first)}>
+<a
+  {...rest}
+  class="whatsapp"
+  data-place={place}
+  href={whatsapp(first ?? (service ? services[service].message : message))}
+>
   <Glyph aria-hidden="true" />
   <span class="label">
     <span class:list={['more', { unseen: short }]}>{before}</span>

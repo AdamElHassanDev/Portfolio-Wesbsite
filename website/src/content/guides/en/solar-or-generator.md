@@ -34,13 +34,13 @@ sources:
 | Solar panels without a battery | While the sun shines | Nothing once they are paid | Gaps under clouds, nothing at night |
 | Solar panels with a battery | Day, evening and night, most of the year | Nothing until a part must be replaced | A dark week in winter |
 
-: A kWh is the unit on your meter. Generator: official tariff with a meter for November 2026, 50,382 LBP at 89,700 LBP for a dollar. In villages and above 700 m it is 10% higher [4]. State and generator also charge a fixed monthly part.
+: A kWh is the unit on your meter. Generator: official tariff with a meter for November 2026, 50,382 LBP at 89,700 LBP for a dollar. In villages and above 700 m it is 10% higher [4]. State and generator also charge a fixed monthly part. Both bills are worked out line by line in [what a kWh costs and how to read the bill](/guides/electricity-bill-lebanon/).
 
 ## What solar replaces, and what it does not
 
 On a normal day your own roof runs the lights, fridge, internet, television and washing machine. You also have more power at once: an inverter of 5 kW carries about 23 A (5,000 W ÷ 220 V), more than four subscriptions of 5 A together.
 
-Run the large devices while the sun is high, for example the washing machine, the iron and the water heater. That electricity needs no battery. A shop that works by day has it easier for the same reason.
+Run the large devices while the sun is high, for example the washing machine, the iron and the water heater. That electricity needs no battery. A shop that works by day has it easier for the same reason. What a shop and a workshop save is worked out in the guide [Solar for business](/guides/solar-for-business-lebanon/). This is also the time to charge a car: [charging an electric car at home](/guides/electric-car-charging-lebanon/).
 
 These are difficult:
 
@@ -82,7 +82,7 @@ An example with the official tariff of November 2026: 5 A and 150 kWh a month co
 
 With the tariff of January 2026, 28,355 LBP [4], they would need about 24 months. If your operator charges more than the tariff, it goes faster. Nobody knows the tariff of the coming years, so calculate once with a high one and once with a low one.
 
-Count only the electricity that you will really use. In a survey, homes with panels and no generator left on average at least 41% of the possible solar power unused [6]. And have it checked that the inverter takes the generator last. Not every one is [set that way](/guides/hybrid-inverter/).
+Count only the electricity that you will really use. In a survey, homes with panels and no generator left on average at least 41% of the possible solar power unused [6]. And have it checked that the [hybrid inverter](/guides/hybrid-inverter/) takes the generator last. Not every one is set that way.
 
 ## When solar is not worth it
 

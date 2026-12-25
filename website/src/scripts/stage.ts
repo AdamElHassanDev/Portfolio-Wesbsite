@@ -53,6 +53,10 @@ function begin(stage: HTMLElement, player: HTMLElement, sections: HTMLElement[])
     event.preventDefault();
     naming.querySelector('input')?.blur();
   });
+  // Without a name there is no button that takes it away. Whoever has pressed it with a key goes on in the field.
+  naming?.addEventListener('reset', () => {
+    if (naming.querySelector('button:focus-visible')) naming.querySelector('input')?.focus();
+  });
   if (document.documentElement.dataset.mode !== 'live') return;
 
   const life = new AbortController();

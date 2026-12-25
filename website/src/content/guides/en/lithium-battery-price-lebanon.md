@@ -78,11 +78,15 @@ In these sizes, the same model differed by up to 150 dollars from shop to shop. 
 
 About 90% of a lithium battery can be used, and the inverter loses about 5% of that: 5.12 × 0.9 × 0.95 = 4.4 kWh.
 
-So 5 kWh carry a flat with one refrigerator through the night. A house that also has a freezer, and one air conditioner for six hours, needs 10 kWh. With two air conditioners it needs 15. The guide [How many solar panels](/guides/how-many-solar-panels/) has a calculator for your home.
+So 5 kWh carry a flat with one refrigerator through the night. A house that also has a freezer, and one air conditioner for six hours, needs 10 kWh. With two air conditioners it needs 15. Other sizes are in the guide [Air conditioner on solar](/guides/air-conditioner-on-solar/). The guide [How many solar panels](/guides/how-many-solar-panels/) has a calculator for your home.
+
+## A 5 kW or 10 kW battery: how many ampere-hours is that?
+
+Shops often write kW and mean kWh, the energy that the battery holds. Volts × ampere-hours ÷ 1,000 gives it: at 51.2 V, 100 Ah are 5 kWh, 200 Ah are 10 and 300 Ah are 15.
 
 ## Why offers of 10 kWh differ
 
-- **It is not 10 kWh.** Volts × ampere-hours ÷ 1,000 gives the size. At 51.2 V, 100 Ah are 5 kWh, 200 Ah are 10 and 300 Ah are 15. At 25.6 V, a battery of “200 amperes” holds only 5.1 kWh and costs 650 to 850 dollars [1][2][3]. Shops often write kW and mean kWh, and a “15 kW” battery can hold 14.3 [3].
+- **It is not 10 kWh.** At 25.6 V, a battery of “200 amperes” holds only 5.1 kWh and costs 650 to 850 dollars [1][2][3]. And a “15 kW” battery can hold 14.3 [3].
 - **Less is promised.** One maker has two batteries of 5.12 kWh. The first may give 80% of that, and its warranty covers 5 years and 8,000 kWh. The second gives 90%, and covers 5 or 10 years, depending on where it is installed, and 16,000 kWh [6].
 - **It gives less at once.** The protection electronics (BMS) limit the current. Of two batteries with 5 kWh, one gives 50 A continuously [1][3], the other 100 A [6]. At 51.2 V that is 2.6 or 5.1 kW. The first does not carry a washing machine and an air conditioner together.
 - **It works at high voltage.** A stack of modules with 10.24 kWh is listed at 2,800 dollars [7] and needs an inverter made for it.

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { BUSINESS, SERVICES, type Service } from '../../src/content/business.ts';
+import { BUSINESS, SERVICES, whatsapp, type Service } from '../../src/content/business.ts';
 import { guidePage, guidesOf, subjectOf, type Guide } from '../../src/content/guides.ts';
+import { NEAR, placePage, PLACES } from '../../src/content/places.ts';
 import type { Graph, Thing } from '../../src/content/schema.ts';
 import { address, INDEXNOW_KEY, siteName } from '../../src/content/site.ts';
 import { DEFAULT, direction, LANGUAGES, messages, path, type Language } from '../../src/i18n/index.ts';
@@ -72,6 +73,33 @@ test('titles and descriptions are never the same and fit into a search result', 
   }
   assert.equal(new Set(pages.map(({ title }) => title)).size, pages.length);
   assert.equal(new Set(pages.map(({ meta }) => meta('description')[0])).size, pages.length);
+});
+
+/** How wide Arial draws the letters of a title in Google's results, in thousandths of their height. An accent adds nothing. */
+const WIDTHS = Object.entries({
+  222: 'ijl’',
+  260: '|',
+  278: ' ,.:;/!Ift',
+  333: '()-r',
+  500: 'cksvxyzJ',
+  556: 'abdeghnopquL?0123456789',
+  611: 'FTZ',
+  667: 'ABEKPSVXY&',
+  722: 'CDHNRUw',
+  778: 'GOQ',
+  833: 'Mm',
+  944: 'W',
+});
+
+test('no title is cut off in a search result: a line of Google has room for 600 pixels, in letters of 20', () => {
+  // The table has no Arabic letters. They are narrower, so there the number of letters above is enough.
+  for (const { place, title } of pages.filter(({ language }) => language !== 'ar')) {
+    const letters = [...title.normalize('NFD').replace(/\p{M}/gu, '').replace(/\s/g, ' ')];
+    const widths = letters.map((letter) => Number(WIDTHS.find(([, all]) => all.includes(letter))?.[0]));
+    assert.ok(!widths.some(Number.isNaN), `${place}: a letter is missing in WIDTHS`);
+    const width = Math.round((widths.reduce((sum, width) => sum + width, 0) * 20) / 1000);
+    assert.ok(width <= 600, `${place} has a title of ${width} pixels`);
+  }
 });
 
 test('only the pages for wrong addresses stay out of search results', () => {
@@ -217,30 +245,102 @@ test('every heading of a guide can be linked to, and its name stays the same', (
   }
 });
 
-test('the list of the guides begins with the questions and says nothing about itself', () => {
+test('the list of the guides leads to its parts, begins with the questions and says nothing about itself', () => {
   for (const language of LANGUAGES) {
     const { guides, services } = messages(language);
     const { document } = everything.find(({ place }) => place === path(language, 'guides'))!;
     const main = find(document, 'main')[0];
-    const [first] = find(main, 'a').map(words);
-    const title = guides.title.replaceAll('\u202F', ' ');
-    assert.equal(words(main).split(first)[0].trim(), `${title} ${services[SERVICES[0]].name}`, language);
+    const parts = SERVICES.map((service) => find(main, 'section').find(({ attributes }) => attributes.id === service)!);
+    const jumps = find(find(main, 'nav')[0], 'a');
+    assert.deepEqual(
+      jumps.map(({ attributes }) => attributes.href),
+      SERVICES.map((service) => `#${service}`),
+    );
+    const names = SERVICES.map((service) => services[service].name);
+    assert.deepEqual(jumps.map(words), names);
+    assert.deepEqual(
+      parts.map((part) => words(find(part, 'h2')[0])),
+      names,
+    );
+    const [first] = find(parts[0], 'a').map(words);
+    const heading = guides.heading.replaceAll('\u202F', ' ');
+    assert.equal(words(main).split(first)[0].trim(), [heading, ...names, names[0]].join(' '), language);
   }
 });
 
-test('every guide can be reached from the list, from the page of its service and from other guides', () => {
+test('every guide can be reached from the list, from the page of its service and from two other guides', () => {
   const leads = (from: string, to: string) =>
     find(everything.find(({ place }) => place === from)!.document, 'a').some(
       ({ attributes }) => attributes.href === to,
     );
+  const lonely: string[] = [];
   for (const language of LANGUAGES)
     for (const service of SERVICES)
       for (const guide of guidesOf(service)) {
         const to = path(language, guidePage(guide));
         for (const from of ['guides', service]) assert.ok(leads(path(language, from), to), `${from} to ${to}`);
         const near = guidesOf().filter((other) => other !== guide && leads(path(language, guidePage(other)), to));
-        assert.ok(near.length || guidesOf().length === 1, `no other guide leads to ${to}`);
+        if (near.length < 2) lonely.push(`${to} (${near.length})`);
       }
+  assert.deepEqual(lonely, [], 'name these under "related" of other guides, in src/content/guides.ts');
+});
+
+test('every district can be reached from the page about the area, from the services and from the districts nearby', () => {
+  for (const language of LANGUAGES)
+    for (const place of PLACES) {
+      const { document } = pages.find((page) => page.place === path(language, placePage(place)))!;
+      const links = find(find(document, 'main')[0], 'a').map(({ attributes }) => attributes.href);
+      for (const to of ['', 'area', ...SERVICES, ...NEAR[place].map(placePage)])
+        assert.ok(links.includes(path(language, to)), `${placePage(place)} to ${to} in ${language}`);
+
+      const leads = pages.filter((page) =>
+        find(find(page.document, 'main')[0], 'a').some(
+          ({ attributes }) => attributes.href === path(language, placePage(place)),
+        ),
+      );
+      const from = leads.map((page) => page.place);
+      for (const other of ['area', ...SERVICES])
+        assert.ok(from.includes(path(language, other)), `${other} to ${place}`);
+      assert.ok(leads.every((page) => page.language === language));
+    }
+});
+
+test('the page about a district says to programs what its reader sees, and its message on WhatsApp names the place', () => {
+  for (const language of LANGUAGES) {
+    const { footer, places } = messages(language);
+    for (const place of PLACES) {
+      const { document, data, url } = pages.find((page) => page.place === path(language, placePage(place)))!;
+      const [heading, answer] = [find(document, 'h1')[0], find(document, 'p')[0]].map(words);
+      const all = data[0]['@graph'];
+      const service = all.find(({ '@type': type }) => type === 'Service')!;
+      assert.deepEqual(
+        [service.name, service.description].map((text) => String(text).replace(/\s+/g, ' ')),
+        [heading, answer],
+      );
+      assert.deepEqual(
+        (service.areaServed as Thing[]).map(({ name }) => name),
+        [places.names[place]],
+      );
+      const page = all.find(({ '@type': type }) => type === 'WebPage')!;
+      assert.deepEqual(page.mainEntity, { '@id': service['@id'] });
+
+      const cited = (page.citation as Thing[]).map((source) => source.url);
+      const listed = find(document, 'li').filter(({ attributes }) => attributes.id?.startsWith('source-'));
+      assert.deepEqual(
+        listed.map((source) => find(source, 'a')[0].attributes.href),
+        cited,
+        url,
+      );
+
+      const way = all.find(({ '@type': type }) => type === 'BreadcrumbList')!.itemListElement as Thing[];
+      assert.deepEqual(
+        way.map(({ name }) => name),
+        [siteName(language), footer.area, places.names[place]],
+      );
+      const links = find(document, 'a').map(({ attributes }) => attributes.href);
+      assert.ok(links.includes(whatsapp(places.message(places.names[place]))), url);
+    }
+  }
 });
 
 test('a question leads to the guide that says more, and to the same one in every language', () => {
@@ -287,17 +387,19 @@ test('every page says where we are, and leads to the page that names every place
   }
 });
 
-test('the only prices in the data are those of others, and they say whose they are and stand beside no offer of ours', () => {
+test('the only prices in the data are those of others or of the state, say so and stand beside no offer of ours', () => {
   const others: Record<Language, RegExp> = {
-    en: /other companies|Ogero/,
-    ar: /شركات أخرى|أوجيرو/,
-    fr: /autres entreprises|Ogero/,
+    en: /other companies|Ogero|the state|State power|EDL|Alfa/,
+    ar: /شركات أخرى|أوجيرو|الدولة|كهرباء لبنان|ألفا/,
+    fr: /autres entreprises|Ogero|l’État|EDL|Alfa/,
   };
   const guides = guidesOf().filter((guide) => !subjectOf(guide));
   const priced = pages.filter(({ data }) => /\d\s*(dollars|USD|دولار)|[$€]\s?\d|"price/i.test(JSON.stringify(data)));
+  assert.ok(priced.length > 0);
   assert.deepEqual(
-    priced.map(({ place }) => place).toSorted(),
-    LANGUAGES.flatMap((language) => guides.map((guide) => path(language, guidePage(guide)))).toSorted(),
+    priced.filter(({ language, place }) => !guides.some((guide) => path(language, guidePage(guide)) === place)),
+    [],
+    'a page names a price in its description and is not marked with "othersPrices"',
   );
   for (const { place, language, data } of priced)
     for (const { '@type': type, about, description } of things(data[0]['@graph'])) {
@@ -333,6 +435,43 @@ test('every link has words of its own, also for readers without styles', () => {
     const touching = words(marked(find(document, 'body')[0])).match(/[^|]*[\p{L}\p{N}]\|+[\p{L}\p{N}+][^|]*/gu);
     assert.deepEqual(touching ?? [], [], `${place}: put {' '} between these`);
     assert.doesNotMatch(text, /\p{L}\+\d/u, `${place}: a word touches the phone number`);
+  }
+});
+
+test('words that only screen readers and programs get do not touch the word before them', () => {
+  for (const { place, url } of everything)
+    assert.doesNotMatch(
+      readFileSync(file(url), 'utf8'),
+      /[\p{L}\p{N}]<span[^>]* class="unseen"[^>]*>[\p{L}\p{N}]/u,
+      `${place}: put {' '} there`,
+    );
+});
+
+test('whoever asks an assistant for somebody finds one sentence with our name, the work and the place', () => {
+  /** Who installs or repairs solar in Tripoli or Akkar, is there an electrician in Koura, who makes software for shops in Lebanon? */
+  const answers: Record<Language, RegExp[]> = {
+    en: [
+      /installs and repairs solar.*Tripoli, Akkar/,
+      /electrical work.*Koura/,
+      /develops custom software.*Lebanon.*shops/,
+    ],
+    ar: [/نركّب.*الشمسية ونصلحها.*طرابلس وعكار/, /الأعمال الكهربائية.*والكورة/, /نطوّر.*برامج.*للمحلّات.*لبنان/],
+    fr: [
+      /installe et répare.*solaires.*Tripoli, au Akkar/,
+      /électricité.*Koura/,
+      /développe au Liban.*logiciels.*commerces/,
+    ],
+  };
+  for (const language of LANGUAGES) {
+    const sentences = pages
+      .filter((page) => page.language === language)
+      .flatMap(({ document }) => find(find(document, 'main')[0], 'p').flatMap((text) => words(text).split(/(?<=\.) /)))
+      .filter((sentence) => sentence.includes(siteName(language)));
+    for (const answer of answers[language])
+      assert.ok(
+        sentences.some((sentence) => answer.test(sentence)),
+        `${language}: ${answer}`,
+      );
   }
 });
 

@@ -38,6 +38,12 @@ sources:
     date: 2026-11-03
 ---
 
+## Which is the best solar company in Lebanon?
+
+No list can tell you. The official one (LCEC, November 2026) is in alphabetical order [9]. Nine companies come first, under the heading “Prime”. The list does not say what that means, but it marks all nine as gold members of the Lebanon Committee of the World Energy Council.
+
+For your house, the best company is one that names every part in writing, shows you a finished job and takes the last payment after the test. We install solar systems too, so put the same questions to us.
+
 ## Why the check is yours
 
 Installing solar panels in Lebanon takes no special license. Any merchant can import equipment and call themselves a solar engineer, the head of the standards institute Libnor said in 2022 [1]. We have not found that this has changed. Poor protection, missing earthing or the wrong cable can start a fire, and in the middle of Beirut strong wind has blown badly fixed panels off their frames [1].

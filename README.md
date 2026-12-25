@@ -30,7 +30,7 @@ It shows one house on one full day. The day plays by itself, and scrolling winds
 - **Drawn by code.** WebGL 2 without a 3D library and without a single downloaded model. The house with every stone, the trees, the cars, the cables and the letters are calculated in the browser. Only the soft light on the walls is worked out beforehand. It comes along as two small pictures.
 - **Made for slow phone lines.** Text, photos and the WhatsApp button come first, the scene follows. The limits are 400 kB for the first view on a phone, 70 kB of scripts before the first touch and 300 kB for the 3D scene. Photo scans of grass, plaster, stone, earth and wood make its surfaces finer. They come last, and only over a good line.
 - **Made for every screen and everybody.** From 320 to 3840 pixels, in a light and a dark theme, with a finger, a mouse, a keyboard or a screen reader. Without scripts, without a graphics card or with movement switched off, still pictures tell the same story.
-- **Answers.** [Guides](https://elhassanservices.com/guides/) to everyday questions about solar, electricity and Wi-Fi in Lebanon, with numbers and sources, and a calculator for panels and batteries.
+- **Answers.** [Guides](https://elhassanservices.com/guides/) to what people in Lebanon ask about solar, electricity, internet and software, with numbers and sources, and a calculator for panels and batteries.
 - **Three languages.** English, Arabic from right to left, and French.
 - **No cookies and no tracking.**
 
@@ -38,7 +38,7 @@ It shows one house on one full day. The day plays by itself, and scrolling winds
 
 ## Run it
 
-You need Node 22.23 or newer and pnpm 12.
+You need Node 22.23.4 or newer and pnpm 12.
 
 ```sh
 pnpm --dir website install

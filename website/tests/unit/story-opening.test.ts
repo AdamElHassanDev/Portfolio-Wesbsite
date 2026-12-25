@@ -13,10 +13,8 @@ import { viewOf } from '../../src/world/render/renderer.ts';
 import { EAST, SOUTH, TERRACE, WEST } from '../../src/world/scene/plan.ts';
 import { motif } from '../../tools/draw/moments.ts';
 import { STAGES, type Stage } from './opening-screens.ts';
+import { CLOCK, steps } from './screens.ts';
 
-const CLOCK: Clock = { time: 5, intro: 99, pointer: [0, 0], writing: { text: '', since: 99 } };
-const steps = (from: number, to: number, count: number) =>
-  Array.from({ length: count + 1 }, (_, i) => from + ((to - from) * i) / count);
 const film = (intro: number, place: Place, pointer: Clock['pointer'] = [0, 0]) =>
   opening(0, place, { ...CLOCK, intro, pointer });
 const plateOf = ({ language }: Place) => PLATES[language === 'ar' ? 'arabic' : 'latin'];

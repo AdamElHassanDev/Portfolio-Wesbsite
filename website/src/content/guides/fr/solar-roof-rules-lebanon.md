@@ -75,6 +75,8 @@ Certains articles parus depuis présentent encore ces conditions comme en vigueu
 
 : État au 25 décembre 2026.
 
+Le guide [Vendre son électricité solaire à EDL](/fr/guides/net-metering-lebanon/) explique ce qu’il faut pour injecter le surplus dans le réseau et si cela vaut la peine pour une maison.
+
 ## Dans un immeuble
 
 {{building}}

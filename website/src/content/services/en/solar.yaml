@@ -2,7 +2,7 @@ service: solar
 title: Solar panels in Tripoli and North Lebanon | ElHassan Services
 description: Solar panels, inverters and lithium batteries, installed and repaired for homes and small businesses in Tripoli, Akkar, all of North Lebanon and beyond.
 heading: Power by day, stored for the night
-intro: 'ElHassan Services installs solar systems in Tripoli, Akkar, all of North Lebanon and across the country: panels, hybrid inverters and lithium batteries for homes and small businesses. Each system is sized to the electricity you use.'
+intro: 'ElHassan Services installs and repairs solar systems in Tripoli, Akkar, all of North Lebanon and across the country: panels, hybrid inverters and lithium batteries for homes and small businesses. Each system is sized to the electricity you use.'
 
 work:
   title: What we do
@@ -46,7 +46,7 @@ questions:
       guide: solar-or-generator
     - question: Can the battery run the air conditioner at night?
       answer: Yes, if the battery is sized for it. An air conditioner uses more power than the lights, refrigerator and television together.
-      guide: how-many-solar-panels
+      guide: air-conditioner-on-solar
     - question: What happens when the power goes out?
       answer: The battery takes over in a fraction of a second. Most appliances keep running.
       guide: hybrid-inverter

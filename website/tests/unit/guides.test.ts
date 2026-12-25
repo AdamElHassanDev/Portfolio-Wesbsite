@@ -150,6 +150,10 @@ test('ranges and sums stay together, in the text and in what is shown without on
     { text: '5 to 6', kind: 'amount' },
     { text: ' rooms' },
   ]);
+  assert.deepEqual(pieces('Minieh, Sir ed-Danniyeh'), [
+    { text: 'Minieh, ' },
+    { text: 'Sir ed-Danniyeh', kind: 'whole' },
+  ]);
   // Without its last part the name of a standard would be read in the wrong order in Arabic.
   assert.deepEqual(pieces('معيار IEC 61215-1، 2021'), [
     { text: 'معيار ' },

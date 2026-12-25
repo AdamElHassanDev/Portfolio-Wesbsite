@@ -1,5 +1,5 @@
 // Works out which file of a picture a phone loads, from the same attributes the browser reads.
-import type { Tag } from '../lib/html.ts';
+import type { Element } from '../lib/document.ts';
 
 /** A common phone with a sharp screen. */
 const PHONE = { width: 390, height: 844, scale: 3 };
@@ -56,7 +56,7 @@ function shown(sizes: string) {
 }
 
 /** The smallest file that is sharp enough, or else the largest. `sources` stand before the image in its <picture>. */
-export function phoneFile(image: Tag, sources: Tag[]) {
+export function phoneFile(image: Element, sources: Element[]) {
   const source = sources.find(({ attributes: { media } }) => !media || applies(media)) ?? image;
   const { srcset, sizes = '100vw' } = source.attributes;
   if (!srcset) return image.attributes.src;

@@ -142,8 +142,7 @@ const table = {
       <details>
         <summary>
           <span class="list">
-            <span class="uses">{texts.uses}</span>
-            <span class="change">{texts.change}</span>
+            <span class="uses">{texts.uses}</span> <span class="change">{texts.change}</span>{' '}
             <span class="arrow" aria-hidden="true"></span>
             <span class="runs" data-say="runs">
               {said.runs}
@@ -190,8 +189,7 @@ const table = {
       <div class="short" aria-hidden="true">
         {SHORT.map((name) => (
           <p data-only="result">
-            {texts[name].name}
-            <b data-say={name}>{said[name]}</b>
+            {texts[name].name} <b data-say={name}>{said[name]}</b>
           </p>
         ))}
         <p data-only="beyond" data-say="why" hidden>
@@ -493,8 +491,8 @@ const table = {
     text-align: center;
   }
 
-  /* What the Tab key reaches must not lie behind the numbers below. */
-  [open] :global(:is(input, button)) {
+  /* What the Tab key reaches must not lie behind the numbers below, neither in the list nor above it. */
+  form :global(:is(input, button, select, summary)) {
     scroll-margin-block-end: calc(5rem + 4 * var(--grown));
   }
 
@@ -519,6 +517,13 @@ const table = {
 
   [open] + .short {
     display: flex;
+  }
+
+  /* A page enlarged to 400 % has no height for both. The result comes right after the list. */
+  @media (max-height: 20rem) {
+    [open] + .short {
+      display: none;
+    }
   }
 
   .short b {

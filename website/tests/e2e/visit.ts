@@ -1,6 +1,7 @@
 // Goes down a page as a visitor does, and collects everything that is wrong with it on the way.
-import { expect, type JSHandle, type Page } from '@playwright/test';
-import { HOOKS, PHONE, READY, WHATSAPP } from './contract.ts';
+import type { JSHandle, Page } from '@playwright/test';
+import { isReady } from './browser.ts';
+import { HOOKS, PHONE, WHATSAPP } from './contract.ts';
 import { startColours } from './page/colours.ts';
 import { openEyes } from './page/eyes.ts';
 import { startPressing } from './page/pressing.ts';
@@ -31,7 +32,7 @@ export const pause = (page: Page) =>
 export async function openLiving(page: Page, path: string, { plays = false } = {}) {
   if (!plays) await pause(page);
   await page.goto(path);
-  await expect(page.locator('html')).toHaveAttribute(READY, /.*/, { timeout: 30_000 });
+  await isReady(page);
 }
 
 /** The living scene takes its time and is the same in every language: one language on each screen is enough for quick tests. */
@@ -40,6 +41,16 @@ export const isQuickScene = (size: object, { language }: Address) => language ==
 /** Waits until the page has drawn itself again. */
 export const settle = (page: Page) =>
   page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+
+/** Waits until the page stands still after it moved to something. */
+export const still = (page: Page) =>
+  page.evaluate(async () => {
+    for (let same = 0, before = -1; same < 4;) {
+      await new Promise(requestAnimationFrame);
+      same = scrollY === before ? same + 1 : 0;
+      before = scrollY;
+    }
+  });
 
 /**
  * Waits until everything has come up that comes softly: the words of a chapter after a jump, or the names in the bar

@@ -90,11 +90,16 @@ export class Show {
 
     const items = this.works.map(({ item }) => item);
     this.row = new Row(find('row'), items, signal);
+    // The keyboard reaches everything that can be moved sideways. So it has to say what it is.
+    find('row').setAttribute('role', 'group');
+    find('row').setAttribute('aria-labelledby', 'work-title');
     this.row.onturn = (at) => this.light(at);
     this.row.onarrange = () => this.arrange();
     items.forEach((item, at) => item.addEventListener('click', () => this.press(at), { signal }));
-    find('back').addEventListener('click', () => this.step(-1), { signal });
-    find('ahead').addEventListener('click', () => this.step(1), { signal });
+    // A single work has neither of the two buttons.
+    const steps = { back: -1, ahead: 1 } as const;
+    for (const [hook, way] of Object.entries(steps))
+      section.querySelector(`[data-${hook}]`)?.addEventListener('click', () => this.step(way), { signal });
     this.button.addEventListener('click', () => this.toggle(), { signal });
     this.watch(find('row'), find('frame'));
 

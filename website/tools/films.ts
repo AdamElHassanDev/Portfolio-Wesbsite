@@ -1,6 +1,6 @@
-// Prepares the films of our jobs for the website: node tools/films.ts [films] [--from folder]
+// Prepares the films of our jobs for the website: node tools/films.ts --from folder [films]
+// --from  the folder with the finished films, each as roof-wide.mp4 or roof-tall.mp4
 // films   for example roof-wide cupboard-tall; without any, every film in the folder
-// --from  the folder with the finished films, default ../private/website/films
 //
 // Every film is made in several sizes and cut into pieces of two seconds. HLS and DASH use the same files, in
 // media/<film>-<shape>-<content>/. Also writes the list in src/content/films.ts, and the last picture of each film in
@@ -21,10 +21,9 @@ const MEDIA = join(ROOT, 'media');
 const LIST = join(ROOT, 'src/content/films.ts');
 const POSTERS = join(ROOT, 'src/assets/posters');
 
-const { values, positionals } = parseArgs({
-  allowPositionals: true,
-  options: { from: { type: 'string', default: join(ROOT, '../private/website/films') } },
-});
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { from: { type: 'string' } } });
+const { from } = values;
+if (!from || !existsSync(from)) throw new Error(`The folder with the finished films is missing: --from ${from ?? '…'}`);
 
 const sum = (numbers: number[]) => numbers.reduce((total, number) => total + number, 0);
 
@@ -72,18 +71,15 @@ async function writeList() {
   writeFileSync(LIST, await format(list, { ...(await resolveConfig(LIST)), plugins: [], filepath: LIST }));
 }
 
-const finished = existsSync(values.from)
-  ? readdirSync(values.from).flatMap((file) => (file.endsWith('.mp4') ? file.slice(0, -4) : []))
-  : [];
+const finished = readdirSync(from).flatMap((file) => (file.endsWith('.mp4') ? file.slice(0, -4) : []));
 const names = positionals.length ? positionals : finished;
 const missing = names.filter((name) => !finished.includes(name));
-if (missing.length || !names.length)
-  throw new Error(`There is no ${missing.join(', ') || 'film'} in ${values.from}. For another folder, use --from.`);
+if (missing.length || !names.length) throw new Error(`There is no ${missing.join(', ') || 'film'} in ${from}.`);
 for (const name of names) {
   const [film, shape, ...more] = name.split('-') as [FilmName, Shape, ...string[]];
   if (!FILMS[film] || !['wide', 'tall'].includes(shape) || more.length)
     throw new Error(`"${name}" is not a film from src/content/films.ts with "-wide" or "-tall" behind it.`);
-  const source = await open(join(values.from, `${name}.mp4`));
+  const source = await open(join(from, `${name}.mp4`));
   if ((source.width > source.height ? 'wide' : 'tall') !== shape)
     throw new Error(`${name} has the wrong name: it is ${source.width}x${source.height}.`);
   const { files, tracks } = await make(source);

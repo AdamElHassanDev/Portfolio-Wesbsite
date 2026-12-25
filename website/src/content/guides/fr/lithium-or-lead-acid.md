@@ -58,6 +58,8 @@ sources:
 
 ## La comparaison en un tableau
 
+Les batteries au gel et AGM sont aussi des batteries au plomb, mais leur acide ne coule pas [4].
+
 | Ce qui compte | Lithium (LiFePO4) | Plomb |
 |---|---|---|
 | Part utilisable de la capacité | Environ 90 % [1] | Environ 50 % [1] |
@@ -67,8 +69,6 @@ sources:
 | À moitié vide pendant des jours | Sans dommage [3] | S’use avant l’heure [3] |
 | Au-dessous de 0 °C | Ne doit pas être chargé [2] | Beaucoup plus faible [4] |
 | Gaz pendant la charge | Aucun | De l’hydrogène, surtout avec les batteries à acide liquide [5] |
-
-: Les batteries au plomb sont à acide liquide, AGM ou au gel.
 
 ## D’où viennent ces chiffres
 

@@ -12,7 +12,7 @@ import { PLATES } from '../../src/world/lettering/sign.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { highest } from './heights.ts';
 import { NAMES, at, change, middle, seen } from './moving.ts';
-import { PLACES, nameOf } from './solar-screens.ts';
+import { PLACES, nameOf } from './screens.ts';
 
 /** A wide window, a laptop, a tablet and a phone, each in the two directions of writing. */
 const SCREENS = PLACES.filter(

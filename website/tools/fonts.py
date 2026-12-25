@@ -1,8 +1,9 @@
 # Makes the font files of the site from the originals in identity/fonts:
-#   ~/.local/venvs/brand/bin/python tools/fonts.py
+#   python tools/fonts.py
 # With paths of other fonts it prints how to scale each of them until its lines are as long as ours.
 # Those are the stand-ins in src/styles/fonts.css, visible until our own font has arrived:
-#   ~/.local/venvs/brand/bin/python tools/fonts.py Arial.ttf Roboto-Bold.ttf NotoNaskhArabic.ttf
+#   python tools/fonts.py Arial.ttf Roboto-Bold.ttf NotoNaskhArabic.ttf
+# Needs fontTools, uharfbuzz and brotli.
 #
 # The licence (OFL) reserves the name of the original for unchanged files, so the smaller ones have a name of their own.
 import re

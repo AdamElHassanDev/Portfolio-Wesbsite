@@ -65,7 +65,7 @@ sources:
 
 These are prices of other companies, from public offers and shops in Lebanon that we looked at in December 2026. They are not our prices. We write your quote once we have seen your bills and your house.
 
-For the flat, the offer with a lithium battery is 1,850 dollars. The other two contain lead-acid batteries, which last [about 2 to 5 years](/guides/lithium-or-lead-acid/) and should only be half emptied.
+For the flat, the offer with a lithium battery is 1,850 dollars. The other two contain [lead-acid batteries](/guides/lithium-or-lead-acid/), which last about 2 to 5 years and should only be half emptied.
 
 For the house, the offers with six panels are at 2,800 to 3,500 dollars, those with eight at 3,900 to 4,800. With an air conditioner it needs eight. We left out two with lead batteries: 2,250 dollars with six panels, 2,850 with eight [2].
 
@@ -83,6 +83,8 @@ For the shop and the large house we found no ready offer. We took three offers w
 | Lithium battery, 14 to 16 kWh | 1,650–2,200 | 5 shops [1][5][6][12][13] |
 
 : In stock on 25 December 2026, without installation. One shop’s pages from 2024 and before are left out [15].
+
+What panels of other sizes cost, and what the words on their labels mean, is in the guide [Solar panel price in Lebanon](/guides/solar-panel-price-lebanon/).
 
 None of these shops shows a price for a whole frame or for the work. If you subtract the shop prices of the parts from the offers with eight panels, about 500 to 1,200 dollars are left for frame, cables, protection and work.
 

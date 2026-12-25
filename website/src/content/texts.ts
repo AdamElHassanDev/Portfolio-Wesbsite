@@ -3,6 +3,7 @@ import { getEntry, type CollectionEntry } from 'astro:content';
 import { DEFAULT, messages, type Language } from '../i18n/index.ts';
 import type { Service } from './business.ts';
 import { GUIDES, type Guide } from './guides.ts';
+import type { Place } from './places.ts';
 import { cited, finish, followLinks, measured, placed, takeApart, type Section } from './prose.ts';
 import { PAGES } from './site.ts';
 
@@ -19,36 +20,51 @@ export async function serviceText(language: Language, service: Service): Promise
   return text;
 }
 
+/** The parts of a text, with everything set the way a reader wants it. */
+const sectionsOf = (html: string, language: Language) =>
+  takeApart(followLinks(finish(html, language, messages(language).guides.source), language, PAGES));
+
 /** A page that is only text, set like the text of a guide. */
 export async function pageText(language: Language, page: 'area' | 'privacy') {
   const file = `src/content/pages/${language}/${page}.md`;
   const entry = await getEntry('pages', `${language}/${page}`);
   if (!entry) throw new Error(`${file} is missing.`);
-  const html = finish(entry.rendered?.html ?? '', language, messages(language).guides.source);
   try {
-    return { ...entry.data, html: followLinks(html, language, PAGES) };
+    return { ...entry.data, sections: sectionsOf(entry.rendered?.html ?? '', language) };
   } catch (error) {
     throw new Error(`${file}: ${(error as Error).message}`, { cause: error });
   }
 }
 
-type GuideData = CollectionEntry<'guides'>['data'];
-export type Figure = GuideData['figures'][string];
-export type Source = GuideData['sources'][number];
-export interface GuideText extends GuideData {
-  /** The text below the answer. The first section has no heading. */
-  sections: Section[];
-}
+/** The folders with texts that have an answer at their top and sources at their end. */
+type Folder = 'guides' | 'places';
+type Data<From extends Folder> = CollectionEntry<From>['data'];
+export type Figure = Data<Folder>['figures'][string];
+export type Source = Data<Folder>['sources'][number];
 
 /** The question, its short answer and the whole text of a guide. */
-export async function guideText(language: Language, guide: Guide): Promise<GuideText> {
-  const file = `src/content/guides/${language}/${guide}.md`;
-  const wrong = (message: string, cause?: unknown) => new Error(`${file}: ${message}`, { cause });
-  const entry = await getEntry('guides', `${language}/${guide}`);
-  if (!entry) throw new Error(`${file} is missing.`);
-  const { data } = entry;
+export async function guideText(language: Language, guide: Guide) {
+  const text = await articleText('guides', language, guide);
   const { service } = GUIDES[guide];
-  if (data.service !== service) throw wrong(`it is about ${data.service}, and src/content/guides.ts says ${service}.`);
+  if (text.service !== service)
+    throw new Error(`The guide "${guide}" is about ${service} in src/content/guides.ts, and not in ${language}.`);
+  return text;
+}
+
+/** What we do in a district, first in short. */
+export async function placeText(language: Language, place: Place) {
+  const text = await articleText('places', language, place);
+  if (text.place !== place) throw new Error(`src/content/places/${language}/${place}.md is about ${text.place}.`);
+  return text;
+}
+
+/** All of it, set like the texts of the other pages. The first section below the answer has no heading. */
+async function articleText<From extends Folder>(folder: From, language: Language, name: string) {
+  const file = `src/content/${folder}/${language}/${name}.md`;
+  const wrong = (message: string, cause?: unknown) => new Error(`${file}: ${message}`, { cause });
+  const entry = await getEntry(folder, `${language}/${name}`);
+  if (!entry) throw new Error(`${file} is missing.`);
+  const data: Data<From> = entry.data;
 
   const html = entry.rendered?.html ?? '';
   const unknown = cited(html).find((number) => !data.sources[number - 1]);
@@ -56,7 +72,7 @@ export async function guideText(language: Language, guide: Guide): Promise<Guide
 
   let sections: Section[];
   try {
-    sections = takeApart(followLinks(finish(html, language, messages(language).guides.source), language, PAGES));
+    sections = sectionsOf(html, language);
   } catch (error) {
     throw wrong((error as Error).message, error);
   }
@@ -68,12 +84,13 @@ export async function guideText(language: Language, guide: Guide): Promise<Guide
   }
   if (language !== DEFAULT) {
     /** The figures and their words, for example "floors" and "floors.router". */
-    const parts = (figures: GuideData['figures']) =>
+    const parts = (figures: Record<string, Figure>) =>
       Object.entries(figures).flatMap(([name, { words }]) => [
         name,
         ...Object.keys(words).map((word) => `${name}.${word}`),
       ]);
-    const [ours, others] = [data, await guideText(DEFAULT, guide)].map(({ figures }) => parts(figures));
+    const original: Data<From> | undefined = (await getEntry(folder, `${DEFAULT}/${name}`))?.data;
+    const [ours, others] = [data.figures, original?.figures ?? {}].map(parts);
     const different = [...ours, ...others].find((name) => !ours.includes(name) || !others.includes(name));
     if (different)
       throw wrong(`every language has the same figures and words, and "${different}" is not in all of them.`);

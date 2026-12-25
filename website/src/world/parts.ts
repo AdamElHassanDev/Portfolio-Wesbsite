@@ -16,8 +16,6 @@ import { GROUP, SPRITE, type Card, type Glow, type Quad, type Scene } from './sc
 import { packed } from './scene/wind.ts';
 import { createSky, type Sky } from './sky.ts';
 
-export type { Language };
-
 /** The four services as the scene writes them. */
 export const WORDS: Record<Language, { shadow: string; cable: string; rings: string; windows: string }> = {
   en: { shadow: 'Solar', cable: 'Electrical', rings: 'Networks', windows: 'Software' },

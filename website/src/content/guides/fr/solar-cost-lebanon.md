@@ -66,7 +66,7 @@ sources:
 
 Ce sont les prix d’autres entreprises, relevés en décembre 2026 dans des offres publiques et des magasins au Liban. Ce ne sont pas nos prix. Nous établissons votre devis après avoir vu vos factures et votre maison.
 
-Pour l’appartement, l’offre avec une batterie au lithium est à 1 850 dollars. Les deux autres contiennent des batteries au plomb, qui durent [environ 2 à 5 ans](/fr/guides/lithium-or-lead-acid/) et ne devraient être vidées qu’à moitié.
+Pour l’appartement, l’offre avec une batterie au lithium est à 1 850 dollars. Les deux autres contiennent des [batteries au plomb](/fr/guides/lithium-or-lead-acid/), qui durent environ 2 à 5 ans et ne devraient être vidées qu’à moitié.
 
 Pour la maison, les offres à six panneaux vont de 2 800 à 3 500 dollars, et celles à huit panneaux de 3 900 à 4 800. Avec un climatiseur, il en faut huit. Nous avons laissé de côté deux offres avec des batteries au plomb : 2 250 dollars avec six panneaux, 2 850 avec huit [2].
 
@@ -84,6 +84,8 @@ Pour le petit commerce et la grande maison, nous n’avons trouvé aucune offre 
 | Batterie au lithium, 14 à 16 kWh | 1 650–2 200 | 5 magasins [1][5][6][12][13] |
 
 : Matériel en stock le 25 décembre 2026, sans la pose. Nous avons laissé de côté les pages d’un magasin qui datent de 2024 ou d’avant [15].
+
+Le guide [Prix d’un panneau solaire au Liban](/fr/guides/solar-panel-price-lebanon/) donne le prix des autres puissances et explique les mots des étiquettes.
 
 Aucun de ces magasins n’affiche le prix d’une structure complète ni celui de la pose. Si l’on retire du prix des offres à huit panneaux ce que coûtent les panneaux, l’onduleur et la batterie en magasin, il reste environ 500 à 1 200 dollars pour la structure, les câbles, les protections et la pose.
 

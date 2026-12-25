@@ -1,5 +1,5 @@
 ---
-// The top of a guide: the way back, the question, and its whole answer in a few sentences.
+// The top of a guide, or of the page about a district: the way back, the question, and its whole answer in a few sentences.
 import { messages, path, type Language } from '../i18n/index.ts';
 import Text from './Text.astro';
 
@@ -7,17 +7,19 @@ interface Props {
   language: Language;
   question: string;
   answer: string;
+  /** The page that lists all pages of this kind. */
+  list: 'guides' | 'area';
 }
-const { language, question, answer } = Astro.props;
-const { name, way, home, short } = messages(language).guides;
+const { language, question, answer, list } = Astro.props;
+const { guides, footer } = messages(language);
 const above = [
-  { href: path(language), name: home },
-  { href: path(language, 'guides'), name },
+  { href: path(language), name: guides.home },
+  { href: path(language, list), name: { guides: guides.name, area: footer.area }[list] },
 ];
 ---
 
 <header>
-  <nav aria-label={way}>
+  <nav aria-label={guides.way}>
     <ol role="list">
       {above.map(({ href, name }) => (
         <li>
@@ -30,7 +32,7 @@ const above = [
     <Text text={question} />
   </h1>
   <div class="answer">
-    <h2 id="answer">{short}</h2>
+    <h2 id="answer">{guides.short}</h2>
     <p>
       <Text text={answer} />
     </p>

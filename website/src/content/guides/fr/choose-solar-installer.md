@@ -41,6 +41,12 @@ sources:
     language: en
 ---
 
+## Quelle est la meilleure entreprise solaire au Liban ?
+
+Aucune liste ne peut vous le dire. La liste officielle (LCEC, novembre 2026) suit l’ordre alphabétique [9]. Neuf entreprises y figurent toutefois à part, en tête, sous le titre « Prime ». La liste n’explique pas ce mot, mais elle signale ces neuf entreprises comme membres « Gold » du comité libanais du Conseil mondial de l’énergie.
+
+Pour votre maison, la meilleure est celle qui indique par écrit la marque et le modèle de chaque élément, vous montre une installation terminée et attend l’essai pour recevoir le solde. Nous installons nous aussi des panneaux solaires : posez-nous les mêmes questions.
+
 ## Pourquoi c’est à vous de vérifier
 
 Installer des panneaux solaires au Liban ne demande aucune licence particulière. N’importe quel commerçant peut importer du matériel et se présenter comme ingénieur en énergie solaire, disait en 2022 la directrice générale de Libnor, l’organisme libanais de normalisation [1]. Nous n’avons rien trouvé qui indique que cela ait changé. Une protection insuffisante, une mise à la terre absente ou un câble mal choisi peuvent provoquer un incendie. En plein Beyrouth, un vent fort a arraché de leurs structures des panneaux mal fixés [1].

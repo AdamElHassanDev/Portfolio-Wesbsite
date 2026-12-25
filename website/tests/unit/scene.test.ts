@@ -10,7 +10,7 @@ import { MATERIAL } from '../../src/world/scene/materials.ts';
 import { TERRACE, WEST } from '../../src/world/scene/plan.ts';
 import { mark } from '../../tools/bake/mark.ts';
 import { rays, type Hit } from './rays.ts';
-import { CLOCK, PLACES, nameOf } from './solar-screens.ts';
+import { CLOCK, PLACES, nameOf } from './screens.ts';
 
 const build = () => {
   const scene = createScene();

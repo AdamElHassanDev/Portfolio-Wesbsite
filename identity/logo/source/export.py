@@ -1,6 +1,6 @@
 """Write every logo file from the drawing.
 
-    ~/.local/venvs/brand/bin/python identity/logo/source/export.py
+    python identity/logo/source/export.py
 
 svg/     for screens, sign makers and anyone with a design program
 pdf/     for print shops: CMYK shapes, any size

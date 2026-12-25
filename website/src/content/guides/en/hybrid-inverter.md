@@ -81,6 +81,12 @@ Leave the battery type and the voltages in the same menu alone. A wrong charging
 
 Some inverters have a separate input for the generator [2]. Others have one for both. They cannot tell cheap state power from the expensive generator, and what you set applies to both.
 
+## Can it start a generator by itself?
+
+Some models can, if the generator is your own and can be started by a signal from outside. You set a battery level, for example 30%. When the battery has fallen that far, the inverter gives the signal, and the generator starts and charges the battery [2]. Before you buy, ask for two things that have to fit together: a start contact on the inverter (“dry contact”) and the input for it on the generator.
+
+With a subscription this does not work, because the operator decides when the generator runs.
+
 ## What it can carry
 
 The rated power is what it delivers for hours: 5 kW are about 23 A at 220 V. When a motor starts, the inverter gives more for a moment, many models about twice as much for five to ten seconds [1][2]. After that it switches off. In great heat it delivers less, in one model from 45 °C [4]. What inverters from 3 to 12 kW cost is in the guide [Inverter price in Lebanon](/guides/inverter-price-lebanon/).

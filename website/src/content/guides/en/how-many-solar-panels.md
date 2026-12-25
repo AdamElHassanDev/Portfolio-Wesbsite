@@ -49,7 +49,7 @@ Real homes are not far from this. In a survey of 2025, the middle one of 581 hom
 
 - **An electric water heater.** To make 80 liters warmer by 45 °C takes 80 × 45 × 1.163 ÷ 1,000 = 4.2 kWh, and the tank loses a little more. That is why the house then needs 10 to 12 panels. Let it heat at noon and not at night.
 - **An oven at any hour.** It takes 2 to 2.5 kW at once. Bake by day, and not while the washing machine heats.
-- **Air conditioning all night in every room.** One unit takes about 0.6 kWh in an hour, so 4.8 kWh in eight hours. That alone empties a 5 kWh battery.
+- **Air conditioning all night in every room.** One unit takes about 0.6 kWh in an hour, so 4.8 kWh in eight hours. That alone empties a 5 kWh battery. More in the guide [Air conditioner on solar](/guides/air-conditioner-on-solar/).
 - **Electric heaters.** One of them uses as much as three air conditioners that heat.
 
 ## The dark weeks

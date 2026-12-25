@@ -11,7 +11,7 @@ import { MOST } from '../../src/world/render/shaders/moved.ts';
 import { createScene } from '../../src/world/scene/index.ts';
 import { EAST, LIVING_SOUTH, NOTCH, ROOF, SOUTH, TERRACE, UPPER_SOUTH, WEST } from '../../src/world/scene/plan.ts';
 import { CHAIRS, POTS } from '../../src/world/scene/terrace.ts';
-import { nameOf } from './solar-screens.ts';
+import { nameOf } from './screens.ts';
 import { LAPTOP, PHONE, SCREENS, Visitor } from './touching.ts';
 
 const isIn = (room: Matrix, p: Vec) =>

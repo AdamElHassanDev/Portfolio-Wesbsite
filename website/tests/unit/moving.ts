@@ -8,7 +8,7 @@ import { dot, sub, transform, type Vec } from '../../src/world/math.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
 import { ROOF, SOUTH, TERRACE, WEST } from '../../src/world/scene/plan.ts';
-import { CLOCK } from './solar-screens.ts';
+import { CLOCK } from './screens.ts';
 
 export const NAMES = Object.keys(PACE) as (keyof typeof PACE)[];
 

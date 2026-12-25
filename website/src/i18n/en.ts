@@ -181,6 +181,7 @@ export const en: Messages = {
   guides: {
     name: 'Guides',
     title: 'Guides to solar, electricity and Wi-Fi in Lebanon',
+    heading: 'Guides to solar, electricity, Wi-Fi and software in Lebanon',
     description:
       'Short answers to everyday questions about solar power, electricity, Wi-Fi and software in Lebanon, with numbers, tables and sources.',
     way: 'You are here',
@@ -194,6 +195,20 @@ export const en: Messages = {
     question: 'Do you have a question about this?',
     ask: 'Ask on WhatsApp',
     message: (heading) => `Hello, I have a question about this guide: ${heading}`,
+  },
+  places: {
+    names: {
+      tripoli: 'Tripoli',
+      akkar: 'Akkar',
+      'minieh-danniyeh': 'Minieh-Danniyeh',
+      zgharta: 'Zgharta',
+      koura: 'Koura',
+      batroun: 'Batroun',
+      bsharri: 'Bsharri',
+    },
+    others: 'Other areas',
+    all: 'All of Lebanon',
+    message: (name) => `Hello, I have a question. The place is in ${name}.`,
   },
   footer: {
     area: 'Where we work',

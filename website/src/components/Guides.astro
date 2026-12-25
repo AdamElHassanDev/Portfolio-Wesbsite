@@ -7,6 +7,8 @@ import Text from './Text.astro';
 
 interface Props {
   language: Language;
+  /** Its address inside the page. */
+  id?: string;
   title: string;
   guides: Guide[];
   /** Each question has a line about the answer beside it. */
@@ -14,12 +16,12 @@ interface Props {
   /** For the end of a guide: as large as the other sections there. */
   small?: boolean;
 }
-const { language, title, guides, lines = false, small = false } = Astro.props;
+const { language, id, title, guides, lines = false, small = false } = Astro.props;
 const texts = await Promise.all(guides.map((guide) => guideText(language, guide)));
 ---
 
 {texts.length > 0 && (
-  <section class:list={{ lines, small }}>
+  <section {id} class:list={{ lines, small }}>
     <h2>{title}</h2>
     <ul role="list">
       {texts.map(({ heading, description }, i) => {
