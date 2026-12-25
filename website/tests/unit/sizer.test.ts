@@ -7,7 +7,7 @@ import { LANGUAGES, messages, type Language } from '../../src/i18n/index.ts';
 import { numberIn } from '../../src/sizer/page.ts';
 import { shown } from '../../src/sizer/picture.ts';
 import { fill, report, wordsOf } from '../../src/sizer/say.ts';
-import { AMPERE, BATTERY, darkDays, LARGEST, LEAST_BILL, PANEL, size, sunOf } from '../../src/sizer/size.ts';
+import { AMPERE, BATTERY, darkDays, KEPT, LARGEST, LEAST_BILL, PANEL, size, sunOf } from '../../src/sizer/size.ts';
 import type { Home, Size } from '../../src/sizer/size.ts';
 import { example, KINDS, PLACE, STARTS } from '../../src/sizer/starts.ts';
 import { PLACES, REGIONS, SNOW, type Town } from '../../src/sizer/sun.ts';
@@ -330,19 +330,24 @@ test('that list has the same numbers and sources in every language', () => {
 });
 
 test('the guide around it says the same as the calculator', () => {
-  const [flat, house, large] = (['flat', 'house', 'large'] as const).map((kind) => size(example(kind)));
+  const [flat, house, large, shop] = KINDS.map((kind) => size(example(kind)));
   /** One number, or the two ends of a range. */
   const panels = (result: Size) => [...new Set(result.panels)];
   const short = [
     ...[AMPERES.flat, ...panels(flat), PANEL.power * 1000, flat.inverter, flat.battery],
     ...[AMPERES.house, ...panels(house), house.inverter, house.battery],
     ...[AMPERES.large, ...panels(large), large.inverter, large.battery],
+    ...[...panels(shop), shop.inverter, shop.battery],
   ];
+  /** What the battery gives on a winter day, and what is lost on the way. */
+  const winter = size({ ...example('house'), byNight: 0 }).night;
+  const lost = winter / KEPT ** 2 - winter;
   const { format } = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
   const told = [
     ...panels(size({ ...example('house'), air: 0 })),
     ...panels(size({ ...example('house'), heater: true })),
-    ...[house.energy.cold, house.night, house.power, sunOf('tripoli').dark].map((value) => Number(format(value))),
+    ...[house.energy.cold, winter + 1e-9, lost, house.energy.cold + lost].map((value) => Number(format(value))),
+    ...[house.night, house.power, sunOf('tripoli').dark, PANEL.area].map((value) => Number(format(value))),
     ...house.dark.map((days) => Math.round(days / 5) * 5),
     house.roof[0],
   ];

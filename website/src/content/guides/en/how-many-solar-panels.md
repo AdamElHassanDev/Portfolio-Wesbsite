@@ -3,7 +3,7 @@ service: solar
 title: 'How many solar panels for 5, 10 or 15 amperes in Lebanon?'
 description: 'A flat with 5 A needs about 4 panels of 600 W, a house with 10 A about 8, a large house with 15 A 12 to 14. With a calculator, and the sum step by step.'
 heading: 'How many solar panels, which inverter and which battery for 5, 10 or 15 amperes?'
-answer: 'A flat with 5 amperes needs about 4 panels of 600 W, a 3.6 kW inverter and a 5 kWh lithium battery. A house with 10 amperes and one air conditioner needs 8 panels, 5 kW and 10 kWh. A large one with 15 amperes and three air conditioners needs 12 to 14 panels, 10 kW and 20 kWh. December decides the panels, the hardest night the battery.'
+answer: 'In Lebanon, a flat with a generator subscription of 5 amperes needs about 4 panels of 600 W, a 3.6 kW inverter and a 5 kWh lithium battery. A house with 10 amperes needs 8 panels, 5 kW and 10 kWh. A large house with 15 amperes needs 12 to 14 panels, 10 kW and 20 kWh. A small shop with three glass-door refrigerators needs 10 to 12 panels, 5 kW and 10 kWh.'
 figures:
   calculator:
     component: Sizer
@@ -24,7 +24,7 @@ sources:
 
 ## For your own home
 
-The amperes of a subscription say how much may run at one moment. Panels and battery are chosen by the energy of a whole day and a whole night, in kilowatt-hours (kWh). So two homes with the same subscription can need different systems. Without its air conditioner, the house with 10 A needs 6 to 8 panels. With an electric water heater as well as the air conditioner it needs 10 to 12.
+The amperes of a subscription say how much may run at one moment. Panels and battery are chosen by the energy of a whole day and a whole night, in kilowatt-hours (kWh). So two homes with the same subscription can need different systems. In these examples the house has one air conditioner and the large house three. Without its air conditioner, the house with 10 A needs 6 to 8 panels. With an electric water heater as well as the air conditioner it needs 10 to 12.
 
 {{calculator}}
 
@@ -33,7 +33,7 @@ The amperes of a subscription say how much may run at one moment. Panels and bat
 The example is the house with 10 A in Tripoli, North Lebanon. It has a refrigerator, a freezer, a washing machine, a water pump and one air conditioner of 12,000 BTU.
 
 1. **Add up a winter day.** Light, television, internet and small things take 3.5 kWh, refrigerator and freezer 3, one wash 0.8, the pump 1, four hours of heating with the air conditioner 2.4, and the inverter itself 1. Together that is 11.7 kWh.
-2. **Add the losses.** What goes through the battery loses about a tenth. That makes 12.5 kWh.
+2. **Add the losses.** About 7.3 of these kWh are used without sun and go through the battery. On the way in and out 0.8 kWh are lost, about a tenth: the battery itself loses about 7%, the inverter the rest. That makes 12.5 kWh.
 3. **Divide by the sun.** On a day in December or January, 1 kW of panels gives about 2.5 kWh in Tripoli [1]. 12.5 ÷ 2.5 = 5 kW.
 4. **Divide by the panel.** A common one today has 600 W. 5 ÷ 0.6 = 8.3, so 8 panels.
 5. **Take the hardest night for the battery.** That is a hot one: light and small things 2.5 kWh, refrigerator and freezer 1.8, the inverter 0.6, six hours of air conditioning 3.6, together 8.5 kWh. Of a lithium battery 90% can be used, and a little is lost on the way out. 8.5 ÷ 0.9 ÷ 0.95 = 9.9, so 10 kWh.
@@ -60,9 +60,9 @@ A larger battery hardly helps then, because nothing is left over to fill it. Wha
 
 ## Space on the roof
 
-A panel of 600 W measures about 2.4 × 1.1 m. Eight of them take 22 m² on one raised frame. In rows on a flat roof it is about twice as much, so that no row stands in the shade of the next one in December. Count only the places that have sun from nine to three o’clock. Water tanks, the stairwell and the neighbor’s house cast long shadows in winter.
+A panel of 600 W measures about 2.38 × 1.13 m, that is 2.7 m². Eight of them take 22 m² on one raised frame. In rows on a flat roof it is about twice as much, so that no row stands in the shade of the next one in December. Count only the places that have sun from nine to three o’clock. Water tanks, the stairwell and the neighbor’s house cast long shadows in winter.
 
-The rules for roofs are in motion. Where they stand is in the guide to [solar rules](/guides/solar-roof-rules-lebanon/).
+The rules for roofs are not settled yet. Where they stand is in the guide to [solar rules](/guides/solar-roof-rules-lebanon/).
 
 ## Before you buy
 
