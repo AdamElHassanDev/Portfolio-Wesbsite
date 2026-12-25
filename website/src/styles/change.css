@@ -1,0 +1,132 @@
+/* From one page to the next, above all from the home page to that of a service and back: one picture turns into the other
+   and one text into the other, while the bars stay where they are. Browsers that do not know this open the page as
+   always. scripts/boot.js sets "data-change" only for so long, because a name makes a layer of its own. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  /* A name may stand on a page only once. On the home page scripts/stage/chapters.ts marks what is in the window: the
+     stage and the present chapter, and neither of them below the day. What has no partner on the other page fades. */
+  [data-change][data-ready] [data-stage][data-present],
+  [data-change] main > header > .window {
+    view-transition-name: picture;
+  }
+
+  /* While the scene is loading there is a still picture. A page that opens at one of its chapters shows itself a moment
+     before it knows that it stands there: then the pictures only fade. */
+  [data-change][data-mode='live']:not([data-ready], :has(:target:not([data-present]))) [data-present] > [data-still] {
+    view-transition-name: picture;
+  }
+
+  [data-change][data-mode='live'] [data-present]:not([data-chapter='open']) > [data-panel],
+  [data-change] main > header > .text {
+    view-transition-name: column;
+    view-transition-class: text;
+  }
+
+  /* In Arabic it stands on the other side. When the language changes it must not run across the picture. */
+  [data-change][data-mode='live'][dir='rtl'] [data-present]:not([data-chapter='open']) > [data-panel],
+  [data-change][dir='rtl'] main > header > .text {
+    view-transition-name: column-right;
+  }
+
+  /* This one stands on the picture itself. */
+  [data-change][data-mode='live'] [data-chapter='open'][data-present] > [data-panel] {
+    view-transition-name: opening;
+    view-transition-class: text;
+  }
+
+  [data-change][data-mode='live'] [data-player] {
+    view-transition-name: control;
+  }
+
+  [data-change] body > header {
+    view-transition-name: top;
+  }
+
+  [data-change] body > .bar {
+    view-transition-name: bottom;
+  }
+
+  [data-change]::view-transition-group(*),
+  [data-change]::view-transition-old(*),
+  [data-change]::view-transition-new(*) {
+    animation-duration: 0.35s;
+    animation-timing-function: ease-in-out;
+  }
+
+  /* In the order of the page: the picture, the text, the control over both of them, and the bars. */
+  [data-change]::view-transition-group(picture) {
+    overflow: clip;
+  }
+
+  [data-change]::view-transition-group(*.text) {
+    z-index: 1;
+    overflow: clip;
+  }
+
+  [data-change]::view-transition-group(control) {
+    z-index: 2;
+  }
+
+  [data-change]::view-transition-group(top),
+  [data-change]::view-transition-group(bottom) {
+    z-index: 3;
+  }
+
+  /* Both pictures keep their shape and stay at the edge that they share, so the word in them hardly moves. */
+  [data-change]::view-transition-old(picture),
+  [data-change]::view-transition-new(picture) {
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  @media (orientation: landscape) {
+    [data-change]::view-transition-old(picture),
+    [data-change]::view-transition-new(picture) {
+      inset-inline: auto 0;
+      inline-size: auto;
+      block-size: 100%;
+    }
+  }
+
+  /* Letters keep their size, and two texts never stand on top of each other: one goes, and then the other one comes, with
+     paper in between. The animations of the browser itself would add the light of both, which leaves nothing of a text on
+     white. */
+  [data-change='text']::view-transition-image-pair(*.text) {
+    animation: paper 0.35s linear both;
+  }
+
+  [data-change]::view-transition-old(*.text) {
+    inline-size: auto;
+    block-size: auto;
+    animation: text-goes 0.17s 0.02s ease-in-out both;
+  }
+
+  [data-change]::view-transition-new(*.text) {
+    inline-size: auto;
+    block-size: auto;
+    animation: text-comes 0.17s 0.16s ease-in-out both;
+  }
+
+  @keyframes paper {
+    from,
+    92% {
+      background: var(--paper);
+    }
+  }
+
+  @keyframes text-goes {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes text-comes {
+    from {
+      opacity: 0;
+    }
+  }
+}
