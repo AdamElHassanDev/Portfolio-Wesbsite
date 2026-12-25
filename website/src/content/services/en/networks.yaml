@@ -1,8 +1,8 @@
 service: networks
-title: Fiber, DSL and Wi-Fi installation in Lebanon | ElHassan Services
-description: Fiber and DSL internet lines to your router, Wi-Fi coverage and network cabling for homes, offices and whole buildings across Lebanon.
+title: Wi-Fi and fiber installation in North Lebanon | ElHassan Services
+description: Wi-Fi, fiber and DSL installation for offices, whole buildings and homes, stone houses too, in Tripoli, Akkar, all of North Lebanon and beyond.
 heading: Internet in every room
-intro: ElHassan Services installs fiber and DSL lines, network cabling and Wi-Fi for homes, offices and whole buildings across Lebanon, from the incoming line to the last room.
+intro: ElHassan Services installs fiber and DSL lines, Wi-Fi and network cabling in North Lebanon and across the country, for homes, offices and whole buildings, from the incoming line to the last room.
 
 work:
   title: What we do
@@ -12,7 +12,7 @@ work:
     - title: Lines for whole buildings
       text: A line to every apartment, up to its router.
     - title: Wi-Fi coverage
-      text: Small Wi-Fi transmitters, called access points, wherever the signal is weak.
+      text: Small Wi-Fi transmitters, called access points, wherever the signal is weak, also behind thick stone walls.
     - title: Offices and shops
       text: A cable to every desk and separate Wi-Fi for visitors.
     - title: Choice of equipment
@@ -35,7 +35,7 @@ questions:
   title: Common questions
   items:
     - question: Why is the Wi-Fi weak in one room?
-      answer: Walls and floors weaken the signal, stone and concrete most of all. An access point near that room, connected by cable, helps more than an extender or a stronger router.
+      answer: Walls and floors weaken the signal, most of all in stone and concrete houses. We install an access point near that room, connected by cable. That helps more than an extender or a stronger router.
     - question: Can you make my internet faster?
       answer: Inside the building, often. The speed of the line itself is set by your provider.
     - question: Do you have to open the walls?
