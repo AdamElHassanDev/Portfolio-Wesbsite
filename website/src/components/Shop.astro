@@ -49,9 +49,9 @@ const drawing = (name: string) => `${file}#${name}`;
               <use href={drawing(name)} />
             </svg>
             <span class="name">
-              <span data-name>{words.goods[name]}</span> <bdi class="price">{words.price(price)}</bdi>
+              <span data-name>{words.goods[name]}</span> <bdi class="price">{words.price(price)}</bdi>{' '}
               <strong class="none">{words.out}</strong>
-            </span>
+            </span>{' '}
             <button type="button" data-fewer aria-label={words.fewer(words.goods[name])}>
               <svg viewBox="0 0 18 18" aria-hidden="true">
                 <path d="M3 9h12" />
@@ -72,7 +72,7 @@ const drawing = (name: string) => `${file}#${name}`;
       <button class="go" type="button" data-send>
         <span class="ready">
           {words.send} <bdi data-count>{words.price(total(OPENING.basket))}</bdi>
-        </span>
+        </span>{' '}
         <span class="sent">{words.sent}</span>
       </button>
     </div>
@@ -89,11 +89,11 @@ const drawing = (name: string) => `${file}#${name}`;
       <p class="screen" data-screen>
         {GOODS.map(({ name }, i) => (
           <span data-asked hidden={!paid![i]}>
-            <span data-count>{paid![i]}</span>
+            <span data-count>{paid![i]}</span>{' '}
             <svg class={`good ${name}`} aria-hidden="true">
               <use href={drawing(name)} />
             </svg>
-            <span class="unseen">{words.goods[name]}</span>
+            <span class="unseen">{`${words.goods[name]} `}</span>
           </span>
         ))}
       </p>
@@ -125,7 +125,7 @@ const drawing = (name: string) => `${file}#${name}`;
       <ul role="list">
         {GOODS.map(({ name, shelf }, i) => (
           <li data-lane data-level={levelOf(stock[i])}>
-            <span class="unseen">{words.goods[name]}</span>
+            <span class="unseen">{words.goods[name]}</span>{' '}
             <span class="pieces" data-pieces>
               {Array.from({ length: shelf }, (_, piece) => (
                 <svg class={`good ${name}`} aria-hidden="true" data-piece data-gone={piece < stock[i] ? undefined : ''}>
@@ -136,11 +136,11 @@ const drawing = (name: string) => `${file}#${name}`;
             </span>
             <span class="left" data-count>
               {stock[i]}
-            </span>
+            </span>{' '}
             <span class="sign">
               <span class="few" data-few>
                 {words.low}
-              </span>
+              </span>{' '}
               <span class="none" data-none>
                 {words.out}
               </span>

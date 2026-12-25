@@ -82,7 +82,7 @@ Un exemple au tarif officiel de novembre 2026 : 5 A et 150 kWh par mois coûte
 
 Au tarif de janvier 2026, 28 355 livres [4], il faudrait environ 24 mois. Si le propriétaire du générateur demande plus que le tarif officiel, il en faut moins. Personne ne connaît le tarif des prochaines années. Faites donc le calcul avec un tarif haut, puis avec un tarif bas.
 
-Ne comptez que le courant que vous utiliserez vraiment. Selon une enquête, les foyers qui ont des panneaux mais pas de générateur laissent inutilisés, en moyenne, au moins 41 % de la production possible [6]. Faites aussi vérifier que l’onduleur n’utilise le générateur qu’en dernier recours. Tous ne sont pas [réglés ainsi](/fr/guides/hybrid-inverter/).
+Ne comptez que le courant que vous utiliserez vraiment. Selon une enquête, les foyers qui ont des panneaux mais pas de générateur laissent inutilisés, en moyenne, au moins 41 % de la production possible [6]. Faites aussi vérifier que l’[onduleur hybride](/fr/guides/hybrid-inverter/) n’utilise le générateur qu’en dernier recours. Tous ne sont pas réglés ainsi.
 
 ## Quand le solaire n’en vaut pas la peine
 

@@ -124,7 +124,7 @@ En triphasé, regardez chaque phase : un onduleur de 12 kW donne au plus 6 kW 
 Demandez la fiche technique du modèle exact et vérifiez-y ces points :
 
 - **Deux entrées pour les panneaux.** Deux groupes peuvent alors être orientés différemment, et l’onduleur tire le maximum de chacun [15]. Avec une seule entrée, tous les panneaux doivent être tournés du même côté.
-- **La tension de la batterie.** Les petits modèles travaillent souvent en 24 V, les plus grands en 48 V [7]. Certains hybrides exigent une batterie à haute tension : dans une offre, 10 kWh coûtent 2 800 dollars [16]. En 48 V, une batterie de même capacité coûte [1 250 à 1 550 dollars](/fr/guides/lithium-battery-price-lebanon/).
+- **La tension de la batterie.** Les petits modèles travaillent souvent en 24 V, les plus grands en 48 V [7]. Certains hybrides exigent une batterie à haute tension : dans une offre, 10 kWh coûtent 2 800 dollars [16]. Une [batterie au lithium en 48 V](/fr/guides/lithium-battery-price-lebanon/) de même capacité coûte 1 250 à 1 550 dollars.
 - **La poussière et l’eau.** IP20 arrête les doigts, mais ni la poussière ni l’eau. IP65 arrête la poussière et les jets d’eau [15]. Faites-le quand même installer à l’ombre : au-dessus de 45 °C, il fournit moins [8].
 - **Une limite pour le courant extérieur.** Certains ne prennent à l’État ou au générateur que ce que vous avez fixé, et complètent avec le soleil et la batterie [6]. Avec un abonnement de 5 A, le disjoncteur saute ainsi moins souvent.
 - **Plusieurs appareils ensemble.** Dans une série, jusqu’à 6 onduleurs peuvent travailler en parallèle [11], dans une autre jusqu’à 16 [8], toujours du même modèle [6]. C’est utile si votre consommation risque d’augmenter.

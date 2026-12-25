@@ -4,7 +4,6 @@ import Guides from '../../../components/Guides.astro';
 import Text from '../../../components/Text.astro';
 import { SERVICES } from '../../../content/business.ts';
 import { guidesOf } from '../../../content/guides.ts';
-import { siteName } from '../../../content/site.ts';
 import { languagePaths, messages, type Language } from '../../../i18n/index.ts';
 import Page from '../../../layouts/Page.astro';
 
@@ -17,7 +16,7 @@ const { language } = Astro.props;
 const { guides, services } = messages(language);
 ---
 
-<Page {language} page="guides" title={`${guides.title} | ${siteName(language)}`} description={guides.description}>
+<Page {language} page="guides" title={guides.title} description={guides.description}>
   <main>
     <h1>
       <Text text={guides.heading} />

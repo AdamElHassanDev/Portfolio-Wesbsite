@@ -79,7 +79,7 @@ export const GUIDES = {
   'wifi-stone-house': { service: 'networks', related: ['fiber-internet-lebanon', 'hybrid-inverter', 'how-many-amps'] },
   'fiber-internet-lebanon': {
     service: 'networks',
-    related: ['wifi-stone-house', 'hybrid-inverter', 'website-cost-lebanon'],
+    related: ['wifi-stone-house', 'shop-software-lebanon', 'website-cost-lebanon'],
     othersPrices: true,
   },
   'shop-software-lebanon': {

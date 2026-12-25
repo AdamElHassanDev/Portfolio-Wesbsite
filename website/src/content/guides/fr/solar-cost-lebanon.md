@@ -66,7 +66,7 @@ sources:
 
 Ce sont les prix d’autres entreprises, relevés en décembre 2026 dans des offres publiques et des magasins au Liban. Ce ne sont pas nos prix. Nous établissons votre devis après avoir vu vos factures et votre maison.
 
-Pour l’appartement, l’offre avec une batterie au lithium est à 1 850 dollars. Les deux autres contiennent des batteries au plomb, qui durent [environ 2 à 5 ans](/fr/guides/lithium-or-lead-acid/) et ne devraient être vidées qu’à moitié.
+Pour l’appartement, l’offre avec une batterie au lithium est à 1 850 dollars. Les deux autres contiennent des [batteries au plomb](/fr/guides/lithium-or-lead-acid/), qui durent environ 2 à 5 ans et ne devraient être vidées qu’à moitié.
 
 Pour la maison, les offres à six panneaux vont de 2 800 à 3 500 dollars, et celles à huit panneaux de 3 900 à 4 800. Avec un climatiseur, il en faut huit. Nous avons laissé de côté deux offres avec des batteries au plomb : 2 250 dollars avec six panneaux, 2 850 avec huit [2].
 

@@ -74,6 +74,33 @@ test('titles and descriptions are never the same and fit into a search result', 
   assert.equal(new Set(pages.map(({ meta }) => meta('description')[0])).size, pages.length);
 });
 
+/** How wide Arial draws the letters of a title in Google's results, in thousandths of their height. An accent adds nothing. */
+const WIDTHS = Object.entries({
+  222: 'ijl’',
+  260: '|',
+  278: ' ,.:;/!Ift',
+  333: '()-r',
+  500: 'cksvxyzJ',
+  556: 'abdeghnopquL?0123456789',
+  611: 'FTZ',
+  667: 'ABEKPSVXY&',
+  722: 'CDHNRUw',
+  778: 'GOQ',
+  833: 'Mm',
+  944: 'W',
+});
+
+test('no title is cut off in a search result: a line of Google has room for 600 pixels, in letters of 20', () => {
+  // The table has no Arabic letters. They are narrower, so there the number of letters above is enough.
+  for (const { place, title } of pages.filter(({ language }) => language !== 'ar')) {
+    const letters = [...title.normalize('NFD').replace(/\p{M}/gu, '').replace(/\s/g, ' ')];
+    const widths = letters.map((letter) => Number(WIDTHS.find(([, all]) => all.includes(letter))?.[0]));
+    assert.ok(!widths.some(Number.isNaN), `${place}: a letter is missing in WIDTHS`);
+    const width = Math.round((widths.reduce((sum, width) => sum + width, 0) * 20) / 1000);
+    assert.ok(width <= 600, `${place} has a title of ${width} pixels`);
+  }
+});
+
 test('only the pages for wrong addresses stay out of search results', () => {
   assert.equal(missing.length, LANGUAGES.length);
   for (const { place, meta, link, data } of missing) {
@@ -240,19 +267,21 @@ test('the list of the guides leads to its parts, begins with the questions and s
   }
 });
 
-test('every guide can be reached from the list, from the page of its service and from other guides', () => {
+test('every guide can be reached from the list, from the page of its service and from two other guides', () => {
   const leads = (from: string, to: string) =>
     find(everything.find(({ place }) => place === from)!.document, 'a').some(
       ({ attributes }) => attributes.href === to,
     );
+  const lonely: string[] = [];
   for (const language of LANGUAGES)
     for (const service of SERVICES)
       for (const guide of guidesOf(service)) {
         const to = path(language, guidePage(guide));
         for (const from of ['guides', service]) assert.ok(leads(path(language, from), to), `${from} to ${to}`);
         const near = guidesOf().filter((other) => other !== guide && leads(path(language, guidePage(other)), to));
-        assert.ok(near.length || guidesOf().length === 1, `no other guide leads to ${to}`);
+        if (near.length < 2) lonely.push(`${to} (${near.length})`);
       }
+  assert.deepEqual(lonely, [], 'name these under "related" of other guides, in src/content/guides.ts');
 });
 
 test('a question leads to the guide that says more, and to the same one in every language', () => {
@@ -345,6 +374,43 @@ test('every link has words of its own, also for readers without styles', () => {
     const touching = words(marked(find(document, 'body')[0])).match(/[^|]*[\p{L}\p{N}]\|+[\p{L}\p{N}+][^|]*/gu);
     assert.deepEqual(touching ?? [], [], `${place}: put {' '} between these`);
     assert.doesNotMatch(text, /\p{L}\+\d/u, `${place}: a word touches the phone number`);
+  }
+});
+
+test('words that only screen readers and programs get do not touch the word before them', () => {
+  for (const { place, url } of everything)
+    assert.doesNotMatch(
+      readFileSync(file(url), 'utf8'),
+      /[\p{L}\p{N}]<span[^>]* class="unseen"[^>]*>[\p{L}\p{N}]/u,
+      `${place}: put {' '} there`,
+    );
+});
+
+test('whoever asks an assistant for somebody finds one sentence with our name, the work and the place', () => {
+  /** Who installs or repairs solar in Tripoli or Akkar, is there an electrician in Koura, who makes software for shops in Lebanon? */
+  const answers: Record<Language, RegExp[]> = {
+    en: [
+      /installs and repairs solar.*Tripoli, Akkar/,
+      /electrical work.*Koura/,
+      /develops custom software.*Lebanon.*shops/,
+    ],
+    ar: [/نركّب.*الشمسية ونصلحها.*طرابلس وعكار/, /الأعمال الكهربائية.*والكورة/, /نطوّر.*برامج.*للمحلّات.*لبنان/],
+    fr: [
+      /installe et répare.*solaires.*Tripoli, au Akkar/,
+      /électricité.*Koura/,
+      /développe au Liban.*logiciels.*commerces/,
+    ],
+  };
+  for (const language of LANGUAGES) {
+    const sentences = pages
+      .filter((page) => page.language === language)
+      .flatMap(({ document }) => find(find(document, 'main')[0], 'p').flatMap((text) => words(text).split(/(?<=\.) /)))
+      .filter((sentence) => sentence.includes(siteName(language)));
+    for (const answer of answers[language])
+      assert.ok(
+        sentences.some((sentence) => answer.test(sentence)),
+        `${language}: ${answer}`,
+      );
   }
 });
 
