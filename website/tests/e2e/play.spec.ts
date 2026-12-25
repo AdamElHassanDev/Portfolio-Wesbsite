@@ -508,6 +508,18 @@ test.describe('with a finger', () => {
     await expectOffer(page, 'Pause');
   });
 
+  test('the day goes on after a touch that begins while one picture turns into another', async ({ page }) => {
+    await play(page, '/#solar');
+    const touch = await takeFinger(page);
+    await page.locator('.bar [data-to="software"]').click();
+    await expect(page.locator('[data-stage] canvas')).toHaveCount(2);
+    await touch('touchStart', 150);
+    for (let y = 150; y <= 420; y += 15) await touch('touchMove', y);
+    await expect(page.locator('[data-stage] canvas')).toHaveCount(1);
+    await touch('touchEnd');
+    await expectPlaying(page);
+  });
+
   test('a tap on the picture or on a text stops the day, and the next one lets it go on', async ({ page }) => {
     await play(page, '/#solar');
     const touch = await takeFinger(page);
