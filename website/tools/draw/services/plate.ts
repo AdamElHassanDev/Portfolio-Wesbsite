@@ -16,8 +16,6 @@ export interface Layer {
 
 export interface Plate {
   model: Model;
-  /** The part that is shown, in metres on the paper. The height follows: every drawing is 4 wide and 3 high. */
-  frame: { left: number; right: number; bottom: number };
   /** What the saw went through, as outlines on the paper. */
   cuts: Point[][];
   layers?: Layer[];
@@ -33,8 +31,11 @@ export interface Plate {
 /** The page gives its own colour; a file that is opened alone is white. */
 const PAPER = 'var(--paper, #fff)';
 
-/** The house stands at the same place in the drawings, with some room for the street on its right. */
-export const FRAME = { left: -4.3, right: 8.3, bottom: -0.68 };
+/**
+ * The part that is shown, in metres on the paper: the house stands at the same place in every drawing, with some room for
+ * the street on its right. The height follows, because a drawing is 4 wide and 3 high.
+ */
+const FRAME = { left: -4.3, right: 8.3, bottom: -0.68 };
 
 const SHEET: Sheet = { width: 1200, height: 900, pixel: 1200 / 900 };
 /** On a phone the drawing is 340 pixels wide. What does not fit there is shown on larger screens only. */
@@ -50,10 +51,10 @@ const DIGITS = [
 /** The lying pebble of the logo. */
 const PEBBLE = 'M-42-70h84a70 70 0 0 1 0 140h-84a70 70 0 0 1 0-140z';
 
-export function plate({ model, frame, cuts, layers = [], ways, pipe, dots, flats }: Plate) {
-  const wide = frame.right - frame.left;
+export function plate({ model, cuts, layers = [], ways, pipe, dots, flats }: Plate) {
+  const wide = FRAME.right - FRAME.left;
   const high = wide * 0.75;
-  const middle = [(frame.left + frame.right) / 2, frame.bottom + high / 2];
+  const middle = [(FRAME.left + FRAME.right) / 2, FRAME.bottom + high / 2];
   const camera = {
     eye: EYE,
     target: [EYE[0], EYE[1], 0],
@@ -62,8 +63,8 @@ export function plate({ model, frame, cuts, layers = [], ways, pipe, dots, flats
   };
   const view = new View(viewOf(camera, 4 / 3), EYE, SHEET);
   const place = ([x, y]: Point): Point => [
-    ((x - frame.left) / wide) * SHEET.width,
-    (1 - (y - frame.bottom) / high) * SHEET.height,
+    ((x - FRAME.left) / wide) * SHEET.width,
+    (1 - (y - FRAME.bottom) / high) * SHEET.height,
   ];
 
   const hands = [
