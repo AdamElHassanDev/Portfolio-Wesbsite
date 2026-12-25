@@ -260,14 +260,16 @@ test('every guide can be reached from the list, from the page of its service and
     find(everything.find(({ place }) => place === from)!.document, 'a').some(
       ({ attributes }) => attributes.href === to,
     );
+  const lonely: string[] = [];
   for (const language of LANGUAGES)
     for (const service of SERVICES)
       for (const guide of guidesOf(service)) {
         const to = path(language, guidePage(guide));
         for (const from of ['guides', service]) assert.ok(leads(path(language, from), to), `${from} to ${to}`);
         const near = guidesOf().filter((other) => other !== guide && leads(path(language, guidePage(other)), to));
-        assert.ok(near.length > 1, `only ${near.length} other guides lead to ${to}: name it under "related" in two`);
+        if (near.length < 2) lonely.push(`${to} (${near.length})`);
       }
+  assert.deepEqual(lonely, [], 'name these under "related" of other guides, in src/content/guides.ts');
 });
 
 test('a question leads to the guide that says more, and to the same one in every language', () => {
