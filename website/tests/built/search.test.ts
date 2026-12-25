@@ -306,6 +306,13 @@ test('llms.txt has every page with the description of the page itself', () => {
   assert.ok(text.startsWith(`# ${BUSINESS.name}\n\n> `));
   assert.equal(text.match(/^- \[/gm)?.length, pages.length);
   for (const { url, meta } of pages) assert.ok(text.includes(`](${url}): ${meta('description')[0]}\n`), url);
+  // What a service includes stands there too, word for word as in the data of its page.
+  const works = pages
+    .filter(({ language }) => language === DEFAULT)
+    .flatMap(({ data }) => things(data[0]['@graph'].map(({ hasOfferCatalog }) => hasOfferCatalog)))
+    .filter(({ '@type': type }) => type === 'Service');
+  assert.ok(works.length > SERVICES.length);
+  for (const { name, description } of works) assert.ok(text.includes(`- ${name}: ${description}\n`), String(name));
 });
 
 test('the key for IndexNow is in its place', () => {
