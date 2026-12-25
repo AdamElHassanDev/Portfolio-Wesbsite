@@ -19,7 +19,7 @@ const texts = await Promise.all(guides.map((guide) => guideText(language, guide)
 ---
 
 {texts.length > 0 && (
-  <section class:list={{ small }}>
+  <section class:list={{ lines, small }}>
     <h2>{title}</h2>
     <ul role="list">
       {texts.map(({ heading, description }, i) => {
@@ -68,6 +68,9 @@ const texts = await Promise.all(guides.map((guide) => guideText(language, guide)
   li {
     position: relative;
     padding-block: 0.7rem;
+  }
+
+  li > :first-child {
     text-wrap: balance;
   }
 
@@ -100,6 +103,13 @@ const texts = await Promise.all(guides.map((guide) => guideText(language, guide)
   @media (hover: hover) {
     li:hover a {
       text-decoration-color: currentColor;
+    }
+  }
+
+  /* On paper a question without its answer helps nobody. */
+  @media print {
+    section:not(.lines) {
+      display: none;
     }
   }
 

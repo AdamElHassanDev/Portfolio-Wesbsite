@@ -6,13 +6,13 @@ import type { Table } from '../content/prose.ts';
 interface Props {
   table: Table;
 }
-const { columns, rows, numbers, caption, wide } = Astro.props.table;
+const { columns, rows, numbers, caption, wide, brief } = Astro.props.table;
 /** The names stand in front of the values as plain text. */
 const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll('&amp;', '&'));
 ---
 
 {/* With another display the browser would no longer call these elements a table, so they say it themselves. */}
-<div class:list={['table', { wide }]}>
+<div class:list={['table', { wide, brief }]}>
   <table role="table">
     {caption && <caption set:html={caption} />}
     <thead role="rowgroup">
@@ -74,6 +74,7 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
     border-block-end: 1px solid var(--line);
     font-weight: 400;
     text-align: start;
+    text-wrap: pretty;
     vertical-align: baseline;
   }
 
@@ -103,6 +104,12 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
 
   :global([lang='ar']) table {
     line-height: 1.65;
+  }
+
+  @container (min-width: 36rem) {
+    .brief tbody th {
+      white-space: nowrap;
+    }
   }
 
   @container (max-width: 35.99rem) {

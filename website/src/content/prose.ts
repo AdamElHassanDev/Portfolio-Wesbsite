@@ -12,6 +12,8 @@ export interface Table {
   caption?: string;
   /** Wider than a phone. There every row becomes a small block of its own. */
   wide: boolean;
+  /** What the rows are about is short enough to stay in one line. */
+  brief: boolean;
 }
 
 export type Block = { html: string } | { table: Table } | { figure: string };
@@ -42,7 +44,7 @@ const UNKNOWN: [RegExp, string][] = [
 /** The text of a piece of HTML, without its elements. */
 const plain = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&\w+;/g, '.');
 
-const NOWRAP = new RegExp(WHOLE.source, 'g');
+const NOWRAP = new RegExp(WHOLE, 'gu');
 const UNITS = 'kWh|Wh|kWp|kW|MW|kVA|W|mAh|Ah|A|V|Hz|mm²|m²|mm|cm|km|m|kg|dBm|dB|GHz|MHz|Mbps|Gbps|Mbit/s|Gbit/s|°C|°|%';
 const UNIT = `(?:${UNITS})(?![\\p{L}\\d])`;
 const MEASURE = new RegExp(`(\\d) (?=${UNIT})`, 'gu');
@@ -133,6 +135,7 @@ function readTable(html: string, caption?: string): Table {
     numbers: head.map(({ align }) => align === 'right'),
     caption,
     wide: isWide(columns, cells),
+    brief: longest(cells.map(([first]) => plain(first))) <= 16,
   };
 }
 

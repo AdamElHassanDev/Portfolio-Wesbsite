@@ -92,6 +92,7 @@ test('a text becomes sections with their blocks', () => {
     numbers: [false, true, false],
     caption: 'By <em>rule</em>.',
     wide: true,
+    brief: true,
   });
 });
 
@@ -146,6 +147,7 @@ test('names, numbers and sources are set the way they are read', () => {
       '\u202F<a class="cite" href="#source-1" aria-label="Source 1"><sup>[1]</sup></a>.</p>',
   );
   assert.equal(finish('على 2.4 GHz', 'ar', source), 'على <bdi dir="ltr">2.4\u00A0GHz</bdi>');
+  assert.equal(finish('Où passe-t-il demain ?', 'fr', source), 'Où <span class="whole">passe-t-il</span> demain ?');
   assert.equal(
     finish('A wall [1] and a floor [2] [3].', 'en', (n) => n)
       .match(/\u202F+/g)
