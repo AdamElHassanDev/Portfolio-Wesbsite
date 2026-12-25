@@ -5,7 +5,7 @@ import { SERVICES } from '../../src/content/business.ts';
 import { messages } from '../../src/i18n/index.ts';
 import { LENGTH, momentAfter, secondOf } from '../../src/story/pace.ts';
 import { EARLIER, READABLE } from '../../src/story/readable.ts';
-import { HOOKS, LAPTOP, MODE, PHONE, PLAY } from './contract.ts';
+import { HOOKS, LAPTOP, MODE, PHONE, PLAY, READY } from './contract.ts';
 import { expectMoment, expectPlaying, expectRest, moment, watch } from './day.ts';
 import { expect, test } from './fixtures.ts';
 import { HOMES, SCENE } from './site.ts';
@@ -322,6 +322,34 @@ for (const { name, size, use } of DEVICES)
         });
         expect(isFree, 'nothing covers it').toBe(true);
       });
+
+    test('a browser that does not tell the sentence leads there too', async ({ page }) => {
+      // Firefox and Safari hide the quoted words from every script.
+      await page.addInitScript(() => {
+        const [visit] = performance.getEntriesByType('navigation');
+        Object.defineProperty(visit, 'name', { value: location.href });
+      });
+      const { sentence } = messages('en').services.electrical;
+      await open(page, `/#:~:text=${encodeURIComponent(sentence).replaceAll('-', '%2D')}`);
+      await expectMoment(page, 2 + READABLE.electrical);
+      await expectRest(page, 4);
+    });
+
+    test('whoever was quicker than the scene is not held up', async ({ page }) => {
+      let arrive = () => {};
+      const arrived = new Promise<void>((done) => (arrive = done));
+      await page.route(/\/show\./, async (route) => {
+        await arrived;
+        await route.continue();
+      });
+      await page.goto('/');
+      await page.mouse.move(size.width / 2, size.height / 2);
+      await page.mouse.wheel(0, 2.5 * size.height);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(size.height);
+      arrive();
+      await expect(page.locator('html')).toHaveAttribute(READY, /.*/, { timeout: 30_000 });
+      await expectPlaying(page);
+    });
 
     test('whoever looks at the photos keeps them', async ({ page }) => {
       const keeps = async (when: string) => {

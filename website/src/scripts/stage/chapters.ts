@@ -27,6 +27,8 @@ function windowHeights() {
   return { small, large };
 }
 
+const panelOf = (section: HTMLElement) => section.querySelector<HTMLElement>(':scope > [data-panel]');
+
 export class Chapters {
   readonly stage: HTMLElement;
   readonly sections: HTMLElement[];
@@ -114,6 +116,14 @@ export class Chapters {
     return Math.max(chapter, momentAfter(secondOf(this.readable(chapter)) - EARLIER));
   }
 
+  /** The first chapter whose text reaches below the middle of the window, or -1. Over it the next text may lie already. */
+  get middle() {
+    return this.sections.findIndex((section) => {
+      const { bottom = 0 } = panelOf(section)?.getBoundingClientRect() ?? {};
+      return bottom > innerHeight / 2;
+    });
+  }
+
   /** What follows the day has come into the window. */
   get isPast() {
     return this.past !== null;
@@ -174,7 +184,7 @@ export class Chapters {
 
   /** So far before its chapter a text stands still. The place of a sheet is the lower edge of the window. */
   private early(section?: HTMLElement) {
-    const panel = section?.querySelector<HTMLElement>(':scope > [data-panel]');
+    const panel = section && panelOf(section);
     if (!panel) return 0;
     const { top, bottom } = getComputedStyle(panel);
     if (top !== 'auto') return 0;

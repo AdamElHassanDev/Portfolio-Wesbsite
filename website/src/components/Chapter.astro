@@ -80,6 +80,8 @@ const door = doors[service];
   [data-panel] {
     container: panel / inline-size;
     display: grid;
+    /* Never wider than the window, also when the device doubles the letters of the button. */
+    grid-template-columns: minmax(0, 1fr);
     --ground: var(--paper);
     background: var(--ground);
     --mark: var(--dot);

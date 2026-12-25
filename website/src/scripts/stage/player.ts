@@ -13,7 +13,7 @@ import type { Control } from './control.ts';
 import { vanish } from './cut.ts';
 import { heightOf, isNear, momentAt } from './day.ts';
 import { Press, type Place, type Side } from './press.ts';
-import { indexOfQuote, QUOTE } from './quote.ts';
+import { indexOfQuote, isBrought, QUOTE } from './quote.ts';
 import { groundOf, isClear, type Room } from './room.ts';
 import { Hand, RUN, Tape } from './tape.ts';
 import type { Touch } from './touch.ts';
@@ -137,10 +137,12 @@ export class Player {
     this.moved = now();
     if (!control.isPaused) control.state = 'playing';
     if (QUOTE) this.searched = now() + SEARCH;
-    if (!control.isPaused && chapters.moment < TOP) return movement.begin();
+    const isAtStart = chapters.moment < TOP;
+    if (!control.isPaused && isAtStart) return movement.begin();
     // Somebody came to a chapter through a link, or has scrolled already.
     this.light();
-    if (QUOTE) return this.quote(QUOTE);
+    if (!isAtStart && isBrought()) this.searched = now() + SEARCH;
+    if (this.searched) return this.quote();
     const { moment, present } = chapters;
     const isLink = Math.abs(moment - chapters.readable(present)) < TOP && !chapters.isPast;
     if (isLink && !control.isPaused) {
@@ -159,12 +161,12 @@ export class Player {
 
   /**
    * Goes to where a quoted sentence can be read, and leaves the reader some time. The browser stops somewhere in its
-   * chapter, often where the next text covers it.
+   * chapter, often where the next text covers it. If it does not tell the sentence: it has put it in the middle.
    */
-  private quote(words: string) {
+  private quote() {
     const { chapters } = this.parts;
     const texts = chapters.sections.map(({ textContent }) => textContent);
-    const chapter = indexOfQuote(words, texts);
+    const chapter = QUOTE ? indexOfQuote(QUOTE, texts) : chapters.middle;
     if (chapter >= 0) chapters.go(chapters.readable(chapter));
     this.tape.start(chapters.moment, READING);
   }
@@ -351,7 +353,7 @@ export class Player {
       hand.turn(this.turned, chapters.moment);
       return;
     }
-    if (QUOTE && now() < this.searched) return this.quote(QUOTE);
+    if (now() < this.searched) return this.quote();
     // The end of a swing, or the browser itself, for example because its bars come and go.
     const way = chapters.y - heightOf(tape.moment, chapters.tops);
     if (Math.abs(way) < NUDGE * innerHeight) return tape.shift(chapters.moment);
