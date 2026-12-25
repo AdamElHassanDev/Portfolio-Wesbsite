@@ -28,7 +28,7 @@ export const GUIDES = {
   },
   'hybrid-inverter': {
     service: 'solar',
-    related: ['lithium-or-lead-acid', 'solar-or-generator', 'breaker-keeps-tripping'],
+    related: ['inverter-not-working', 'lithium-or-lead-acid', 'solar-or-generator'],
   },
   'lithium-or-lead-acid': {
     service: 'solar',
@@ -46,13 +46,17 @@ export const GUIDES = {
     service: 'solar',
     related: ['how-many-solar-panels', 'solar-roof-rules-lebanon', 'choose-solar-installer'],
   },
+  'inverter-not-working': {
+    service: 'solar',
+    related: ['breaker-keeps-tripping', 'hybrid-inverter'],
+  },
   'how-many-amps': {
     service: 'electrical',
     related: ['breaker-keeps-tripping', 'how-many-solar-panels', 'solar-or-generator'],
   },
   'breaker-keeps-tripping': {
     service: 'electrical',
-    related: ['how-many-amps', 'earthing-voltage-protection', 'hybrid-inverter'],
+    related: ['how-many-amps', 'earthing-voltage-protection', 'inverter-not-working'],
   },
   'earthing-voltage-protection': {
     service: 'electrical',

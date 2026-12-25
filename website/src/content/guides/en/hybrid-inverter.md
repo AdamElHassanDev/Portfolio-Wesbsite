@@ -52,7 +52,7 @@ If the generator bill has hardly fallen despite your panels, look at this settin
 
 You hear the click of a relay, a switch inside the inverter. The change takes about 10 to 20 thousandths of a second [1]. A lamp may blink once, and most devices notice nothing. Because the inverter feeds the house from the sun and the battery, the wires stay live in a power cut too: never touch an open lamp or socket, even when “the power is out”. If a computer restarts every time, ask for the input range for computers. It changes over faster [1].
 
-When state power returns, the inverter first watches it, in one manual for 60 seconds, and only then connects [2]. Some models beep when the power from outside fails. That sound can be switched off.
+When state power returns, the inverter first watches it, in one manual for 60 seconds, and only then connects [2]. Some models beep when the power from outside fails. That sound can be switched off. If a number and a red light appear as well, see [what the inverter’s error codes mean](/guides/inverter-not-working/).
 
 ## Why the lights sometimes flicker
 

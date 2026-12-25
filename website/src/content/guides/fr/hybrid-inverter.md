@@ -52,7 +52,7 @@ Si la facture de générateur n’a presque pas baissé malgré vos panneaux, re
 
 On entend le clic d’un relais, c’est-à-dire d’un interrupteur placé dans l’onduleur. Le passage dure environ 10 à 20 millièmes de seconde [1]. Une lampe peut clignoter une fois, et la plupart des appareils continuent comme si de rien n’était. Comme l’onduleur continue d’alimenter la maison avec le soleil et la batterie, les fils restent sous tension pendant les coupures : ne touchez jamais une lampe ou une prise démontée, même quand « le courant est coupé ». Si un ordinateur redémarre à chaque passage, demandez la plage d’entrée prévue pour les ordinateurs : l’onduleur bascule alors plus vite [1].
 
-Quand l’électricité de l’État revient, l’onduleur l’observe d’abord, pendant 60 secondes selon un manuel, et ne s’y raccorde qu’ensuite [2]. Certains modèles émettent un signal sonore quand le courant extérieur disparaît. Ce signal peut être désactivé.
+Quand l’électricité de l’État revient, l’onduleur l’observe d’abord, pendant 60 secondes selon un manuel, et ne s’y raccorde qu’ensuite [2]. Certains modèles émettent un signal sonore quand le courant extérieur disparaît. Ce signal peut être désactivé. Si un numéro et un voyant rouge apparaissent aussi, voyez [ce que signifient les codes d’erreur](/fr/guides/inverter-not-working/).
 
 ## Pourquoi la lumière vacille parfois
 

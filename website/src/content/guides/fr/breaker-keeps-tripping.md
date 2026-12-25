@@ -88,7 +88,7 @@ La batterie consomme aussi, sans que cela se voie. Un modèle d’onduleur la ch
 
 ## Quand l’onduleur bipe
 
-Cherchez d’abord dans le manuel le numéro ou le symbole affiché à l’écran. Selon un manuel, par exemple, un bip par seconde annonce une batterie presque vide, deux une surcharge, trois un ventilateur bloqué. Un son continu avec un voyant rouge signale une panne [7]. D’autres marques ont d’autres signaux.
+Cherchez d’abord dans le manuel le numéro ou le symbole affiché à l’écran. Selon un manuel, par exemple, un bip par seconde annonce une batterie presque vide, deux une surcharge, trois un ventilateur bloqué. Un son continu avec un voyant rouge signale une panne [7]. D’autres marques peuvent avoir d’autres signaux. Le guide sur les [codes d’erreur de l’onduleur](/fr/guides/inverter-not-working/) explique les numéros des marques courantes.
 
 - **Batterie vide.** Inutile de rallumer. L’onduleur attend que la batterie se soit rechargée, de 20 % à 50 % selon un manuel [8]. Si elle est vide chaque soir, même après une journée de soleil, faites vérifier la batterie et les réglages.
 - **Surcharge.** Beaucoup d’onduleurs supportent environ le double de leur puissance nominale, mais pendant cinq à dix secondes seulement [7][8]. Éteignez le plus gros appareil. Attendez deux à trois minutes avant de rallumer un climatiseur [8].
