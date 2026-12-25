@@ -201,6 +201,15 @@ test('on every upright screen the film begins with the house where the still pic
   }
 });
 
+test('on every upright screen the house only grows during the film', () => {
+  for (const place of STAGES.filter(({ width, height }) => width < height)) {
+    const fronts = steps(0, EVENING.end, 60).map((intro) => box(film(intro, place), place, FRONT));
+    const widths = fronts.map(({ left, right }) => right - left);
+    const turn = widths.findIndex((width, i) => width <= widths[i - 1]);
+    assert.equal(turn, -1, `${place.name}: ${widths[turn - 1]} and then ${widths[turn]} pixels`);
+  }
+});
+
 test('the film goes on from a still picture that has come closer', () => {
   for (const place of STAGES) {
     const nearer = 1.05;
