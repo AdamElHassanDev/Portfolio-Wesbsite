@@ -259,8 +259,11 @@
     block-size: calc(var(--room) - var(--sheet));
   }
 
+  /* The sheet goes on below the control and the bar. In Safari on iOS 26 it can stand higher than they expect, and the
+     picture would show in between. */
   [data-mode='live'] [data-chapter]:not([data-chapter='open']) > [data-panel] {
     min-block-size: var(--sheet);
+    box-shadow: 0 6rem var(--ground);
   }
 }
 
