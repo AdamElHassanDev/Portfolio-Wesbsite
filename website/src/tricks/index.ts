@@ -22,7 +22,6 @@ export class Tricks {
   private readonly ball: Ball;
   /** What gives a hint in a chapter. In the opening only the name itself answers, and nobody plays with that but the visitor. */
   private readonly hints: Partial<Record<keyof typeof READABLE, Trick>>;
-  /** What the visitor sees: a finger means what lies under it there. */
   private seen: { frame: Frame; size: Size } | null = null;
 
   constructor(language: Language) {
@@ -40,9 +39,12 @@ export class Tricks {
 
   /** Puts everything that has been changed into a picture for a stage of this size. */
   dress(frame: Frame, size: Size) {
-    const dressed = this.all.reduce((picture, trick) => trick.dress(picture, size), frame);
-    this.seen = { frame: dressed, size };
-    return dressed;
+    return this.all.reduce((picture, trick) => trick.dress(picture, size), frame);
+  }
+
+  /** This is on the stage now: a finger means what lies under it there. */
+  show(frame: Frame, size: Size) {
+    this.seen = { frame, size };
   }
 
   /** The thing under a point of the stage. */

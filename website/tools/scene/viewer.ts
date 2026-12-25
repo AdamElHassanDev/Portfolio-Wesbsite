@@ -89,7 +89,12 @@ function draw({ chapter, t, clock, frame, touches = [], hint = 0, goesOn, text: 
     tricks = new Tricks(language);
     tricks.bring(BALL);
   }
-  const dressed = () => tricks.dress({ ...CHAPTERS[chapter](t, place(), now), ...frame }, [innerWidth, innerHeight]);
+  const dressed = () => {
+    const size: [number, number] = [innerWidth, innerHeight];
+    const picture = tricks.dress({ ...CHAPTERS[chapter](t, place(), now), ...frame }, size);
+    tricks.show(picture, size);
+    return picture;
+  };
   const wait = (seconds: number) => {
     for (let s = 0; s < seconds; s += 0.01) tricks.advance(0.01);
   };

@@ -73,7 +73,9 @@ export class Visitor {
   see(chapter: keyof typeof CHAPTERS, t: number, clock: Partial<Clock> = {}) {
     const { width, height } = this.place;
     const place = { ...this.place, free: freeIn(this.place, chapter) };
-    return this.tricks.dress(CHAPTERS[chapter](t, place, { ...CLOCK, ...clock }), [width, height]);
+    const frame = this.tricks.dress(CHAPTERS[chapter](t, place, { ...CLOCK, ...clock }), [width, height]);
+    this.tricks.show(frame, [width, height]);
+    return frame;
   }
 
   /** What lies under a finger there in the last picture. */

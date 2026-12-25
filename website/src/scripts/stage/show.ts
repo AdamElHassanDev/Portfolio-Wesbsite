@@ -62,7 +62,7 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
       room.measure();
       const now = { moment: chapters.moment, clock: movement };
       const picture = await Picture.open(canvas, room, chapters.names, now, mine.signal);
-      picture.dress = (frame) => touch.dress(frame);
+      picture.touch = touch;
       const loop = new Loop({ canvas, chapters, room, movement, picture, player, touch });
       scene = { loop, picture };
       if (isFirst) player.begin();

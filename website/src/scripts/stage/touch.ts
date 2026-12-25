@@ -84,8 +84,18 @@ export class Touch {
     this.wake();
   }
 
+  /** Puts what the visitor has changed into a picture of the story. */
   dress(frame: Frame) {
-    return this.tricks.dress(frame, [this.room.width, this.room.height]);
+    return this.tricks.dress(frame, this.size);
+  }
+
+  /** The visitor sees this picture now. */
+  show(frame: Frame) {
+    this.tricks.show(frame, this.size);
+  }
+
+  private get size(): [number, number] {
+    return [this.room.width, this.room.height];
   }
 
   advance(seconds: number) {
