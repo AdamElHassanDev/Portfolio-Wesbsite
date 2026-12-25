@@ -114,7 +114,12 @@ export const GUIDES = {
   'wifi-stone-house': { service: 'networks', related: ['fiber-internet-lebanon', 'hybrid-inverter', 'how-many-amps'] },
   'fiber-internet-lebanon': {
     service: 'networks',
-    related: ['wifi-stone-house', 'hybrid-inverter', 'website-cost-lebanon'],
+    related: ['starlink-lebanon', 'wifi-stone-house', 'hybrid-inverter'],
+    othersPrices: true,
+  },
+  'starlink-lebanon': {
+    service: 'networks',
+    related: ['fiber-internet-lebanon', 'wifi-stone-house', 'hybrid-inverter'],
     othersPrices: true,
   },
   'shop-software-lebanon': {
