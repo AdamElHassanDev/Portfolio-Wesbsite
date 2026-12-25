@@ -171,6 +171,18 @@ test('the first letter lights up when the dot touches it, and the last one befor
   }
 });
 
+test('no part of the upper word stands alone in the light, where it could be read as another word', () => {
+  for (const place of STAGES) {
+    const { letters } = plateOf(place);
+    const upper = Math.max(...letters.map(([, line]) => line));
+    for (const second of steps(FLIGHT.lands - 0.1, EVENING.end, 300)) {
+      const { lit } = film(second, place).sign!;
+      const lamps = letters.flatMap(([, line], i) => (line === upper ? [lit[i]] : []));
+      assert.equal(new Set(lamps).size, 1, `${place.language}, second ${second.toFixed(2)}`);
+    }
+  }
+});
+
 test('the camera comes down and closer from the first picture on, and still moves when the day begins', () => {
   for (const place of STAGES) {
     const frames = steps(0, 8, 80).map((intro) => film(intro, place));
