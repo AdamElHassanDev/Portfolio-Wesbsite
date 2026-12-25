@@ -209,13 +209,6 @@
     row-gap: 0.25rem;
   }
 
-  /* Small phones, too: a sign and a word need this height. */
-  @media (orientation: portrait) and (max-width: 47.5rem) {
-    [data-films='play'] [data-work] {
-      --player: 4.25rem;
-    }
-  }
-
   [data-films='play'] [data-ask] {
     grid-area: 2 / 4;
     flex-direction: column;
@@ -225,6 +218,34 @@
     min-inline-size: var(--write, 0);
     padding-inline: 0.5rem;
     white-space: nowrap;
+  }
+
+  /* Upright phones: the line lies below the picture, and the words stand between it and the buttons. It is the same
+     control as the one of the day, see components/Strip.astro. */
+  @media (orientation: portrait) and (max-width: 47.5rem) {
+    [data-films='play'] [data-work] {
+      /* Of the buttons. A sign and a word need this height on small phones, too. */
+      --player: 3.5rem;
+    }
+
+    [data-films='play'] [data-control] {
+      grid-area: 2 / 1 / 4 / 2;
+    }
+
+    [data-films='play'] [data-ask] {
+      grid-row: 3;
+    }
+
+    [data-films='play'] [data-words] {
+      position: relative;
+      z-index: 1;
+      margin-block-start: 0.8125rem;
+      pointer-events: none;
+    }
+
+    [data-films='play'] [data-word] {
+      padding-block: 0.625rem 0.5rem;
+    }
   }
 
   [data-films='play'] [data-ask]:focus-visible {
