@@ -68,6 +68,33 @@ test('a phone that was only busy when it was measured gets the finest level, als
   assert.equal(pace.level, 0);
 });
 
+/** Seconds until a card that does not tell its time draws as finely as it can. The first `busy` ones its device is busy. */
+function secondsToFinest(first: number, busy: number, isLate: (picture: number) => boolean = () => false) {
+  const pace = new StrongPace(first, 6);
+  let now = 0;
+  for (let i = 0; pace.level > 0 && now < 120_000; i++) {
+    const interval = (now < busy * 1000 ? i % 2 : isLate(i)) ? 2000 / 60 : 1000 / 60;
+    pace.note(interval);
+    now += interval;
+  }
+  return now / 1000;
+}
+
+test('a phone that is busy for some seconds after a poor start still gets the finest level soon', () => {
+  for (const first of [6, 4, 2])
+    for (const busy of [0, 2, 4, 6]) {
+      const seconds = secondsToFinest(first, busy);
+      assert.ok(seconds < busy + 20, `from level ${first}, busy for ${busy} s: ${seconds} s`);
+    }
+});
+
+test('a phone whose pictures are late now and then, whatever it draws, gets the finest level too', () => {
+  for (const often of [40, 20, 12, 8]) {
+    const seconds = secondsToFinest(6, 2, (i) => i % often === 0);
+    assert.ok(seconds < 30, `every ${often}th picture is late: ${seconds} s`);
+  }
+});
+
 test('a finer level that is only a little too slow is given up at the first late pictures', () => {
   const pace = new StrongPace(1, 6);
   let late = 0;
