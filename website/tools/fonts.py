@@ -5,6 +5,7 @@
 #   ~/.local/venvs/brand/bin/python tools/fonts.py Arial.ttf Roboto-Bold.ttf NotoNaskhArabic.ttf
 #
 # The licence (OFL) reserves the name of the original for unchanged files, so the smaller ones have a name of their own.
+import re
 import sys
 from io import BytesIO
 from pathlib import Path
@@ -73,10 +74,15 @@ def make() -> None:
     (TARGET / "OFL.txt").write_text((SOURCE / "ibmplexsans" / "OFL.txt").read_text())
 
 
-SAMPLES = {
-    "eh-sans-{weight}.woff2": "The power goes out every day. House wiring, pumps and Wi-Fi in every room. Votre facture est trop élevée.",
-    "eh-sans-arabic-{weight}.woff2": "ألواح وإنفرترات هجينة وبطاريات ليثيوم، للبيوت والشركات الصغيرة. الكهرباء تنقطع كل يوم",
-}
+LANGUAGES = {"eh-sans-{weight}.woff2": ("en", "fr"), "eh-sans-arabic-{weight}.woff2": ("ar",)}
+
+
+def sample(languages: tuple[str, ...]) -> str:
+    """All guides in these languages. In a single sentence one font is longer than the other by chance."""
+    files = [file for name in languages for file in sorted((ROOT / "src" / "content" / "guides" / name).glob("*.md"))]
+    texts = [file.read_text().split("---\n", 2)[2] for file in files]
+    # Without addresses, the numbers of the sources, and the signs for tables, lists and headings.
+    return " ".join(re.sub(r"\]\([^)]*\)|\[\d+\]|[^\w\s.,:;?!،؛؟'’%()/]", " ", " ".join(texts)).split())
 
 
 def length(font: TTFont, text: str, weight: int) -> float:
@@ -96,8 +102,11 @@ def length(font: TTFont, text: str, weight: int) -> float:
 
 def compare(path: str) -> None:
     other = TTFont(path)
-    for file, text in SAMPLES.items():
-        if not {ord(letter) for letter in text} <= set(other.getBestCmap()):
+    for file, languages in LANGUAGES.items():
+        whole = sample(languages)
+        # For the rest, such as the numbers in some Arabic fonts, the browser takes yet another one.
+        text = "".join(letter for letter in whole if ord(letter) in other.getBestCmap())
+        if len(text) < 0.9 * len(whole):
             continue
         for weight in (400, 600) if "fvar" in other else (600 if "Bold" in path else 400,):
             ours = TTFont(TARGET / file.format(weight=weight))

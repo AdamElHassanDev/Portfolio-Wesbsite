@@ -42,9 +42,9 @@
   font-family: 'EH Sans Arial';
   src: local('Arial'), local('ArialMT'), local('Liberation Sans');
   font-weight: 400;
-  size-adjust: 100.1%;
-  ascent-override: 102.4%;
-  descent-override: 27.5%;
+  size-adjust: 100.6%;
+  ascent-override: 101.9%;
+  descent-override: 27.3%;
   line-gap-override: 0%;
 }
 
@@ -83,9 +83,9 @@
   font-family: 'EH Sans Naskh';
   src: local('Noto Naskh Arabic'), local('NotoNaskhArabic-Regular'), local('Noto Naskh Arabic UI');
   font-weight: 400;
-  size-adjust: 101.4%;
-  ascent-override: 107%;
-  descent-override: 40.9%;
+  size-adjust: 103.5%;
+  ascent-override: 104.9%;
+  descent-override: 40.1%;
   line-gap-override: 0%;
 }
 
@@ -93,8 +93,8 @@
   font-family: 'EH Sans Naskh';
   src: local('Noto Naskh Arabic Bold'), local('NotoNaskhArabic-Bold'), local('Noto Naskh Arabic UI Bold');
   font-weight: 600;
-  size-adjust: 103.9%;
-  ascent-override: 104.5%;
+  size-adjust: 103.7%;
+  ascent-override: 104.6%;
   descent-override: 40%;
   line-gap-override: 0%;
 }
