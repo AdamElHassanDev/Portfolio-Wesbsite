@@ -9,6 +9,8 @@ work:
   items:
     - title: Orders and invoices
       text: Orders from the phone, the counter and the road in one list, each with its invoice.
+    - title: Cash register and accounting
+      text: Sales, payments and the day’s totals, in dollars and lira.
     - title: Stock control
       text: One up-to-date count for the shop, the storeroom and the van.
     - title: Customer accounts
@@ -19,6 +21,8 @@ work:
       text: Your services and your contact details, clear on every phone and computer.
     - title: Mobile apps
       text: For staff on the road, on the phones they already have.
+    - title: Anything else you need
+      text: Tell us what takes too long today, and we build the program for it.
 
 parts:
   title: How an order is processed
@@ -36,6 +40,8 @@ questions:
   items:
     - question: How much does software or a website cost?
       answer: That depends on what it has to do. Tell us how you work today, and we will prepare a quote. An ordinary computer or phone is usually enough to run it.
+    - question: Do you build cash register (POS) and accounting software?
+      answer: Yes. We build any software your business needs, around the way you already work.
     - question: Why not use an existing program?
       answer: If one fits, use it. Custom software is for work that no existing program covers.
     - question: Do I need a finished plan?

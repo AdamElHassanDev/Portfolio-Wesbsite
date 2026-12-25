@@ -9,8 +9,12 @@ work:
   items:
     - title: Complete solar systems
       text: Panels, inverter, battery and breaker box, chosen to work together.
+    - title: Three-phase systems
+      text: Solar for machines that need three live wires, such as a bakery oven.
     - title: Lithium batteries for existing panels
       text: We first check whether your inverter can charge one, as not every model can.
+    - title: Repairs
+      text: Inverters and solar systems, also those that somebody else installed.
     - title: Lower generator costs
       text: The system uses solar power first and the generator last.
     - title: Extra power at peak times
@@ -44,3 +48,7 @@ questions:
       answer: The battery takes over in a fraction of a second. Most appliances keep running.
     - question: Is the equipment under warranty?
       answer: Yes. Every part carries its manufacturer’s warranty and is replaced if it fails within that period.
+    - question: Do you repair systems that somebody else installed?
+      answer: Yes, inverters too. Send us a photo of the inverter’s display on WhatsApp and tell us what happens.
+    - question: I live abroad. Can you work on my house in Lebanon?
+      answer: Yes. We arrange everything with you on WhatsApp and send you photos when the work is finished.

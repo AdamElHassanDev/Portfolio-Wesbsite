@@ -9,6 +9,8 @@ work:
   items:
     - title: Commandes et factures
       text: Les commandes prises par téléphone, à la caisse ou en tournée sont réunies dans une seule liste, chacune avec sa facture.
+    - title: Caisse et comptabilité
+      text: Ventes, paiements et totaux du jour, en dollars et en livres.
     - title: Gestion de stock
       text: Un seul inventaire à jour pour le magasin, le dépôt et la camionnette.
     - title: Comptes clients
@@ -19,6 +21,8 @@ work:
       text: Vos services et vos coordonnées, faciles à lire sur téléphone comme sur ordinateur.
     - title: Applications mobiles
       text: Pour vos équipes en déplacement, sur les téléphones qu’elles ont déjà.
+    - title: Tout autre besoin
+      text: Dites-nous ce qui vous prend trop de temps, et nous créons le logiciel qui s’en charge.
 
 parts:
   title: Le parcours d’une commande
@@ -36,6 +40,8 @@ questions:
   items:
     - question: Combien coûte un logiciel ou un site web ?
       answer: Le prix dépend de ce qu’il doit faire. Décrivez-nous votre façon de travailler, et nous vous préparerons un devis. Pour utiliser le logiciel, un ordinateur ou un téléphone ordinaire suffit en général.
+    - question: Créez-vous des logiciels de caisse (POS) et de comptabilité ?
+      answer: Oui. Nous créons tout logiciel dont votre entreprise a besoin, adapté à votre façon de travailler.
     - question: Pourquoi ne pas prendre un logiciel existant ?
       answer: S’il vous convient, prenez-le. Le sur-mesure répond aux besoins qu’aucun logiciel existant ne couvre.
     - question: Faut-il arriver avec un plan précis ?

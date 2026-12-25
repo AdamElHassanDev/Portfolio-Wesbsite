@@ -9,8 +9,12 @@ work:
   items:
     - title: Installation solaire complète
       text: Panneaux, onduleur, batterie et tableau électrique, choisis pour fonctionner ensemble.
+    - title: Solaire en triphasé
+      text: Pour les machines qui fonctionnent avec trois fils sous tension au lieu d’un, comme un four de boulangerie.
     - title: Batterie pour panneaux existants
       text: Nous vérifions d’abord si votre onduleur peut charger une batterie au lithium, car tous n’en sont pas capables.
+    - title: Dépannage et réparation
+      text: Installations solaires et onduleurs, même posés par quelqu’un d’autre.
     - title: Moins de frais de générateur
       text: L’installation utilise d’abord l’énergie solaire, et le générateur en dernier recours.
     - title: Renfort aux heures de pointe
@@ -44,3 +48,7 @@ questions:
       answer: La batterie prend le relais en une fraction de seconde. La plupart des appareils continuent de fonctionner.
     - question: Le matériel est-il garanti ?
       answer: Oui, chaque élément bénéficie de la garantie de son fabricant. S’il tombe en panne pendant la période de garantie, il est remplacé.
+    - question: Réparez-vous les installations solaires posées par d’autres ?
+      answer: Oui, y compris l’onduleur. Envoyez-nous sur WhatsApp une photo de son écran et dites-nous ce qui se passe.
+    - question: Je vis à l’étranger. Pouvez-vous équiper ma maison au Liban ?
+      answer: Oui. Nous organisons tout avec vous sur WhatsApp et vous envoyons des photos une fois les travaux terminés.
