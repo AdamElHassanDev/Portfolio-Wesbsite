@@ -5,7 +5,7 @@ import { compose, type Group, type Place } from './compose.ts';
 /** How long a window slides, in milliseconds. It sets off softly and takes its time to arrive. */
 const SLIDE = 900;
 const EASING = 'cubic-bezier(0.6, 0, 0.12, 1)';
-/** The bars of a browser come and go. As long as the shape of the window changes by less than this, no picture moves. */
+/** The bars of a browser come and go and make the window higher or lower, by less than this. Then no picture moves. */
 const ALIKE = 0.3;
 
 /** 1 leads to what comes next, -1 back, and 0 goes there without any way. */
@@ -28,6 +28,8 @@ export class Row {
   private readonly element: HTMLElement;
   private readonly items: HTMLElement[];
   private readonly shapes: number[][];
+  /** Which of them have words to read. */
+  private readonly words: boolean[];
   /** What slides along with the first window. */
   private readonly title: HTMLElement;
   private groups: Group[] = [];
@@ -44,6 +46,7 @@ export class Row {
   constructor(element: HTMLElement, items: HTMLElement[], signal: AbortSignal) {
     [this.element, this.items] = [element, items];
     this.shapes = items.map((item) => picturesOf(item).map(shapeOf));
+    this.words = items.map((item) => 'text' in item.dataset);
     this.title = element.querySelector<HTMLElement>('[data-title]')!;
     element.addEventListener('scroll', () => this.turn(), { passive: true, signal });
     // A finger takes over at once.
@@ -87,12 +90,12 @@ export class Row {
   arrange() {
     const { clientWidth: width, clientHeight: height } = this.element;
     if (!width || !height) return;
-    this.width = width;
-    if (!this.shape || distance(width / height, this.shape) > ALIKE) {
+    if (width !== this.width || distance(width / height, this.shape) > ALIKE) {
       this.shape = width / height;
-      this.groups = compose(this.shapes, this.shape);
+      this.groups = compose(this.shapes, this.shape, this.words);
       this.element.style.setProperty('--windows', String(this.groups.length));
     }
+    this.width = width;
     this.groups.forEach(({ first, places }, window) =>
       places.forEach((place, i) => {
         const item = this.items[first + i];

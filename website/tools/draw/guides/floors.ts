@@ -46,10 +46,11 @@ function house() {
   m.box(EAST - WALL, 0, BACK - WALL, EAST, RAIL, 0);
   m.box(WEST, 0, BACK - WALL, EAST - WALL, TOP, BACK);
   m.box(MIDDLE, TOP, BACK - WALL, EAST - WALL, RAIL, BACK);
-  m.box(WEST, 0, BACK, EAST - WALL, FLOORS[0], 0);
-  m.box(WEST, CEILINGS[0], BACK, EAST - WALL, FLOORS[1], 0);
-  m.box(WEST, CEILINGS[1], BACK, EAST - WALL, TOP, 0);
-  m.box(MIDDLE, CEILINGS[2], BACK, EAST - WALL, ROOF, 0);
+  // They end at the wall that faces us, so the corner between them is drawn too.
+  m.box(WEST + WALL, 0, BACK, EAST - WALL, FLOORS[0], 0);
+  m.box(WEST + WALL, CEILINGS[0], BACK, EAST - WALL, FLOORS[1], 0);
+  m.box(WEST + WALL, CEILINGS[1], BACK, EAST - WALL, TOP, 0);
+  m.box(MIDDLE + 0.1, CEILINGS[2], BACK, EAST - WALL, ROOF, 0);
   m.box(MIDDLE - 0.1, TOP, BACK - WALL, MIDDLE + 0.1, RAIL, 0);
   for (const [i, x] of [WEST + WALL, WEST + WALL, MIDDLE + 0.1].entries())
     m.line(upright(x, FLOORS[i], CEILINGS[i], BACK + 0.01));

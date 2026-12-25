@@ -36,7 +36,7 @@ A text that is missing in one language stops the build. There is no silent fallb
 A guide answers one question that people really ask: first in a few sentences, then with the reasons, tables and sources. The name of its three files is also its address: `src/content/guides/en/wifi-stone-house.md`, `ar/wifi-stone-house.md` and `fr/wifi-stone-house.md` are `/guides/wifi-stone-house/` in three languages.
 
 1. Copy the three files of a guide that is there, and write your own texts into them. Between the two `---` stand the question, its answer and the sources, each with the limits that `src/content.config.ts` names. Put these texts in 'single quotes'.
-2. Add a line to the list in `src/content/guides.ts`, at the place that the guide should have among the others. It names the service whose page leads to it.
+2. Add a line to the list in `src/content/guides.ts`, at the place that the guide should have among the others. It names the service whose page leads to it, and under `related` the guides that a reader may want next.
 3. If the page about a service has a question that your guide answers, write `guide:` and the name of the guide below the answer, in all three languages. The question then leads to it.
 4. Run `pnpm check`. It stops when something is missing or does not fit, and says what.
 
@@ -52,7 +52,7 @@ In the text, `[1]` leads to the first source. A line that begins with `: ` direc
 
 To take a photo away, delete its entry and its words, then run `node tools/jobs.ts`.
 
-A film stands in the same list, with `film` instead of `photo`, and needs the same words, and with `still` a description of its last picture, which people see where the film cannot play. So let a film end with the finished work. Its name comes from `src/content/films.ts`, and `node tools/films.ts` makes its files. Until then the page leaves it out.
+A film stands in the same list, with `film` instead of `photo`, and needs the same words, and with `still` a description of its last picture, which people see where the film cannot play. So let a film end with the finished work. Its name comes from `src/content/films.ts`, and `node tools/films.ts` makes its files. Until then the page leaves it out. When there are words to read in a film, make it in every language, and write the name of each: `film: { en: 'office', ar: 'office-ar', fr: 'office-fr' }`. With `hasWords` it can always be read: on a phone it has the window for itself, and nothing is cut off at its sides.
 
 ## Where things are
 
