@@ -3,8 +3,8 @@
 // --from  the folder with the finished films, default ../private/website/films
 //
 // Every film is made in several sizes and cut into pieces of two seconds. HLS and DASH use the same files, in
-// media/<film>-<shape>-<content>/. Also writes the list in src/content/films.ts, and the first and the last picture of
-// each film in src/assets/posters/. Needs ffmpeg with libx264 and libwebp.
+// media/<film>-<shape>-<content>/. Also writes the list in src/content/films.ts, and the last picture of each film in
+// src/assets/posters/: the page shows it before the film moves. Needs ffmpeg with libx264 and libwebp.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -90,7 +90,6 @@ for (const name of names) {
   const seconds = secondsOf(tracks[0]);
   const last = Math.round((seconds * source.rate[0]) / source.rate[1]) - 1;
   mkdirSync(POSTERS, { recursive: true });
-  await picture(source, 0, join(POSTERS, `${name}.webp`));
   await picture(source, last, join(POSTERS, `${name}-last.webp`));
   FILMS[film][shape] = {
     folder: store(name, files),

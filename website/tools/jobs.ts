@@ -15,9 +15,6 @@ const SITE = join(import.meta.dirname, '..');
 const FOLDER = join(SITE, 'src/assets/jobs');
 /** The longest side in dots. No page shows a photo larger, not even on a 4K screen. */
 const LONGEST = 2560;
-/** Phones show an upright part of a wide photo, 4 wide and 5 high, and need fewer dots. */
-const UPRIGHT = 4 / 5;
-const LONGEST_UPRIGHT = 1600;
 
 interface Area {
   left: number;
@@ -47,27 +44,11 @@ function framed({ frame: [left, top, right, bottom] = [0, 0, 1, 1] }: JobPhoto, 
   return { left: x, top: y, width: Math.round(right * width) - x, height: Math.round(bottom * height) - y };
 }
 
-/** What phones show of a wide picture: the part that was chosen by hand, or else the middle. */
-function partOf(picture: Area, { upright }: JobPhoto, width: number, height: number): Area {
-  if (!upright) {
-    const across = Math.round(picture.height * UPRIGHT);
-    return { ...picture, left: picture.left + Math.round((picture.width - across) / 2), width: across };
-  }
-  const [left, top, share] = upright;
-  const across = Math.round(share * width);
-  return {
-    left: Math.round(left * width),
-    top: Math.round(top * height),
-    width: across,
-    height: Math.round(across / UPRIGHT),
-  };
-}
-
-async function save(name: string, file: string, area: Area, longest: number) {
+async function save(name: string, file: string, area: Area) {
   const { width, height, size } = await sharp(file)
     .autoOrient()
     .extract(area)
-    .resize({ width: longest, height: longest, fit: 'inside', withoutEnlargement: true })
+    .resize({ width: LONGEST, height: LONGEST, fit: 'inside', withoutEnlargement: true })
     .toColourspace('srgb')
     .webp({ quality: 88, effort: 6, smartSubsample: true })
     .toFile(join(FOLDER, `${name}.webp`));
@@ -82,15 +63,12 @@ for (const job of photos) {
   const file = resolve(values.from, entry.photo);
   if (!existsSync(file)) throw new Error(`The original of "${job}" is not there: ${file}`);
   const { width, height } = await sizeOf(file);
-  const picture = framed(entry, width, height);
-  await save(job, file, picture, LONGEST);
-  if (picture.width > picture.height)
-    await save(`${job}-upright`, file, partOf(picture, entry, width, height), LONGEST_UPRIGHT);
+  await save(job, file, framed(entry, width, height));
 }
 
 // A photo that left the list leaves the site too.
 for (const file of readdirSync(FOLDER))
-  if (!photos.some((job) => [`${job}.webp`, `${job}-upright.webp`].includes(file))) {
+  if (!photos.some((job) => `${job}.webp` === file)) {
     rmSync(join(FOLDER, file));
     console.log(`${file} is no longer in the list and was removed`);
   }

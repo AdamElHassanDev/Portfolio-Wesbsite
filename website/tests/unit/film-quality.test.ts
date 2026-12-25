@@ -37,12 +37,12 @@ test('a sharp screen gets a larger size, but only up to one and a half', () => {
   assert.equal(best(WIDE, LAPTOP, FAST, 3).name, '720');
 });
 
-test('every film in the list plays on a line of 60 kB a second and has its first and its last picture', () => {
+test('every film in the list plays on a line of 60 kB a second and has its last picture', () => {
   for (const [name, shapes] of Object.entries(FILMS))
     for (const [shape, { folder, qualities }] of Object.entries(shapes)) {
       assert.match(folder, new RegExp(`^${name}-${shape}-[0-9a-f]{8}$`));
-      for (const picture of [`${name}-${shape}`, `${name}-${shape}-last`])
-        assert.ok(existsSync(new URL(`../../src/assets/posters/${picture}.webp`, import.meta.url)), picture);
+      const picture = `${name}-${shape}-last.webp`;
+      assert.ok(existsSync(new URL(`../../src/assets/posters/${picture}`, import.meta.url)), picture);
       // Where nothing fits, best() still answers with the smallest size.
       assert.ok(best(qualities, LAPTOP, 60_000).peak < 40_000, `${folder} is too large`);
     }

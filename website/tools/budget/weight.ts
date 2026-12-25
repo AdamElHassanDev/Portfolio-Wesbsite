@@ -78,9 +78,13 @@ export function openWeights(site: Site) {
       (script) => !isSecond(script) && drawing.some((goal) => follow([script], ALL).has(goal)),
     );
     const light = [...site.files.keys()].filter((name) => /\/light(-exact)?[.-][\w-]+\.webp$/.test(name));
+    // The show of our work has the same line to pull. What it loads by itself does not belong to the scene.
+    const others = follow([...first], ALL, new Set(leading));
     // What it may load later, such as the player of the films, is not needed for the drawing.
-    const scripts = [...leading, ...follow(drawing, [NEEDED, WORKER])].filter((script) => !first.has(script));
-    return [...scripts, ...(drawing.length ? light : [])];
+    const scripts = [...leading, ...follow(drawing, [NEEDED, WORKER])].filter(
+      (script) => leading.includes(script) || !others.has(script),
+    );
+    return [...scripts.filter((script) => !first.has(script)), ...(drawing.length ? light : [])];
   }
 
   /** What makes the scene clearer after it has appeared: a script, and the pictures it names for this size of screen. */

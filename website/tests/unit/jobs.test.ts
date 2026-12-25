@@ -20,13 +20,10 @@ test('every photo and film has its words in every language, and no words are lef
   }
 });
 
-test('every photo has its files', async () => {
+test('every photo has its file', () => {
   for (const job of ALL.filter(photoOf)) {
     const make = `Run: node tools/jobs.ts ${job}`;
-    const file = join(FOLDER, `${job}.webp`);
-    assert.ok(existsSync(file), make);
-    const { width, height } = await sharp(file).metadata();
-    assert.ok(width <= height || existsSync(join(FOLDER, `${job}-upright.webp`)), make);
+    assert.ok(existsSync(join(FOLDER, `${job}.webp`)), make);
   }
 });
 

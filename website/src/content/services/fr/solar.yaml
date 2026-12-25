@@ -1,43 +1,46 @@
 service: solar
 title: Panneaux solaires et batteries au Liban | ElHassan Services
-description: Installation de panneaux solaires et de batteries au lithium, calculée d’après votre consommation. Maisons et petites entreprises, partout au Liban.
-heading: Le soleil le jour, la batterie la nuit
-intro: ElHassan Services installe des panneaux solaires et des batteries pour les maisons et les petites entreprises, partout au Liban. Nous calculons chaque installation d’après votre consommation.
+description: Panneaux solaires, onduleurs hybrides et batteries au lithium pour maisons et petites entreprises au Liban, adaptés aux coupures de courant quotidiennes.
+heading: L’énergie produite le jour, disponible la nuit
+intro: ElHassan Services installe des panneaux solaires, des onduleurs et des batteries au lithium pour les maisons et les petites entreprises, partout au Liban. Chaque installation est calculée d’après votre consommation d’électricité.
+
 work:
-  title: Ce que nous faisons
+  title: Nos prestations
   items:
-    - title: Installation complète
-      text: Tout le système, du toit au tableau électrique, posé et mis en service.
-    - title: Batterie neuve
-      text: Pour remplacer une batterie fatiguée ou en ajouter une à vos panneaux, si votre onduleur le permet.
-    - title: Moins de générateur
-      text: Le système utilise d’abord le soleil, puis la batterie, et le générateur en dernier.
-    - title: Gros appareils
-      text: Quand le four et la climatisation marchent en même temps, la batterie fournit ce qui manque.
+    - title: Installation solaire complète
+      text: Panneaux, onduleur, batterie et tableau électrique, choisis pour fonctionner ensemble.
+    - title: Batterie pour panneaux existants
+      text: Nous vérifions d’abord si votre onduleur peut charger une batterie au lithium, car tous n’en sont pas capables.
+    - title: Moins de frais de générateur
+      text: L’installation utilise d’abord l’énergie solaire, et le générateur en dernier recours.
+    - title: Renfort aux heures de pointe
+      text: Quand plusieurs gros appareils fonctionnent en même temps, la batterie fournit la puissance qui manque.
     - title: Choix du matériel
-      text: Souvent des panneaux Longi, un onduleur Deye et une batterie Dyness, parfois Growatt ou Felicity, selon ce qui vous convient le mieux.
+      text: Le plus souvent, panneaux Longi, onduleurs Deye et batteries Dyness, ou une autre marque si elle vous convient mieux.
+
 parts:
-  title: Le chemin de l’énergie
-  text: Du toit jusqu’à vos prises.
+  title: Comment fonctionne une installation solaire
+  text: Du toit à vos prises.
   items:
-    - title: Les panneaux
-      text: Ils transforment la lumière en électricité. Montés sur une structure en acier, ils laissent le toit libre.
-    - title: L’onduleur hybride (inverter)
-      text: 'Il adapte le courant des panneaux à vos prises. Il choisit la source : soleil, batterie, électricité de l’État ou générateur.'
-    - title: La batterie au lithium
-      text: Elle garde pour la nuit ce que la maison n’a pas utilisé le jour.
-    - title: Le tableau électrique
-      text: Il protège la maison et envoie le courant dans chaque pièce.
+    - title: Panneaux
+      text: Ils transforment la lumière du jour en électricité. Montés sur des structures surélevées, ils laissent le toit utilisable.
+    - title: Onduleur hybride (inverter)
+      text: 'Il convertit le courant des panneaux pour la maison et choisit la source : soleil, batterie, électricité de l’État ou générateur.'
+    - title: Batterie au lithium
+      text: Elle stocke le surplus de la journée pour la nuit et pour les coupures de courant.
+    - title: Tableau électrique
+      text: Il protège chaque circuit et distribue le courant dans les pièces.
+
 questions:
-  title: Vos questions
+  title: Questions fréquentes
   items:
     - question: Combien coûte une installation solaire ?
-      answer: Le prix dépend du nombre de panneaux et de la taille de la batterie. Envoyez-nous vos dernières factures d’électricité et de générateur, et nous faisons le calcul.
-    - question: Que se passe-t-il pendant une coupure ?
-      answer: L’onduleur passe à la batterie en une fraction de seconde. Le plus souvent, vous ne remarquez rien.
-    - question: Puis-je arrêter l’abonnement au générateur ?
-      answer: 'Oui, si le système est assez grand. En hiver, les panneaux produisent moins : un petit abonnement reste utile.'
-    - question: Peut-on faire marcher la climatisation la nuit ?
-      answer: Oui, si la batterie est prévue pour. Un climatiseur consomme plus que le frigo, les lampes et la télévision réunis.
-    - question: Et si l’onduleur ou la batterie tombe en panne ?
-      answer: Chaque appareil a la garantie de son fabricant. S’il tombe en panne pendant cette garantie, il est remplacé.
+      answer: Le prix dépend du nombre de panneaux et de la taille de la batterie. Envoyez-nous vos dernières factures d’électricité et de générateur, et nous vous préparerons un devis.
+    - question: Puis-je résilier mon abonnement au générateur ?
+      answer: Oui, si l’installation est assez puissante. Un petit abonnement reste utile en hiver, par temps couvert.
+    - question: La batterie peut-elle alimenter la climatisation la nuit ?
+      answer: Oui, si sa capacité est prévue pour cela. Un climatiseur consomme plus que l’éclairage, le réfrigérateur et la télévision réunis.
+    - question: Que se passe-t-il pendant une coupure de courant ?
+      answer: La batterie prend le relais en une fraction de seconde. La plupart des appareils continuent de fonctionner.
+    - question: Le matériel est-il garanti ?
+      answer: Oui, chaque élément bénéficie de la garantie de son fabricant. S’il tombe en panne pendant la période de garantie, il est remplacé.

@@ -1,12 +1,12 @@
 ---
 title: Confidentialité
-description: Ce site n’utilise ni cookies ni outils de suivi. Ce que vous y écrivez ne nous est pas envoyé.
+description: Ni cookies ni suivi. Ce qui reste sur votre appareil, et ce que traitent Cloudflare et WhatsApp.
 ---
 
-Ce site n’utilise ni cookies ni outils de suivi. Ce que vous y écrivez ne nous est pas envoyé.
+Ce site n’utilise ni cookies ni outils de suivi. Rien de ce que vous y écrivez ne nous est envoyé.
 
-Vos choix sur ce site, comme le thème et la langue, restent sur votre appareil.
+Vos réglages, comme le thème et la langue, restent sur votre appareil.
 
-Le site est hébergé par [Cloudflare](https://www.cloudflare.com/fr-fr/privacypolicy/). Pour vous envoyer les pages, Cloudflare traite des données techniques, comme votre adresse IP (le numéro de votre connexion internet).
+Le site est hébergé par [Cloudflare](https://www.cloudflare.com/fr-fr/privacypolicy/). Pour vous envoyer les pages, Cloudflare traite des données techniques, comme votre adresse IP, le numéro de votre connexion internet.
 
-[WhatsApp](https://www.whatsapp.com/legal/privacy-policy?lang=fr), l’e-mail et le téléphone ne s’ouvrent que si vous appuyez dessus. Leurs propres règles s’appliquent alors.
+[WhatsApp](https://www.whatsapp.com/legal/privacy-policy?lang=fr), le téléphone et l’e-mail ne s’ouvrent que si vous appuyez dessus. Les règles du service choisi s’appliquent alors.

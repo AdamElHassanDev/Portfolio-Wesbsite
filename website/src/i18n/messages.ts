@@ -7,7 +7,7 @@ export interface ServiceMessages {
   name: string;
   /** What we do, in one sentence. */
   sentence: string;
-  /** Everyday situations that end the line "Talk to us if …". No technical words. */
+  /** What people need, each named in a few words, without a full stop. They stand under the line "We can help with". */
   needs: [string, string, string];
   /** The button that opens WhatsApp, with the word WhatsApp in it, and the message it starts with. */
   ask: string;
@@ -50,33 +50,25 @@ export interface Messages {
   /** The first message on WhatsApp when no service was chosen. */
   message: string;
   open: { title: string; text: string; scroll: string; swipe: string; picture: string };
-  /** Comes before the three needs of a service. */
+  /** Stands above the three needs of a service. */
   needs: string;
   services: Record<Service, ServiceMessages>;
-  films: {
-    play: string;
-    pause: string;
-    /** Starts a film that has reached its end. */
-    again: string;
-    failed: string;
-  };
   naming: { label: string; clear: string };
   /** `name` is the word after "Next". `phone` and `email` stand only in llms.txt. */
   contact: { name: string; title: string; text: string[]; photo: string; phone: string; email: string };
   jobs: {
     title: string;
-    /** The word between the numbers of "3 of 8". */
-    of: string;
-    previous: string;
-    next: string;
-    /** Leaves the large view of a photo. */
-    close: string;
+    /** The button that asks about a single work. `on` is only read aloud: the sign of WhatsApp stands beside it. */
+    ask: string;
+    on: string;
+    /** Its first message. */
+    message: (caption: string) => string;
     /**
-     * One for every name in content/jobs.ts, which tests/unit/jobs.test.ts makes sure of. The caption says what to
-     * notice, `alt` describes the whole photo or film to somebody who does not see it, and `still` the picture that
-     * stands there without the film.
+     * One for every name in content/jobs.ts, which tests/unit/jobs.test.ts makes sure of. The caption names the work in
+     * two to five words, and `detail` says in one short line what was installed. `alt` describes the whole photo or film
+     * to somebody who does not see it, and `still` the picture that stands there without the film.
      */
-    items: Partial<Record<string, { caption: string; alt: string; still?: string }>>;
+    items: Partial<Record<string, { caption: string; detail: string; alt: string; still?: string }>>;
   };
   footer: { privacy: string; rights: (year: number) => string };
   missing: { title: string; text: string; home: string };
