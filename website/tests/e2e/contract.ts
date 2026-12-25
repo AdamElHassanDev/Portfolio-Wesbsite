@@ -47,7 +47,7 @@ export const NAMES = [
   'Français',
   'Cloudflare',
   ...['Longi', 'Deye', 'Dyness', 'Felicity', 'Growatt', 'Cudy'],
-  ...['AGM', 'DSL', 'IEC', 'IP', 'LiFePO4', 'Mesh', 'MTV', 'PoE', 'RCD', 'SBU'],
+  ...['A4', 'AGM', 'DSL', 'IEC', 'IP', 'LiFePO4', 'Mesh', 'MTV', 'PoE', 'RCD', 'SBU'],
   // As it stands on the display of an inverter.
   ...['Solar first', 'Utility first'],
 ];
