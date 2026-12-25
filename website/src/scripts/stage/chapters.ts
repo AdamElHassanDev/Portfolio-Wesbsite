@@ -40,7 +40,7 @@ export class Chapters {
   windows = { small: 0, large: 0 };
   /** 2.4 is a little before the middle of the third chapter. */
   moment = 0;
-  /** The chapter whose text has arrived. */
+  /** The chapter whose text covers more of its place than the others do. */
   present = 0;
   /** True while the page has long chapters with a stage behind them. Otherwise every chapter is a picture with its text. */
   live = false;
@@ -51,7 +51,7 @@ export class Chapters {
   private marked = '';
   /** The chapter somebody is on the way to. */
   private aim: number | null = null;
-  /** The heights on the page at which the texts have arrived, and the end of the day. */
+  /** The heights on the page at which the texts have come half of their way, and the end of the day. */
   private arrivals: number[] = [];
   /** How far below the upper edge of the window a chapter begins to be the present one: at the edge of the stage. */
   private line = 0;
@@ -182,13 +182,16 @@ export class Chapters {
     return moved;
   }
 
-  /** So far before its chapter a text stands still. The place of a sheet is the lower edge of the window. */
+  /**
+   * So far before its chapter a text covers half of its place. Then the one before it covers less: a column pushes it
+   * up, and a sheet has gone. A column stands at the upper edge of the stage, and a sheet near that of the window below.
+   */
   private early(section?: HTMLElement) {
     const panel = section && panelOf(section);
     if (!panel) return 0;
     const { top, bottom } = getComputedStyle(panel);
-    if (top !== 'auto') return 0;
-    return Math.max(0, this.windows.small - parseFloat(bottom) - panel.offsetHeight - this.line);
+    const half = panel.offsetHeight / 2;
+    return top === 'auto' ? Math.max(0, this.windows.small - parseFloat(bottom) - half - this.line) : half;
   }
 
   /** The last moment at which nothing of what follows has come into the window. */

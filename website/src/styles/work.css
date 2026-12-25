@@ -50,7 +50,7 @@
     overscroll-behavior-x: auto;
   }
 
-  /* Until the script has come, every picture has a window for itself. */
+  /* Until the script has come, every picture has a window for itself, so that the browser loads the right ones. */
   [data-films='play'] [data-work] ul {
     display: flex;
     block-size: 100%;
@@ -161,8 +161,18 @@
     opacity: 0;
   }
 
-  [data-films='play'] [data-work]:is([data-titled], :not([data-works])) {
+  [data-films='play'] [data-work][data-titled] {
     --shade: 0.68;
+  }
+
+  /* Until the script has come, there is only the title on the night. Then the pictures come out of the dark, each of them
+     at its place: before that, nobody knows which of them stand in the window together. */
+  [data-films='play'] [data-work]:not([data-works]) {
+    --shade: 1;
+  }
+
+  [data-films='play'] [data-work]:not([data-works]) ul {
+    visibility: hidden;
   }
 
   /* --- The words. Those of all works share one place, so it has room for the longest ones, and no picture changes its
