@@ -50,8 +50,9 @@ const { guides, services } = messages(language);
     margin: var(--space-4) var(--edge) calc(-1 * var(--space-4));
   }
 
-  /* High enough for a finger. */
+  /* Large enough for a finger. */
   a {
+    min-inline-size: var(--touch);
     padding-block: 0.7rem;
     text-decoration-color: var(--line);
   }
