@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { lastChange, source } from '../../src/content/dates.ts';
+import { changes, source } from '../../src/content/dates.ts';
 import { PAGES } from '../../src/content/site.ts';
 import { LANGUAGES } from '../../src/i18n/languages.ts';
 
@@ -29,7 +29,7 @@ test('every page has a file with its texts', () => {
     for (const page of PAGES) assert.ok(existsSync(join(WEBSITE, source(language, page))), source(language, page));
 });
 
-test('a file has the date of the last commit that changed it, and only in a complete history', () => {
+test('a file has the dates of the commits that changed it, and only in a complete history', () => {
   const full = join(folder, 'full');
   execFileSync('git', ['init', '--quiet', full]);
   const save = (file: string, date: string) => {
@@ -39,14 +39,15 @@ test('a file has the date of the last commit that changed it, and only in a comp
   };
   save('solar.yaml', '2026-12-01T10:00:00+02:00');
   save('networks.yaml', '2026-12-05T10:00:00+02:00');
+  save('solar.yaml', '2026-12-08T10:00:00+02:00');
   writeFileSync(join(full, 'new.yaml'), '');
-  assert.equal(lastChange('solar.yaml', full), '2026-12-01T10:00:00+02:00');
-  assert.equal(lastChange('networks.yaml', full), '2026-12-05T10:00:00+02:00');
-  assert.equal(lastChange('new.yaml', full), undefined, 'not in a commit yet');
+  assert.deepEqual(changes('solar.yaml', full), ['2026-12-08T10:00:00+02:00', '2026-12-01T10:00:00+02:00']);
+  assert.deepEqual(changes('networks.yaml', full), ['2026-12-05T10:00:00+02:00']);
+  assert.deepEqual(changes('new.yaml', full), [], 'not in a commit yet');
 
   const shallow = join(folder, 'shallow');
   execFileSync('git', ['clone', '--quiet', '--depth', '1', pathToFileURL(full).href, shallow]);
-  assert.equal(lastChange('solar.yaml', shallow), undefined, 'a shallow copy would give the date of networks.yaml');
-  assert.equal(lastChange('solar.yaml', join(folder, 'missing')), undefined);
-  assert.equal(lastChange('solar.yaml', folder), undefined, 'no repository');
+  assert.deepEqual(changes('networks.yaml', shallow), [], 'a shallow copy would give the date of solar.yaml');
+  assert.deepEqual(changes('solar.yaml', join(folder, 'missing')), []);
+  assert.deepEqual(changes('solar.yaml', folder), [], 'no repository');
 });

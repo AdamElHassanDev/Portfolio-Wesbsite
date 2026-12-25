@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { BUSINESS, SERVICES } from '../../src/content/business.ts';
+import { BUSINESS, SERVICES, type Service } from '../../src/content/business.ts';
+import { guidePage, guidesOf, type Guide } from '../../src/content/guides.ts';
 import type { Graph, Thing } from '../../src/content/schema.ts';
 import { address, INDEXNOW_KEY, siteName } from '../../src/content/site.ts';
-import { DEFAULT, direction, LANGUAGES, messages, path } from '../../src/i18n/index.ts';
+import { DEFAULT, direction, LANGUAGES, messages, path, type Language } from '../../src/i18n/index.ts';
 import { find, readPages, words, type Element } from '../../tools/lib/document.ts';
 import { readSitemap } from '../../tools/lib/indexnow.ts';
 
@@ -143,6 +144,7 @@ test('what the structured data says also stands in the text of the page', () => 
       BUSINESS.phoneShown,
       business.email,
       business.description,
+      ...(business.knowsAbout as string[]),
       ...all.filter((thing) => thing['@type'] === 'Service').flatMap(({ name, description }) => [name, description]),
     ];
     // French has spaces of its own before ":" and "?". The text has plain ones only.
@@ -152,22 +154,150 @@ test('what the structured data says also stands in the text of the page', () => 
 });
 
 test('picture search finds our photos under the same addresses in the data and on the page', () => {
-  for (const { place, document, data } of pages) {
+  for (const { place, document, data, meta } of pages) {
     const shown = find(document, 'li')
       .filter(({ attributes }) => 'data-job' in attributes)
       .filter((job) => !find(job, 'div').some(({ attributes }) => 'data-film' in attributes))
       .map((job) => find(job, 'img').find(({ attributes }) => attributes.alt)?.attributes.src)
       .map((src) => src && new URL(src, BUSINESS.site).href);
-    const named = data[0]['@graph'].flatMap(({ image }) => image ?? []);
+    const named = data[0]['@graph'].flatMap(({ '@type': type, image }) => (type === 'Article' ? [] : (image ?? [])));
     assert.deepEqual(named, shown, place);
+    // A guide always names one: a photo in its text, or else the picture for chats.
+    const article = data[0]['@graph'].find(({ '@type': type }) => type === 'Article');
+    const pictures = find(document, 'article')
+      .flatMap((text) => find(text, 'img'))
+      .map(({ attributes }) => new URL(attributes.src, BUSINESS.site).href);
+    if (article)
+      assert.ok([...pictures, ...meta('og:image')].includes(String(article.image)), `${place} ${article.image}`);
   }
 });
 
-test('every page says where we are and where we work', () => {
-  for (const { place, data, text } of pages)
-    for (const { '@type': type, addressRegion, name } of things(data[0]['@graph'])) {
+test('a guide says to programs what its reader sees: the question, the answer, the dates and the sources', () => {
+  const guides = pages.filter(({ data }) => data[0]['@graph'].some(({ '@type': type }) => type === 'Article'));
+  assert.equal(guides.length, guidesOf().length * LANGUAGES.length);
+  for (const { place, language, document, meta, data } of guides) {
+    const article = data[0]['@graph'].find(({ '@type': type }) => type === 'Article')!;
+    const [heading, answer] = [find(document, 'h1')[0], find(document, 'article')[0]].map(words);
+    assert.equal(String(article.headline).replace(/\s+/g, ' '), heading, place);
+    assert.deepEqual([article.inLanguage, meta('og:type')], [language, ['article']], place);
+    // The answer is the first thing below the question, and it is short enough to be quoted.
+    const [short] = find(document, 'p');
+    // As in content.config.ts, "1 100" is one word, and a sign with a space before it is none.
+    const joined = words(short).replace(/(?<=\d) (?=\d{3}\b)/g, '');
+    const length = joined.split(' ').filter((word) => /[\p{L}\d]/u.test(word)).length;
+    assert.ok(length >= 30 && length <= 75, `${place} answers in ${length} words`);
+    assert.ok(answer.indexOf(words(short)) < heading.length + 150, `${place}: the answer comes too late`);
+
+    const cited = (article.citation as Thing[]).map(({ url }) => url);
+    const listed = find(document, 'li').filter(({ attributes }) => attributes.id?.startsWith('source-'));
+    assert.deepEqual(
+      listed.map((source) => find(source, 'a')[0].attributes.href),
+      cited,
+      place,
+    );
+    const marks = find(document, 'a').filter(({ attributes }) => attributes.class?.includes('cite'));
+    for (const { attributes } of marks)
+      assert.ok(
+        listed.some((source) => `#${source.attributes.id}` === attributes.href),
+        `${place}${attributes.href}`,
+      );
+    if (article.dateModified) {
+      const [seen] = find(document, 'time').slice(-1);
+      assert.equal(seen.attributes.datetime, article.dateModified, place);
+      assert.ok(String(article.datePublished) <= String(article.dateModified), place);
+    }
+  }
+});
+
+test('every heading of a guide can be linked to, and its name stays the same', () => {
+  for (const { place, document } of pages.filter(({ place }) => /\/guides\/./.test(place))) {
+    const headings = find(find(document, 'article')[0], 'h2').map(({ attributes }) => attributes.id);
+    assert.ok(headings.length > 3 && headings.every(Boolean), `${place}: ${headings}`);
+    assert.equal(new Set(headings).size, headings.length, place);
+  }
+});
+
+test('the list of the guides begins with the questions and says nothing about itself', () => {
+  for (const language of LANGUAGES) {
+    const { guides, services } = messages(language);
+    const { document } = everything.find(({ place }) => place === path(language, 'guides'))!;
+    const main = find(document, 'main')[0];
+    const [first] = find(main, 'a').map(words);
+    const title = guides.title.replaceAll('\u202F', ' ');
+    assert.equal(words(main).split(first)[0].trim(), `${title} ${services[SERVICES[0]].name}`, language);
+  }
+});
+
+test('every guide can be reached from the list, from the page of its service and from other guides', () => {
+  const leads = (from: string, to: string) =>
+    find(everything.find(({ place }) => place === from)!.document, 'a').some(
+      ({ attributes }) => attributes.href === to,
+    );
+  for (const language of LANGUAGES)
+    for (const service of SERVICES)
+      for (const guide of guidesOf(service)) {
+        const to = path(language, guidePage(guide));
+        for (const from of ['guides', service]) assert.ok(leads(path(language, from), to), `${from} to ${to}`);
+        const near = guidesOf().filter((other) => other !== guide && leads(path(language, guidePage(other)), to));
+        assert.ok(near.length || guidesOf().length === 1, `no other guide leads to ${to}`);
+      }
+});
+
+test('a question leads to the guide that says more, and to the same one in every language', () => {
+  /** The questions of a service as their file has them. */
+  const asked = (language: Language, service: Service) =>
+    readFileSync(join(import.meta.dirname, `../../src/content/services/${language}/${service}.yaml`), 'utf8')
+      .split(/^ +- question: /m)
+      .slice(1)
+      .map((item) => ({
+        question: item.split('\n')[0].replace(/^'(.*)'$/, '$1'),
+        guide: /^ +guide: (.+)$/m.exec(item)?.[1] as Guide | undefined,
+      }));
+  for (const service of SERVICES) {
+    const [named, ...others] = LANGUAGES.map((language) => asked(language, service).map(({ guide }) => guide));
+    for (const other of others) assert.deepEqual(other, named, service);
+    for (const language of LANGUAGES) {
+      const { place, document } = pages.find((page) => page.place === path(language, service))!;
+      const links = find(document, 'h3')
+        .flatMap((title) => find(title, 'a'))
+        .map((link) => [words(link), link.attributes.href]);
+      const wanted = asked(language, service).flatMap(({ question, guide }) =>
+        guide ? [[question.replace(/\s+/g, ' '), path(language, guidePage(guide))]] : [],
+      );
+      assert.deepEqual(links, wanted, place);
+    }
+  }
+});
+
+test('every page says where we are, and leads to the page that names every place we work in', () => {
+  for (const { place, language, document, data, text } of pages) {
+    const area = pages.find((page) => page.place === path(language, 'area'))!;
+    assert.ok(
+      find(document, 'a').some(({ attributes }) => attributes.href === area.place),
+      place,
+    );
+    for (const { '@type': type, addressRegion, name, areaServed } of things(data[0]['@graph'])) {
       if (type === 'PostalAddress') assert.ok(text.includes(String(addressRegion)), `${place}: ${addressRegion}`);
       if (type === 'Country') assert.ok(text.includes(String(name)), `${place}: ${name}`);
+      for (const served of (areaServed ?? []) as (Thing | string)[]) {
+        const words = String(typeof served === 'string' ? served : served.name);
+        assert.ok(area.text.includes(words), `${area.place} does not name ${words}`);
+      }
+    }
+  }
+});
+
+test('the only price in the data is that of other companies, and it says so and stands beside no offer of ours', () => {
+  const others: Record<Language, string> = { en: 'other companies', ar: 'شركات أخرى', fr: 'autres entreprises' };
+  const priced = pages.filter(({ data }) => /\d\s*(dollars|USD|دولار)|[$€]\s?\d|"price/i.test(JSON.stringify(data)));
+  assert.deepEqual(
+    priced.map(({ place }) => place).toSorted(),
+    LANGUAGES.map((language) => path(language, guidePage('solar-cost-lebanon'))).toSorted(),
+  );
+  for (const { place, language, data } of priced)
+    for (const { '@type': type, about, description } of things(data[0]['@graph'])) {
+      assert.ok(type !== 'Service' && type !== 'Offer' && !about, `${place}: ${type}`);
+      if (description) assert.ok(String(description).includes(others[language]), `${place}: ${description}`);
     }
 });
 
@@ -208,11 +338,67 @@ test('robots.txt lets everybody read everything and leads to the sitemap', () =>
   assert.ok(!lines.some((line) => /^(disallow|noindex|content-signal)/i.test(line)));
 });
 
-test('llms.txt has every page with the description of the page itself', () => {
-  const text = read('llms.txt');
-  assert.ok(text.startsWith(`# ${BUSINESS.name}\n\n> `));
-  assert.equal(text.match(/^- \[/gm)?.length, pages.length);
-  for (const { url, meta } of pages) assert.ok(text.includes(`](${url}): ${meta('description')[0]}\n`), url);
+const llms = read('llms.txt');
+/** Its part for each language. The first one, before all headings, is about the business. */
+const [, ...parts] = llms.split(/^## .+\n\n/m);
+const linesFor = (language: Language) => parts[LANGUAGES.indexOf(language)].trim().split('\n');
+
+test('llms.txt has every page with its description and the questions it answers, and a link in every line', () => {
+  assert.ok(llms.startsWith(`# ${BUSINESS.name}\n\n> `));
+  assert.equal(llms.match(/^## /gm)?.length, LANGUAGES.length);
+  for (const language of LANGUAGES) {
+    const own = pages.filter((page) => page.language === language);
+    const lines = linesFor(language);
+    // The last two say in which languages we answer and what we do not offer.
+    assert.equal(lines.length, own.length + 2, language);
+    for (const line of lines) assert.match(line, /^- \[[^[\]]+\]\(https:\/\/[^()\s]+\): \S/);
+    for (const { place, url, meta, document } of own) {
+      const [, notes] = lines.find((line) => line.includes(`](${url}): `))!.split(`](${url}): `);
+      const more = SERVICES.some((name) => place === path(language, name))
+        ? find(document, 'h3')
+            .map(words)
+            .filter((title) => /[?؟]$/.test(title))
+        : place === path(language, 'area')
+          ? [messages(language).assistants.abroad]
+          : [];
+      const expected = [meta('description')[0], ...more].join(' ');
+      assert.equal(notes.replace(/\s+/g, ' '), expected.replace(/\s+/g, ' '), place);
+    }
+  }
+  // What a service includes stands there too, word for word as in the data of its page.
+  const works = pages
+    .filter(({ language }) => language === DEFAULT)
+    .flatMap(({ data }) => things(data[0]['@graph'].map(({ hasOfferCatalog }) => hasOfferCatalog)))
+    .filter(({ '@type': type }) => type === 'Service');
+  assert.ok(works.length > SERVICES.length);
+  for (const { name, description } of works) assert.ok(llms.includes(`- ${name}: ${description}\n`), String(name));
+});
+
+test('llms.txt says in every language how we work for people abroad, how to reach us and what we do not offer', () => {
+  /** What we do not offer, as somebody would ask for it. No page may promise it, not even in the words for a photo. */
+  const never: Record<Language, RegExp[]> = {
+    en: [/solar water heater/i, /instal?lment/i],
+    ar: [/سخّان\S* \S*مياه \S*شمسي/, /تقسيط/],
+    fr: [/chauffe-eau solaire/i, /(paiement|payer|paye\S*) en plusieurs fois|échelonn/i],
+  };
+  const facts: Record<Language, { abroad: RegExp; languages: RegExp }> = {
+    en: { abroad: /abroad.*WhatsApp/, languages: /Arabic and English/ },
+    ar: { abroad: /للمغتربين.*واتساب/, languages: /بالعربية أو الإنكليزية/ },
+    fr: { abroad: /à l’étranger.*WhatsApp/, languages: /en arabe ou en anglais/ },
+  };
+  for (const language of LANGUAGES) {
+    const lines = linesFor(language);
+    const [chat, not] = lines.slice(-2);
+    const area = lines.find((line) => line.includes(`](${address(language, 'area')}): `))!;
+    assert.match(area, facts[language].abroad);
+    assert.ok(chat.includes(`(https://wa.me/${BUSINESS.phone.slice(1)}): `));
+    assert.match(chat, facts[language].languages);
+    for (const words of never[language]) {
+      assert.match(not, words);
+      for (const { url, place } of everything.filter((page) => page.language === language))
+        assert.doesNotMatch(readFileSync(file(url), 'utf8'), words, place);
+    }
+  }
 });
 
 test('the key for IndexNow is in its place', () => {

@@ -67,7 +67,7 @@ export const paint = (
   extra = surface === 'matt' ? 0 : 1,
 ): Paint => ({ kind: SURFACE[surface] + 8 * joint, colour, extra });
 
-type Ranked = Pick<Renderer, 'gl' | 'rank'>;
+type Ranked = Pick<Renderer, 'gl' | 'rank' | 'corners'>;
 
 /** Whether a renderer shows bodies of this model at present. */
 export const isWanted = (renderer: Pick<Ranked, 'rank'>, { rank = 1 }: Model) => rank <= renderer.rank;
@@ -222,6 +222,7 @@ export class Bodies {
     for (const [model, { length }] of models) {
       const { vao, count } = this.meshes.get(model)!;
       set(gl, program, { uFirst });
+      this.renderer.corners += count * length;
       gl.bindVertexArray(vao);
       gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0, length);
       uFirst += length;

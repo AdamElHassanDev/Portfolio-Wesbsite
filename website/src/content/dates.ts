@@ -2,12 +2,15 @@
 // so there is none when git cannot tell.
 import { execFileSync } from 'node:child_process';
 import type { Language } from '../i18n/languages.ts';
+import { guideOn } from './guides.ts';
 import type { PageName } from './site.ts';
 
-/** The file with the texts of a page, seen from the folder of the website. */
+/** The file with the texts of a page, seen from the folder of the website. The list of the guides has their folder. */
 export function source(language: Language, page: PageName) {
   if (page === '') return `src/i18n/${language}.ts`;
-  if (page === 'privacy') return `src/content/pages/${language}/privacy.md`;
+  if (page === 'guides') return `src/content/guides/${language}`;
+  if (guideOn(page)) return `src/content/${page.replace('/', `/${language}/`)}.md`;
+  if (page === 'area' || page === 'privacy') return `src/content/pages/${language}/${page}.md`;
   return `src/content/services/${language}/${page}.yaml`;
 }
 
@@ -20,19 +23,24 @@ function git(folder: string, ...command: string[]) {
 }
 
 /**
- * The time of the last commit that changed a file, for example 2026-12-24T17:03:43+02:00: when it was written, not when
- * the commit was moved to another branch. A shallow copy knows only its newest commit and would call every file new.
+ * The times of all commits that changed a file, the newest first, for example 2026-12-24T17:03:43+02:00: when it was
+ * written, not when the commit was moved to another branch. A shallow copy knows only its newest commit and would call
+ * every file new.
  */
-export function lastChange(file: string, folder = '.') {
-  if (git(folder, 'rev-parse', '--is-shallow-repository') !== 'false') return undefined;
-  return git(folder, 'log', '-1', '--format=%aI', '--', file) || undefined;
+export function changes(file: string, folder = '.') {
+  if (git(folder, 'rev-parse', '--is-shallow-repository') !== 'false') return [];
+  return git(folder, 'log', '--format=%aI', '--', file).split('\n').filter(Boolean);
 }
 
-/** The build asks twice for each page: for its own data and for the sitemap. */
-const dates = new Map<string, string | undefined>();
+/** The build asks several times for each page: for its own data, for its text and for the sitemap. */
+const known = new Map<string, string[]>();
 
-export function modified(language: Language, page: PageName) {
+function changesOf(language: Language, page: PageName) {
   const file = source(language, page);
-  if (!dates.has(file)) dates.set(file, lastChange(file));
-  return dates.get(file);
+  const dates = known.get(file) ?? changes(file);
+  known.set(file, dates);
+  return dates;
 }
+
+export const modified = (language: Language, page: PageName) => changesOf(language, page).at(0);
+export const published = (language: Language, page: PageName) => changesOf(language, page).at(-1);

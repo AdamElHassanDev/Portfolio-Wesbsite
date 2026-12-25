@@ -1,0 +1,178 @@
+---
+// What one appliance takes from a generator subscription, on top of what is on all day.
+import { direction, type Language } from '../../i18n/index.ts';
+
+/** Amperes at 220 V. The table of the guide has the same numbers. */
+const ALWAYS = 1.5;
+const APPLIANCES = { cooling: 5.5, pump: 5.5, heater: 7, iron: 7, oven: 9.5, washing: 9.5, kettle: 10 };
+const LIMITS = [5, 10, 15];
+/** Leaves room for the last label. */
+const SCALE = 17;
+
+type Appliance = keyof typeof APPLIANCES;
+
+interface Props {
+  language: Language;
+  /** Describes the figure to somebody who cannot see it. */
+  alt: string;
+  words: Record<Appliance | 'always' | 'subscription' | 'unit', string>;
+}
+const { language, alt, words } = Astro.props;
+
+const rows = [
+  { name: words.always, own: ALWAYS, from: 0 },
+  ...Object.entries(APPLIANCES).map(([key, own]) => ({ name: words[key as Appliance], own, from: ALWAYS })),
+];
+const number = new Intl.NumberFormat(language === 'fr' ? 'fr' : 'en').format;
+
+/** The bars grow in the direction of reading. */
+const mirrored = direction(language) === 'rtl';
+const share = (amperes: number) => `${Number(((amperes / SCALE) * 100).toFixed(2))}%`;
+const place = (amperes: number) => share(mirrored ? SCALE - amperes : amperes);
+const bar = (from: number, own: number) => ({ x: place(mirrored ? from + own : from), width: share(own) });
+const upright = (amperes: number) => ({ x1: place(amperes), x2: place(amperes), y1: 0, y2: '100%' });
+---
+
+<div role="img" aria-label={alt}>
+  <div class="chart" aria-hidden="true">
+    <svg class="limits">
+      {LIMITS.map((limit) => (
+        <line {...upright(limit)} />
+      ))}
+    </svg>
+    <p class="head">{words.subscription}</p>
+    <svg class="labels">
+      {LIMITS.map((limit) => (
+        <text x={place(limit)} y="1em">{`${limit} ${words.unit}`}</text>
+      ))}
+    </svg>
+    {rows.map(({ name, own, from }) => (
+      <>
+        <p>{name}</p>
+        <svg class="bar">
+          <rect class="always" {...bar(0, ALWAYS)} height="100%" />
+          {from > 0 && (
+            <>
+              <rect {...bar(from, own)} height="100%" />
+              <line {...upright(from)} />
+            </>
+          )}
+          {LIMITS.filter((limit) => limit < from + own).map((limit) => (
+            <line {...upright(limit)} />
+          ))}
+          <text x={place(from + own + 0.3)} y="50%" dy="0.36em">
+            {number(own)}
+          </text>
+        </svg>
+      </>
+    ))}
+  </div>
+</div>
+
+<style>
+  [role='img'] {
+    container-type: inline-size;
+    /* A browser that darkens light pages by itself leaves the bars black. So the paper has to stay light too. */
+    color-scheme: only light;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .chart {
+    display: grid;
+    position: relative;
+    font-size: var(--text-small);
+    line-height: 1.3;
+  }
+
+  svg {
+    inline-size: 100%;
+    overflow: visible;
+    fill: currentColor;
+  }
+
+  /* What a subscription allows: a line behind all bars, and a gap in the ones that pass it. */
+  .limits {
+    position: absolute;
+    grid-column: 1;
+    inset: 0;
+    block-size: 100%;
+    stroke: var(--soft);
+    stroke-width: 0.09375rem;
+    stroke-dasharray: 0.25rem 0.1875rem;
+  }
+
+  .bar line {
+    stroke: var(--paper);
+    stroke-width: 0.125rem;
+  }
+
+  p,
+  .labels,
+  .bar {
+    position: relative;
+  }
+
+  p {
+    justify-self: start;
+    margin-block-start: 0.5rem;
+    padding-inline-end: 0.375rem;
+    background: var(--paper);
+  }
+
+  .head {
+    justify-self: stretch;
+    margin: 0;
+    color: var(--soft);
+  }
+
+  .labels {
+    block-size: 1.375em;
+    background: var(--paper);
+    font-weight: var(--bold);
+    text-anchor: middle;
+  }
+
+  .bar {
+    block-size: 0.75rem;
+    margin-block-start: 0.1875rem;
+  }
+
+  .always {
+    fill: var(--line);
+  }
+
+  @container (min-width: 32rem) {
+    .chart {
+      grid-template-columns: max-content 1fr;
+      align-items: center;
+      column-gap: 1.25rem;
+      row-gap: 0.625rem;
+      font-size: var(--text);
+    }
+
+    .limits,
+    .labels,
+    .bar {
+      grid-column: 2;
+    }
+
+    p {
+      margin: 0;
+      padding: 0;
+    }
+
+    .bar {
+      block-size: 0.875rem;
+      margin: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [role='img'] {
+      --paper: Canvas;
+      --soft: CanvasText;
+      --line: GrayText;
+    }
+  }
+</style>

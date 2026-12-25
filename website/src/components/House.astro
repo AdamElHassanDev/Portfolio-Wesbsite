@@ -1,0 +1,201 @@
+---
+// The home of the calculator, cut open like the ones on the pages of the services. The panels on its roof, the battery
+// and the things in its rooms come and go with the answers.
+import { direction, type Language } from '../i18n/index.ts';
+import { shown } from '../sizer/picture.ts';
+import { size, type Home } from '../sizer/size.ts';
+
+interface Props {
+  language: Language;
+  home: Home;
+}
+const { language, home } = Astro.props;
+const result = size(home);
+const part = (name: string, nth = 1) => ({
+  'data-part': name,
+  'data-nth': nth,
+  'data-shown': shown(name, nth, home, result),
+});
+
+const WIDE = 460;
+const [ROOF, FLOOR] = [190, 290];
+
+/** A pair of panels, one above the other, seen a little from the side. So many pairs stand on a frame. */
+const PAIR = { wide: 34, high: 32, lean: 17 };
+const ON_FRAME = 11;
+/** The second frame stands behind the first and higher. It is the only thing that reaches above the drawing. */
+const FRAMES = [
+  { x: 32, y: 164 },
+  { x: 56, y: 136 },
+];
+const field = ({ x, y }: (typeof FRAMES)[number]) =>
+  `M${x} ${y}h${PAIR.wide}l${2 * PAIR.lean} ${-2 * PAIR.high}h${-PAIR.wide}z`;
+/** The border between the two, and the lines between the cells. */
+const middle = ({ x, y }: (typeof FRAMES)[number]) => `M${x + PAIR.lean} ${y - PAIR.high}h${PAIR.wide}`;
+const cells = ({ x, y }: (typeof FRAMES)[number]) =>
+  [0.5, 1.5]
+    .map((up) => `M${x + PAIR.lean * up} ${y - PAIR.high * up}h${PAIR.wide}`)
+    .concat([1, 2].map((i) => `M${x + (PAIR.wide / 3) * i} ${y}l${2 * PAIR.lean} ${-2 * PAIR.high}`))
+    .join('');
+const pairs = FRAMES.flatMap(({ x, y }, frame) =>
+  Array.from({ length: ON_FRAME }, (_, i) => ({
+    nth: frame * ON_FRAME + i + 1,
+    at: { x: x + PAIR.wide * i, y },
+    legs: i % 2 ? `M${x + PAIR.wide * i + 20} ${y}v18` : `M${x + PAIR.wide * i + 5} ${y}V${ROOF}`,
+  })),
+).reverse();
+
+/** A thing that stands in a room, with a little of its top and its side. */
+const box = (x: number, wide: number, high: number) =>
+  `M${x} ${FLOOR}v${-high}l6-4h${wide}v${high}l-6 4zM${x} ${FLOOR - high}h${wide}l6-4m-6 4v${high}`;
+/** Batteries stand on each other, four and then the next four. */
+const MODULES = Array.from({ length: 8 }, (_, i) => ({ x: 42 + 42 * Math.floor(i / 4), y: 281 - 9 * (i % 4) }));
+---
+
+<div class="house" aria-hidden="true">
+  <svg viewBox={`0 88 ${WIDE} 218`}>
+    <g transform={direction(language) === 'rtl' ? `translate(${WIDE} 0)scale(-1 1)` : undefined}>
+      <path class="far" d="M0 100l18 12 30-6 40 34 32-10 34 20 40-34 26 12 44-36 32 22 36-14 42 30 38-8 48 30" />
+      {pairs.map(({ nth, at, legs }) => (
+        <g {...part('panels', nth)}>
+          <path d={legs} />
+          <path class="paper" d={field(at)} />
+          <path class="cells" d={cells(at)} />
+          <path class="strong" d={field(at) + middle(at)} />
+        </g>
+      ))}
+      <path
+        class="cut"
+        d="M0 298H14V174h10v16h412v-16h10v124h14v6H446v2H14v-2H0zM24 200v96h104v-96zm111 0v96h301v-96z"
+        fill-rule="evenodd"
+      />
+      <path d="M24 296l16-14v-82M40 282h88M135 296l16-14v-82M151 282h285" />
+      <g {...part('rest')}>
+        <path d="M369 237l-5 5M376 239l-2 6M383 240v6M390 239l2 6M397 237l5 5M355 264a28 4 0 1 0 56 0a28 4 0 1 0-56 0M383 268v21M373 290h20M336 249l2 25h14v16M338 274v16M430 249l-2 25h-14v16M428 274v16" />
+      </g>
+      {[152, 181, 210].map((x, i) => (
+        <g {...part('fridges', i + 1)}>
+          <path class="paper" d={box(x, 22, 58)} />
+          <path d={`${box(x, 22, 58)}M${x} 252h22M${x + 4} 241v7M${x + 4} 256v10`} />
+        </g>
+      ))}
+      {[336, 369, 402].map((x, i) => (
+        <g {...part('showcases', i + 1)}>
+          <path class="paper" d={box(x, 26, 50)} />
+          <path d={`${box(x, 26, 50)}M${x + 3} 246h20v40h-20zM${x + 3} 256h20m-20 10h20m-20 10h20M${x + 20} 262v9`} />
+        </g>
+      ))}
+      <g {...part('cooker')}>
+        <path class="paper" d={box(241, 22, 28)} />
+        <path d={`${box(241, 22, 28)}M244 271h16v14h-16zM244 274h16M245 266h2m4 0h2m4 0h2`} />
+      </g>
+      <g {...part('washer')}>
+        <path class="paper" d={box(272, 22, 28)} />
+        <path d={`${box(272, 22, 28)}M272 268h22M276 265h4M277 279a6 6 0 1 0 12 0a6 6 0 1 0-12 0`} />
+      </g>
+      <g {...part('heater')}>
+        <path d="M274 214q9-5 18 0v27q-9 5-18 0zM274 214q9 5 18 0M280 245v8M286 245v8" />
+      </g>
+      <g {...part('pump')}>
+        <path class="halo" d="M322 280V181" />
+        <path d="M320 280V182h90M324 280V178h86M304 290h20M306 290v-3h16v3M307 278h9v9h-9zM309 278v9m3-9v9M316 279q8-1 8 4t-8 4M410 164q12-5 24 0v22q-12 4-24 0zM410 164q12 5 24 0M410 172q12 5 24 0M410 179q12 5 24 0M418 160v-3h8v3" />
+      </g>
+      {[336, 402, 238, 170].map((x, i) => (
+        <g {...part('air', i + 1)}>
+          <path
+            d={`M${x} 211h30v10h-30zM${x + 3} 218h24${i < 3 ? `M${x + 7} 225l-2 5M${x + 15} 225v5M${x + 23} 225l2 5` : ''}`}
+          />
+        </g>
+      ))}
+      <path class="halo" d="M60 170v42M60 248v40M74 228h20M106 216v-10h277v12" />
+      <path class="way" d="M60 164v48M60 248v40M74 228h20M106 216v-10h277v10" />
+      <path class="paper" d="M371 230q2-13 12-13t12 13q-12 4-24 0" />
+      <path
+        class="strong"
+        d="M371 230q2-13 12-13t12 13q-12 4-24 0M94 216h24v22h-24zM49 212h22q3 0 3 3v30q0 3-3 3h-22q-3 0-3-3v-30q0-3 3-3"
+      />
+      <path d="M97 220h18v5h-18zM97 229h18v5h-18zM100 220v5m3-5v5m3-5v5m3-5v5m3-5v5M100 229v5m3-5v5m3-5v5m3-5v5m3-5v5M53 218h14v8h-14zM46 236q14 6 28 0M74 213l5-3v30l-5 4M52 212l5-3h22" />
+      {MODULES.map(({ x, y }, i) => (
+        <g {...part('battery', i + 1)}>
+          <path class="paper" d={`M${x} ${y + 9}v-9l5-3h36v9l-5 3z`} />
+          <path d={`M${x} ${y}l5-3h36v9l-5 3M${x + 36} ${y}l5-3M${x + 25} ${y + 4.5}h7`} />
+          <path class="strong" d={`M${x} ${y}h36v9h-36z`} />
+        </g>
+      ))}
+    </g>
+  </svg>
+</div>
+
+<style>
+  .house {
+    color-scheme: only light;
+  }
+
+  svg {
+    inline-size: 100%;
+    overflow: visible;
+  }
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .cut {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .paper {
+    fill: var(--paper);
+    stroke: none;
+  }
+
+  /* The mountains, behind everything. */
+  .far {
+    color: var(--idle);
+  }
+
+  .strong {
+    stroke-width: 2;
+  }
+
+  /* A line that passes a wall or another line leaves some air around itself. */
+  .halo {
+    stroke: var(--paper);
+    stroke-width: 7;
+    stroke-linecap: butt;
+  }
+
+  .way {
+    stroke-width: 2.5;
+  }
+
+  [data-part] {
+    opacity: 0;
+  }
+
+  [data-shown='on'],
+  [data-shown='maybe'] {
+    opacity: 1;
+  }
+
+  [data-shown='maybe'] .cells {
+    display: none;
+  }
+
+  [data-shown='maybe'] .strong {
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-part] {
+      transition: opacity 0.3s;
+    }
+  }
+</style>

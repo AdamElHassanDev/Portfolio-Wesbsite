@@ -1,14 +1,16 @@
 ---
 import AskAgain from '../../components/AskAgain.astro';
 import Drawing from '../../components/Drawing.astro';
+import Guides from '../../components/Guides.astro';
 import Jobs from '../../components/Jobs.astro';
 import Parts from '../../components/Parts.astro';
 import Rows from '../../components/Rows.astro';
 import ServiceHead from '../../components/ServiceHead.astro';
 import Shop from '../../components/Shop.astro';
 import { SERVICES, type Service } from '../../content/business.ts';
+import { guidePage, guidesOf } from '../../content/guides.ts';
 import { serviceText } from '../../content/texts.ts';
-import { languagePaths, type Language } from '../../i18n/index.ts';
+import { languagePaths, messages, path, type Language } from '../../i18n/index.ts';
 import Page from '../../layouts/Page.astro';
 
 export const getStaticPaths = () =>
@@ -22,7 +24,11 @@ interface Props {
 }
 const { language, service } = Astro.props;
 const { title, description, heading, intro, work, parts, questions } = await serviceText(language, service);
-const answers = questions.items.map(({ question, answer }) => ({ title: question, text: answer }));
+const answers = questions.items.map(({ question, answer, guide }) => ({
+  title: question,
+  text: answer,
+  href: guide && path(language, guidePage(guide)),
+}));
 ---
 
 <Page {language} page={service} {title} {description}>
@@ -38,6 +44,7 @@ const answers = questions.items.map(({ question, answer }) => ({ title: question
       </Parts>
     )}
     <Rows title={questions.title} rows={answers} />
+    <Guides {language} title={messages(language).guides.know} guides={guidesOf(service)} />
     <AskAgain {language} {service} />
   </main>
 </Page>

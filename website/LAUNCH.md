@@ -32,7 +32,14 @@ Then paste these addresses one by one into the field at the top and press "Test 
 - `https://elhassanservices.com/ar/`
 - `https://elhassanservices.com/fr/`
 
-_Why: the sitemap gives Google all 18 pages with their languages and dates. The home pages lead to all others, so they go first. It takes a few days to a few weeks until a new site is listed, and asking twice makes nothing faster._
+Do the same with the pages that answer a search for a service and a place. Google takes only some addresses a day, so go on tomorrow if it says that there were too many:
+
+- `https://elhassanservices.com/ar/solar/` and `https://elhassanservices.com/solar/`
+- `https://elhassanservices.com/ar/electrical/` and `https://elhassanservices.com/electrical/`
+- `https://elhassanservices.com/ar/networks/` and `https://elhassanservices.com/networks/`
+- `https://elhassanservices.com/ar/guides/how-many-solar-panels/` and `https://elhassanservices.com/guides/how-many-solar-panels/`
+
+_Why: the sitemap gives Google all pages with their languages and dates. The home pages lead to all others, so they go first. The last two are the guide with the calculator. It takes a few days to a few weeks until a new site is listed, and asking twice makes nothing faster._
 
 ## 4. Bing
 
@@ -53,7 +60,7 @@ _Why: Bing and others hear of a change at once instead of finding it some day. G
 
 ## 6. Brave
 
-Open [search.brave.com/submit-url](https://search.brave.com/submit-url) and hand in the three addresses of step 3.
+Open [search.brave.com/submit-url](https://search.brave.com/submit-url) and hand in the three home pages of step 3.
 
 _Why: Brave has an index of its own, and some assistants search with it. This form is all it offers to owners of websites._
 
@@ -73,13 +80,13 @@ Then search Google for the name and the town, with the same account. The entry c
 - **"Edit profile", description:** the text below, in both languages. Google allows 750 letters and no links.
 - **"Edit profile", opening hours:** only if they are really kept. Who comes by appointment should leave them out.
 - **"Edit profile", chat:** WhatsApp, with `https://wa.me/9613601360`. Not every country has it.
-- **"Edit services" > "Add custom service":** Solar panels and batteries. House wiring. Distribution boards. Three-phase pumps. Fiber, DSL and Wi-Fi. Custom software and websites.
+- **"Edit services" > "Add custom service":** Solar panels and batteries. Repair of inverters and solar systems. House wiring. Distribution boards. Three-phase power. Fiber, DSL and Wi-Fi. Cash register and accounting software. Custom software and websites.
 - **"Photos" > "Add photos":** Google takes JPG and PNG, ours are WebP. The command below puts copies into the folder Pictures. Never upload an original: it says where the house stands.
 
 ```
-ندرس أنظمة الطاقة الشمسية مع بطاريات الليثيوم ونركّبها. ننفّذ الأعمال الكهربائية، من تمديدات البيت إلى 3 فاز. نمدّ خطوط الفايبر وDSL ونركّب الواي فاي. نطوّر برامج ومواقع إلكترونية وتطبيقات. نحن في شمال لبنان ونأتي إليكم في كل المناطق.
+نصمّم أنظمة طاقة شمسية مع بطاريات ليثيوم ونركّبها ونصلحها. ننفّذ أعمال الكهرباء للمنازل والمؤسّسات والمصانع. نركّب الفايبر وDSL والواي فاي. نطوّر برامج كاشير ومحاسبة ومواقع وتطبيقات. تتعاملون مباشرةً مع صاحب خدمات الحسن، ومعه فريق للمشاريع الكبيرة. نعمل في طرابلس وعكار وكل لبنان.
 
-We design and install solar systems with lithium batteries for homes and small businesses. We carry out electrical installations for homes, businesses and industry: house wiring, breaker boxes and three-phase power. We install fiber and DSL lines, network cabling and Wi-Fi for homes, offices and whole buildings. We develop custom software, websites and apps. The owner is your direct contact from start to finish. Based in North Lebanon, we work on site across the country, with a team for larger projects.
+We design, install and repair solar systems with lithium batteries. We do electrical work for homes, businesses and industry: wiring, breaker boxes and three-phase power. We install fiber, DSL and Wi-Fi in homes, offices and whole buildings. We develop software, from cash registers to accounting, websites and apps. The owner is your direct contact. Based in North Lebanon, we work on site in Tripoli, Akkar and across the country, with a team for larger projects.
 ```
 
 ```
@@ -98,7 +105,7 @@ _Why: "electrician near me" is answered by the map, not by websites. Lebanon is 
 Write the name, the phone number and the website everywhere exactly as here.
 
 1. A page on Facebook and one on Instagram, with the website in the profile. Copy both addresses into `profiles` too.
-2. The films of our jobs on YouTube, with the website in the text below each one. Take those in `../private/website/films`, never an original: it says where the house stands. Google shows a film among its videos only if the page is about nothing else, so those on our own pages do not come up.
+2. The films of our jobs on YouTube, with the website in the text below each one. Take the short ones that were made for it, never an original: it says where the house stands. Google shows a film among its videos only if the page is about nothing else, so those on our own pages do not come up.
 3. Lists that came up in searches for our trades: [OLX](https://www.olx.com.lb/services/home-improvements-repair/) for electricians and solar, [ENF](https://www.enfsolar.com/member/register) for solar, [Kompass](https://lb.kompass.com/) for companies, [Clutch](https://clutch.co/get-listed) for software. Read their terms first and pay for nothing.
 4. Worth a look, though it is not known whether they accept Lebanon: [Bing Places](https://www.bing.com/forbusiness/), which can take over the entry from Google, and [ChatGPT](https://chatgpt.com/business-hub). Apple Maps does not fit: it wants a place that customers can visit.
 
@@ -112,17 +119,17 @@ The numbers start small. Change one thing at a time and give it a month, because
 
 - `pnpm live` and `node tools/announce.ts` find nothing wrong.
 - [llms.txt](https://elhassanservices.com/llms.txt) shows proper Arabic letters.
-- Send yourself the three addresses of step 3 on WhatsApp. Each shows a picture, a title and a sentence in its language. Arabic speakers get the link with `/ar/`.
+- Send yourself the three home pages on WhatsApp. Each shows a picture, a title and a sentence in its language. Arabic speakers get the link with `/ar/`.
 - [Rich Results Test](https://search.google.com/test/rich-results) with the home page and with `https://elhassanservices.com/solar/`: no errors. Remarks about a missing street, prices or hours are right, because we do not state them.
 
 **After three days**
 
-- Search Console > Sitemaps: "Success" and 18 pages.
-- Search Console, the three addresses of step 3 in the field at the top: "URL is on Google". If not yet, wait. Only a fault that Google names needs work.
+- Search Console > Sitemaps: "Success" and as many pages as `pnpm check` names.
+- Search Console, the addresses of step 3 in the field at the top: "URL is on Google". If not yet, wait. Only a fault that Google names needs work.
 
 **After two weeks**
 
-- Search Console > Pages: the goal is 18. "Page with redirect" and "Alternate page with proper canonical tag" are normal. "Discovered - currently not indexed" and "Crawled - currently not indexed" mean waiting.
+- Search Console > Pages: the goal is the same number. "Page with redirect" and "Alternate page with proper canonical tag" are normal. "Discovered - currently not indexed" and "Crawled - currently not indexed" mean waiting.
 - Search Google for the name in both alphabets. The site should come first, with our name and our icon.
 
 **Every week, for two months**

@@ -1,8 +1,8 @@
 service: electrical
-title: Electrician and house wiring in Lebanon | ElHassan Services
-description: Electrical installations for homes, businesses and industry across Lebanon, from house wiring and distribution boards to three-phase power and repairs.
+title: Electrician in Tripoli and North Lebanon | ElHassan Services
+description: House wiring, distribution boards, three-phase power and repairs for homes, shops and industry in Tripoli, Akkar, all of North Lebanon and beyond.
 heading: Safe wiring, from home to industry
-intro: ElHassan Services carries out electrical installations for homes, businesses and industry across Lebanon. Every cable and breaker is sized for its load.
+intro: 'ElHassan Services does electrical work in Tripoli, Akkar, all of North Lebanon and across the country: house wiring, distribution boards, three-phase power and repairs, for homes, businesses and industry. Every cable and breaker is sized for its load.'
 
 work:
   title: What we do
@@ -35,12 +35,14 @@ questions:
   title: Common questions
   items:
     - question: Why does my breaker keep tripping?
-      answer: 'The circuit is overloaded, or something on it is faulty. Leave the breaker off and call us. Do not fit a larger one: the cable can overheat and catch fire.'
+      answer: 'The circuit is overloaded, or something on it is faulty. If nothing smells burnt or is wet, unplug everything on this circuit and switch the breaker on once. If it trips again, leave it off and call us. Never fit a larger one: the cable can overheat and catch fire.'
+      guide: breaker-keeps-tripping
     - question: When should I call an electrician?
-      answer: When a socket is warm, something smells burnt or an appliance gives a slight shock. Do not touch it again. Switch off its breaker and call us.
+      answer: 'When a socket is warm or smells burnt: do not touch it again, switch off its breaker and call us. When an appliance or a tap gives even a slight shock: switch off all breakers, touch no appliance and no tap, and call us. If the breaker box itself smells burnt, touch nothing and call us.'
     - question: How can I protect my appliances when the power returns?
       answer: With a voltage protector in the breaker box. It cuts the power while the voltage is too high or too low.
     - question: Can the house switch to the generator automatically?
       answer: Yes, with an automatic transfer switch. It changes to the generator when state electricity fails, and back when it returns.
     - question: Do I need three-phase power?
       answer: Most homes do not. It is meant for large machines, such as well pumps, elevators and bakery ovens.
+      guide: water-pump-three-phase-solar

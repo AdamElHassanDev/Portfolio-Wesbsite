@@ -1,0 +1,83 @@
+---
+// What stands between the paragraphs of a guide: one of our photos, or a component that its front matter names.
+import { jobText } from '../content/jobs.ts';
+import type { Figure } from '../content/texts.ts';
+import type { Language } from '../i18n/index.ts';
+import { stillOf } from './photo.ts';
+import Picture from './Picture.astro';
+import Text from './Text.astro';
+
+interface Props {
+  language: Language;
+  figure: Figure;
+}
+const { language, figure } = Astro.props;
+const { photo: job, component, alt, caption, words } = figure;
+
+/** "Floors" is figures/Floors.astro. The calculator has a place of its own. */
+const PARTS = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>(
+  ['./figures/*.astro', './Sizer.astro'],
+  { eager: true },
+);
+const Part = component && Object.entries(PARTS).find(([file]) => file.endsWith(`/${component}.astro`))?.[1].default;
+if (component && !Part) throw new Error(`A guide asks for the component "${component}", and there is none.`);
+
+/** A word that a drawing needs and does not get stops the build. */
+const said = new Proxy(words, {
+  get(all, name: string) {
+    if (!(name in all)) throw new Error(`The figure "${component}" needs the word "${name}" in ${language}.`);
+    return all[name];
+  },
+});
+
+const picture = job && stillOf(job);
+const seen = job && jobText(language, job);
+const tall = picture && picture.height > picture.width;
+/** As wide as its place, see the styles below and those of Passage.astro. */
+const sizes = tall
+  ? '(min-width: 90rem) 30vw, (min-width: 30rem) 27rem, 100vw'
+  : '(min-width: 90rem) 54vw, (min-width: 60rem) 60vw, 100vw';
+---
+
+{caption ? (
+  <figure class:list={['figure', { tall }]}>
+    {seen && picture && <Picture src={picture} alt={seen.still ?? seen.alt} {sizes} />}
+    {Part && <Part {language} {alt} words={said} />}
+    <figcaption>
+      <Text text={caption} />
+    </figcaption>
+  </figure>
+) : (
+  <div class="figure">{Part && <Part {language} />}</div>
+)}
+
+<style>
+  .figure {
+    margin: var(--space-5) 0;
+  }
+
+  .figure:first-child {
+    margin-block-start: 0;
+  }
+
+  .figure:last-child {
+    margin-block-end: 0;
+  }
+
+  figcaption {
+    max-inline-size: 40em;
+    padding-block-start: var(--space-2);
+    color: var(--soft);
+    font-size: var(--text-small);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  :global([lang='ar']) figcaption {
+    line-height: 1.65;
+  }
+
+  .tall {
+    max-inline-size: 27rem;
+  }
+</style>

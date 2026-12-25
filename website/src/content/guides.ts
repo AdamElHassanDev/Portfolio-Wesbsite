@@ -1,0 +1,102 @@
+// The guides: pages that answer one question each, in the order in which they are listed. Their texts stand in
+// guides/<language>/<name>.md, and the name is also the address: /guides/wifi-stone-house/. A new guide needs its three
+// files and a line in this list.
+import type { Service } from './business.ts';
+
+interface Entry {
+  /** The page of this service leads to it. */
+  service: Service;
+  /** Where a reader may want to go on, best first. Without this its neighbours in the list are offered. */
+  related?: readonly string[];
+  /** It names the prices of other companies. */
+  othersPrices?: true;
+}
+
+export const GUIDES = {
+  'how-many-solar-panels': {
+    service: 'solar',
+    related: ['solar-cost-lebanon', 'lithium-or-lead-acid', 'hybrid-inverter'],
+  },
+  'solar-cost-lebanon': {
+    service: 'solar',
+    related: ['how-many-solar-panels', 'choose-solar-installer', 'solar-or-generator'],
+    othersPrices: true,
+  },
+  'solar-or-generator': {
+    service: 'solar',
+    related: ['how-many-solar-panels', 'solar-cost-lebanon', 'hybrid-inverter'],
+  },
+  'hybrid-inverter': {
+    service: 'solar',
+    related: ['lithium-or-lead-acid', 'solar-or-generator', 'breaker-keeps-tripping'],
+  },
+  'lithium-or-lead-acid': {
+    service: 'solar',
+    related: ['hybrid-inverter', 'how-many-solar-panels', 'choose-solar-installer'],
+  },
+  'choose-solar-installer': {
+    service: 'solar',
+    related: ['solar-cost-lebanon', 'solar-roof-rules-lebanon', 'how-many-solar-panels'],
+  },
+  'solar-roof-rules-lebanon': {
+    service: 'solar',
+    related: ['choose-solar-installer', 'sun-snow-salt-north-lebanon', 'how-many-solar-panels'],
+  },
+  'sun-snow-salt-north-lebanon': {
+    service: 'solar',
+    related: ['how-many-solar-panels', 'solar-roof-rules-lebanon', 'choose-solar-installer'],
+  },
+  'how-many-amps': {
+    service: 'electrical',
+    related: ['breaker-keeps-tripping', 'how-many-solar-panels', 'solar-or-generator'],
+  },
+  'breaker-keeps-tripping': {
+    service: 'electrical',
+    related: ['how-many-amps', 'hybrid-inverter', 'lithium-or-lead-acid'],
+  },
+  'water-pump-three-phase-solar': {
+    service: 'electrical',
+    related: ['how-many-solar-panels', 'hybrid-inverter', 'how-many-amps'],
+  },
+  'wifi-stone-house': { service: 'networks', related: ['hybrid-inverter', 'shop-software-lebanon', 'how-many-amps'] },
+  'shop-software-lebanon': {
+    service: 'software',
+    related: ['wifi-stone-house', 'hybrid-inverter', 'solar-or-generator'],
+  },
+} satisfies Record<string, Entry>;
+
+export type Guide = keyof typeof GUIDES;
+
+const entries = (Object.entries(GUIDES) as [Guide, Entry][]).map(([name, entry]) => ({ name, ...entry }));
+
+/** The guides about a service, or all of them. */
+export const guidesOf = (service?: Service) =>
+  entries.filter((entry) => !service || entry.service === service).map(({ name }) => name);
+
+/** The address of a guide without its language, as in path(). */
+export const guidePage = (guide: Guide) => `guides/${guide}` as const;
+
+/** The guide that stands on a page, if there is one. */
+export const guideOn = (page: string) => guidesOf().find((name) => guidePage(name) === page);
+
+/**
+ * The service that a guide leads to in the structured data. It is none where the guide names the prices of other
+ * companies: beside our own service a program could take them for ours.
+ */
+export function subjectOf(guide: Guide): Service | undefined {
+  const { service, othersPrices } = entries.find(({ name }) => name === guide)!;
+  return othersPrices ? undefined : service;
+}
+
+/** What the end of a guide offers, at most this many. */
+const OFFERED = 3;
+
+/** First the chosen ones, then those about the same service that come after this one, then all others. */
+export function relatedTo(guide: Guide, list = entries): Guide[] {
+  const at = list.findIndex(({ name }) => name === guide);
+  const { service, related = [] } = list[at];
+  const after = [...list.slice(at + 1), ...list.slice(0, at)];
+  const chosen = related.flatMap((name) => after.filter((entry) => entry.name === name));
+  const near = after.filter((entry) => entry.service === service);
+  return [...new Set([...chosen, ...near, ...after].map(({ name }) => name))].slice(0, OFFERED);
+}

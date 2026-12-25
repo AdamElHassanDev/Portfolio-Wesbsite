@@ -1,13 +1,14 @@
 ---
 // How a page stands elsewhere: in search results, in the answers of assistants and in chats.
 import { SERVICES } from '../content/business.ts';
-import { modified } from '../content/dates.ts';
+import { modified, published } from '../content/dates.ts';
+import { guideOn, subjectOf } from '../content/guides.ts';
 import { jobsOf, photoOf } from '../content/jobs.ts';
 import { graph, toScript, type PageFacts } from '../content/schema.ts';
 import { absolute, address, alternates, chatTitle, siteName, type PageName } from '../content/site.ts';
-import { serviceText } from '../content/texts.ts';
+import { guideText, serviceText } from '../content/texts.ts';
 import { messages, type Language } from '../i18n/index.ts';
-import { photo, sources } from './photo.ts';
+import { photo, sources, stillOf } from './photo.ts';
 
 interface Props {
   language: Language;
@@ -19,17 +20,25 @@ const { language, page, title, description } = Astro.props;
 const text = messages(language);
 const url = address(language, page);
 const service = SERVICES.find((name) => name === page);
+const guide = guideOn(page);
+const article = guide && (await guideText(language, guide));
+/** The service whose picture stands for this page. */
+const topic = service ?? article?.service;
 
 const pictures = import.meta.glob<{ default: ImageMetadata }>('../assets/share/*.jpg', { eager: true });
-const file = `${language}-${service ?? 'home'}.jpg`;
+const file = `${language}-${topic ?? 'home'}.jpg`;
 const picture = pictures[`../assets/share/${file}`]?.default;
 if (!picture) throw new Error(`src/assets/share/${file} is missing. Run node tools/share.ts`);
 const image = absolute(picture.src);
 
 /** The photos on this page, each under the one address that the page itself uses. */
-const jobs = page === '' || service ? jobsOf(service).filter(photoOf) : [];
-const files = await Promise.all(jobs.map((job) => sources(photo(job))));
+const photos =
+  page === '' || service
+    ? jobsOf(service).filter(photoOf).map(photo)
+    : Object.values(article?.figures ?? {}).flatMap(({ photo: job }) => (job ? stillOf(job) : []));
+const files = await Promise.all(photos.map(sources));
 
+const about = service && (await serviceText(language, service));
 const facts: PageFacts = {
   language,
   page,
@@ -37,14 +46,16 @@ const facts: PageFacts = {
   description,
   image,
   modified: modified(language, page),
-  intro: service && (await serviceText(language, service)).intro,
+  intro: about?.intro,
+  work: about?.work,
   photos: files.map((formats) => absolute(formats.at(-1)!.largest)),
+  article: guide && article && { ...article, service: subjectOf(guide), published: published(language, page) },
 };
 
 /** The names of the languages at Meta, which reads the card for WhatsApp, Facebook and Instagram. */
 const LOCALES: Record<Language, string> = { en: 'en_US', ar: 'ar_AR', fr: 'fr_FR' };
 const card = {
-  'og:type': 'website',
+  'og:type': article ? 'article' : 'website',
   'og:site_name': siteName(language),
   'og:locale': LOCALES[language],
   'og:url': url,
@@ -53,7 +64,7 @@ const card = {
   'og:image': image,
   'og:image:width': picture.width,
   'og:image:height': picture.height,
-  'og:image:alt': service ? text.services[service].picture : text.open.picture,
+  'og:image:alt': topic ? text.services[topic].picture : text.open.picture,
 };
 ---
 

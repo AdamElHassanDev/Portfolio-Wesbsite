@@ -1,0 +1,135 @@
+---
+// Some of the guides, each with its question. Without guides nothing appears.
+import { guidePage, type Guide } from '../content/guides.ts';
+import { guideText } from '../content/texts.ts';
+import { path, type Language } from '../i18n/index.ts';
+import Text from './Text.astro';
+
+interface Props {
+  language: Language;
+  title: string;
+  guides: Guide[];
+  /** Each question has a line about the answer beside it. */
+  lines?: boolean;
+  /** For the end of a guide: as large as the other sections there. */
+  small?: boolean;
+}
+const { language, title, guides, lines = false, small = false } = Astro.props;
+const texts = await Promise.all(guides.map((guide) => guideText(language, guide)));
+---
+
+{texts.length > 0 && (
+  <section class:list={{ lines, small }}>
+    <h2>{title}</h2>
+    <ul role="list">
+      {texts.map(({ heading, description }, i) => {
+        const Question = lines ? 'h3' : 'p';
+        return (
+          <li>
+            <Question>
+              <a href={path(language, guidePage(guides[i]))}>
+                <Text text={heading} />
+              </a>
+            </Question>
+            {lines && (
+              <p>
+                <Text text={description} />
+              </p>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+)}
+
+<style>
+  section {
+    container-type: inline-size;
+    padding: var(--space-7) var(--edge) 0;
+  }
+
+  h2 {
+    margin-block-end: var(--space-3);
+    font-size: var(--title);
+  }
+
+  .small h2 {
+    margin-block-end: var(--space-2);
+    font-size: var(--title-small);
+    line-height: 1.2;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* As wide as the text above it. */
+  .small ul {
+    max-inline-size: 48rem;
+  }
+
+  li > :first-child {
+    text-wrap: balance;
+  }
+
+  .lines li {
+    padding-block: 0.55rem 1.25rem;
+  }
+
+  h3 + p {
+    max-inline-size: 38em;
+  }
+
+  /* High enough for a finger, also when the question has one line. */
+  a {
+    display: block;
+    padding-block: 0.7rem;
+    font-size: var(--text-large);
+    line-height: 1.35;
+    text-decoration-color: var(--line);
+  }
+
+  h3 a {
+    padding-block-end: 0.5rem;
+  }
+
+  :global([lang='ar']) a {
+    line-height: 1.6;
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* On paper a question without its answer helps nobody. */
+  @media print {
+    section:not(.lines) {
+      display: none;
+    }
+  }
+
+  @media screen and (min-width: 60rem) {
+    section {
+      display: grid;
+      grid-template-columns: 4fr 8fr;
+      align-items: first baseline;
+      column-gap: var(--space-5);
+    }
+
+    section h2 {
+      margin: 0;
+    }
+
+    .lines li {
+      display: grid;
+      grid-template-columns: 3fr 5fr;
+      align-items: baseline;
+      column-gap: var(--space-5);
+    }
+  }
+</style>

@@ -19,7 +19,10 @@ async function openEnlarged(page: Page, path: string, share: number) {
     // Styles see it in the height of a line.
     document.documentElement.style.lineHeight = String(share);
     const all = [...document.querySelectorAll<HTMLElement | SVGElement>('body, body *')];
-    const sizes = all.map((element) => parseFloat(getComputedStyle(element).fontSize) * share);
+    // Chrome draws the letters of a drawing in the size that its styles say.
+    const sizes = all.map(
+      (element) => parseFloat(getComputedStyle(element).fontSize) * (element.closest('svg:has(text)') ? 1 : share),
+    );
     all.forEach((element, i) => element.style.setProperty('font-size', `${sizes[i]}px`, 'important'));
   }, share);
 }

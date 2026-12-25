@@ -149,6 +149,6 @@ export function growingPath(...drawn: Parameters<typeof traces>) {
   return all.length ? `pathLength="${share.toFixed(2)}" d="${pathData(all)}"` : '';
 }
 
-/** Lines that were made by hand. */
+/** Lines that were made by hand. One that is shorter than a whole number is none. */
 export const flatPath = (lines: { from: Point; moves: Move[] }[]) =>
-  pathData(lines.map(({ from, moves }) => trace(from, moves)));
+  pathData(lines.map(({ from, moves }) => trace(from, moves)).filter((t) => t.moves.length));

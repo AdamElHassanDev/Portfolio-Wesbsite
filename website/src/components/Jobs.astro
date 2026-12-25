@@ -19,7 +19,7 @@ interface Props {
   service?: Service;
 }
 const { language, service } = Astro.props;
-const { title } = messages(language).jobs;
+const { title, ask, on, message } = messages(language).jobs;
 const works = jobsOf(service).map((job) => {
   const { caption, detail, alt, still = alt } = jobText(language, job);
   return { job, film: filmOf(job), begins: photoOf(job)?.begins, caption, detail, alt, still };
@@ -51,13 +51,16 @@ const sizes = '(min-width: 78rem) 31vw, (min-width: 52rem) 46vw, 100vw';
                   <strong>{caption}</strong> <span>{detail}</span>
                 </figcaption>
               </figure>
-              <Ask {language} {caption} />
+              <Ask message={message(caption)}>
+                {ask} <span class="unseen">{on}</span>
+              </Ask>
             </li>
           ))}
         </ul>
       </div>
-      {/* Only in the show: the words of the work in the light, and the control with the question about it. */}
-      <div data-words aria-hidden="true">
+      {/* Only in the show: the words of the work in the light, and the control with the question about it.
+          They stand below their pictures too, so search engines quote those. */}
+      <div data-words data-nosnippet aria-hidden="true">
         {works.map(({ caption, detail }) => (
           <p data-word>
             <strong>{caption}</strong> <span>{detail}</span>
@@ -65,7 +68,9 @@ const sizes = '(min-width: 78rem) 31vw, (min-width: 52rem) 46vw, 100vw';
         ))}
       </div>
       <Strip {language} data-control label={title} parts={works.map(() => ({}))}>
-        <Ask {language} caption={works[0].caption} data-ask />
+        <Ask message={message(works[0].caption)} data-ask>
+          {ask} <span class="unseen">{on}</span>
+        </Ask>
       </Strip>
       <Answer />
     </div>
@@ -138,7 +143,7 @@ const sizes = '(min-width: 78rem) 31vw, (min-width: 52rem) 46vw, 100vw';
   }
 
   /* A phone held sideways: in half of it a wide picture is seen whole. */
-  @media (orientation: landscape) and (max-height: 19.99rem) {
+  @media (orientation: landscape) and (min-width: 30rem) and (max-height: 19.99rem) {
     ul {
       columns: 2;
     }

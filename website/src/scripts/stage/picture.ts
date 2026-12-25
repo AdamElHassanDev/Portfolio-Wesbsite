@@ -10,7 +10,8 @@ import { beatOf } from './beat.ts';
 import type { Name } from './chapters.ts';
 import { split } from './day.ts';
 import type { Box } from './place.ts';
-import { BEAT, GOOD, Pace, PLENTY, WEAK, choose, levels, type Quality } from './quality.ts';
+import { StrongPace, WeakPace, rhythmOf, type Pace } from './pace.ts';
+import { BEAT, CORNERS, GOOD, PLENTY, WEAK, choose, finest, levels, within, type Quality } from './quality.ts';
 import type { Room } from './room.ts';
 import { Stopwatch } from './stopwatch.ts';
 import type { Touch } from './touch.ts';
@@ -35,6 +36,12 @@ const FEW: Record<Name, number[]> = {
 };
 /** With more milliseconds between its pictures, a flight would only be a row of jumps. */
 const JERKY = 45;
+/** Milliseconds for the picture that stays when nothing moves any more. After a longer one the page would seem to hang. */
+const LASTING = 500;
+/** No screen of a phone has longer turns than this, in milliseconds, unless it saves its battery. */
+const LAZY = 20;
+/** With less than a fifth more pixels, along one side, nobody sees that it has become sharper. */
+const SHARPER = 1.2;
 
 const placeAt = (room: Room, moment: number): Place => ({
   width: room.width,
@@ -49,16 +56,24 @@ export class Picture {
   private readonly names: Name[];
   private readonly watch: Stopwatch;
   /** Milliseconds that this screen shows one picture. */
-  private readonly beat: number;
+  private beat: number;
   private list: Quality[] = [];
-  private pace = new Pace(0, 0);
+  /** The pixels of every level. */
+  private counts: number[] = [];
+  private pace: Pace = new StrongPace(0, 0);
   private present: Quality = { ratio: 1, shadow: 2048, leaves: 1 };
-  /** Pixels this graphics card draws in time. */
+  /** Pixels this graphics card draws in time, as far as it has shown. */
   private budget = Infinity;
+  /** What it has shown at the beginning. On a weak one a flight has no more, whatever it reaches later. */
+  private careful = Infinity;
   /** Pixels it draws with much time left. It is asked when everything is loaded. */
   private plenty = 0;
-  /** Milliseconds for a picture at the beginning. */
+  /** Milliseconds for a picture at the beginning, for one without pixels, and for each of them. */
   private taken = Infinity;
+  private always = 0;
+  private each = Infinity;
+  /** The picture has as many pixels as the screen, because nothing moves. */
+  private isSharp = false;
   private measured = '';
   /** Adds what lives in the scene, once it is there. */
   private inhabit: Inhabit = (frame) => frame;
@@ -74,6 +89,8 @@ export class Picture {
   private chapter = -1;
   /** The camera flies to the moment that is drawn, for so many seconds already. */
   private flight: { way: Journey; second: number } | null = null;
+  /** New surfaces are on their way to the graphics card. */
+  isFed = false;
   /** What the visitor can touch: it changes the pictures of the story, and gets each one as it is drawn. */
   touch: Touch | null = null;
 
@@ -114,7 +131,10 @@ export class Picture {
     const { flight } = this;
     if (flight) flight.second += seconds;
     const { chapter } = split(moment, this.names.length);
-    if (chapter !== this.chapter) this.follow((pace) => pace.renew());
+    if (chapter !== this.chapter) {
+      this.follow((pace) => pace.renew?.());
+      void this.listen();
+    }
     this.chapter = chapter;
     [this.before, this.passed] = [this.last, seconds];
     this.repeat = () => {
@@ -181,7 +201,20 @@ export class Picture {
     renderer.softest = Math.max(renderer.softest - 1.5e-5, 2 / present.shadow);
     renderer.window = seen ? this.pixels(seen) : null;
     this.touch?.show(frame);
-    renderer.draw(frame);
+    if (this.isSharp) renderer.drawStill(frame);
+    else renderer.draw(frame);
+  }
+
+  /**
+   * A busy start hides turns of the screen, and in Safari one of them seems as long as two or three then. So every
+   * chapter looks again, until they are as short as on other phones.
+   */
+  private async listen() {
+    if (this.beat < LAZY) return;
+    const beat = await beatOf(new AbortController().signal);
+    if (beat > this.beat * 0.75) return;
+    this.beat = beat;
+    this.pace = this.paceFrom(this.pace.level);
   }
 
   /** Shortest time from one picture to the next. Half a turn less than wanted, because the clocks of screens are not exact. */
@@ -190,11 +223,43 @@ export class Picture {
   }
 
   /** Milliseconds between two pictures that followed each other. When they come too late, the next one is coarser. */
-  note(interval: number) {
+  note(interval: number, isRunning: boolean) {
     this.interval = mix(this.interval, interval, 0.1);
-    // A flight is short, and the browser changes the page meanwhile. It says nothing about the chapter where it lands.
-    if (this.flight) return;
-    this.follow((pace) => pace.note(interval, this.watch.taken));
+    this.follow((pace) => {
+      if (this.flight || isRunning) pace.hurry?.();
+      // A flight is short, and the browser changes the page meanwhile. It says nothing about the chapter where it lands.
+      if (this.flight) return;
+      const { taken } = this.watch;
+      // New surfaces make pictures late in any size. Only the clock of the card can tell the difference.
+      if (this.isFed && taken === Infinity) return;
+      pace.weigh?.(this.renderer.corners);
+      pace.note(interval, taken);
+    });
+  }
+
+  /** How finely the picture can be drawn that stays, or 0 when nobody would see a difference. */
+  private get lasting() {
+    const { width, height } = this.room;
+    const ratio = finest(width, height, devicePixelRatio, (LASTING - this.always) / this.each);
+    return ratio > this.present.ratio * SHARPER ? ratio : 0;
+  }
+
+  /** Whether the picture becomes sharper when it stands still. */
+  get isSoft() {
+    return !this.isSharp && this.lasting > 0;
+  }
+
+  /** Nothing moves any more, so there is time for all pixels of the screen. The canvas is empty afterwards. */
+  sharpen() {
+    this.apply({ ...this.present, ratio: this.lasting });
+    this.isSharp = true;
+  }
+
+  /** Something moves again, and that comes first. */
+  loosen() {
+    if (!this.isSharp) return;
+    this.apply(this.list[this.pace.level]);
+    this.pace.rest();
   }
 
   /** Whatever the pace learns, the canvas follows. */
@@ -210,11 +275,19 @@ export class Picture {
     const size = [width, height, devicePixelRatio, this.plenty].join();
     if (size === this.measured) return;
     this.measured = size;
+    this.budget = Math.max(this.budget, this.plenty, this.counts[this.pace.level] ?? 0);
     this.list = this.levelsWith(this.plenty);
-    const last = this.list.length - 1;
-    const level = this.list.findIndex(({ ratio }) => ratio ** 2 * width * height <= this.budget);
-    this.pace = new Pace(level < 0 ? last : level, last, { beat: this.beat, isWeak: this.renderer.isPlain });
+    this.counts = this.list.map(({ ratio }) => ratio ** 2 * width * height);
+    this.pace = this.paceFrom(within(this.counts, this.budget));
     this.apply(this.list[this.pace.level]);
+  }
+
+  /** Watches the pictures from this level on. */
+  private paceFrom(level: number): Pace {
+    const { counts, beat } = this;
+    return this.renderer.isPlain
+      ? new WeakPace(level, counts, beat, within(counts, this.careful))
+      : new StrongPace(level, counts.length - 1, beat);
   }
 
   private levelsWith(plenty: number) {
@@ -223,19 +296,21 @@ export class Picture {
 
   /** Whether this graphics card draws the scene as finely as the screen can show it. */
   get isFinest() {
-    return this.pace.level === 0;
+    return this.pace.isFinest;
   }
 
   /** Looks how much time is left when everything is loaded. The next `fit` makes use of it. */
   async enrich(signal: AbortSignal) {
-    const { ratio, shadow } = this.present;
+    const { ratio, shadow } = this.list[this.pace.level];
     const { width, height } = this.room;
     const [best] = this.levelsWith(Infinity);
     const hasMore = best.ratio > ratio || best.shadow > shadow;
-    if (!this.isFinest || !hasMore || Math.min(this.taken, this.watch.taken) > PLENTY) return;
-    let taken = Infinity;
-    for (let i = 0; i < 3; i++) taken = Math.min(taken, await this.time(this.repeat, signal));
-    this.plenty = (ratio ** 2 * width * height * PLENTY) / taken;
+    const { taken: known } = this.watch;
+    // Without a clock only the first measurement speaks against it, and that may have met a busy device.
+    if (!this.isFinest || !hasMore || (known < Infinity && Math.min(this.taken, known) > PLENTY)) return;
+    let taken = await this.time(this.repeat, signal);
+    for (let i = 0; i < 2 && taken < PLENTY * 2; i++) taken = Math.min(taken, await this.time(this.repeat, signal));
+    this.plenty = (this.present.ratio ** 2 * width * height * PLENTY) / taken;
   }
 
   close() {
@@ -245,6 +320,7 @@ export class Picture {
   private apply(quality: Quality) {
     const { width, height } = this.room;
     this.present = quality;
+    this.isSharp = false;
     this.renderer.resize(Math.round(width * quality.ratio), Math.round(height * quality.ratio));
     this.renderer.setShadowSize(quality.shadow);
     this.renderer.samples = Math.max(1, quality.ratio / devicePixelRatio);
@@ -302,17 +378,23 @@ export class Picture {
     const list = this.levelsWith(0);
     // The sun moves a little every time, so each picture draws its own shadows, as while scrolling.
     const draw = (i: number) => this.paint(this.frameAt(moment + i / 100, clock));
-    const { rhythm } = new Pace(0, 0, { beat: this.beat });
+    const rhythm = rhythmOf(this.beat);
+    const { isPlain } = this.renderer;
     const time = async (quality: Quality) => {
       this.apply(quality);
       this.renderer.leaves = quality.leaves;
-      return (this.taken = await this.time(draw, signal));
+      this.taken = await this.time(draw, signal);
+      // The difference between two short measurements says little on a phone that is waking up or falling asleep.
+      if (isPlain) this.always = this.taken * CORNERS;
+      this.each = Math.max(0, this.taken - this.always) / (quality.ratio ** 2 * area);
+      return this.taken;
     };
-    const limits = this.renderer.isPlain ? { ...WEAK, good: WEAK.good * rhythm } : { good: (GOOD * rhythm) / BEAT };
-    const level = await choose(list, area, await this.time(draw, signal), time, limits);
+    const limits = isPlain ? { ...WEAK, good: WEAK.good * rhythm } : { good: (GOOD * rhythm) / BEAT };
+    if (!isPlain) this.always = await this.time(draw, signal);
+    const level = await choose(list, area, () => this.always, time, limits);
     if (level < 0) throw new Error('the graphics card is too slow');
     // Whoever reaches the finest level here can do more in a larger window.
-    if (level > 0) this.budget = list[level].ratio ** 2 * area;
+    if (level > 0) this.careful = this.budget = list[level].ratio ** 2 * area;
     this.renderer.leaves = list[level].leaves;
     this.fit();
   }

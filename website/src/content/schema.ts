@@ -1,5 +1,6 @@
 // What search engines and assistants read about the business, in the words of schema.org.
-// Only facts that also stand on the pages: data that visitors cannot see is not trusted.
+// Only facts that also stand on the pages: data that visitors cannot see is not trusted. The places in the North stand
+// on the page about the area, to which every page leads.
 import { LANGUAGES, messages, type Language } from '../i18n/index.ts';
 import { BUSINESS, SERVICES, whatsapp, type Service } from './business.ts';
 import { absolute, address, siteName, type PageName } from './site.ts';
@@ -26,8 +27,22 @@ export interface PageFacts {
   modified?: string;
   /** The first words of the page about a service. */
   intro?: string;
+  /** What this service includes, as it stands on its page. */
+  work?: { title: string; items: { title: string; text: string }[] };
   /** The full addresses of our photos on this page. */
   photos?: string[];
+  /** Only on the page of a guide. */
+  article?: ArticleFacts;
+}
+
+export interface ArticleFacts {
+  /** The service that the guide is about, or nothing where it names prices of others: see subjectOf() in guides.ts. */
+  service?: Service;
+  /** The question. */
+  heading: string;
+  /** The text was first there on this day, if that is known. */
+  published?: string;
+  sources: { name: string; url: string }[];
 }
 
 const HOME = address('en');
@@ -44,9 +59,33 @@ const lebanon = (language: Language): Thing => ({
   name: new Intl.DisplayNames(language, { type: 'region' }).of('LB'),
 });
 
+/** The places in the North, in the words of the page about the area. */
+const TOWNS: Record<Language, string[]> = {
+  en: ['Tripoli', 'El Mina'],
+  ar: ['طرابلس', 'الميناء'],
+  fr: ['Tripoli', 'El-Mina'],
+};
+const DISTRICTS: Record<Language, string[]> = {
+  en: ['Akkar', 'Minieh-Danniyeh', 'Zgharta', 'Koura', 'Batroun', 'Bsharri'],
+  ar: ['عكار', 'المنية والضنية', 'زغرتا', 'الكورة', 'البترون', 'بشري'],
+  fr: ['Akkar', 'Minieh-Denniyé', 'Zghorta', 'Koura', 'Batroun', 'Bcharré'],
+};
+/** Software is developed for businesses everywhere. schema.org has no thing for that, but it takes plain words. */
+const ANYWHERE: Record<Language, string> = { en: 'any country', ar: 'أي بلد', fr: 'tous les pays' };
+
+const town = (name: string): Thing => ({ '@type': 'City', name });
+const district = (name: string): Thing => ({ '@type': 'AdministrativeArea', name });
+
+/** Where we work. The region comes first: whoever searches there should find somebody from there. */
+const area = (language: Language, inside: Thing[] = []): Thing[] => [
+  district(REGION[language]),
+  ...inside,
+  lebanon(language),
+];
+
 /**
  * schema.org has no type for solar, networks or software companies. Electrician is the closest one: a business
- * that works in homes and buildings. The other services are named in the offers.
+ * that works in homes and buildings. So every page also says which four subjects it knows.
  */
 function business(language: Language): Thing {
   return {
@@ -67,31 +106,45 @@ function business(language: Language): Thing {
       availableLanguage: ['ar', 'en'],
     },
     address: { '@type': 'PostalAddress', addressRegion: REGION[language], addressCountry: 'LB' },
+    areaServed: area(language, [...TOWNS[language].map(town), ...DISTRICTS[language].map(district)]),
+    // As the navigation of every page names them.
+    knowsAbout: SERVICES.map((name) => messages(language).services[name].name),
     knowsLanguage: ['ar', 'en'],
     ...(BUSINESS.profiles.length > 0 && { sameAs: BUSINESS.profiles }),
   };
 }
 
-/** What only the home page says about the business: everything it does, in one sentence and as a list. */
-const portrait = (language: Language) => ({
-  description: messages(language).open.text,
-  areaServed: lebanon(language),
-  makesOffer: SERVICES.map((name): Thing => ({ '@type': 'Offer', itemOffered: service(language, name) })),
+/** A service on a page that only names it. Its own page describes it. */
+const named = (language: Language, name: Service): Thing => ({
+  '@type': 'Service',
+  '@id': serviceId(language, name),
+  name: messages(language).services[name].name,
+  url: address(language, name),
+  provider: { '@id': BUSINESS_ID },
+  areaServed: [...area(language), ...(name === 'software' ? [ANYWHERE[language]] : [])],
 });
 
-function service(language: Language, name: Service, description?: string): Thing {
-  const text = messages(language).services[name];
+function service(language: Language, name: Service, { intro, work }: Pick<PageFacts, 'intro' | 'work'> = {}): Thing {
   return {
-    '@type': 'Service',
-    '@id': serviceId(language, name),
-    name: text.name,
-    description: description ?? text.sentence,
-    url: address(language, name),
-    provider: { '@id': BUSINESS_ID },
-    // Software is made for customers anywhere, so it has no area.
-    ...(name !== 'software' && { areaServed: lebanon(language) }),
+    ...named(language, name),
+    description: intro ?? messages(language).services[name].sentence,
+    ...(work && {
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: work.title,
+        itemListElement: work.items.map(({ title, text: what }): Thing => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: title, description: what },
+        })),
+      },
+    }),
   };
 }
+
+/** Everything the business does, as a list. */
+const offers = (language: Language, describe: (language: Language, name: Service) => Thing) => ({
+  makesOffer: SERVICES.map((name): Thing => ({ '@type': 'Offer', itemOffered: describe(language, name) })),
+});
 
 const website: Thing = {
   '@type': 'WebSite',
@@ -104,26 +157,74 @@ const website: Thing = {
   publisher: { '@id': BUSINESS_ID },
 };
 
-function breadcrumbs(language: Language, name: Service): Thing {
-  const steps = [
-    { name: siteName(language), item: { '@id': address(language) } },
-    { name: messages(language).services[name].name, item: { '@id': address(language, name) } },
-  ];
+/** The way from the home page to this one, or nothing where it is a single step that says little. */
+function breadcrumbs({ language, page, article }: PageFacts): Thing | undefined {
+  const { guides, services } = messages(language);
+  const name = SERVICES.find((known) => known === page);
+  const steps: [name: string, page: PageName][] = name
+    ? [[services[name].name, name]]
+    : page === 'guides'
+      ? [[guides.name, page]]
+      : article
+        ? [
+            [guides.name, 'guides'],
+            [article.heading, page],
+          ]
+        : [];
+  if (!steps.length) return undefined;
   return {
     '@type': 'BreadcrumbList',
-    '@id': `${address(language, name)}#breadcrumbs`,
-    itemListElement: steps.map((step, i): Thing => ({ '@type': 'ListItem', position: i + 1, ...step })),
+    '@id': `${address(language, page)}#breadcrumbs`,
+    itemListElement: [[siteName(language), ''] as (typeof steps)[number], ...steps].map(([name, step], i): Thing => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: { '@id': address(language, step) },
+    })),
   };
+}
+
+/** A guide, written and published by the business. */
+function guide(facts: PageFacts, { service, heading, published, sources }: ArticleFacts): Thing[] {
+  const { language, page, description, image, photos: [photo = image] = [], modified } = facts;
+  const url = address(language, page);
+  const about = service && named(language, service);
+  return [
+    {
+      '@type': 'Article',
+      '@id': `${url}#article`,
+      headline: heading,
+      description,
+      inLanguage: language,
+      ...(published && { datePublished: published }),
+      ...(modified && { dateModified: modified }),
+      author: { '@id': BUSINESS_ID },
+      publisher: { '@id': BUSINESS_ID },
+      ...(about && { about: { '@id': about['@id'] } }),
+      citation: sources.map(({ name, url }): Thing => ({ '@type': 'CreativeWork', name, url })),
+      image: photo,
+      isPartOf: { '@id': url },
+      mainEntityOfPage: { '@id': url },
+    },
+    ...(about ? [about] : []),
+  ];
 }
 
 /** Everything about one page in a single graph. Its parts point to each other by their identifiers. */
 export function graph(facts: PageFacts): Graph {
-  const { language, page, title, description, image, modified, intro, photos = [] } = facts;
+  const { language, page, title, description, image, modified, photos = [], article } = facts;
   const url = address(language, page);
   const name = SERVICES.find((known) => known === page);
-  const subject = page === '' ? BUSINESS_ID : name && serviceId(language, name);
+  const subject =
+    page === '' || page === 'area' ? BUSINESS_ID : name ? serviceId(language, name) : article && `${url}#article`;
+  const way = breadcrumbs(facts);
   // Photos of our work show what the page is about.
   const shown = photos.length > 0 && { image: photos };
+  // Two pages are about the business itself, and only the first one describes what it does.
+  const portrait = {
+    ...(page === '' && { description: messages(language).open.text, ...offers(language, service), ...shown }),
+    ...(page === 'area' && offers(language, named)),
+  };
   const webpage: Thing = {
     '@type': 'WebPage',
     '@id': url,
@@ -136,15 +237,17 @@ export function graph(facts: PageFacts): Graph {
     // Search results want a picture that shows the thing itself, without words on it. The one for chats has words.
     primaryImageOfPage: { '@type': 'ImageObject', url: photos[0] ?? image },
     ...(subject && { mainEntity: { '@id': subject } }),
-    ...(name && { breadcrumb: { '@id': `${url}#breadcrumbs` } }),
+    ...(way && { breadcrumb: { '@id': way['@id'] } }),
   };
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { ...business(language), ...(page === '' && { ...portrait(language), ...shown }) },
+      { ...business(language), ...portrait },
       website,
       webpage,
-      ...(name ? [{ ...service(language, name, intro), ...shown }, breadcrumbs(language, name)] : []),
+      ...(name ? [{ ...service(language, name, facts), ...shown }] : []),
+      ...(article ? guide(facts, article) : []),
+      ...(way ? [way] : []),
     ],
   };
 }

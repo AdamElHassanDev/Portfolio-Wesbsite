@@ -3,7 +3,8 @@ import Text from './Text.astro';
 
 interface Props {
   title: string;
-  rows: { title: string; text: string }[];
+  /** A title with an address leads to another page. */
+  rows: { title: string; text: string; href?: string }[];
   /** Larger type, for the section that matters most. */
   large?: boolean;
 }
@@ -18,7 +19,13 @@ const { title, rows, large = false } = Astro.props;
     {rows.map((row) => (
       <li>
         <h3>
-          <Text text={row.title} />
+          {row.href ? (
+            <a href={row.href}>
+              <Text text={row.title} />
+            </a>
+          ) : (
+            <Text text={row.title} />
+          )}
         </h3>
         <p>
           <Text text={row.text} />
@@ -67,6 +74,26 @@ const { title, rows, large = false } = Astro.props;
     max-inline-size: 38em;
     margin: 0;
     text-wrap: balance;
+  }
+
+  /* High enough for a finger, and yet the rows stay as far apart as all others. */
+  a {
+    display: block;
+    margin-block: -1rem -0.25rem;
+    padding-block: 1rem 0.25rem;
+    text-decoration-color: var(--line);
+  }
+
+  /* The line below a word needs room in Arabic. What the first and the last line of a question gain, the margins take. */
+  :global([lang='ar']) a {
+    margin-block: calc(-1rem - 0.15em) calc(-0.25rem - 0.15em);
+    line-height: 1.6;
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      text-decoration-color: currentColor;
+    }
   }
 
   .large h3 {

@@ -6,6 +6,8 @@ import type { Move } from '../svg.ts';
 export interface Way {
   points: Point[];
   hangs?: boolean;
+  /** How round the corners are, if not as usual. */
+  radius?: number;
 }
 
 /** A straight piece, or a bend with its handle in the middle. */
@@ -18,8 +20,7 @@ export interface Run {
 
 const RADIUS = 14;
 
-function bits({ points, hangs }: Way): Bit[] {
-  const radius = hangs ? Infinity : RADIUS;
+function bits({ points, hangs, radius = hangs ? Infinity : RADIUS }: Way): Bit[] {
   const out: Bit[] = [];
   let here = points[0];
   for (let i = 1; i < points.length - 1; i++) {
@@ -74,12 +75,12 @@ function within([x, y]: Point, shape: Point[]) {
 }
 
 /** The same way without its very ends. */
-export function shorter({ points, hangs }: Way, by: number): Way {
+export function shorter({ points, ...rest }: Way, by: number): Way {
   const closer = (p: Point, to: Point) => mix(p, to, by / Math.hypot(to[0] - p[0], to[1] - p[1]));
   const last = points.length - 1;
   return {
     points: [closer(points[0], points[1]), ...points.slice(1, last), closer(points[last], points[last - 1])],
-    hangs,
+    ...rest,
   };
 }
 

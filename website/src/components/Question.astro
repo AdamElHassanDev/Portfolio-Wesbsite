@@ -1,0 +1,136 @@
+---
+// The top of a guide: the way back, the question, and its whole answer in a few sentences.
+import { messages, path, type Language } from '../i18n/index.ts';
+import Text from './Text.astro';
+
+interface Props {
+  language: Language;
+  question: string;
+  answer: string;
+}
+const { language, question, answer } = Astro.props;
+const { name, way, home, short } = messages(language).guides;
+const above = [
+  { href: path(language), name: home },
+  { href: path(language, 'guides'), name },
+];
+---
+
+<header>
+  <nav aria-label={way}>
+    <ol role="list">
+      {above.map(({ href, name }) => (
+        <li>
+          <a {href}>{name}</a>{' '}
+        </li>
+      ))}
+    </ol>
+  </nav>
+  <h1>
+    <Text text={question} />
+  </h1>
+  <div class="answer">
+    <h2 id="answer">{short}</h2>
+    <p>
+      <Text text={answer} />
+    </p>
+  </div>
+</header>
+
+<style>
+  header {
+    container-type: inline-size;
+    padding: var(--space-3) var(--edge) 0;
+    overflow-wrap: break-word;
+  }
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    color: var(--soft);
+    font-size: var(--text-small);
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Every step ends with a stroke that leans on to the next one. */
+  li::after {
+    content: '';
+    inline-size: 1px;
+    block-size: 0.9em;
+    margin-inline: 0.75rem;
+    background: currentColor;
+    transform: rotate(18deg);
+  }
+
+  /* A little wider than its word, because "Home" is too small for a finger. */
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch);
+    margin-inline: -0.25rem;
+    padding-inline: 0.25rem;
+    text-decoration: none;
+  }
+
+  h1 {
+    max-inline-size: 17em;
+    margin-block: var(--space-2) var(--space-6);
+    font-size: calc(clamp(1.875rem, 1.35rem + 2.7vw, 4rem) - 0.6 * var(--grown));
+  }
+
+  /* The dot of the logo lights up at the answer. */
+  .answer h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-end: var(--space-2);
+    font-size: var(--text-large);
+    line-height: 1.3;
+  }
+
+  .answer h2::before {
+    content: '';
+    flex: none;
+    inline-size: calc(0.75rem * var(--pebble));
+    block-size: 0.75rem;
+    border-radius: 1rem;
+    background: var(--dot);
+    print-color-adjust: exact;
+  }
+
+  .answer p {
+    max-inline-size: 48rem;
+    font-size: var(--title-small);
+    line-height: 1.4;
+  }
+
+  :global([lang='ar']) .answer p {
+    line-height: 1.65;
+  }
+
+  @media (hover: hover) {
+    nav a:hover {
+      text-decoration: underline;
+    }
+  }
+
+  @media screen and (min-width: 60rem) {
+    .answer {
+      display: grid;
+      grid-template-columns: 4fr 8fr;
+      align-items: first baseline;
+      column-gap: var(--space-5);
+    }
+
+    .answer h2 {
+      margin: 0;
+    }
+  }
+</style>

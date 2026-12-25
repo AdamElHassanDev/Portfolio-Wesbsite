@@ -1,0 +1,211 @@
+---
+// A table in a guide. Where there is no room for its columns, every row becomes a small block: what the row is about, and
+// below it each value with the name of its column.
+import type { Table } from '../content/prose.ts';
+
+interface Props {
+  table: Table;
+}
+const { columns, rows, numbers, caption, fits, brief } = Astro.props.table;
+/** The names stand in front of the values as plain text. */
+const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll('&amp;', '&'));
+---
+
+{/* With another display the browser would no longer call these elements a table, so they say it themselves. */}
+<div class:list={['table', fits, { pair: columns.length === 2, brief }]}>
+  <table role="table">
+    {caption && <caption set:html={caption} />}
+    <thead role="rowgroup">
+      <tr role="row">
+        {columns.map((column, i) => (
+          <th scope="col" role="columnheader" class:list={{ number: numbers[i] }} set:html={column} />
+        ))}
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {rows.map(([first, ...cells]) => (
+        <tr role="row">
+          <th scope="row" role="rowheader" set:html={first} />
+          {cells.map((cell, i) => (
+            <td role="cell" class:list={{ number: numbers[i + 1] }} data-name={names[i + 1]}>
+              <div set:html={cell} />
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  /* This box has no letters of its own. Their size says how wide it must be to show a table: 1em in the rule below. A
+     table needs more when a device enlarges the letters. */
+  .table {
+    container-type: inline-size;
+    margin-block: var(--space-4) var(--space-5);
+    font-size: calc(15.3 * (1rem + var(--grown)));
+  }
+
+  .pair {
+    font-size: calc(12 * (1rem + var(--grown)));
+  }
+
+  .phone {
+    font-size: calc(19 * (1rem + var(--grown)));
+  }
+
+  .tablet,
+  .laptop {
+    font-size: calc(36 * (1rem + var(--grown)));
+  }
+
+  .table:first-child {
+    margin-block-start: 0;
+  }
+
+  .table:last-child {
+    margin-block-end: 0;
+  }
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--text);
+    line-height: 1.4;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  caption {
+    caption-side: bottom;
+    padding-block-start: var(--space-2);
+    color: var(--soft);
+    font-size: var(--text-small);
+    text-align: start;
+    text-wrap: pretty;
+  }
+
+  th,
+  td {
+    padding-block: 0.7em;
+    padding-inline: 0 var(--space-3);
+    border-block-end: 1px solid var(--line);
+    font-weight: 400;
+    text-align: start;
+    text-wrap: pretty;
+    vertical-align: baseline;
+  }
+
+  tr > :last-child {
+    padding-inline-end: 0;
+  }
+
+  thead th {
+    border-block-end: 2px solid var(--ink);
+    font-size: var(--text-small);
+    font-weight: var(--bold);
+    line-height: 1.25;
+    vertical-align: bottom;
+  }
+
+  tbody th {
+    font-weight: var(--bold);
+  }
+
+  /* Ones below ones, tens below tens. Numbers run from left to right in Arabic too, so there they end at the start. */
+  .number {
+    text-align: end;
+  }
+
+  :global([lang='ar']) .number {
+    text-align: start;
+  }
+
+  .number + :not(.number) {
+    padding-inline-start: var(--space-3);
+  }
+
+  :global([lang='ar']) table {
+    line-height: 1.65;
+  }
+
+  @container (min-width: 36rlh) {
+    .brief tbody th {
+      white-space: nowrap;
+    }
+  }
+
+  /* On a tablet the widest tables have smaller letters, so that nothing has to break. */
+  @container (min-width: 36rlh) and (max-width: 44rlh) {
+    .laptop table {
+      font-size: var(--text-small);
+    }
+  }
+
+  @container (max-width: 1em) {
+    .table table {
+      display: grid;
+    }
+
+    .table caption {
+      order: 1;
+    }
+
+    .table :is(caption, tbody, tbody tr, tbody th) {
+      display: block;
+    }
+
+    /* Only read aloud. */
+    .table thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .table tbody tr {
+      padding-block: var(--space-2);
+      border-block-end: 1px solid var(--line);
+    }
+
+    .table tbody tr:first-child {
+      border-block-start: 2px solid var(--ink);
+    }
+
+    .table tbody :is(th, td) {
+      padding: 0;
+      border: 0;
+      text-align: start;
+    }
+
+    .table tbody td {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: baseline;
+      column-gap: var(--space-3);
+      margin-block-start: 0.4em;
+      overflow-wrap: anywhere;
+    }
+
+    /* A name breaks only when it is wider than the whole cell, as with very large letters. */
+    .table tbody td :global(.whole) {
+      display: inline-block;
+      max-inline-size: 100%;
+      white-space: normal;
+    }
+
+    .table td::before {
+      content: attr(data-name);
+      color: var(--soft);
+      font-size: var(--text-small);
+      line-height: 1.3;
+    }
+  }
+
+  /* Safari 15 does not know any of this. There a table that is too wide moves, and not the page. */
+  @supports not (container-type: inline-size) {
+    .table {
+      overflow-x: auto;
+    }
+  }
+</style>

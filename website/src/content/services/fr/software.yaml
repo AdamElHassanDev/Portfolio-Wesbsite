@@ -1,14 +1,16 @@
 service: software
-title: Logiciels et sites web sur mesure au Liban | ElHassan Services
-description: Logiciels sur mesure pour commandes, factures, stock et réservations, sites web et applications mobiles. Développés au Liban, pour tous les pays.
+title: Logiciels et sites web sur mesure au Liban-Nord | ElHassan Services
+description: Logiciels sur mesure pour la caisse, la comptabilité, les commandes, le stock et les réservations, sites web et applications. Développés au Liban-Nord.
 heading: Commandes et stock dans un seul logiciel
-intro: ElHassan Services développe des logiciels, sites web et applications sur mesure pour les entreprises, au Liban et à l’étranger. Vous travaillez directement avec l’ingénieur logiciel qui les réalise.
+intro: ElHassan Services développe au Liban-Nord des logiciels, des sites web et des applications sur mesure, pour les entreprises d’ici et de l’étranger. Vous travaillez directement avec l’ingénieur logiciel qui les réalise.
 
 work:
   title: Ce que nous créons
   items:
     - title: Commandes et factures
       text: Les commandes prises par téléphone, à la caisse ou en tournée sont réunies dans une seule liste, chacune avec sa facture.
+    - title: Caisse et comptabilité
+      text: Ventes, paiements et totaux du jour, en dollars et en livres.
     - title: Gestion de stock
       text: Un seul inventaire à jour pour le magasin, le dépôt et la camionnette.
     - title: Comptes clients
@@ -19,6 +21,8 @@ work:
       text: Vos services et vos coordonnées, faciles à lire sur téléphone comme sur ordinateur.
     - title: Applications mobiles
       text: Pour vos équipes en déplacement, sur les téléphones qu’elles ont déjà.
+    - title: Tout autre besoin
+      text: Dites-nous ce qui vous prend trop de temps, et nous créons le logiciel qui s’en charge.
 
 parts:
   title: Le parcours d’une commande
@@ -35,12 +39,15 @@ questions:
   title: Questions fréquentes
   items:
     - question: Combien coûte un logiciel ou un site web ?
-      answer: Le prix dépend de ce qu’il doit faire. Décrivez-nous votre façon de travailler, et nous vous préparerons un devis. Pour utiliser le logiciel, un ordinateur ou un téléphone ordinaire suffit en général.
+      answer: Le prix dépend de ce qu’il doit faire. Décrivez-nous votre façon de travailler, et nous vous préparerons un devis.
+    - question: Créez-vous des logiciels de caisse (POS) et de comptabilité ?
+      answer: Oui. Nous créons tout logiciel dont votre entreprise a besoin, adapté à votre façon de travailler.
     - question: Pourquoi ne pas prendre un logiciel existant ?
       answer: S’il vous convient, prenez-le. Le sur-mesure répond aux besoins qu’aucun logiciel existant ne couvre.
     - question: Faut-il arriver avec un plan précis ?
       answer: Non. Montrez-nous le cahier ou la liste que vous utilisez aujourd’hui, et nous établirons le plan.
     - question: Le logiciel peut-il gérer les dollars et les livres ?
       answer: Oui. Chaque montant est enregistré avec sa devise et le taux de change du jour.
+      guide: shop-software-lebanon
     - question: Que se passe-t-il si internet est coupé ?
       answer: Si cela est prévu dès le départ, la caisse continue de fonctionner et envoie ses données au retour de la connexion.

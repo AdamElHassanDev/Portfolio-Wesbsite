@@ -23,12 +23,24 @@ The tests need Google Chrome. Of the tools, the films need ffmpeg, the pictures 
 | Phone, email, services     | `src/content/business.ts`                                        |
 | Short texts and buttons    | `src/i18n/en.ts`, `ar.ts`, `fr.ts`                               |
 | Pages about a service      | `src/content/services/<language>/<service>.yaml`                 |
-| Privacy page               | `src/content/pages/<language>/privacy.md`                        |
+| Guides                     | `src/content/guides/<language>/<guide>.md`, see below            |
+| Where we work, privacy     | `src/content/pages/<language>/area.md` and `privacy.md`          |
 | Colours, type, spacing     | `src/styles/tokens.css`                                          |
 | Photos and films of jobs   | `src/content/jobs.ts`, see below                                 |
 | Goods of the shop to try   | `src/content/shop.ts`, see "How the shop to try works"           |
 
 A text that is missing in one language stops the build. There is no silent fallback to English.
+
+### Add a guide
+
+A guide answers one question that people really ask: first in a few sentences, then with the reasons, tables and sources. The name of its three files is also its address: `src/content/guides/en/wifi-stone-house.md`, `ar/wifi-stone-house.md` and `fr/wifi-stone-house.md` are `/guides/wifi-stone-house/` in three languages.
+
+1. Copy the three files of a guide that is there, and write your own texts into them. Between the two `---` stand the question, its answer and the sources, each with the limits that `src/content.config.ts` names. Put these texts in 'single quotes'.
+2. Add a line to the list in `src/content/guides.ts`, at the place that the guide should have among the others. It names the service whose page leads to it, and under `related` the guides that a reader may want next.
+3. If the page about a service has a question that your guide answers, write `guide:` and the name of the guide below the answer, in all three languages. The question then leads to it.
+4. Run `pnpm check`. It stops when something is missing or does not fit, and says what.
+
+In the text, `[1]` leads to the first source. A line that begins with `: ` directly below a table is its caption. `{{name}}` on a line of its own is the place of a figure, which is described under `figures`: one of our photos by its name in `src/content/jobs.ts`, or a component from `src/components/figures`. Everything else happens by itself: the list at `/guides/`, the links from the service and from other guides, the first message on WhatsApp, the sitemap and what search engines read. The date on the page is that of the last commit of the text, so commit a text only when it has changed.
 
 ### Add a photo of our work
 
@@ -48,13 +60,14 @@ A film stands in the same list, with `film` instead of `photo`, and needs the sa
 public/           files that are copied as they are: headers, icons and robots.txt
 media/            films as HLS and DASH, made by tools/films.ts, kept outside of git by tools/store.ts
 src/
-  content/        facts about the business and the longer pages
+  content/        facts about the business, the longer pages and the guides
   i18n/           every short text, one file per language, all of the same type
-  styles/         tokens.css (all colours and sizes), base.css, fonts.css, change.css, print.css, and story.css for the home page
+  styles/         tokens.css (all colours and sizes), base.css, fonts.css, change.css, print.css, repainted.css, and story.css for the home page
   layouts/        the frame around every page
   components/     one job each; styles stand in the component they belong to
   pages/[...lang] one file per page, built once for each language
   scripts/        what runs in the browser, except the 3D scene; boot.js runs first
+  sizer/          the calculator for solar: the sun of the towns, the rules, the words, and one script for its page
   story/          which picture belongs to which scroll position; pure functions, no page
   tricks/         things in the scene that answer a touch: each changes a finished picture of the story; no page
   world/          the 3D scene: shapes, letters, light and shaders; no page, no text
@@ -78,12 +91,14 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 - **Things that answer.** The breakers, the windows of the block, the letters of the sign, the net and some things around the house answer a tap themselves (`tricks/`), and the day goes on meanwhile. A tap beside them stops it, and also one on the panels, which only let the light run over them. No text says so: over such a thing the mouse is a hand, and on a phone one thing in a chapter moves once by itself. After a while everything is as it was. `src/tricks/aim.ts` finds what lies under a finger.
 - **A name in lights.** In the chapter about software every letter that somebody writes is lit at once, wherever the day stands, and stays in the browser. The keyboard of a phone hides the building. So when they are done, the lights write the name once more from its first letter, and the day goes on.
 - **Flights.** Next winds through the day to the chapter that follows. To every other moment the camera flies directly: `story/journey.ts` takes it over whatever stands in between, and `story/meanwhile.ts` turns the hour here into the hour there. Another press on the way bends the flight to the new goal. Under a pulling finger the picture follows at once, and where a device is too slow for a flight, the old picture dissolves into the new one.
-- **Smooth before sharp.** A weak graphics card gets programs that calculate the light for the corners of the shapes instead of for every pixel (`render/shaders/plain.ts`), and only what is in the picture. The colours of its sky are finished once for each picture (`render/dome.ts`), and its shadows are drawn in three shares, one with each picture. Every chapter begins with as many pixels as a short measurement at the start has found, and gets more when all pictures are in time (`scripts/stage/quality.ts`). When they come late it loses pixels, and only when even that does not help, every second turn of the screen. To measure that, count the pictures on the canvas: `requestAnimationFrame` comes at every turn, also when nothing new is drawn.
+- **Smooth before sharp.** A weak graphics card gets programs that calculate the light for the corners of the shapes instead of for every pixel (`render/shaders/plain.ts`), and only what is in the picture. The colours of its sky are finished once for each picture (`render/dome.ts`), and its shadows are drawn in three shares, one with each picture. It works on a corner about as long as on a pixel, so the corners tell how many pixels there is time for: a simple moment gets more of them, and they go again before a hard one makes a picture late (`scripts/stage/pace.ts`). Only when even the fewest pixels are too many, it leaves out every second turn of the screen. All other cards begin with as many pixels as a short measurement at the start has found (`scripts/stage/quality.ts`), lose some when pictures come late, and get more when all are in time. Safari tells neither how long its card has worked nor when exactly the screen has turned (`scripts/stage/beat.ts`), so there only the pictures show what is too much, compared with what is usual on that device. To measure that, count the pictures on the canvas: `requestAnimationFrame` comes at every turn, also when nothing new is drawn.
+- **Sharp when it stands still.** When nothing has moved for a quarter of a second, the picture is drawn once more with every pixel of the screen, and the soft one dissolves into it. The first picture that moves has its working size again (`scripts/stage/loop.ts`). A card that would need longer than half a second for it gets as many pixels as it can draw in that time.
 - **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen. Before a sheet comes up, the picture has the whole stage. Phones leave out the list of a service, which stands on its page too. Only solar keeps one line of it.
 - **Loading.** Text first, then a tiny picture out of focus, then the still, then the 3D scene. Each step is optional.
 - **From page to page.** `styles/change.css` lets the picture and the text of one page turn into those of the next while the bars stand still. `scripts/boot.js` marks the page as long as that takes (`<html data-change>`). Browsers that do not know `@view-transition` open the next page as always.
+- **Repainted pages.** While a Samsung phone is dark, its browser darkens every page and tells neither styles nor scripts. `scripts/boot.js` draws one white point there, which comes out grey, and marks the page (`<html data-repainted>`). `styles/repainted.css` then gives it the dark theme in colours that survive.
 
-Once the scene stands and the browser has time, photo scans of grass, plaster, stone, earth and wood make its surfaces clearer, and a strong graphics card draws finer shadows and edges (`scripts/stage/sharpen.ts`). Slow lines, data savers and busy graphics cards go without. `assets/surfaces/sources.json` names the scans, and `tools/surfaces.ts` makes the pictures from them.
+Once the scene stands and the browser has time, photo scans of grass, plaster, stone, earth and wood make its surfaces clearer, and a strong graphics card draws finer shadows and edges (`scripts/stage/sharpen.ts`). Slow lines and data savers go without, and a graphics card that is busy gets them when it has reached its finest picture. `assets/surfaces/sources.json` names the scans, and `tools/surfaces.ts` makes the pictures from them.
 
 The house is clad in limestone. `world/scene/masonry.ts` lays its stones as a mason does: corners first, then the frames of windows and doors, then the stones between them, and no joint above a joint. The shader (`render/shaders/stone.ts`, and `stonePlain.ts` for weak graphics cards) reads this plan from a small picture made in the browser, so the walls are no download.
 
@@ -103,6 +118,16 @@ The house is clad in limestone. `world/scene/masonry.ts` lays its stones as a ma
 - **The books.** `scripts/shop/stock.ts` says what an order, an invoice and a delivery change: pure functions, no page.
 - **The page.** `scripts/shop.ts` loads `scripts/shop/open.ts` as soon as somebody comes near. It shows what the books say, and lets the dot carry the order. The dot measures its way on the page, so it finds it in every window. Whoever is faster finds everything done.
 - **The goods.** `content/shop.ts` has their prices and how many stand on the shelf. Their names stand under `shop` in `src/i18n`, and `tools/draw/pieces.ts` draws them: run `node tools/draw.ts shop` after a change. How wide a new one is stands in the styles of `Shop.astro`.
+
+## How the calculator for solar works
+
+`components/Sizer.astro` stands in the guide about the number of panels. Visitors say what kind of home it is, where it stands and what runs there, and see in the same moment how many panels, which inverter and which battery it needs. Nothing is kept, and nothing is sent until they send the result on WhatsApp. Without scripts they see four worked examples, made by the same functions.
+
+- **The rules.** `sizer/use.ts` says what the things in a home use, and `sizer/size.ts` makes a system from it, the way an installer does. These are rules of thumb. When your offers are always larger or smaller than the answer, change the number there. Then `pnpm test` says which sentences of the page have to change with it.
+- **The limits.** For more than a home or a small shop has (24 panels, or a battery of 40 kWh) and for a bill below 50 kWh a month there is no number, only the request to send the bills. These limits stand in `sizer/size.ts`, too.
+- **The sun.** `sizer/sun.ts` has the months of 21 towns, where they come from, and why the mountains get the winter of the coast.
+- **The words.** `sizer/say.ts` puts a result into sentences. They stand under `sizer` in `src/i18n`.
+- **The page.** `sizer/page.ts` reads what somebody chooses. `sizer/picture.ts` says what of it stands in `components/House.astro`.
 
 ## Rules of the code
 

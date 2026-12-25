@@ -36,8 +36,9 @@ function open(skip: string) {
     if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true }))
       return false;
     for (let part: Element | null = element; part; part = part.parentElement) {
-      const { clipPath, overflowX } = getComputedStyle(part);
-      if (clipPath.startsWith('inset(50%')) return false;
+      const { clipPath, display, overflowX } = getComputedStyle(part);
+      // Chrome calls a <g> visible that is not displayed.
+      if (display === 'none' || clipPath.startsWith('inset(50%')) return false;
       if (overflowX === 'visible') continue;
       const { width, height } = part.getBoundingClientRect();
       if (width <= 1 && height <= 1) return false;

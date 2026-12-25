@@ -28,6 +28,9 @@ export const HOOKS = {
   answer: '[data-answer]:not([data-work] *)',
   naming: '[data-naming] input',
   whatsapp: 'a[href^="https://wa.me/"]',
+  /** The calculator for panels and batteries, and the link that takes its result along. */
+  sizer: '[data-sizer]',
+  sizerAsk: '[data-sizer-ask]',
   /** Waits above the screen until somebody comes to it with the keyboard. */
   skip: 'a[href="#content"]',
 } as const;
@@ -47,7 +50,9 @@ export const NAMES = [
   'Français',
   'Cloudflare',
   ...['Longi', 'Deye', 'Dyness', 'Felicity', 'Growatt', 'Cudy'],
-  ...['DSL', 'IP', 'RCD'],
+  ...['A4', 'AGM', 'BTU', 'DSL', 'IEC', 'IP', 'LiFePO4', 'Mesh', 'MTV', 'PoE', 'PVWatts', 'RCD', 'SBU'],
+  // As it stands on the display of an inverter.
+  ...['Solar first', 'Utility first'],
 ];
 
 /** The two ways the home page can be. boot.js chooses before the first picture, scripts/stage.ts may change it later. */

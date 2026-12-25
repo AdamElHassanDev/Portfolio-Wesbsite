@@ -2,6 +2,7 @@
 //   node tools/draw.ts                        all of them, about a minute
 //   node tools/draw.ts services               the drawings that explain a service
 //   node tools/draw.ts shop                   the pieces of the small shop to try
+//   node tools/draw.ts guides floors,pump     the drawings in the guides
 //   node tools/draw.ts sketches solar,sunset  the sketches that stand in for a picture while it loads
 // --lang    en,ar,fr         --shape   wide,tall         only for sketches
 // --out     another folder than src/assets/drawings
@@ -9,6 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { LANGUAGES, type Language } from '../src/i18n/languages.ts';
+import { GUIDES, guide } from './draw/guides/index.ts';
 import { MOMENTS, motif, type Name, type Shape } from './draw/moments.ts';
 import { pieces } from './draw/pieces.ts';
 import { PLATES } from './draw/services/index.ts';
@@ -40,6 +42,7 @@ if (wants('services'))
     save('services', service, plate(PLATES[service]()));
 
 if (wants('shop')) save('.', 'shop', pieces());
+if (wants('guides')) for (const name of names?.split(',') ?? Object.keys(GUIDES)) save('guides', name, guide(name));
 
 if (wants('sketches')) {
   const world = createWorld();

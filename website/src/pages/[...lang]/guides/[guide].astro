@@ -1,0 +1,39 @@
+---
+import AskHere from '../../../components/AskHere.astro';
+import Guides from '../../../components/Guides.astro';
+import Passage from '../../../components/Passage.astro';
+import Question from '../../../components/Question.astro';
+import Sources from '../../../components/Sources.astro';
+import { modified } from '../../../content/dates.ts';
+import { guidePage, guidesOf, relatedTo, type Guide } from '../../../content/guides.ts';
+import { guideText } from '../../../content/texts.ts';
+import { languagePaths, messages, type Language } from '../../../i18n/index.ts';
+import Page from '../../../layouts/Page.astro';
+
+export const getStaticPaths = () =>
+  languagePaths().flatMap(({ params, props }) =>
+    guidesOf().map((guide) => ({ params: { ...params, guide }, props: { ...props, guide } })),
+  );
+
+interface Props {
+  language: Language;
+  guide: Guide;
+}
+const { language, guide } = Astro.props;
+const page = guidePage(guide);
+const { service, title, description, heading, answer, sections, figures, sources } = await guideText(language, guide);
+---
+
+<Page {language} {page} {title} {description}>
+  <main>
+    <article>
+      <Question {language} question={heading} {answer} />
+      {sections.map((section) => (
+        <Passage {language} {section} {figures} />
+      ))}
+      <Sources {language} {sources} reviewed={modified(language, page)} />
+    </article>
+    <Guides {language} title={messages(language).guides.more} guides={relatedTo(guide)} small />
+    <AskHere {language} {service} question={heading} />
+  </main>
+</Page>

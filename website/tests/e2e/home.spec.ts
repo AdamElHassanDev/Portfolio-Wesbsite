@@ -103,9 +103,12 @@ for (const { path } of HOMES)
     page,
   }) => {
     const place = () => page.evaluate(() => Math.round(scrollY));
+    /** The page asks the browser for it a frame after it has arrived. On a busy computer a test is quicker than that. */
+    const asked = () => expect.poll(() => page.evaluate(() => history.scrollRestoration)).toBe('manual');
     for (const chapter of ['#electrical', '#work', '']) {
       await page.goto('/privacy/');
       await page.goto(path + chapter);
+      await asked();
       await page.evaluate(() => scrollBy({ top: 0.5 * innerHeight, behavior: 'instant' }));
       for (const time of ['first', 'second']) {
         await page.reload();
@@ -120,6 +123,7 @@ for (const { path } of HOMES)
     await page.waitForURL('**/privacy/');
     await page.goBack();
     await expect.poll(place).toBe(before);
+    await asked();
     await page.reload();
     await page.waitForTimeout(300);
     expect(await place(), 'after "Back"').toBe(0);

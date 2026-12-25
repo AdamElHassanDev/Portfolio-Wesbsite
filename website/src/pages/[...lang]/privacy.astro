@@ -1,5 +1,4 @@
 ---
-import { render } from 'astro:content';
 import AskAgain from '../../components/AskAgain.astro';
 import Prose from '../../components/Prose.astro';
 import { siteName } from '../../content/site.ts';
@@ -13,16 +12,12 @@ interface Props {
   language: Language;
 }
 const { language } = Astro.props;
-const text = await pageText(language, 'privacy');
-const { title, description } = text.data;
-const { Content } = await render(text);
+const { title, description, html } = await pageText(language, 'privacy');
 ---
 
 <Page {language} page="privacy" title={`${title} | ${siteName(language)}`} {description}>
   <main>
-    <Prose {title}>
-      <Content />
-    </Prose>
+    <Prose {title} {html} />
     <AskAgain {language} />
   </main>
 </Page>

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BUSINESS, SERVICES } from '../../src/content/business.ts';
+import { guidePage, subjectOf } from '../../src/content/guides.ts';
 import { graph, toScript, type Graph, type PageFacts, type Thing } from '../../src/content/schema.ts';
 import { PAGES, type PageName } from '../../src/content/site.ts';
 import { LANGUAGES, messages, type Language } from '../../src/i18n/index.ts';
@@ -51,27 +52,39 @@ test('the business is the same on every page and has no street, prices, hours or
   }
 });
 
-test('the home page offers the four services in their order and in its own language', () => {
-  for (const language of LANGUAGES) {
-    const business = find(make(language, ''), 'Electrician')!;
-    const offered = (business.makesOffer as { itemOffered: Thing }[]).map(({ itemOffered }) => itemOffered.name);
-    assert.deepEqual(
-      offered,
-      SERVICES.map((name) => messages(language).services[name].name),
-    );
-  }
+const named = (language: Language) => SERVICES.map((name) => messages(language).services[name].name);
+
+test('the home page and the page about the area offer the four services, and only the first describes them', () => {
+  for (const language of LANGUAGES)
+    for (const page of ['', 'area'] as const) {
+      const { makesOffer } = find(make(language, page), 'Electrician')!;
+      const offered = (makesOffer as { itemOffered: Thing }[]).map(({ itemOffered }) => itemOffered);
+      assert.deepEqual(
+        offered.map(({ name }) => name),
+        named(language),
+      );
+      for (const { description } of offered) assert.equal(Boolean(description), page === '', `${language}/${page}`);
+    }
 });
 
 const photos = ['https://elhassanservices.com/roof.webp', 'https://elhassanservices.com/house.webp'];
+const sources = [{ name: 'ITU, a table', url: 'https://example.com/table' }];
+const article = { service: 'networks', heading: 'Why is it weak?', published: '2026-12-25', sources } as const;
 
 test('only the home page describes the business', () => {
   const home = find(make('en', '', { photos }), 'Electrician')!;
   assert.equal(home.description, messages('en').open.text);
-  const other = find(make('en', 'solar', { photos }), 'Electrician')!;
-  for (const part of ['description', 'areaServed', 'image', 'makesOffer']) assert.ok(!(part in other), part);
+  for (const page of ['solar', 'area'] as const) {
+    const other = find(make('en', page, { photos }), 'Electrician')!;
+    for (const part of ['description', 'image']) assert.ok(!(part in other), `${page} ${part}`);
+  }
+  assert.ok(!('makesOffer' in find(make('en', 'solar'), 'Electrician')!));
 });
 
 test('our photos show what a page is about, and the first one stands for the page', () => {
+  const guide = PAGES.find((name) => name.startsWith('guides/'))!;
+  assert.equal(find(make('en', guide, { article, photos }), 'Article')!.image, photos[0]);
+  assert.equal(find(make('en', guide, { article }), 'Article')!.image, 'https://elhassanservices.com/a.jpg');
   for (const [page, type] of [
     ['', 'Electrician'],
     ['solar', 'Service'],
@@ -100,11 +113,51 @@ test('a page tells when it changed, if that is known', () => {
   assert.ok(!('dateModified' in find(make('ar', 'solar'), 'WebPage')!));
 });
 
-test('only software has no area, because it is made for customers anywhere', () => {
-  for (const name of SERVICES) {
-    const service = find(make('en', name), 'Service')!;
-    assert.deepEqual(service.areaServed, name === 'software' ? undefined : { '@type': 'Country', name: 'Lebanon' });
+test('every page says in its own language where we work, the region first, and which four things we do', () => {
+  const places = (type: string, names: string[]) => names.map((name) => ({ '@type': type, name }));
+  for (const page of PAGES)
+    assert.deepEqual(find(make('en', page), 'Electrician')!.areaServed, [
+      ...places('AdministrativeArea', ['North Lebanon']),
+      ...places('City', ['Tripoli', 'El Mina']),
+      ...places('AdministrativeArea', ['Akkar', 'Minieh-Danniyeh', 'Zgharta', 'Koura', 'Batroun', 'Bsharri']),
+      ...places('Country', ['Lebanon']),
+    ]);
+  for (const { language, page, data } of everyPage) {
+    const { areaServed, knowsAbout } = find(data, 'Electrician')!;
+    assert.deepEqual(knowsAbout, named(language), `${language}/${page}`);
+    const names = (areaServed as Thing[]).map(({ name }) => String(name));
+    assert.equal(names.length, 10, `${language}/${page}`);
+    assert.equal(
+      names.every((name) => /\p{Script=Arabic}/u.test(name)),
+      language === 'ar',
+      names.join(),
+    );
   }
+});
+
+test('a service is offered in the region and the country, and software in every country too', () => {
+  const area = [
+    { '@type': 'AdministrativeArea', name: 'North Lebanon' },
+    { '@type': 'Country', name: 'Lebanon' },
+  ];
+  for (const name of SERVICES)
+    assert.deepEqual(
+      find(make('en', name), 'Service')!.areaServed,
+      name === 'software' ? [...area, 'any country'] : area,
+    );
+});
+
+test('a service lists what it includes, in the words of its page', () => {
+  const work = { title: 'What we do', items: [{ title: 'House wiring', text: 'Cables and sockets.' }] };
+  const catalog = find(make('en', 'electrical', { work }), 'Service')!.hasOfferCatalog as Thing;
+  assert.equal(catalog.name, 'What we do');
+  assert.deepEqual(catalog.itemListElement, [
+    {
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: 'House wiring', description: 'Cables and sockets.' },
+    },
+  ]);
+  assert.ok(!('hasOfferCatalog' in find(make('en', 'electrical'), 'Service')!));
 });
 
 test('a service page leads back to the home page of its language', () => {
@@ -117,6 +170,41 @@ test('a service page leads back to the home page of its language', () => {
     ],
   );
   assert.equal(find(make('fr', 'privacy'), 'BreadcrumbList'), undefined);
+});
+
+test('a guide is an article of the business about one of its services, with its sources', () => {
+  const page = PAGES.find((name) => name.startsWith('guides/'))!;
+  const url = `https://elhassanservices.com/ar/${page}/`;
+  const data = make('ar', page, { article, modified: '2026-12-26' });
+  const { author, publisher, about, citation, ...text } = find(data, 'Article')!;
+  assert.deepEqual([author, publisher], Array(2).fill({ '@id': 'https://elhassanservices.com/#business' }));
+  assert.deepEqual(citation, [{ '@type': 'CreativeWork', ...sources[0] }]);
+  assert.deepEqual(
+    [text.headline, text.inLanguage, text.datePublished, text.dateModified, text.mainEntityOfPage],
+    ['Why is it weak?', 'ar', '2026-12-25', '2026-12-26', { '@id': url }],
+  );
+  const { '@id': id, name } = find(data, 'Service')!;
+  assert.deepEqual([{ '@id': id }, name], [about, messages('ar').services.networks.name]);
+  assert.deepEqual(find(data, 'WebPage')!.mainEntity, { '@id': `${url}#article` });
+
+  const steps = find(data, 'BreadcrumbList')!.itemListElement as Thing[];
+  assert.deepEqual(
+    steps.map(({ name, item }) => [name, (item as Thing)['@id']]),
+    [
+      ['خدمات الحسن', 'https://elhassanservices.com/ar/'],
+      [messages('ar').guides.name, 'https://elhassanservices.com/ar/guides/'],
+      ['Why is it weak?', url],
+    ],
+  );
+  const unknown = find(make('ar', page, { article: { ...article, published: undefined } }), 'Article')!;
+  assert.ok(!('datePublished' in unknown) && !('dateModified' in unknown));
+});
+
+test('a guide with prices of other companies names no service of ours', () => {
+  const page = guidePage('solar-cost-lebanon');
+  const data = make('en', page, { article: { ...article, service: subjectOf('solar-cost-lebanon') } });
+  assert.ok(!('about' in find(data, 'Article')!));
+  for (const { '@type': type } of things(data)) assert.ok(type !== 'Service' && type !== 'Offer');
 });
 
 test('a text cannot end the script element', () => {

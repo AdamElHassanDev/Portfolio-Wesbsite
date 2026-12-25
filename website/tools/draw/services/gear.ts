@@ -13,7 +13,7 @@ export function device(m: Model, outline: Point[], z0: number, z1: number) {
   m.line(loop(outline, z1 + 0.002), { ...STRONG, round: true });
 }
 
-const rectangle = (x0: number, y0: number, x1: number, y1: number): Point[] => [
+export const rectangle = (x0: number, y0: number, x1: number, y1: number): Point[] => [
   [x0, y0],
   [x1, y0],
   [x1, y1],

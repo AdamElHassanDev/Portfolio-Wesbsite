@@ -3,7 +3,9 @@ import type { Page } from '@playwright/test';
 import { BUSINESS, SERVICES, whatsapp } from '../../src/content/business.ts';
 import { jobsOf, jobText } from '../../src/content/jobs.ts';
 import { LANGUAGES, NAMES as LANGUAGE_NAMES, direction, messages, path as pathOf } from '../../src/i18n/index.ts';
-import { LAPTOP, NAMES, PHONE, WHATSAPP_ADDRESS } from './contract.ts';
+import { report, wordsOf } from '../../src/sizer/say.ts';
+import { example } from '../../src/sizer/starts.ts';
+import { HOOKS, LAPTOP, NAMES, PHONE, WHATSAPP_ADDRESS } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { PAGES } from './site.ts';
 
@@ -82,11 +84,15 @@ for (const size of [PHONE, LAPTOP])
 
         await test.step('contact links', async () => {
           const links = await page.locator('a[href]').evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
-          const { message, services, jobs } = messages(language);
+          const { message, services, jobs, guides } = messages(language);
+          const guide = name.startsWith('guides/') && guides.message((await page.locator('h1').innerText()).trim());
+          const calculates = (await page.locator(HOOKS.sizer).count()) > 0;
           const first = [
             message,
             ...SERVICES.map((service) => services[service].message),
             ...jobsOf().map((job) => jobs.message(jobText(language, job).caption)),
+            ...(guide ? [guide] : []),
+            ...(calculates ? [report(example('house'), wordsOf(messages(language).sizer), language).message] : []),
           ].map(whatsapp);
           const contact = links.filter((href) =>
             /^(https?:\/\/(wa\.me|\w+\.whatsapp\.com\/send)|whatsapp:|tel:|mailto:)/.test(href),
@@ -99,6 +105,7 @@ for (const size of [PHONE, LAPTOP])
           expect(contact.some((href) => href.startsWith(WHATSAPP_ADDRESS))).toBe(true);
           const service = SERVICES.find((one) => one === name);
           if (service) expect(contact, 'asks about this service').toContain(whatsapp(services[service].message));
+          if (guide) expect(contact, 'asks about this guide').toContain(whatsapp(guide));
         });
 
         await test.step('the other languages', async () => {
@@ -113,8 +120,10 @@ for (const size of [PHONE, LAPTOP])
         if (language === 'ar')
           await test.step('nothing in Latin letters except names', async () => {
             const texts = await page.evaluate(() => [
-              // Whole lines, because a long address may stand in several parts.
-              ...document.body.innerText.split('\n'),
+              // Whole lines, because a long address may stand in several parts. The sources of a guide keep their names.
+              ...[...document.querySelectorAll<HTMLElement>('main [lang], main [id^="source-"] bdi')]
+                .reduce((text, foreign) => text.replace(foreign.innerText, ''), document.body.innerText)
+                .split('\n'),
               ...['alt', 'title', 'aria-label', 'placeholder'].flatMap((attribute) =>
                 [...document.querySelectorAll(`body [${attribute}]`)].map((element) =>
                   element.getAttribute(attribute)!,

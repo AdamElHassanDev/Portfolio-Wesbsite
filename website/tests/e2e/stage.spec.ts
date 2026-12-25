@@ -457,6 +457,38 @@ test('a browser that answers with noise when a canvas is read gets still picture
   await isStill(page);
 });
 
+test('after a busy start the scene soon has a picture for every turn of the screen again', async ({ page }) => {
+  await countPictures(page);
+  await page.addInitScript(() => {
+    // The page gets every third turn, and as in Safari nothing tells it about the others.
+    const ask = requestAnimationFrame.bind(window);
+    let isBusy = true;
+    Object.assign(window, { rest: () => (isBusy = false) });
+    window.requestAnimationFrame = (call) => ask((now) => (isBusy ? ask(() => ask(call)) : call(now)));
+  });
+  await openPlaying(page);
+  // Long enough for the scene to believe it.
+  await page.waitForTimeout(2000);
+  await page.evaluate(() => (window as unknown as { rest: () => void }).rest());
+  /** The share of the turns that bring a new picture. */
+  const share = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((done) => {
+          const drawn: number[] = [];
+          const look = () => {
+            drawn.push((window as unknown as { pictures: number }).pictures);
+            if (drawn.length === 60) done(new Set(drawn).size / 60);
+            else requestAnimationFrame(look);
+          };
+          look();
+        }),
+    );
+  expect(await share(), 'the scene still goes by the busy start').toBeLessThan(0.8);
+  await page.locator(HOOKS.ahead).click();
+  await expect.poll(share).toBeGreaterThan(0.9);
+});
+
 test('nothing is drawn for a tab that nobody sees', async ({ page }) => {
   const pictures = await countPictures(page);
   await openPlaying(page);
@@ -483,6 +515,93 @@ test('nothing is drawn while everything stands still, but scrolling still moves 
   }).toPass({ timeout: 5000 });
   await page.mouse.wheel(0, 400);
   await expect.poll(pictures).toBeGreaterThan(before);
+});
+
+test.describe('a phone with a fine screen', () => {
+  test.use({ ...PHONE, deviceScaleFactor: 3 });
+
+  /** What the page counts: resized canvases that nobody has drawn on, and pictures in the memory of the card. */
+  type Counts = { holes: number; textures: number };
+
+  for (const [who, card] of Object.entries({ 'a strong': '', 'a weak': 'Adreno (TM) 610' }))
+    test(`${who} card moves the day with fewer pixels than it shows at rest, and never an empty picture`, async ({
+      page,
+    }) => {
+      // On a slow line nothing comes after the start, so a quick computer goes on with these pixels, too.
+      await page.addInitScript(() =>
+        Object.defineProperty(navigator, 'connection', { value: { effectiveType: '4g', downlink: 0.8 } }),
+      );
+      await page.addInitScript((name) => {
+        const { getContext } = HTMLCanvasElement.prototype;
+        const width = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width')!;
+        const { createTexture, deleteTexture, drawElements, getParameter } = WebGL2RenderingContext.prototype;
+        const empty = new Set<HTMLCanvasElement | OffscreenCanvas>();
+        const counts: Counts = { holes: 0, textures: 0 };
+        Object.assign(window, { counts });
+        // A canvas that gets another size is empty. A picture has to follow before the browser shows it.
+        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...options: [string]) {
+          const context = getContext.apply(this, options);
+          if (options[0] !== 'webgl2') return context;
+          Object.defineProperty(this, 'width', {
+            configurable: true,
+            get: () => width.get!.call(this) as number,
+            set: (value: number) => {
+              width.set!.call(this, value);
+              if (!('ready' in document.documentElement.dataset)) return;
+              empty.add(this);
+              queueMicrotask(() => {
+                if (empty.has(this)) counts.holes++;
+              });
+            },
+          });
+          return context;
+        } as typeof getContext;
+        Object.assign(WebGL2RenderingContext.prototype, {
+          drawElements(this: WebGL2RenderingContext, ...what: Parameters<typeof drawElements>) {
+            empty.delete(this.canvas);
+            drawElements.apply(this, what);
+          },
+          createTexture(this: WebGL2RenderingContext) {
+            counts.textures++;
+            return createTexture.call(this);
+          },
+          deleteTexture(this: WebGL2RenderingContext, texture: WebGLTexture | null) {
+            if (texture) counts.textures--;
+            deleteTexture.call(this, texture);
+          },
+          getParameter(this: WebGL2RenderingContext, what: number) {
+            return name && what === this.RENDERER ? name : (getParameter.call(this, what) as unknown);
+          },
+        });
+      }, card);
+      const canvas = page.locator(HOOKS.canvas);
+      const fineness = () => canvas.first().evaluate((stage: HTMLCanvasElement) => stage.width / stage.clientWidth);
+      const counts = () => page.evaluate(() => (window as unknown as { counts: Counts }).counts);
+      const press = () => page.locator(HOOKS.move).click();
+      await openPlaying(page);
+      expect(await fineness()).toBeLessThan(2.1);
+
+      await press();
+      await expect.poll(fineness).toBeCloseTo(3, 1);
+      await expect(canvas, 'the soft picture has gone').toHaveCount(1);
+      const { textures } = await counts();
+      await press();
+      await expect.poll(fineness).toBeLessThan(2.1);
+      await expectPlaying(page);
+
+      await expect(page.locator(HOOKS.move), 'two quick presses do not enlarge the page').toHaveCSS(
+        'touch-action',
+        'manipulation',
+      );
+      for (const wait of [50, 300, 900, 1100, 1300, 100, 1500]) {
+        await press();
+        await page.waitForTimeout(wait);
+      }
+      await expect.poll(fineness).toBeCloseTo(3, 1);
+      await expect(canvas).toHaveCount(1);
+      expect(await counts(), 'nothing stays in the memory of the card').toEqual({ holes: 0, textures });
+      expect(await canvas.evaluate((stage: HTMLCanvasElement) => stage.getContext('webgl2')!.getError())).toBe(0);
+    });
 });
 
 test('a name on the windows is drawn, and never leaves the browser', async ({ page }) => {

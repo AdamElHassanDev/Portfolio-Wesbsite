@@ -2,9 +2,9 @@ import type { Messages } from './messages.ts';
 
 export const en: Messages = {
   meta: {
-    title: 'ElHassan Services, Lebanon: solar, electrical, networks, software',
+    title: 'ElHassan Services, North Lebanon: solar, electrical, Wi-Fi, software',
     description:
-      'Solar panels and batteries, house wiring, internet and Wi-Fi, custom software and websites. Based in North Lebanon, working across the country.',
+      'Solar panels, electrical work, internet and Wi-Fi, custom software and websites, in Tripoli, Akkar, all of North Lebanon and beyond.',
   },
   skip: 'Skip to content',
   header: {
@@ -31,7 +31,7 @@ export const en: Messages = {
   message: 'Hello, I have a question.',
   open: {
     title: 'The sun goes down. The lights stay on.',
-    text: 'Solar, electrical, networks and software. Based in North Lebanon, working across the country.',
+    text: 'ElHassan Services: solar, electrical work, networks and software in North Lebanon and across the country.',
     scroll: 'Scroll down to see what we do',
     swipe: 'Swipe up to see what we do',
     picture:
@@ -101,7 +101,7 @@ export const en: Messages = {
     title: 'Tell us what you need.',
     text: [
       'The owner is your direct contact from start to finish.',
-      'Based in North Lebanon, we work on site across the country, with a team for larger projects.',
+      'Based in North Lebanon, we work on site in Tripoli, Akkar and across the country, with a team for larger projects.',
     ],
     photo: 'A photo of the roof, breaker box or router helps us assess the work.',
     phone: 'Phone and WhatsApp',
@@ -178,7 +178,25 @@ export const en: Messages = {
       },
     },
   },
+  guides: {
+    name: 'Guides',
+    title: 'Guides to solar, electricity and Wi-Fi in Lebanon',
+    description:
+      'Short answers to everyday questions about solar power, electricity, Wi-Fi and software in Lebanon, with numbers, tables and sources.',
+    way: 'You are here',
+    home: 'Home',
+    short: 'In short',
+    sources: 'Sources',
+    source: (number) => `Source ${number}`,
+    reviewed: (date) => `Last reviewed on ${date}.`,
+    more: 'Read on',
+    know: 'Good to know',
+    question: 'Do you have a question about this?',
+    ask: 'Ask on WhatsApp',
+    message: (heading) => `Hello, I have a question about this guide: ${heading}`,
+  },
   footer: {
+    area: 'Where we work',
     privacy: 'Privacy',
     rights: (year) => `© ${year} ElHassan Services`,
   },
@@ -186,5 +204,160 @@ export const en: Messages = {
     title: 'Page not found',
     text: 'The address may be wrong, or the page may have moved.',
     home: 'Go to the home page',
+  },
+  assistants: {
+    abroad:
+      'If you live abroad, we arrange everything with you on WhatsApp and send you photos when the work is finished.',
+    languages: 'We answer in Arabic and English.',
+    never: 'We do not offer solar water heaters or payment in installments.',
+  },
+  sizer: {
+    what: 'What kind of place is it?',
+    kinds: {
+      flat: 'Flat, 5\u00A0A',
+      house: 'House, 10\u00A0A',
+      large: 'Large\u00A0house, 15\u00A0A',
+      shop: 'Small\u00A0shop, 15\u00A0A',
+    },
+    where: 'Nearest town',
+    regions: {
+      north: 'North Lebanon',
+      akkar: 'Akkar',
+      mount: 'Beirut and Mount Lebanon',
+      bekaa: 'Bekaa',
+      south: 'South Lebanon',
+    },
+    towns: {
+      tripoli: 'Tripoli',
+      mina: 'El Mina',
+      minieh: 'Minieh',
+      danniyeh: 'Sir ed-Danniyeh',
+      zgharta: 'Zgharta',
+      ehden: 'Ehden',
+      amioun: 'Amioun (Koura)',
+      batroun: 'Batroun',
+      tannourine: 'Tannourine',
+      bsharri: 'Bsharri',
+      halba: 'Halba',
+      qoubaiyat: 'Qobayat',
+      jbeil: 'Jbeil (Byblos)',
+      jounieh: 'Jounieh',
+      beirut: 'Beirut',
+      zahle: 'Zahle',
+      baalbek: 'Baalbek',
+      hermel: 'Hermel',
+      saida: 'Saida (Sidon)',
+      nabatiyeh: 'Nabatieh',
+      tyre: 'Tyre (Sour)',
+    },
+    uses: 'What runs there',
+    change: 'Change',
+    always: 'Light, television, internet and small things',
+    things: {
+      fridges: 'Fridge or freezer',
+      showcases: 'Glass-door fridge',
+      washer: 'Washing machine',
+      pump: 'Water pump',
+      heater: 'Electric water heater',
+      cooker: 'Electric oven or cooker',
+      air: 'Air conditioner',
+    },
+    hours: {
+      byDay: 'Summer, hours by day',
+      byNight: 'Summer, hours at night',
+      heating: 'Winter, hours of heating',
+      state: 'State power, hours a day',
+    },
+    bill: 'If you have the bills: kWh in a month without air conditioning, state power and generator together',
+    less: '{a}: less',
+    more: '{a}: more',
+    several: '{a}\u00A0×\u00A0{n}',
+    running: {
+      all: '{a} (hours: {h})',
+      byDay: '{a} by day',
+      byNight: '{a} at night',
+      heating: '{a} of heating in winter',
+    },
+    billed: '{a}\u00A0kWh in a month without air conditioning, from the bills',
+    pair: '{a}: {b}',
+    range: '{a}\u00A0to\u00A0{b}',
+    counts: {
+      panels: { few: '{a}\u00A0panels', many: '{a}\u00A0panels' },
+      days: { few: '{a}\u00A0days', many: '{a}\u00A0days' },
+    },
+    kWh: '{a}\u00A0kWh',
+    kW: '{a}\u00A0kW',
+    panels: {
+      name: 'Panels',
+      unit: 'of 600\u00A0W',
+      note: '{n} take {a}\u00A0m² of roof without shade on one raised frame, or {b}\u00A0m² in rows.',
+    },
+    battery: { name: 'Battery', unit: 'kWh', note: 'Lithium, for the {a}\u00A0kWh of the hardest night.' },
+    inverter: {
+      name: 'Inverter',
+      unit: 'kW',
+      note: 'What runs at once needs about {a}\u00A0kW, that is {b}\u00A0A.',
+      supply:
+        'The inverter gives this from the battery. The {c}\u00A0A of your subscription are the limit only when it is empty.',
+      larger: 'So many panels need an inverter of more than {a}\u00A0kW in any case.',
+    },
+    generator: {
+      name: 'Generator',
+      needed: 'Needed on about {a} a year.',
+      note: 'Most of them from November to March. Without state power about {b}.',
+      alone: 'Most of them from November to March.',
+      never: 'Not needed as long as the state power comes. Without it about {b} a year.',
+      snow: 'Snow on the panels adds more days.',
+    },
+    energy: {
+      name: 'Consumption',
+      value: '{a}\u00A0kWh a day.',
+      note: 'On a hot day {b}\u00A0kWh, on a cold day {c}\u00A0kWh.',
+    },
+    reasons: {
+      dark: 'The number of panels is for December and January, the darkest months.',
+      hot: 'The number of panels is for the summer, when the air conditioners run.',
+      range: '{a} are enough if the state power comes as usual, {b} are needed if it does not come at all.',
+      mean: 'On the average of the whole year {a} would do.',
+    },
+    sun: '{t}: 1\u00A0kW of panels gives {a}\u00A0kWh on a day in December and January, {b} from June to September, and {c} on the average of the year.',
+    heater: 'About {a} of the panels work for it alone. Let it heat at noon, when the sun is strong, and not at night.',
+    cooker:
+      'It needs little energy in a month, but 2 to 2.5\u00A0kW at once. Use it by day, and not together with the water heater or the washing machine.',
+    first: 'This is a first estimate. The real size follows from your bills and a visit.',
+    ask: 'Send the result on WhatsApp',
+    message: 'Hello, I used the calculator on your website. Is this right for me?',
+    beyond: {
+      more: 'This is more than a home or a small shop.',
+      less: 'This is less than a home uses in a month.',
+      send: 'Send us your bills on WhatsApp, and we work it out.',
+      ask: 'Send the bills on WhatsApp',
+      message: 'Hello, I used the calculator on your website. Can you work it out from my bills?',
+    },
+    examples: {
+      title: 'Four examples',
+      note: 'In Tripoli, with 4 hours of state power a day. In summer an air conditioner runs for 4 hours by day and 6 at night, in the shop for 8 by day. In winter it heats for 4 hours, but not in the shop. Light, television, internet and small things are in every number. The roof is for the larger number of panels.',
+      home: 'Place',
+      runs: 'What runs there',
+      roof: { name: 'Roof, on a frame or in rows', unit: 'm²', value: '{a} or {b}' },
+    },
+    basis: {
+      title: 'How this is calculated',
+      sun: 'The panels face south, tilted by 30°. The sun and the days with the generator come from [the satellite data of PVWatts].',
+      mountains:
+        'In the mountains we count the winter sun of the coast. That is what [instruments at Laqlouq] measured. Satellites show more there, because a cloud above snow is hard to see for them. Snow on the panels costs days on top.',
+      losses: 'Dirt, cables and small losses take 14%. The shade of trees or houses is not counted.',
+      small:
+        'Light, television, internet and small things use 2.5\u00A0kWh a day in a flat, 3.5 in a house, 5 in a large house and 3 in a shop.',
+      things:
+        'kWh a day: fridge or freezer 1.5, washing machine 0.8, water pump 1, oven or cooker 1.5, water heater 5, glass-door fridge 4. These are rules of thumb, checked against [a survey of 1,006 homes in Lebanon].',
+      air: 'An air conditioner of 12,000 BTU uses 0.6\u00A0kWh in an hour. An electric heater uses three times as much and is not in the list. The inverter itself needs 1\u00A0kWh a day.',
+      battery:
+        '90% of a battery can be used ([data sheet]), and about a tenth is lost on the way in and out, inverter included. State power is not counted for the night, because nobody knows when it comes.',
+      inverter:
+        'Everything that runs all day, all air conditioners, and two of the other things run at once. The panels may have up to 1.6 times the power of the inverter ([data sheet]).',
+      panels:
+        'A panel measures 2.38 × 1.13\u00A0m, that is 2.7\u00A0m² ([data sheet]). Rows need twice the roof, so that none shades the next one in December. Panels come in pairs, batteries in steps of 5\u00A0kWh.',
+    },
   },
 };

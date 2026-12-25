@@ -1,8 +1,8 @@
 service: networks
-title: Installation internet, fibre et Wi-Fi au Liban | ElHassan Services
-description: Lignes internet en fibre et en DSL jusqu’au routeur, couverture Wi-Fi et câblage réseau pour maisons, bureaux et immeubles entiers, partout au Liban.
+title: Installation Wi-Fi et fibre au Liban-Nord | ElHassan Services
+description: Installation Wi-Fi, fibre et DSL à Tripoli, au Akkar, dans tout le Liban-Nord et au-delà, pour bureaux, immeubles et maisons, même en pierre.
 heading: Internet dans toutes les pièces
-intro: ElHassan Services installe les lignes fibre et DSL, le câblage réseau et le Wi-Fi dans les maisons, les bureaux et les immeubles, partout au Liban. Nous intervenons de l’arrivée de la ligne à la dernière pièce.
+intro: ElHassan Services installe les lignes fibre et DSL, le Wi-Fi et le câblage réseau à Tripoli, au Akkar, dans tout le Liban-Nord et dans le reste du pays, pour les maisons, les bureaux et les immeubles, de l’arrivée de la ligne à la dernière pièce.
 
 work:
   title: Nos prestations
@@ -12,7 +12,7 @@ work:
     - title: Câblage d’immeuble
       text: Une ligne pour chaque appartement, jusqu’à son routeur.
     - title: Couverture Wi-Fi
-      text: De petits émetteurs, appelés bornes Wi-Fi, partout où le signal est faible.
+      text: De petits émetteurs, appelés bornes Wi-Fi, partout où le signal est faible, même derrière d’épais murs en pierre.
     - title: Bureaux et commerces
       text: Un câble pour chaque poste de travail et un Wi-Fi séparé pour les visiteurs.
     - title: Choix du matériel
@@ -35,7 +35,8 @@ questions:
   title: Questions fréquentes
   items:
     - question: Pourquoi le Wi-Fi est-il faible dans certaines pièces ?
-      answer: Les murs et les plafonds affaiblissent le signal, surtout s’ils sont en pierre ou en béton. Une borne Wi-Fi près de ces pièces, reliée par câble, est plus efficace qu’un répéteur ou qu’un routeur plus puissant.
+      answer: Les murs et les plafonds affaiblissent le signal, surtout s’ils sont en pierre ou en béton. Nous posons une borne Wi-Fi près de ces pièces, reliée par câble. C’est plus efficace qu’un répéteur ou qu’un routeur plus puissant.
+      guide: wifi-stone-house
     - question: Pouvez-vous rendre ma connexion plus rapide ?
       answer: À l’intérieur du bâtiment, souvent. La vitesse de la ligne elle-même dépend de votre fournisseur.
     - question: Faut-il ouvrir les murs ?

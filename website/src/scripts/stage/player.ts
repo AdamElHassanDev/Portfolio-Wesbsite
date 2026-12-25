@@ -147,6 +147,11 @@ export class Player {
     return !this.isHeld && (this.tape.speed !== 0 || this.tape.isWinding || !!this.press.side);
   }
 
+  /** The day runs to another moment, so nobody looks for the details of this one. */
+  get isRunning() {
+    return Math.abs(this.tape.speed) > RUN / 2;
+  }
+
   /** Somebody pulls the handle and wants to see what is there, not how one gets there. */
   get isPulling() {
     return this.isPulled && Math.abs(this.grip[1] - this.grip[0]) > SLIDE;

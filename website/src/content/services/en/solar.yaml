@@ -1,16 +1,20 @@
 service: solar
-title: Solar panels and batteries in Lebanon | ElHassan Services
-description: Solar panels, hybrid inverters and lithium batteries for homes and small businesses across Lebanon, sized for daily power cuts.
+title: Solar panels in Tripoli and North Lebanon | ElHassan Services
+description: Solar panels, inverters and lithium batteries, installed and repaired for homes and small businesses in Tripoli, Akkar, all of North Lebanon and beyond.
 heading: Power by day, stored for the night
-intro: ElHassan Services installs solar panels, inverters and lithium batteries for homes and small businesses across Lebanon. Each system is sized to the electricity you use.
+intro: 'ElHassan Services installs solar systems in Tripoli, Akkar, all of North Lebanon and across the country: panels, hybrid inverters and lithium batteries for homes and small businesses. Each system is sized to the electricity you use.'
 
 work:
   title: What we do
   items:
     - title: Complete solar systems
       text: Panels, inverter, battery and breaker box, chosen to work together.
+    - title: Three-phase systems
+      text: Solar for machines that need three live wires, such as a bakery oven.
     - title: Lithium batteries for existing panels
       text: We first check whether your inverter can charge one, as not every model can.
+    - title: Repairs
+      text: Inverters and solar systems, also those that somebody else installed.
     - title: Lower generator costs
       text: The system uses solar power first and the generator last.
     - title: Extra power at peak times
@@ -36,11 +40,19 @@ questions:
   items:
     - question: How much does a solar system cost?
       answer: That depends on the number of panels and the size of the battery. Send us your latest electricity and generator bills, and we will prepare a quote.
+      guide: solar-cost-lebanon
     - question: Can I cancel my generator subscription?
-      answer: Yes, if the system is large enough. A small subscription remains useful on cloudy winter days.
+      answer: 'Yes, but it is better to keep a small one: in cloudy winter weeks the sun alone is not enough. If you pay a flat rate, ask for a meter first. Without one, solar does not lower that bill.'
+      guide: solar-or-generator
     - question: Can the battery run the air conditioner at night?
       answer: Yes, if the battery is sized for it. An air conditioner uses more power than the lights, refrigerator and television together.
+      guide: how-many-solar-panels
     - question: What happens when the power goes out?
       answer: The battery takes over in a fraction of a second. Most appliances keep running.
+      guide: hybrid-inverter
     - question: Is the equipment under warranty?
       answer: Yes. Every part carries its manufacturer’s warranty and is replaced if it fails within that period.
+    - question: Do you repair systems that somebody else installed?
+      answer: Yes, inverters too. Send us a photo of the inverter’s display on WhatsApp and tell us what happens.
+    - question: I live abroad. Can you work on my house in Lebanon?
+      answer: Yes. We arrange everything with you on WhatsApp and send you photos when the work is finished.
