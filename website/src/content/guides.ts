@@ -19,6 +19,7 @@ export const GUIDES = {
   'solar-roof-rules-lebanon': { service: 'solar' },
   'sun-snow-salt-north-lebanon': { service: 'solar' },
   'how-many-amps': { service: 'electrical' },
+  'breaker-keeps-tripping': { service: 'electrical' },
   'wifi-stone-house': { service: 'networks' },
 } satisfies Record<string, Entry>;
 
