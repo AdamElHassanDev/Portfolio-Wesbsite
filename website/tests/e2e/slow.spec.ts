@@ -55,6 +55,29 @@ for (const { path, page: name } of PAGES)
     }
   });
 
+// The browser finds the place long before the script of the page can help it.
+test('whoever comes to the photos, or loads the page again there, does not see all of it pass by', async ({ page }) => {
+  await page.addInitScript(() => {
+    const places: number[] = [];
+    addEventListener('scroll', () => places.push(scrollY));
+    Object.assign(window, { places });
+  });
+  await page.route(/\/(?!boot)[^/]*\.js$/, async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.fallback();
+  });
+  const onTheWay = () =>
+    page.evaluate(() =>
+      (window as unknown as { places: number[] }).places.filter((y) => y > 0.1 * scrollY && y < 0.9 * scrollY),
+    );
+  await page.goto('/#work');
+  await expect(page.locator(HOOKS.work)).toBeInViewport({ ratio: 0.3 });
+  expect(await onTheWay()).toEqual([]);
+  await page.reload();
+  await expect(page.locator(HOOKS.work)).toBeInViewport({ ratio: 0.3 });
+  expect(await onTheWay(), 'after loading the page again').toEqual([]);
+});
+
 test.describe('in larger windows', () => {
   test.use({ isMobile: false, hasTouch: false });
 
