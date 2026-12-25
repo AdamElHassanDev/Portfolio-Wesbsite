@@ -285,8 +285,8 @@
 
   [data-mode='live'][data-past] [data-player] {
     /* The handle is a little higher than the strip. */
-    translate: 0 calc(var(--player) + 0.25rem);
-    transition: translate 0.25s ease-out;
+    transform: translateY(calc(var(--player) + 0.25rem));
+    transition: transform 0.25s ease-out;
   }
 
   [data-mode='live'][data-past] [data-player] > :is(a, button) {
