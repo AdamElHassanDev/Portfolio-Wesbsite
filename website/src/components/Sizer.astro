@@ -288,6 +288,7 @@ const table = {
   /* The words give way first, and the list of towns only when they cannot give more. */
   .row label {
     flex-shrink: 99;
+    overflow-wrap: anywhere;
   }
 
   .row[hidden],
@@ -683,6 +684,12 @@ const table = {
     [type='radio']:checked {
       color: Highlight;
       forced-color-adjust: none;
+    }
+  }
+
+  @media print {
+    .result dl > div {
+      break-inside: avoid;
     }
   }
 </style>

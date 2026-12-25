@@ -180,10 +180,18 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
 
     .table tbody td {
       display: grid;
-      grid-template-columns: 2fr 3fr;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
       align-items: baseline;
       column-gap: var(--space-3);
       margin-block-start: 0.4em;
+      overflow-wrap: anywhere;
+    }
+
+    /* A name breaks only when it is wider than the whole cell, as with very large letters. */
+    .table tbody td :global(.whole) {
+      display: inline-block;
+      max-inline-size: 100%;
+      white-space: normal;
     }
 
     .table td::before {
