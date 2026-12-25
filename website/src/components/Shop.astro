@@ -976,8 +976,9 @@ const drawing = (name: string) => `${file}#${name}`;
       display: grid;
     }
 
+    /* Nothing would happen yet. But the Tab key and screen readers find them, and whoever is led there opens the shop. */
     section:not([data-works]) button {
-      visibility: hidden;
+      opacity: 0;
     }
   }
 

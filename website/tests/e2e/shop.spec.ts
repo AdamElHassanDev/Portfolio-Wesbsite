@@ -267,6 +267,27 @@ test('with the keyboard alone, and the focus is never lost', async ({ page }) =>
   await focus('send');
 });
 
+test('the Tab key leads into the shop before it is open, and that opens it', async ({ page }) => {
+  await page.setViewportSize(SMALL);
+  await page.route(/\/open\.[^/]*\.js$/, async (route) => {
+    await new Promise((done) => setTimeout(done, 700));
+    await route.continue().catch(() => undefined);
+  });
+  await page.goto('/software/');
+  await shop(page).evaluate((section) => {
+    const controls = [...document.querySelectorAll<HTMLElement>('main :is(a, button)')];
+    const isBefore = (one: Element) => one.compareDocumentPosition(section) === Node.DOCUMENT_POSITION_FOLLOWING;
+    controls.findLast((one) => one.checkVisibility() && isBefore(one))!.focus();
+  });
+  await page.keyboard.press('Tab');
+  await expect(ofGood(page, 'fewer', 0)).toBeFocused();
+  await expect(shop(page)).not.toHaveAttribute('data-works');
+  await expect(shop(page)).toHaveAttribute('data-works');
+  await expect(ofGood(page, 'fewer', 0)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => shown(page)).toEqual(expected(change(OPENING, 0, -1), 'en'));
+});
+
 for (const language of LANGUAGES)
   test(`a screen reader names every button and says what has happened, in ${language}`, async ({ page }) => {
     await open(page, language);
