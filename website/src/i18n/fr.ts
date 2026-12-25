@@ -4,9 +4,9 @@ import type { Messages } from './messages.ts';
 // a sign.
 export const fr: Messages = {
   meta: {
-    title: 'ElHassan Services, Liban : solaire, électricité, réseaux, logiciels',
+    title: 'ElHassan Services, Liban-Nord : solaire, électricité, Wi-Fi, logiciels',
     description:
-      'Panneaux solaires et batteries, installations électriques, internet et Wi-Fi, logiciels et sites web sur mesure. Au Liban-Nord et dans tout le pays.',
+      'Panneaux solaires, travaux d’électricité, internet et Wi-Fi, logiciels et sites web sur mesure, à Tripoli, au Akkar, dans tout le Liban-Nord et au-delà.',
   },
   skip: 'Aller au contenu',
   header: {
@@ -33,7 +33,7 @@ export const fr: Messages = {
   message: 'Bonjour, j’ai une question.',
   open: {
     title: 'Le soleil se couche. La lumière reste.',
-    text: 'Solaire, électricité, réseaux et logiciels. Au Liban-Nord et dans tout le pays.',
+    text: 'ElHassan Services : solaire, électricité, réseaux et logiciels, au Liban-Nord et dans tout le pays.',
     scroll: 'Descendez pour voir nos services',
     swipe: 'Glissez le doigt vers le haut',
     picture:

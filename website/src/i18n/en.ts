@@ -2,9 +2,9 @@ import type { Messages } from './messages.ts';
 
 export const en: Messages = {
   meta: {
-    title: 'ElHassan Services, Lebanon: solar, electrical, networks, software',
+    title: 'ElHassan Services, North Lebanon: solar, electrical, Wi-Fi, software',
     description:
-      'Solar panels and batteries, house wiring, internet and Wi-Fi, custom software and websites. Based in North Lebanon, working across the country.',
+      'Solar panels, electrical work, internet and Wi-Fi, custom software and websites, in Tripoli, Akkar, all of North Lebanon and beyond.',
   },
   skip: 'Skip to content',
   header: {
@@ -31,7 +31,7 @@ export const en: Messages = {
   message: 'Hello, I have a question.',
   open: {
     title: 'The sun goes down. The lights stay on.',
-    text: 'Solar, electrical, networks and software. Based in North Lebanon, working across the country.',
+    text: 'ElHassan Services: solar, electrical work, networks and software in North Lebanon and across the country.',
     scroll: 'Scroll down to see what we do',
     swipe: 'Swipe up to see what we do',
     picture:
@@ -101,7 +101,7 @@ export const en: Messages = {
     title: 'Tell us what you need.',
     text: [
       'The owner is your direct contact from start to finish.',
-      'Based in North Lebanon, we work on site across the country, with a team for larger projects.',
+      'Based in North Lebanon, we work on site in Tripoli, Akkar and across the country, with a team for larger projects.',
     ],
     photo: 'A photo of the roof, breaker box or router helps us assess the work.',
     phone: 'Phone and WhatsApp',
