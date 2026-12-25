@@ -3,6 +3,7 @@ import type { Language } from '../../src/i18n/languages.ts';
 import { CHAPTERS, type Clock, type Place } from '../../src/story/index.ts';
 import { PHONE, levels } from '../../src/scripts/stage/quality.ts';
 import { refine } from '../../src/world/finer.ts';
+import { FINGER, MOUSE } from '../../src/tricks/aim.ts';
 import { BALL } from '../../src/tricks/ballShape.ts';
 import { Tricks } from '../../src/tricks/index.ts';
 import { unfold } from '../../src/world/light.ts';
@@ -95,7 +96,7 @@ function draw({ chapter, t, clock, frame, touches = [], hint = 0, goesOn, text: 
   for (const [x, y, seconds] of touches) {
     dressed();
     // A finger on small screens, and the mouse on large ones.
-    const found = tricks.find({ x, y, reach: innerWidth < 600 ? 22 : 8 });
+    const found = tricks.find({ x, y, reach: innerWidth < 600 ? FINGER : MOUSE });
     if (!found) console.log(`nothing answers at ${x}, ${y}`);
     found?.tap();
     wait(seconds);
