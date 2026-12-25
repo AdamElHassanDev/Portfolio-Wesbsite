@@ -70,7 +70,7 @@ test('only the home page describes the business', () => {
   const home = find(make('en', '', { photos }), 'Electrician')!;
   assert.equal(home.description, messages('en').open.text);
   const other = find(make('en', 'solar', { photos }), 'Electrician')!;
-  for (const part of ['description', 'areaServed', 'image', 'makesOffer']) assert.ok(!(part in other), part);
+  for (const part of ['description', 'image', 'makesOffer']) assert.ok(!(part in other), part);
 });
 
 test('our photos show what a page is about, and the first one stands for the page', () => {
@@ -105,11 +105,14 @@ test('a page tells when it changed, if that is known', () => {
   assert.ok(!('dateModified' in find(make('ar', 'solar'), 'WebPage')!));
 });
 
-test('only software has no area, because it is made for customers anywhere', () => {
-  for (const name of SERVICES) {
-    const service = find(make('en', name), 'Service')!;
-    assert.deepEqual(service.areaServed, name === 'software' ? undefined : { '@type': 'Country', name: 'Lebanon' });
-  }
+test('every page names the region and the country we work in, and only software has no area', () => {
+  const area = [
+    { '@type': 'AdministrativeArea', name: 'North Lebanon' },
+    { '@type': 'Country', name: 'Lebanon' },
+  ];
+  for (const page of PAGES) assert.deepEqual(find(make('en', page), 'Electrician')!.areaServed, area, page);
+  for (const name of SERVICES)
+    assert.deepEqual(find(make('en', name), 'Service')!.areaServed, name === 'software' ? undefined : area);
 });
 
 test('a service page leads back to the home page of its language', () => {

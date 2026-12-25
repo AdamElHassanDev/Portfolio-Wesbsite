@@ -55,6 +55,12 @@ const lebanon = (language: Language): Thing => ({
   name: new Intl.DisplayNames(language, { type: 'region' }).of('LB'),
 });
 
+/** Where we work. The region comes first: whoever searches there should find somebody from there. */
+const area = (language: Language): Thing[] => [
+  { '@type': 'AdministrativeArea', name: REGION[language] },
+  lebanon(language),
+];
+
 /**
  * schema.org has no type for solar, networks or software companies. Electrician is the closest one: a business
  * that works in homes and buildings. The other services are named in the offers.
@@ -78,6 +84,7 @@ function business(language: Language): Thing {
       availableLanguage: ['ar', 'en'],
     },
     address: { '@type': 'PostalAddress', addressRegion: REGION[language], addressCountry: 'LB' },
+    areaServed: area(language),
     knowsLanguage: ['ar', 'en'],
     ...(BUSINESS.profiles.length > 0 && { sameAs: BUSINESS.profiles }),
   };
@@ -86,7 +93,6 @@ function business(language: Language): Thing {
 /** What only the home page says about the business: everything it does, in one sentence and as a list. */
 const portrait = (language: Language) => ({
   description: messages(language).open.text,
-  areaServed: lebanon(language),
   makesOffer: SERVICES.map((name): Thing => ({ '@type': 'Offer', itemOffered: service(language, name) })),
 });
 
@@ -100,7 +106,7 @@ function service(language: Language, name: Service, description?: string): Thing
     url: address(language, name),
     provider: { '@id': BUSINESS_ID },
     // Software is made for customers anywhere, so it has no area.
-    ...(name !== 'software' && { areaServed: lebanon(language) }),
+    ...(name !== 'software' && { areaServed: area(language) }),
   };
 }
 

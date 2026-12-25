@@ -233,7 +233,8 @@ test('every page says where we are and where we work', () => {
   for (const { place, data, text } of pages)
     for (const { '@type': type, addressRegion, name } of things(data[0]['@graph'])) {
       if (type === 'PostalAddress') assert.ok(text.includes(String(addressRegion)), `${place}: ${addressRegion}`);
-      if (type === 'Country') assert.ok(text.includes(String(name)), `${place}: ${name}`);
+      if (type === 'Country' || type === 'AdministrativeArea')
+        assert.ok(text.includes(String(name)), `${place}: ${name}`);
     }
 });
 
