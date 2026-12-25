@@ -44,10 +44,8 @@ const broken = (page: Page) =>
       }
     }
     // Safari lets them run out of an Arabic page if they are not isolated. Chrome does not, so only the style can tell.
-    for (const piece of document.querySelectorAll('main :is(.whole, .amount)')) {
-      const { unicodeBidi, whiteSpace } = getComputedStyle(piece);
-      if (whiteSpace === 'nowrap' && unicodeBidi !== 'isolate') faults.push(`not isolated: ${piece.textContent}`);
-    }
+    for (const piece of document.querySelectorAll('[dir="rtl"] main :is(.whole, .amount)'))
+      if (getComputedStyle(piece).unicodeBidi !== 'isolate') faults.push(`not isolated: ${piece.textContent}`);
     for (const table of document.querySelectorAll('main table')) {
       const over = table.getBoundingClientRect().width - table.parentElement!.getBoundingClientRect().width;
       if (over > 0.5)
