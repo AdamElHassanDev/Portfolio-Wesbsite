@@ -20,6 +20,7 @@ export const GUIDES = {
   'sun-snow-salt-north-lebanon': { service: 'solar' },
   'how-many-amps': { service: 'electrical' },
   'breaker-keeps-tripping': { service: 'electrical' },
+  'water-pump-three-phase-solar': { service: 'electrical' },
   'wifi-stone-house': { service: 'networks' },
 } satisfies Record<string, Entry>;
 
