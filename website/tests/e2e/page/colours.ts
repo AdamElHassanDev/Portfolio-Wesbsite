@@ -47,6 +47,12 @@ export function startColours(eyes: Eyes) {
   const opacity = (element: Element | null): number =>
     element ? Number(getComputedStyle(element).opacity) * opacity(element.parentElement) : 1;
 
+  /** The colour of the letters. In a drawing it has another name. */
+  function inkOf(element: Element) {
+    const { color, fill } = getComputedStyle(element);
+    return element instanceof SVGElement ? fill : color;
+  }
+
   /** Large letters are easier to read, so they need less. */
   function needed(element: Element) {
     const { fontSize, fontWeight } = getComputedStyle(element);
@@ -62,8 +68,7 @@ export function startColours(eyes: Eyes) {
       readable().flatMap((line) => {
         const colours = behind(line);
         if (!colours) return [];
-        const { color } = getComputedStyle(line.element);
-        const contrast = ratio(mixed(colours), mixed([...colours, color], opacity(line.element)));
+        const contrast = ratio(mixed(colours), mixed([...colours, inkOf(line.element)], opacity(line.element)));
         return contrast < needed(line.element) - 0.01 ? [`"${line.text}" is pale: ${contrast.toFixed(1)} to 1`] : [];
       }),
     );
@@ -76,7 +81,7 @@ export function startColours(eyes: Eyes) {
         .map(({ element, text, left, top, right, bottom }) => ({
           text,
           box: { x: left, y: top, width: right - left, height: bottom - top },
-          letters: paint([getComputedStyle(element).color], opacity(element)),
+          letters: paint([inkOf(element)], opacity(element)),
           least: needed(element),
         })),
     );
