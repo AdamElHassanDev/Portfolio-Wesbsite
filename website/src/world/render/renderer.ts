@@ -411,9 +411,11 @@ export class Renderer {
       gl.deleteTexture(old?.picture ?? null);
       gl.deleteFramebuffer(old?.frame ?? null);
     }
+    // 16 bits are steps of two millimetres here, and a weak card reads them quicker.
+    const depth = this.isPlain ? gl.DEPTH_COMPONENT16 : gl.DEPTH_COMPONENT24;
     // The one that is made last is the one in use.
-    this.nextShadow = this.isPlain ? createShadow(gl, size) : null;
-    this.shadow = createShadow(gl, size);
+    this.nextShadow = this.isPlain ? createShadow(gl, size, depth) : null;
+    this.shadow = createShadow(gl, size, depth);
   }
 
   private use(name: Name, values: Record<string, Value>) {
@@ -422,9 +424,9 @@ export class Renderer {
     set(this.gl, program, values);
   }
 
-  private triangles(m: Mesh) {
-    this.gl.bindVertexArray(m.vao);
-    this.gl.drawElements(this.gl.TRIANGLES, m.count, this.gl.UNSIGNED_INT, 0);
+  private triangles({ vao, count }: Mesh, from = 0, to = count) {
+    this.gl.bindVertexArray(vao);
+    this.gl.drawElements(this.gl.TRIANGLES, to - from, this.gl.UNSIGNED_INT, from * 4);
   }
 
   private cards(m: Mesh, count: number) {
@@ -469,7 +471,10 @@ export class Renderer {
     this.gl.bindTexture(this.gl.TEXTURE_2D, map.picture);
   }
 
-  /** Draws one share of what throws a shadow, or everything with -1: the solid things, the leaves, and what moves. */
+  /**
+   * Draws one share of what throws a shadow, or everything with -1: one half of the solid things, the other half, or the
+   * leaves with what moves. Each of them takes about as long as the others.
+   */
   private cast({ frame, view }: Shadow, share: number, f: Frame, direction: Vec, leaves: number, bodies: Body[]) {
     const { gl, meshes, shadowSize: size } = this;
     const things = moved(f);
@@ -479,21 +484,23 @@ export class Renderer {
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.POLYGON_OFFSET_FILL);
     gl.polygonOffset(1.5, 2);
-    if (share < 1) {
-      gl.clear(gl.DEPTH_BUFFER_BIT);
+    if (share < 2) {
+      if (share < 1) {
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        this.shaded?.shine(sidesOf(view), direction, f.shadow.middle, f.shadow.reach);
+      }
+      const solid = this.shaded?.mesh ?? meshes.solid;
+      const half = Math.floor(solid.count / 6) * 3;
       this.use('depth', { uView: view, uPlace: UNCHANGED, ...things });
-      this.shaded?.shine(sidesOf(view), direction, f.shadow.middle, f.shadow.reach);
-      this.triangles(this.shaded?.mesh ?? meshes.solid);
-      this.triangles(meshes.panels);
+      this.triangles(solid, share === 1 ? half : 0, share === 0 ? half : solid.count);
+      if (share !== 0) this.triangles(meshes.panels);
       this.use('depth', { uMoved: 0 });
     }
-    if (share < 0 || share === 1) {
+    if (share < 0 || share === 2) {
       this.use('leavesDepth', { ...UNIT, uView: view, ...things });
       const shaded = this.foliage?.shaded;
       shaded?.shine(sidesOf(view), direction, f.shadow.middle, f.shadow.reach);
       this.cards(shaded?.mesh ?? meshes.leaves, shaded?.mesh.count ?? leaves);
-    }
-    if (share < 0 || share === 2) {
       if (f.word) {
         this.use('depth', { uView: view, uPlace: f.word });
         this.triangles(meshes.word);
@@ -515,7 +522,6 @@ export class Renderer {
   /** The solid things of a weak card: only what can be seen, and every group with its own small program. */
   private pieces(seen: Selection, f: Frame, common: Record<string, Value>) {
     const { gl } = this;
-    const { vao } = seen.mesh;
     const isSunny = (common.uSunColour as Vec).some((c) => c > 1e-3);
     const time = f.wave && f.wave.now[0] > 0 ? 'wave' : isSunny ? 'day' : 'night';
     gl.enable(gl.CULL_FACE);
@@ -523,8 +529,7 @@ export class Renderer {
       const [from, to] = [seen.starts[i], seen.starts[i + 1]];
       if (from === to) return;
       this.use(`${time}-${group}`, common);
-      gl.bindVertexArray(vao);
-      gl.drawElements(gl.TRIANGLES, to - from, gl.UNSIGNED_INT, from * 4);
+      this.triangles(seen.mesh, from, to);
     });
     gl.disable(gl.CULL_FACE);
   }
@@ -869,11 +874,11 @@ export class Renderer {
 const isAlike = (a: number[], b: number[], most: number) =>
   a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < most);
 
-function createShadow(gl: WebGL2RenderingContext, size: number): Shadow {
+function createShadow(gl: WebGL2RenderingContext, size: number, inside: number): Shadow {
   const picture = texture(gl, UNIT.uShadow, {
     width: size,
     height: size,
-    inside: gl.DEPTH_COMPONENT24,
+    inside,
     format: gl.DEPTH_COMPONENT,
     type: gl.UNSIGNED_INT,
     data: null,
