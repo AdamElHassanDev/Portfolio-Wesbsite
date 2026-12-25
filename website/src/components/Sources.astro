@@ -1,5 +1,6 @@
 ---
 // Where the numbers of a guide come from, and when we last looked at it.
+import { unbroken } from '../content/prose.ts';
 import type { Source } from '../content/texts.ts';
 import { direction, messages, type Language } from '../i18n/index.ts';
 
@@ -29,7 +30,7 @@ const [before, after] = guides.reviewed('|').split('|');
         <li id={`source-${i + 1}`}>
           <a href={url}>
             <bdi lang={own === language ? undefined : own} dir={direction(own)}>
-              {name}
+              {unbroken(name)}
             </bdi>
           </a>{' '}
           {day(date).replaceAll(' ', '\u00A0')}

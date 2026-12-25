@@ -57,13 +57,13 @@ const FOREIGN = new RegExp(`\\d[\\d.,]*\\u00A0${UNIT}`, 'gu');
 
 /**
  * A number never stands on another line than its unit or the word that it counts, and a line of a calculation begins
- * with its sign. Only French has a space before the sign for percent.
+ * with its sign.
  */
+export const unbroken = (text: string) => text.replace(COUNTED, '$1\u00A0').replace(/([×÷+=−]) (?=[\d(])/g, '$1\u00A0');
+
+/** The same for our own words. Only French has a space before the sign for percent. */
 export const measured = (text: string, language: Language) =>
-  text
-    .replace(/(\d)[ \u00A0\u202F]?%/g, language === 'fr' ? '$1 %' : '$1%')
-    .replace(COUNTED, '$1\u00A0')
-    .replace(/([×÷+=−]) (?=[\d(])/g, '$1\u00A0');
+  unbroken(text.replace(/(\d)[ \u00A0\u202F]?%/g, language === 'fr' ? '$1 %' : '$1%'));
 
 /** [1] leads to the first source. In brackets, because a small 2 after a measure would make square metres of it. */
 const mark = (number: string, name: string) =>
@@ -149,7 +149,7 @@ function readTable(html: string, caption?: string): Table {
     numbers: head.map(({ align }) => align === 'right'),
     caption,
     wide: isWide(columns, cells),
-    brief: longest(cells.map(([first]) => plain(first))) <= 16,
+    brief: longest(cells.map(([first]) => plain(first))) <= 24,
   };
 }
 

@@ -5,7 +5,16 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { SERVICES } from '../../src/content/business.ts';
 import { GUIDES, guideOn, guidePage, guidesOf, relatedTo, type Guide } from '../../src/content/guides.ts';
-import { cited, finish, followLinks, measured, placed, takeApart, type Table } from '../../src/content/prose.ts';
+import {
+  cited,
+  finish,
+  followLinks,
+  measured,
+  placed,
+  takeApart,
+  unbroken,
+  type Table,
+} from '../../src/content/prose.ts';
 import { LANGUAGES } from '../../src/i18n/languages.ts';
 
 const SRC = join(import.meta.dirname, '../../src');
@@ -164,6 +173,8 @@ test('a number stays with what it counts, and percent is written as the language
   assert.equal(measured('3%, 4 % et 5\u202F%', 'fr'), '3\u00A0%, 4\u00A0% et 5\u00A0%');
   assert.equal(measured('نحو 90 % أو 20%', 'ar'), 'نحو 90% أو 20%');
   assert.equal(measured('3 × 200 = 600', 'en'), '3 ×\u00A0200 =\u00A0600');
+  // The name of a source stays as others wrote it.
+  assert.equal(unbroken('5 % or 5% of 220 V'), '5\u00A0% or 5% of 220\u00A0V');
 });
 
 test('a link stays in its language, and a guide may be named before it is there', () => {
