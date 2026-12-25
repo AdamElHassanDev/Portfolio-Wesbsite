@@ -1,0 +1,80 @@
+/* On paper: no bars, nothing that can only be pressed, and no chapter, picture or sentence cut in two. The colours for it
+   stand in tokens.css. What belongs to the living day is for screens alone, see story.css. */
+@media print {
+  /* Whatever a component says. */
+  .skip,
+  .bar,
+  .whatsapp,
+  .call,
+  [data-next],
+  [data-chapter] :is(.photos, .more),
+  body > header > :not(.home),
+  body::after {
+    display: none !important;
+  }
+
+  body {
+    display: block;
+    padding: 0;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  p,
+  li,
+  img,
+  svg,
+  [data-chapter] {
+    break-inside: avoid;
+  }
+
+  /* The dots of the lists. */
+  li::before {
+    print-color-adjust: exact;
+  }
+
+  /* The opening has the first sheet, with the words below the picture. */
+  [data-chapter='open'] {
+    display: block;
+    break-after: page;
+  }
+
+  [data-chapter='open'] > [data-still] {
+    block-size: 16cm;
+  }
+
+  /* The whole sign with the house below it. */
+  [data-chapter='open'] .still img {
+    object-position: 75% 0;
+  }
+
+  [dir='rtl'] [data-chapter='open'] .still img {
+    object-position: 25% 0;
+  }
+
+  [data-chapter='open'] > [data-panel]::before {
+    content: none;
+  }
+
+  /* All services stand on the second one, each beside its picture. */
+  [data-chapter]:not([data-chapter='open'], [data-chapter='contact']) {
+    grid-template-columns: 7cm minmax(0, 1fr);
+    margin-block: 0 0.5cm;
+  }
+
+  [data-chapter]:not([data-chapter='open'], [data-chapter='contact']) > [data-still] {
+    min-inline-size: 0;
+    min-block-size: 5.8cm;
+    max-block-size: none;
+    aspect-ratio: auto;
+  }
+
+  [data-chapter='contact'] {
+    min-block-size: 0;
+    break-before: page;
+  }
+}
