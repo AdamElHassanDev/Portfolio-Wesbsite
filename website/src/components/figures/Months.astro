@@ -58,8 +58,7 @@ const bars = (value: number) => {
     {MONTHS.map((value, i) => (
       <div class="month">
         <p>
-          <span class="lying">{long[i]}</span>
-          <span class="standing">{short[i]}</span>
+          <span class="lying">{long[i]}</span> <span class="standing">{short[i]}</span>
         </p>
         <svg>
           {bars(value).map(({ form, bar, end, x, y }) => (

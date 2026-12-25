@@ -52,7 +52,8 @@ const sizes = '(min-width: 78rem) 31vw, (min-width: 52rem) 46vw, 100vw';
                 </figcaption>
               </figure>
               <Ask message={message(caption)}>
-                {ask} <span class="unseen">{on}</span>
+                {`${ask} `}
+                <span class="unseen">{on}</span>
               </Ask>
             </li>
           ))}
@@ -69,7 +70,8 @@ const sizes = '(min-width: 78rem) 31vw, (min-width: 52rem) 46vw, 100vw';
       </div>
       <Strip {language} data-control label={title} parts={works.map(() => ({}))}>
         <Ask message={message(works[0].caption)} data-ask>
-          {ask} <span class="unseen">{on}</span>
+          {`${ask} `}
+          <span class="unseen">{on}</span>
         </Ask>
       </Strip>
       <Answer />
