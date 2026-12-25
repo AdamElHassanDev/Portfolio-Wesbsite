@@ -132,6 +132,11 @@ export class Show {
       (this.fingers = Array.from(touches).filter(({ target }) => frame.contains(target as Node)).length);
     for (const name of ['touchstart', 'touchend', 'touchcancel'] as const)
       frame.addEventListener(name, touch, { passive: true, signal });
+    // One that rests on a photo or on the handle holds it. The menu of a browser would take it away from there.
+    const shut = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' && !(event.target as Element).closest('a')) event.preventDefault();
+    };
+    frame.addEventListener('contextmenu', shut, { signal });
     row.addEventListener('keydown', (event) => this.type(event), { signal });
     // A busy browser says several things at once, and the last one is true.
     const watch = new IntersectionObserver((entries) => this.see(entries.at(-1)!.intersectionRatio >= SEEN), {

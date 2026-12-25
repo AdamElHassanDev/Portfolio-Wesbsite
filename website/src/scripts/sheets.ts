@@ -1,11 +1,8 @@
 // In the living story each text goes before the next one comes: see the end of styles/story.css. Browsers do that alone
 // if they can tie an animation to the scrolling. Safari learned it in version 26. For older ones this moves the texts.
-const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]:not([data-chapter="contact"])')];
+import { SHEET, WORDS } from '../story/leaving.ts';
 
-/** Where the words of the opening go, in parts of the way through their chapter. The same as in story.css. */
-const WORDS = [0.54, 0.72];
-/** How far before the end of its chapter a sheet begins to go, in windows. The same as in story.css. */
-const SHEET = 0.36;
+const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]:not([data-chapter="contact"])')];
 
 function moveTexts() {
   const root = document.documentElement;

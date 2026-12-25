@@ -1,4 +1,5 @@
 // Where the text stands on the stage. Measured after every change of the layout, and never while the page scrolls.
+import { SHEET } from '../../story/leaving.ts';
 import { LEAVES } from '../../story/opening.ts';
 import type { Area } from '../../story/place.ts';
 import { clamp, mix, smooth } from '../../world/math.ts';
@@ -15,8 +16,6 @@ interface Quiet {
 
 /** How far a quick finger moves the page before the next picture is there, in windows. */
 const FLICK = 0.3;
-/** A sheet starts to go down so many windows before the end of its chapter: `animation-range` in story.css. */
-const LEAVING = 0.36;
 
 /** The box of a panel while it stands still in a window of this height, seen from the corner of the stage. */
 function standing(panel: HTMLElement, stage: DOMRect, height: number): Box {
@@ -92,7 +91,7 @@ export class Room {
     this.gaps = this.turns.map((turn, i) => {
       const [own, next] = [seen[i], seen[i + 1]];
       if (own === null || !next || isColumn(own) || isColumn(next)) return null;
-      const from = own ? turn - (LEAVING * small) / lengths[i] : LEAVES;
+      const from = own ? turn - (SHEET * small) / lengths[i] : LEAVES;
       return from < turn ? [from, turn + (shown.bottom - next.bottom) / lengths[i]] : null;
     });
     // Columns of the same width follow each other without a gap.
@@ -103,7 +102,7 @@ export class Room {
     this.quiet = seen.flatMap((part, i) => {
       if (!part) return [];
       const from = isColumn(part) && !goesOn(i - 1) ? FLICK * large : 0;
-      const to = goesOn(i) ? 0 : shown.bottom + (LEAVING + FLICK) * large;
+      const to = goesOn(i) ? 0 : shown.bottom + (SHEET + FLICK) * large;
       // After the last chapter the end of the page takes the place of its panel.
       return [{ from: tops[i] + from, to: i === seen.length - 1 ? Infinity : tops[i + 1] - to, seen: part }];
     });
