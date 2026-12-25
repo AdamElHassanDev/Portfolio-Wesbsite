@@ -1,60 +1,15 @@
 ---
 service: software
-title: 'Website cost in Lebanon: small site or shop, December 2026'
-description: 'Web design in Lebanon: 100 to 4,000 dollars for a small business, in price lists of other companies. What comes every year, and what must belong to you.'
+title: 'Website cost in Lebanon: what decides it'
+description: 'What makes a website in Lebanon cheaper or dearer, what comes back every year, what must belong to you in the end, and seven questions to ask.'
 heading: 'How much does a website cost in Lebanon?'
-answer: 'Seven public price lists from Lebanon, seen in December 2026, ask 100 to 800 dollars (four lists) or 1,200 to 4,000 (three) for a small business website, and 200 to 1,000 or 1,800 to 9,000 for an online shop. The web address, hosting and a mailbox add about 70 to 350 a year. If people only need to find and call you, a free Google profile is enough. These are not our prices.'
+answer: 'It depends on what the site has to do: how many pages and languages, who makes the texts and photos, whether people order and pay there, and what it is connected to. We study every case and then tell you the price. The address, hosting and care come back every year. If people only need to find and call you, a free Google profile is enough.'
 sources:
-  - name: 'LonemanWebs, Beirut, prices of websites, online shops and hosting'
-    url: https://lonemanwebs.github.io/Portfolio/
-    date: 2026-12-25
-  - name: 'iDevelopIt, Southern Lebanon, services and prices'
-    url: https://idevelopit.agency/services
-    date: 2026-12-25
-  - name: 'ATHR Design, Beirut, three packages with prices'
-    url: https://athrdesign.pages.dev/
-    date: 2026-12-25
-  - name: '961 Developments, package of website, address, hosting and care'
-    url: https://www.961developments.com/growth-package
-    date: 2026-12-25
-  - name: 'IWORQS, Sin El Fil, starting prices and monthly care'
-    url: https://iworqs.com/pricing
-    date: 2026-12-25
-  - name: 'A for All, prices of websites, online shops and photos'
-    url: https://aforall.net/offers
-    date: 2026-12-25
-  - name: 'Voxire, Beirut, what a website costs in Lebanon'
-    url: https://voxire.com/website-cost-lebanon/
-    date: 2026-05-02
-  - name: 'GoodFirms, 34 companies in Lebanon that build online shops'
-    url: https://www.goodfirms.co/ecommerce-development-companies/lebanon
-    date: 2026-12-25
-  - name: 'Porkbun, price of a .com address'
-    url: https://porkbun.com/tld/com
-    date: 2026-12-25
-  - name: 'Gandi, price of a .com address, first year and renewal'
-    url: https://www.gandi.net/en-US/domain/tld/com
-    date: 2026-12-25
-  - name: 'HostBotics, hosting for customers in Lebanon'
-    url: https://hostbotics.net/web-hosting-lebanon/
-    date: 2026-12-25
-  - name: 'IDM, Lebanon, hosting with mailboxes'
-    url: https://idm360digital.com/hosting/shared
-    date: 2026-12-25
-  - name: 'IDM, Lebanon, single mailboxes'
-    url: https://idm360digital.com/email/mailbox
-    date: 2026-12-25
-  - name: 'Google Workspace, prices per mailbox'
-    url: https://workspace.google.com/pricing?hl=en
-    date: 2026-12-25
   - name: 'Lebanese Domain Registry (LBDR), who may have which address'
     url: https://lbdr.org.lb/lbdr-zones-and-requirements/
     date: 2026-12-25
   - name: 'Lebanese Domain Registry (LBDR), accredited companies'
     url: https://lbdr.org.lb/find-an-accredited-registrar/
-    date: 2026-12-25
-  - name: 'Lebanese Domain Registry (LBDR), fees for accredited companies since August 2022'
-    url: https://lbdr.org.lb/lbdr-schedule-of-fees-for-registrars/
     date: 2026-12-25
   - name: 'Google, Business Profile'
     url: https://business.google.com/en-all/business-profile/
@@ -65,9 +20,6 @@ sources:
   - name: 'WhatsApp Business, description in the Play Store'
     url: https://play.google.com/store/apps/details?id=com.whatsapp.w4b&hl=en
     date: 2026-12-18
-  - name: 'Shopify, prices of the subscriptions'
-    url: https://www.shopify.com/pricing
-    date: 2026-12-25
   - name: 'Lebanese University, legal database, law 81 of 2018 on electronic transactions, articles 30 to 32 (in Arabic)'
     url: https://legiliban.ul.edu.lb/LawArticles.aspx?LawTreeSectionID=291533&LawID=278573&language=ar
     date: 2018-10-18
@@ -79,76 +31,54 @@ sources:
     date: 1999-04-03
 ---
 
-## What other companies in Lebanon ask
+## What decides the price
 
-| What you order | Four lower lists | Three higher lists |
-|---|---:|---:|
-| Small business website | 100–800 | 1,200–4,000 |
-| Online shop | 200–1,000 | 1,800–9,000 |
-| Online program made to order | from 600 | 4,500–30,000 and more |
-
-: Dollars, paid once. The lowest prices buy little more than one page. Only one lower list and two higher ones name a price for a program made to order.
-
-These are prices of other companies, from public price lists in Lebanon that we looked at in December 2026: four lower ones [1][2][3][4] and three higher ones [5][6][7]. They are not our prices. Tell us what the site has to do, and we will prepare a quote.
-
-There is little between the two groups. So it is quite normal to hear 200 from one person and 4,000 from another.
-
-## Why one asks 200 and another 4,000
-
-You pay above all for hours. In a directory of 34 companies in Lebanon that build online shops, the middle price of an hour is 37 dollars [8]. At that price, 200 dollars pay for about 5 hours and 4,000 for about 108.
-
-In five hours, your name, photos and phone number can go into a ready-made design. For a first site that may be right. A hundred hours leave time for a design of your own, a second language, texts and tests on several phones. The lists show it too: five pages for 150 to 300 dollars [3], a design of your own with up to six pages for 1,200 [6], up to fifteen pages for 1,500 to 4,000 [7].
-
-Both prices can be fair. But 4,000 dollars for a ready-made design with your photos in it is too much.
+You pay above all for the work in the site. A ready-made design with your name, photos and phone number is soon set up, and for a first site that may be right. A design of your own, a second language, texts and tests on several phones need far more work. Both can be fair, as long as the offer says which of the two you get.
 
 The price rises with:
 
 - **A second language.** Arabic runs from right to left, so every page has to work mirrored too.
-- **Texts and photos that others make for you.** One list asks 50 to 200 dollars for the text of a page [7], another 250 for 100 photos [6].
+- **Texts and photos that others make for you.**
 - **Payment by card.** It needs a contract with a payment company. Payment on delivery does not. See [which ways of payment work in Lebanon](/guides/online-shop-lebanon/).
 - **A connection** to your stock or your till.
 - **Wishes that come after the order.**
 
+Write to us on WhatsApp what the site has to do, in which languages, and what you already have: logo, photos, texts, an address. We look at what is needed and then name a price.
+
 ## What you pay every year
 
-| Every year | Dollars | Good to know |
-|---|---:|---|
-| Address ending in .com (domain) | 12–38 | The second year can cost three times the first [9][10] |
-| Hosting, the place where the site is stored | 60–230 | Some plans include mailboxes, and the address for the first year only [11][12] |
-| One mailbox at your own address | 24–84 | You pay for each mailbox [13][14] |
-| Care: updates, backups, small changes | 100–900 | Some include hosting. Many changes cost more [4][5][6] |
+- **The address (domain).** Ask for the price from the second year on, because the first year is often reduced.
+- **Hosting**, the place where the site is stored. Ask whether mailboxes are included, and whether the address is included for the first year only.
+- **Mailboxes** at your own address. Ask whether you pay for each one.
+- **Care**: updates, backups, small changes. Ask how many changes are included.
 
-: Rounded, seen in December 2026.
-
-Address, hosting and a mailbox together come to about 70 to 350 dollars a year.
-
-Anybody can have an address ending in .com. One ending in .com.lb is only for registered businesses, with a recent commercial circular (izaa tijariya), a trademark certificate or the registration of a private practice [15]. You order it from one of the companies accredited by the Lebanese domain registry. There are six, five of them in Lebanon [16]. The registry charges them 20 dollars a year before VAT [17]. What they add is up to them, so ask for the price.
+Anybody can have an address ending in .com. One ending in .com.lb is only for registered businesses, with a recent commercial circular (izaa tijariya), a trademark certificate or the registration of a private practice [1]. You order it from one of the companies accredited by the Lebanese domain registry [2].
 
 ## When less is enough
 
-| Way | Enough for | What it costs |
-|---|---|---|
-| Google profile and WhatsApp catalogue | Being found on the map, opening hours, photos, goods | Nothing |
-| Ready-made design, for example with WordPress | A few pages at your own address | The lower prices above |
-| Shop system on subscription, for example Shopify | Many goods, stock and delivery | From 19 dollars a month |
-| Made to order | What no ready-made system can do | The higher prices above |
+| Way | Enough for |
+|---|---|
+| Google profile and WhatsApp catalogue | Being found on the map, opening hours, photos, goods |
+| Ready-made design, for example with WordPress | A few pages at your own address |
+| Shop system on subscription, for example Shopify | Many goods, stock and delivery |
+| Made to order | What no ready-made system can do |
 
 : Our judgment. Many small shops can begin with the first row.
 
-You need a site of your own when customers want to see more before they call, such as your work or your prices, or when they should be able to order there.
+You need a site of your own when customers want to see more before they call, such as your work, or when they should be able to order there.
 
-Google takes no money for the profile [18], but the business has to meet its customers in person [19]. The WhatsApp Business app is free too. Only some extras cost money [20]. At Shopify, the Basic plan costs 19 dollars a month if you pay for a year, otherwise 27, plus 2% of what is paid through other payment companies [21].
+Google takes no money for the profile [3], but the business has to meet its customers in person [4]. The WhatsApp Business app is free too. Only some extras cost money [5]. With a shop system on subscription, ask whether it also keeps a part of every payment.
 
 Made to order follows the same rule as [shop software](/guides/shop-software-lebanon/): it is worth it only for what no ready-made system covers.
 
-By law, whoever sells online must show name and address, phone and email, their numbers in the commercial register and at the tax office, and the price with all taxes and extra costs [22].
+By law, whoever sells online must show name and address, phone and email, their numbers in the commercial register and at the tax office, and the price with all taxes and extra costs [6].
 
 ## What must belong to you in the end
 
-- **The address (domain).** It is registered in the name of your business, with your email. You may move a .com address to another company, and the old one has to give you the transfer code within five days [23].
+- **The address (domain).** It is registered in the name of your business, with your email. You may move a .com address to another company, and the old one has to give you the transfer code within five days [7].
 - **The accounts** for hosting, mailboxes and the Google profile. You are the owner. The maker is a guest whom you can remove.
 - **Texts, photos and logo**, as files.
-- **The source code** of what was made for you, and the right to change it or have it changed by others. In Lebanon this needs a written contract that names the rights one by one. If it names no period, it ends after ten years [24].
+- **The source code** of what was made for you, and the right to change it or have it changed by others. In Lebanon this needs a written contract that names the rights one by one. If it names no period, it ends after ten years [8].
 - **A full copy** of the site and its data that another company can use.
 
 A system on subscription never belongs to you. There you must be able to take goods, customers and orders with you as a file.
@@ -165,4 +95,4 @@ Let the payments follow the work, as with [a solar system](/guides/choose-solar-
 6. Can we change prices and photos ourselves? Show us on a phone.
 7. What do we receive if we leave?
 
-Ask for the answers in writing. Only then can you compare 200 with 4,000.
+Ask for the answers in writing. Only then can you compare two offers.

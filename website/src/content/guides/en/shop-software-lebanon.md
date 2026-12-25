@@ -1,6 +1,6 @@
 ---
 service: software
-title: 'Accounting, stock and POS software for shops in Lebanon'
+title: 'Shop software in Lebanon: accounting, stock, POS'
 description: 'Dollars and lira on one invoice, the day’s rate stored with it, selling without internet, a backup every day, and seven tests to make before you pay.'
 heading: 'What must shop software in Lebanon be able to do: dollars and lira, stock, without internet?'
 answer: 'Shop software in Lebanon must take dollars and lira on the same invoice and store the day’s rate with it. It must print what the Ministry of Finance asks for, keep selling when power or internet fail, make a backup every day and hand over all your data at any time. If a ready-made program can do this, take it. Having one built is worth it only for work that no ready-made program covers.'
@@ -44,7 +44,7 @@ sources:
 
 Give every article one price in one currency, in most shops the dollar, and let the program work out the other. The rate is entered in the morning and stays on every invoice of that day. Even in July an invoice from March must show the rate of March.
 
-An example at 89,500 lira to the dollar, the rate used for the state budget of 2026 [1]: a purchase costs 23.50 dollars. The customer gives 20 dollars and pays the rest in lira, 3.50 × 89,500 = 313,250. In the evening the program counts the till once for each currency.
+A customer may give part in dollars and the rest in lira. The program works out the rest and the change at the rate of the day. In the evening it counts the till once for each currency.
 
 It must be able to print both currencies and the rate, because the rules differ:
 
@@ -115,9 +115,11 @@ You must be able to export all of it into a common file at any time. Otherwise y
 
 : Our judgment. For most shops a ready-made program is the right choice.
 
+If your work needs its own program, send us on WhatsApp a photo of an invoice and a list of what you write down by hand today. We study every case and then tell you the price. What the offer must say is in the guide to [custom software](/guides/custom-software-cost-lebanon/).
+
 Whichever you choose, use it beside your old way for a few days before you give up the old one.
 
-For a website, see [what it costs in Lebanon](/guides/website-cost-lebanon/). To sell there, see [how payment and delivery work](/guides/online-shop-lebanon/).
+For a website, see [what to look for before you order](/guides/website-cost-lebanon/). To sell there, see [how payment and delivery work](/guides/online-shop-lebanon/).
 
 ## Seven tests before you pay
 

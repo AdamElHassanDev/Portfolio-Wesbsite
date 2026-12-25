@@ -1,6 +1,6 @@
 ---
 service: software
-title: 'Logiciel de caisse au Liban : ce qu’il doit savoir faire'
+title: 'Logiciel de caisse au Liban : que doit-il faire ?'
 description: 'Dollars et livres sur la même facture, taux du jour conservé, vente sans internet, stock, sauvegarde quotidienne, et sept essais avant de payer.'
 heading: 'Que doit savoir faire un logiciel de caisse au Liban : dollars et livres, stock, sans internet ?'
 answer: 'Au Liban, un logiciel de caisse doit accepter dollars et livres sur la même facture et y garder le taux du jour. Il doit imprimer ce qu’exige le ministère des Finances, vendre même sans courant ni internet, sauvegarder chaque jour et vous remettre toutes vos données à tout moment. Si un logiciel prêt à l’emploi le fait, prenez-le. Le sur-mesure ne se justifie que pour un travail qu’aucun logiciel existant ne couvre.'
@@ -46,7 +46,7 @@ sources:
 
 Donnez à chaque article un seul prix, dans une seule monnaie : le dollar, dans la plupart des commerces. Le logiciel calcule l’autre montant. Le taux est saisi le matin et reste inscrit sur chaque facture du jour. Même en juillet, une facture de mars doit afficher le taux de mars.
 
-Prenons 89 500 livres pour un dollar, le taux retenu pour le budget de l’État de 2026 [1]. L’achat coûte 23,50 dollars. Le client donne 20 dollars et paie le reste en livres, soit 3,50 × 89 500 = 313 250. Le soir, le logiciel fait la caisse séparément pour chaque monnaie.
+Un client peut donner une partie en dollars et le reste en livres. Le logiciel calcule alors le reste à payer et la monnaie à rendre, au taux du jour. Le soir, il fait la caisse séparément pour chaque monnaie.
 
 Il doit pouvoir imprimer les deux monnaies et le taux, car les règles varient :
 
@@ -117,9 +117,11 @@ Vous devez pouvoir tout exporter, à tout moment, dans un format de fichier cour
 
 : Notre avis. Pour la plupart des commerces, un logiciel prêt à l’emploi est le bon choix.
 
+Si votre travail demande son propre logiciel, envoyez-nous sur WhatsApp une photo d’une facture et la liste de ce que vous écrivez aujourd’hui à la main. Nous étudions chaque cas, puis nous vous disons le prix. Ce que le devis doit préciser est dans le guide sur [le logiciel sur mesure](/fr/guides/custom-software-cost-lebanon/).
+
 Quel que soit votre choix, gardez l’ancienne méthode en parallèle pendant quelques jours avant de l’abandonner.
 
-Pour un site web, voyez [ce qu’il coûte au Liban](/fr/guides/website-cost-lebanon/). Pour y vendre, voyez [comment marchent le paiement et la livraison](/fr/guides/online-shop-lebanon/).
+Pour un site web, voyez [ce qu’il faut savoir avant de commander](/fr/guides/website-cost-lebanon/). Pour y vendre, voyez [comment marchent le paiement et la livraison](/fr/guides/online-shop-lebanon/).
 
 ## Sept essais avant de payer
 
