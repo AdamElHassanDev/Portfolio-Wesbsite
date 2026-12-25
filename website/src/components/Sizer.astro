@@ -69,14 +69,20 @@ const points = Object.entries(basis).map(([name, text]) => ({
   ),
 }));
 
+/** The units stand above the numbers, because a row with all of them is too wide for Arabic on a small laptop. */
 const table = {
-  columns: [examples.home, examples.runs, texts.panels.name, texts.battery.name, texts.inverter.name, examples.roof],
+  columns: [
+    examples.home,
+    examples.runs,
+    `${texts.panels.name} ${texts.panels.unit}`,
+    ...[texts.battery, texts.inverter, examples.roof].map(({ name, unit }) => `${name} (${unit})`),
+  ],
   rows: KINDS.map((kind) => {
     const place = example(kind);
-    const { things: runs, panels, battery, inverter } = report(place, words, language);
+    const { things: runs, panels, stored, carried } = report(place, words, language);
     const [least, most] = size(place).roof;
-    const range = fill(texts.range, { a: String(least), b: String(most) });
-    return [texts.kinds[kind], runs, panels, battery, inverter, fill(examples.area, { a: range })];
+    const roof = fill(texts.range, { a: String(least), b: String(most) });
+    return [texts.kinds[kind], runs, panels, stored, carried, roof];
   }),
   numbers: [false, false, false, false, false, false],
   caption: examples.note,

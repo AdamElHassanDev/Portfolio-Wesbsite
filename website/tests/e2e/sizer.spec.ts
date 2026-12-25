@@ -122,8 +122,8 @@ for (const { path, language } of PLACES) {
         const examples = page.getByRole('table').last();
         for (const kind of KINDS) {
           const row = examples.getByRole('row').filter({ hasText: sizer.kinds[kind] });
-          const { panels, battery, inverter } = say(example(kind));
-          for (const value of [panels, battery, inverter])
+          const { panels, stored, carried } = say(example(kind));
+          for (const value of [panels, stored, carried])
             await expect(row.getByRole('cell', { name: value, exact: true })).toBeVisible();
         }
         await expect(page.locator(`${HOOKS.sizer} form`)).toBeHidden();

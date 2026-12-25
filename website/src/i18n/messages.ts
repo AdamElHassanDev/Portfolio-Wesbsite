@@ -65,7 +65,7 @@ export interface SizerMessages {
   first: string;
   ask: string;
   message: string;
-  examples: { title: string; note: string; home: string; runs: string; roof: string; area: string };
+  examples: { title: string; note: string; home: string; runs: string; roof: Record<'name' | 'unit', string> };
   /** What all of it is based on. The words in [brackets] lead to the source. */
   basis: {
     title: string;

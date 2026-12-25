@@ -36,23 +36,25 @@ export function report(home: Home, words: Words, language: Language, result = si
     const count = Number(home[thing]);
     return count > 1 ? fill(words.several, { a: things[thing], n: number(count) }) : count ? things[thing] : '';
   };
-  const hours = (['byDay', 'byNight', 'heating'] as const)
+  const when = (['byDay', 'byNight', 'heating'] as const)
     .flatMap((time) => (home[time] ? fill(running[time], { a: number(home[time]) }) : []))
     .join(comma);
-  const list = [
-    several('fridges'),
-    home.kind === 'shop' ? several('showcases') : '',
-    several('washer'),
-    several('pump'),
-    several('heater'),
-    several('cooker'),
-    home.air && hours ? fill(running.all, { a: several('air'), h: hours }) : several('air'),
-    home.bill ? fill(words.billed, { a: number(home.bill) }) : '',
-  ].filter(Boolean);
+  /** What runs there, and in which hours the air conditioners do. */
+  const list = (hours: string) =>
+    [
+      several('fridges'),
+      home.kind === 'shop' ? several('showcases') : '',
+      several('washer'),
+      several('pump'),
+      several('heater'),
+      several('cooker'),
+      home.air && hours ? fill(running.all, { a: several('air'), h: hours }) : several('air'),
+      home.bill ? fill(words.billed, { a: number(home.bill) }) : '',
+    ].filter(Boolean);
   /** Names in a list, of which only the first begins with a large letter. */
   const inOneLine = (names: string[]) =>
     names.map((name, i) => (i ? name[0].toLocaleLowerCase(language) + name.slice(1) : name)).join(comma);
-  const runs = inOneLine([words.always, ...list]);
+  const runs = inOneLine([words.always, ...list(when)]);
 
   const [least, most] = result.panels;
   const panels = range([least, most]);
@@ -94,8 +96,8 @@ export function report(home: Home, words: Words, language: Language, result = si
     aboutCooker: home.cooker ? words.cooker : '',
     sun: fill(words.sun, { t: words.towns[home.town], a: number(sun.dark), b: number(sun.hot), c: number(sun.year) }),
     runs,
-    /** Without what every home has. */
-    things: inOneLine(list),
+    /** Without what every home has, and without the hours. */
+    things: inOneLine(list('')),
     /** The three numbers in one line. */
     short: [
       pair(words.panels.name, panels),

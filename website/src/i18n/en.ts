@@ -312,11 +312,10 @@ export const en: Messages = {
     message: 'Hello, I used the calculator on your website. Is this right for me?',
     examples: {
       title: 'Four examples',
-      note: 'In Tripoli, with 4 hours of state power a day. Light, television, internet and small things are in every number.',
+      note: 'In Tripoli, with 4 hours of state power a day. In summer an air conditioner runs for 4 hours by day and 6 at night, in the shop for 8 by day. In winter it heats for 4 hours, but not in the shop. Light, television, internet and small things are in every number.',
       home: 'Place',
       runs: 'What runs there',
-      roof: 'Roof',
-      area: '{a}\u00A0m²',
+      roof: { name: 'Roof', unit: 'm²' },
     },
     basis: {
       title: 'How this is calculated',

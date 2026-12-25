@@ -337,11 +337,10 @@ export const fr: Messages = {
     message: 'Bonjour, j’ai utilisé le calculateur de votre site. Est-ce que cela me convient\u202F?',
     examples: {
       title: 'Quatre exemples',
-      note: 'À Tripoli, avec 4 heures d’électricité de l’État par jour. L’éclairage, la télévision, internet et les petits appareils sont compris partout.',
+      note: 'À Tripoli, avec 4 heures d’électricité de l’État par jour. En été, un climatiseur fonctionne 4 heures le jour et 6 la nuit, dans le commerce 8 heures le jour. En hiver, il chauffe 4 heures, sauf dans le commerce. L’éclairage, la télévision, internet et les petits appareils sont compris partout.',
       home: 'Lieu',
       runs: 'Ce qui fonctionne',
-      roof: 'Toit',
-      area: '{a}\u00A0m²',
+      roof: { name: 'Toit', unit: 'm²' },
     },
     basis: {
       title: 'Le détail du calcul',

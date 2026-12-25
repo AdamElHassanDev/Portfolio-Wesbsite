@@ -8,7 +8,7 @@ import { numberIn } from '../../src/sizer/page.ts';
 import { shown } from '../../src/sizer/picture.ts';
 import { report, wordsOf } from '../../src/sizer/say.ts';
 import { BATTERY, darkDays, PANEL, size, sunOf, type Home, type Size } from '../../src/sizer/size.ts';
-import { example, KINDS, STARTS } from '../../src/sizer/starts.ts';
+import { example, KINDS, PLACE, STARTS } from '../../src/sizer/starts.ts';
 import { PLACES, REGIONS, SNOW, type Town } from '../../src/sizer/sun.ts';
 import { AIR, AMPERES, COOKER, FRIDGE, HEATER, INVERTER, PUMP, SHOWCASE, SMALL, WASHER } from '../../src/sizer/use.ts';
 
@@ -234,6 +234,15 @@ test('the list of what it is based on has the numbers of the model', () => {
   assert.deepEqual(numbers(things, 'en').slice(0, uses.length), uses);
   assert.deepEqual(numbers(air, 'en'), [12_000, AIR.energy, INVERTER.energy]);
   assert.deepEqual(numbers(battery, 'en'), [90]);
+});
+
+test('the line below the examples has their hours', () => {
+  const { house, large, shop } = STARTS;
+  const hours = [house.byDay, house.byNight, shop.byDay, house.heating];
+  assert.deepEqual([large.byDay, large.byNight, shop.byDay, large.heating], hours);
+  assert.deepEqual([shop.byNight, shop.heating], [0, 0]);
+  for (const language of LANGUAGES)
+    assert.deepEqual(numbers(messages(language).sizer.examples.note, language), [PLACE.state, ...hours], language);
 });
 
 test('that list has the same numbers and sources in every language', () => {
