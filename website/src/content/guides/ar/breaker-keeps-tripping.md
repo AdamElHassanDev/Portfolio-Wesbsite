@@ -1,7 +1,7 @@
 ---
 service: electrical
 title: 'القاطع يفصل باستمرار أو الإنفرتر يصفر: ما العمل؟'
-description: 'الحمل الزائد يفصل القاطع بعد دقائق، والعطل يفصله فورًا، ودخول الماء يفصله عندما تمطر. ما يمكنكم فعله بأمان، وما لا يجوز، ومتى تتصلون بكهربائي.'
+description: 'يفصل القاطع بعد دقائق بسبب حمل زائد، وفورًا بسبب عطل، وعندما تمطر بسبب المياه. ما يمكنكم فعله بأمان في البيت، وما لا يجوز، ومتى تتصلون بكهربائي.'
 heading: 'لماذا يفصل القاطع باستمرار، ولماذا يصفر الإنفرتر ثم يفصل؟'
 answer: 'اللحظة التي يفصل فيها القاطع تدلّ على السبب. بعد بضع دقائق: الأجهزة العاملة معًا كثيرة. فورًا: هناك عطل في جهاز أو كابل. عندما تمطر فقط: دخلت مياه إلى مكان ما. وإذا كان الإنفرتر يصفر، فبطاريته في الغالب شبه فارغة أو حمله زائد. إذا لم تكن هناك رائحة احتراق ولا مياه، فافصلوا كل الأجهزة وارفعوا القاطع مرّة واحدة. وإذا فصل من جديد، فاتركوه نازلًا واتصلوا بكهربائي.'
 figures:
@@ -28,18 +28,15 @@ sources:
     url: https://www.sa.gov.au/topics/energy-and-environment/using-electricity-and-gas-safely/safety-switches
     date: 2023-08-14
     language: en
-  - name: 'Schneider Electric, Electrical installation guide 2016, chapters F and G'
+  - name: 'Schneider Electric، Electrical installation guide 2016، الفصلان F وG'
     url: https://download.se.com/doc/Electrical_Installation_Guide_2016/Electrical%20Installation%20Guide%202016.pdf
     date: 2016-01-01
-    language: en
-  - name: 'Voltronic Power, manual of a hybrid inverter series with 3 and 5 kVA'
+  - name: 'Voltronic Power، كتيّب إنفرترات هجينة بقدرة 3 و5 كيلو فولت أمبير (بالإنكليزية)'
     url: https://voltronicpower.com/content/download/Manual/AxpertVMII-PF1_manual.pdf
     date: 2026-12-25
-    language: en
-  - name: 'Deye, manual of a hybrid inverter series with 3 to 6 kW'
+  - name: 'Deye، كتيّب إنفرترات هجينة من 3 إلى 6 كيلوواط (بالإنكليزية)'
     url: https://www.deyeinverter.com/deyeinverter/2026/04/28/BManualSUN-3-6K-SG04LP1-EU-SM220260427en.pdf
     date: 2026-04-27
-    language: en
   - name: 'Legrand, pourquoi le disjoncteur saute quand il fait chaud'
     url: https://www.legrand.fr/questions-frequentes/pourquoi-le-disjoncteur-saute-quand-il-fait-chaud
     date: 2026-12-25

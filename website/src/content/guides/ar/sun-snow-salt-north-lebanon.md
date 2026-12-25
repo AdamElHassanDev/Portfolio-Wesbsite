@@ -1,7 +1,7 @@
 ---
 service: solar
 title: 'الطاقة الشمسية في شمال لبنان: الشمس والثلج والرياح والملح'
-description: 'كل كيلوواط من الألواح يعطي في شمال لبنان نحو 1,500 كيلوواط ساعة في السنة، وفي يوم من كانون الأول أو كانون الثاني 2.5 فقط. وما يفعله الثلج والرياح والملح.'
+description: 'كل كيلوواط من الألواح يعطي في شمال لبنان نحو 1,500 كيلوواط ساعة في السنة، و2.5 فقط في يوم من كانون الأول أو الثاني. وما أثر الثلج والرياح والملح والغبار؟'
 heading: 'كم تعطي ألواح الطاقة الشمسية في شمال لبنان، وماذا يفعل بها الثلج والرياح والملح؟'
 answer: 'في شمال لبنان يعطي كل كيلوواط من الألواح نحو 1,500 كيلوواط ساعة في السنة: نحو 5.5 في يوم صيفي، و2.5 فقط في يوم من كانون الأول أو كانون الثاني. وفي الجبل تعطي الألواح أكثر بقليل في الصيف، ولا تعطي شيئًا يُذكر ما دام الثلج يغطّيها. أما الخطر الأكبر فهو الرياح، لذلك يجب أن تكون الهياكل مثبّتة بالبناء ولها دعامات مائلة. وقرب البحر يأكل الملح البراغي ونقاط الوصل.'
 figures:
@@ -15,38 +15,31 @@ figures:
     photo: flight
     caption: 'ألواح على هياكل مرتفعة. الدعامات المائلة على يسار الصورة تمنع القوائم من الميلان.'
 sources:
-  - name: 'National Laboratory of the Rockies (formerly NREL), PVWatts with the satellite data of the NSRDB; Batroun and Bsharri worked out by ourselves from the same data'
+  - name: 'National Laboratory of the Rockies (سابقًا NREL)، حاسبة PVWatts مع بيانات الأقمار الصناعية NSRDB (بالإنكليزية)؛ أما البترون وبشري فحسبنا أرقامهما بأنفسنا من البيانات نفسها'
     url: https://pvwatts.nlr.gov/
     date: 2026-12-25
-    language: en
-  - name: 'LCEC, The 2023 Solar PV Status Report for Lebanon, page 41'
+  - name: 'المركز اللبناني لحفظ الطاقة، The 2023 Solar PV Status Report for Lebanon، الصفحة 41'
     url: https://lcec.org.lb/sites/default/files/2025-10/Solar%20PV%20Status%20Report%202023_VF.pdf
     date: 2025-04-01
-    language: en
   - name: 'NOAA satellite service, Clouds or Snow? Here Are a Few Ways to Tell the Difference'
     url: https://www.nesdis.noaa.gov/news/clouds-or-snow-here-are-few-ways-tell-the-difference
     date: 2018-12-07
     language: en
-  - name: 'Earth System Science Data, Snow observations in Mount Lebanon (2011–2016), and our own sums from its open data'
+  - name: 'Earth System Science Data، Snow observations in Mount Lebanon (2011–2016)، مع حسابات لنا من بياناته المفتوحة'
     url: https://essd.copernicus.org/articles/9/573/2017/
     date: 2017-08-15
-    language: en
-  - name: 'NASA POWER, solar climatology for Tripoli, 2001 to 2025'
+  - name: 'NASA POWER، معدّلات الشمس في طرابلس من 2001 إلى 2025 (بالإنكليزية)'
     url: https://power.larc.nasa.gov/
     date: 2026-12-25
-    language: en
-  - name: 'LONGi, installation manual for solar panels'
+  - name: 'LONGi، كتيّب تركيب الألواح الشمسية (بالإنكليزية)'
     url: https://midsummerwholesale.co.uk/pdfs/longi-install-manual.pdf
     date: 2018-02-09
-    language: en
-  - name: 'Michigan Technological University, energy that solar panels lose to snow at four tilts'
+  - name: 'Michigan Technological University، ما تخسره الألواح الشمسية بسبب الثلج بأربع درجات ميل (بالإنكليزية)'
     url: https://digitalcommons.mtu.edu/materials_fp/85
     date: 2015-08-24
-    language: en
-  - name: 'LONGi, maintenance manual for solar panels'
+  - name: 'LONGi، كتيّب صيانة الألواح الشمسية (بالإنكليزية)'
     url: https://static.longi.com/LON_Gi_Maintenance_Manual_V2_0_EN_43815b2263.pdf
     date: 2024-04-22
-    language: en
   - name: 'النهار، أضرار كبيرة في شمال لبنان جرّاء العاصفة الشتوية العنيفة'
     url: https://www.annahar.com/lebanon/371384/%D8%A3%D8%B6%D8%B1%D8%A7%D8%B1-%D9%83%D8%A8%D9%8A%D8%B1%D8%A9-%D9%81%D9%8A-%D8%B4%D9%85%D8%A7%D9%84-%D9%84%D8%A8%D9%86%D8%A7%D9%86-%D8%AC%D8%B1%D8%A7-%D8%A7%D9%84%D8%B9%D8%A7%D8%B5%D9%81%D8%A9-%D8%A7%D9%84%D8%B4%D8%AA%D9%88%D9%8A%D8%A9-%D8%A7%D9%84%D8%B9%D9%86%D9%8A%D9%81%D8%A9-%D9%85%D8%A7%D8%B0%D8%A7-%D9%81%D9%8A-%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84
     date: 2026-12-01
@@ -54,22 +47,19 @@ sources:
     url: https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/dynamic-pressure/
     date: 2026-12-25
     language: en
-  - name: 'US Department of Energy, how to design solar systems for severe weather'
+  - name: 'US Department of Energy، تصميم أنظمة الطاقة الشمسية للطقس القاسي (بالإنكليزية)'
     url: https://www.energy.gov/cmei/femp/severe-weather-resilience-solar-photovoltaic-system-design
     date: 2026-05-11
-    language: en
   - name: 'US Department of Energy, Solar Photovoltaic Systems in Hurricanes and Other Severe Weather'
     url: https://www.osti.gov/biblio/1468519
     date: 2018-08-29
     language: en
-  - name: 'LONGi, user manual for solar panels'
+  - name: 'LONGi، كتيّب استعمال الألواح الشمسية (بالإنكليزية)'
     url: https://static.longi.com/LON_Gi_PV_Module_User_Manual_for_DGBG_1_0_260409_114d652c10.pdf
     date: 2026-04-09
-    language: en
-  - name: 'International Energy Agency, solar power programme, fact sheet on dust and dirt'
+  - name: 'International Energy Agency، برنامج الطاقة الشمسية، ورقة عن الغبار والأوساخ (بالإنكليزية)'
     url: https://iea-pvps.org/wp-content/uploads/2025/09/Fact-Sheet-Task-1316-Soiling.pdf
     date: 2025-09-01
-    language: en
 ---
 
 ## كم تعطي الألواح في كل منطقة؟

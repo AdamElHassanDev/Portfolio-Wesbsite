@@ -17,26 +17,21 @@ sources:
     url: https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-33634.pdf
     date: 2022-10-01
     language: en
-  - name: 'Victron Energy, data sheet of lithium iron phosphate batteries'
+  - name: 'Victron Energy، ورقة مواصفات بطاريات ليثيوم حديد فوسفات (بالإنكليزية)'
     url: https://www.victronenergy.com/upload/documents/Datasheet-12,8-&-25,6-Volt-lithium-iron-phosphate-batteries-Smart-EN.pdf
     date: 2026-12-25
-    language: en
-  - name: 'Victron Energy, data sheet of gel and AGM batteries'
+  - name: 'Victron Energy، ورقة مواصفات بطاريات جل وAGM (بالإنكليزية)'
     url: https://www.victronenergy.com/upload/documents/Datasheet-GEL-and-AGM-Batteries-EN.pdf
     date: 2026-12-25
-    language: en
-  - name: 'HSE, Using electric storage batteries safely'
+  - name: 'HSE، هيئة السلامة في العمل البريطانية، Using electric storage batteries safely'
     url: https://www.hse.gov.uk/pubns/indg139.pdf
     date: 2011-07-01
-    language: en
-  - name: 'Nature Energy, Multi-year field measurements of home storage systems (Figgener and others)'
+  - name: 'Nature Energy، Multi-year field measurements of home storage systems (Figgener وآخرون)'
     url: https://doi.org/10.1038/s41560-024-01620-9
     date: 2024-09-16
-    language: en
-  - name: 'Zenodo, Survey on household electricity demand patterns in Lebanon (data, our own count)'
+  - name: 'Zenodo، Survey on household electricity demand patterns in Lebanon (بيانات أحصيناها بأنفسنا)'
     url: https://doi.org/10.5281/zenodo.16906657
     date: 2025-08-19
-    language: en
   - name: 'النهار، بطاريات الليثيوم في المنازل'
     url: https://www.annahar.com/lebanon/society/267976/%D8%A8%D8%B7%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D9%84%D9%8A%D8%AB%D9%8A%D9%88%D9%85-%D9%82%D9%86%D8%A7%D8%A8%D9%84-%D9%85%D9%88%D9%82%D9%88%D8%AA%D8%A9-%D9%81%D9%8A-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B2%D9%84
     date: 2026-01-08
@@ -51,10 +46,9 @@ sources:
     url: https://www.batteryuniversity.com/article/bu-302-series-and-parallel-battery-configurations/
     date: 2021-10-25
     language: en
-  - name: 'IEC 62619:2022, safety requirements for stationary lithium batteries'
+  - name: 'IEC 62619:2022، متطلّبات سلامة بطاريات الليثيوم في الأنظمة الثابتة (بالإنكليزية)'
     url: https://webstore.iec.ch/en/publication/64073
     date: 2022-05-24
-    language: en
   - name: 'Arab Reform Initiative, Lebanon’s Solar Rollout'
     url: https://www.arab-reform.net/publication/lebanons-solar-rollout-in-what-ways-has-it-been-an-unjust-energy-transition/
     date: 2024-06-12
@@ -115,7 +109,7 @@ sources:
 
 ## هل تُجمع بطارية جديدة مع القديمة؟
 
-لا تجمعوا بطاريات رصاص تختلف في العمر أو النوع أو الحجم. فقوّة المجموعة كلّها من قوّة أضعف بطارية فيها [11]، وإذا وضعتم بطارية جديدة بين القديمة، ضاع ثمنها. بدّلوا المجموعة كلّها دفعة واحدة، واتركوا ذلك لكهربائي: إذا لمست أداة معدنية القطبين معًا، فهي تسبّب حروقًا، وقد تنفجر البطارية [5].
+لا تجمعوا بطاريات رصاص تختلف في العمر أو النوع أو الحجم. فقوّة المجموعة كلّها من قوّة أضعف بطارية فيها [11]، وإذا وضعتم بطارية جديدة بين بطاريات قديمة، ضاع ثمنها. بدّلوا المجموعة كلّها دفعة واحدة، واتركوا ذلك لكهربائي: إذا لمست أداة معدنية القطبين معًا، فهي تسبّب حروقًا، وقد تنفجر البطارية [5].
 
 أما بطاريات الليثيوم فيمكن غالبًا زيادة عددها لاحقًا، لكن بالموديل نفسه فقط. اسألوا قبل الشراء كم بطارية يمكن أن تُضاف. وإذا انتقلتم من الرصاص إلى الليثيوم، فاطلبوا أولًا فحص [الإنفرتر](/ar/guides/hybrid-inverter/)، فليس كل إنفرتر قادرًا على شحن الليثيوم.
 
