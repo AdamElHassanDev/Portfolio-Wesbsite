@@ -71,7 +71,7 @@ export const en: Messages = {
     software: {
       name: 'Software',
       sentence: 'Custom software, websites and apps, developed for the way your business works.',
-      needs: ['Orders and invoices still on paper', 'Stock still counted by hand', 'A missing or outdated website'],
+      needs: ['Orders or invoices still on paper', 'Stock still counted by hand', 'A missing or outdated website'],
       ask: 'Ask about software on WhatsApp',
       message: 'Hello, I have a question about software for my business.',
       more: 'More about software',
