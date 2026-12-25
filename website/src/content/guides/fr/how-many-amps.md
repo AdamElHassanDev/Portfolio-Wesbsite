@@ -118,7 +118,7 @@ En douze heures, 5 A peuvent donner 5 × 220 × 12 ÷ 1 000 = 13,2 kWh. Dans u
 
 ## L’exemple d’un commerce
 
-Trois vitrines réfrigérées de 350 W chacune, un congélateur de 150 W, dix lampes LED de 10 W, internet et la caisse pour 50 W : cela fait 1 350 W, environ 6 A. Un jour de grande chaleur, tous ces moteurs tournent en même temps. Avec un climatiseur, on arrive à 11,5 A, et il faut donc 15 A. Une grande machine à café de 3 000 W prend à elle seule environ 13,5 A.
+Trois vitrines réfrigérées de 350 W chacune, un congélateur de 150 W, dix lampes LED de 10 W, internet et la caisse pour 50 W : cela fait 1 350 W, environ 6 A. Un jour de grande chaleur, tous ces moteurs tournent en même temps. Le climatiseur ajoute 5,5 A, comme dans le tableau plus haut. On arrive à 11,5 A, et il faut donc 15 A. Une grande machine à café de 3 000 W prend à elle seule environ 13,5 A.
 
 ## Quand le triphasé est la réponse
 
