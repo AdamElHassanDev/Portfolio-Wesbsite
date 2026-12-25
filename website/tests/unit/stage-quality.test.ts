@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CORNERS, WEAK, choose, finest, levels, type Quality } from '../../src/scripts/stage/quality.ts';
+import { CORNERS, WEAK, choose, finest, levels, within, type Quality } from '../../src/scripts/stage/quality.ts';
 
 const SCREENS = [
   { name: 'cheap phone', width: 360, height: 736, density: 2 },
@@ -29,6 +29,22 @@ for (const { name, width, height, density } of SCREENS)
         assert.ok(list[i].shadow <= list[i - 1].shadow && list[i].leaves <= list[i - 1].leaves);
       }
     });
+
+test('the level that was chosen is found again by its pixels', () => {
+  for (let width = 320; width < 1400; width += 7)
+    for (const isPlain of [false, true]) {
+      const height = 612;
+      const list = levels(width, height, 3, 0, isPlain);
+      const counts = list.map(({ ratio }) => ratio ** 2 * width * height);
+      list.forEach(({ ratio }, level) => {
+        const found = within(counts, ratio ** 2 * (width * height));
+        // The last level has the pixels of the one before and fewer leaves.
+        assert.equal(counts[found], counts[level], `level ${level} of ${width} x ${height}`);
+      });
+      assert.equal(within(counts, Infinity), 0);
+      assert.equal(within(counts, 1), counts.length - 1, 'there is nothing quicker than the quickest');
+    }
+});
 
 test('the plain programs give up nothing but pixels', () => {
   for (const { name, width, height, density } of SCREENS) {

@@ -52,6 +52,15 @@ export function levels(width: number, height: number, density: number, plenty = 
 export const finest = (width: number, height: number, density: number, pixels: number) =>
   Math.sqrt(Math.min(density ** 2, Math.min(pixels, MOST) / (width * height)));
 
+/**
+ * The finest level with no more pixels than these, or the quickest one. `counts` has the pixels of every level. The same
+ * number, multiplied in another order, is not quite the same.
+ */
+export function within(counts: number[], pixels: number) {
+  const level = counts.findIndex((count) => count <= pixels * 1.001);
+  return level < 0 ? counts.length - 1 : level;
+}
+
 /** Milliseconds a picture may take, so the browser keeps enough of its 16 for the page itself. */
 export const GOOD = 11;
 /** Slower than this, scrolling feels broken. */

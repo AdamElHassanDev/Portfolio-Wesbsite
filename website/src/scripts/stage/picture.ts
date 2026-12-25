@@ -11,7 +11,7 @@ import type { Name } from './chapters.ts';
 import { split } from './day.ts';
 import type { Box } from './place.ts';
 import { StrongPace, WeakPace, rhythmOf, type Pace } from './pace.ts';
-import { BEAT, CORNERS, GOOD, PLENTY, WEAK, choose, finest, levels, type Quality } from './quality.ts';
+import { BEAT, CORNERS, GOOD, PLENTY, WEAK, choose, finest, levels, within, type Quality } from './quality.ts';
 import type { Room } from './room.ts';
 import { Stopwatch } from './stopwatch.ts';
 import type { Touch } from './touch.ts';
@@ -62,6 +62,8 @@ export class Picture {
   private present: Quality = { ratio: 1, shadow: 2048, leaves: 1 };
   /** Pixels this graphics card draws in time, as far as it has shown. */
   private budget = Infinity;
+  /** What it has shown at the beginning. On a weak one a flight has no more, whatever it reaches later. */
+  private careful = Infinity;
   /** Pixels it draws with much time left. It is asked when everything is loaded. */
   private plenty = 0;
   /** Milliseconds for a picture at the beginning, for one without pixels, and for each of them. */
@@ -260,10 +262,10 @@ export class Picture {
     this.list = this.levelsWith(this.plenty);
     this.counts = this.list.map(({ ratio }) => ratio ** 2 * width * height);
     const { counts, beat } = this;
-    const last = counts.length - 1;
-    const level = counts.findIndex((count) => count <= this.budget);
-    const first = level < 0 ? last : level;
-    this.pace = this.renderer.isPlain ? new WeakPace(first, counts, beat) : new StrongPace(first, last, beat);
+    const first = within(counts, this.budget);
+    this.pace = this.renderer.isPlain
+      ? new WeakPace(first, counts, beat, within(counts, this.careful))
+      : new StrongPace(first, counts.length - 1, beat);
     this.apply(this.list[this.pace.level]);
   }
 
@@ -371,7 +373,7 @@ export class Picture {
     const level = await choose(list, area, () => this.always, time, limits);
     if (level < 0) throw new Error('the graphics card is too slow');
     // Whoever reaches the finest level here can do more in a larger window.
-    if (level > 0) this.budget = list[level].ratio ** 2 * area;
+    if (level > 0) this.careful = this.budget = list[level].ratio ** 2 * area;
     this.renderer.leaves = list[level].leaves;
     this.fit();
   }

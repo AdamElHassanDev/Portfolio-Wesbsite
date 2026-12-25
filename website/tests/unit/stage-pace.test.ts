@@ -345,3 +345,11 @@ test('a flight begins as carefully as the day, but the next chapter goes on as t
   draw(pace, 5, 200);
   assert.equal(pace.level, level, 'what the card has shown is not forgotten');
 });
+
+test('after the phone was turned a flight still begins as carefully as the day', () => {
+  // The day began at the fifth level, and the card has reached the finest one since.
+  const pace = new WeakPace(0, PIXELS, at(90), 5);
+  assert.equal(pace.level, 0);
+  pace.hurry();
+  assert.equal(pace.level, 5);
+});

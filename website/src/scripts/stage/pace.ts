@@ -240,7 +240,8 @@ const LATER = 2;
  * time for, and nothing has to be tried blindly.
  */
 export class WeakPace extends Pace {
-  private readonly first: number;
+  /** The level of the beginning of the day. After the window has changed, the first one here may be a finer one. */
+  private readonly careful: number;
   /** The pixels of every level. */
   private readonly pixels: number[];
   /** Corners of a picture, on average. */
@@ -257,9 +258,9 @@ export class WeakPace extends Pace {
   /** So many groups have to pass before a finer level comes. */
   private pause = 0;
 
-  constructor(first: number, pixels: number[], beat?: number) {
+  constructor(first: number, pixels: number[], beat?: number, careful = first) {
     super(first, pixels.length - 1, beat);
-    this.first = first;
+    this.careful = careful;
     this.pixels = pixels;
   }
 
@@ -296,7 +297,7 @@ export class WeakPace extends Pace {
    */
   override hurry() {
     this.pause = CALM;
-    if (this.level < this.first) this.change(this.first);
+    if (this.level < this.careful) this.change(this.careful);
   }
 
   protected override learn(isLate: boolean) {
