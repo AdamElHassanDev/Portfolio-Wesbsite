@@ -119,6 +119,7 @@ export async function sharpen({ picture, room, wake, arrange, signal }: Scene) {
       // The plain programs of a weak card know no surfaces.
       if (!picture.renderer.isPlain) {
         const { refine } = await import('../../world/finer.ts');
+        picture.isFed = true;
         await refine(picture.renderer, { size, signal: work.signal, rest, arrived: (show) => fades.push(fade(show)) });
         await Promise.all(fades);
         await rest();
@@ -133,5 +134,6 @@ export async function sharpen({ picture, room, wake, arrange, signal }: Scene) {
   } catch (reason) {
     if (!work.signal.aborted) console.info('The scene stays as it is:', reason);
   }
+  picture.isFed = false;
   if (!signal.aborted) dataset.sharp = String(fades.length);
 }

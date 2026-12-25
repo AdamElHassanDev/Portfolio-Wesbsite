@@ -85,6 +85,8 @@ export class Picture {
   private chapter = -1;
   /** The camera flies to the moment that is drawn, for so many seconds already. */
   private flight: { way: Journey; second: number } | null = null;
+  /** New surfaces are on their way to the graphics card. */
+  isFed = false;
   /** What the visitor can touch: it changes the pictures of the story, and gets each one as it is drawn. */
   touch: Touch | null = null;
 
@@ -208,8 +210,11 @@ export class Picture {
       if (this.flight || isRunning) pace.hurry?.();
       // A flight is short, and the browser changes the page meanwhile. It says nothing about the chapter where it lands.
       if (this.flight) return;
+      const { taken } = this.watch;
+      // New surfaces make pictures late in any size. Only the clock of the card can tell the difference.
+      if (this.isFed && taken === Infinity) return;
       pace.weigh?.(this.renderer.corners);
-      pace.note(interval, this.watch.taken);
+      pace.note(interval, taken);
     });
   }
 
@@ -268,7 +273,7 @@ export class Picture {
 
   /** Whether this graphics card draws the scene as finely as the screen can show it. */
   get isFinest() {
-    return this.pace.level === 0;
+    return this.pace.isFinest;
   }
 
   /** Looks how much time is left when everything is loaded. The next `fit` makes use of it. */
