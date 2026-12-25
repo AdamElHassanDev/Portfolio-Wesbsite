@@ -10,3 +10,7 @@ Dans le Nord, nous travaillons à Tripoli et à El-Mina, au Akkar, à Minieh-Den
 Nous n’avons pas de magasin. Envoyez-nous le nom de votre ville ou de votre village et une photo du toit, du tableau électrique ou du routeur, et nous venons chez vous ou dans votre entreprise. Pour les grands chantiers, nous venons en équipe.
 
 Pour les [logiciels et les sites web](/fr/software/), aucune visite n’est nécessaire : nous les développons pour des entreprises de tous les pays.
+
+## Si vous vivez à l’étranger
+
+Votre maison est au Liban, et vous êtes loin ? Nous organisons les travaux avec vous sur WhatsApp et vous envoyons des photos une fois qu’ils sont terminés.

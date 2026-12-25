@@ -27,6 +27,12 @@ const { title, html } = Astro.props;
     overflow-wrap: break-word;
   }
 
+  article > :global(h2) {
+    margin-block: var(--space-5) var(--space-2);
+    font-size: var(--title-small);
+    line-height: 1.2;
+  }
+
   article > :global(p) {
     margin: 0 0 var(--space-4);
     text-wrap: pretty;
