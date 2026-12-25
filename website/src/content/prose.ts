@@ -47,7 +47,7 @@ const plain = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&\w+;/g, '
 /** Names, and ranges such as 5–10. */
 const NOWRAP = new RegExp(`${WHOLE.source}|\\d[\\d.,]*–[\\d.,]*\\d`, 'gu');
 const UNITS =
-  'kWh|Wh|kWp|kWc|kW|MW|kVA|W|mAh|Ah|A|V|Hz|mm²|m²|m³|mm|cm|km|m|kg|dBm|dB|GHz|MHz|Mbps|Gbps|Mbit/s|Gbit/s|°C|°|%';
+  'kWh|Wh|kWp|kWc|kW|MW|kVA|W|mAh|Ah|A|V|Hz|mm²|m²|m³|mm|cm|km|m|kg|dBm|dB|GHz|MHz|Mbps|Gbps|Mbit/s|Gbit/s|BTU|°C|°|%';
 const UNIT = `(?:${UNITS})(?![\\p{L}\\d])`;
 /**
  * A number does not count these, so a line may begin with them: "5 or 10", but "10 amperes" stays together. The number of
