@@ -92,11 +92,12 @@ test('nothing of the scene is asked for before the page is complete', async ({ p
   expect(sent.filter((name) => name.includes('worker'))).toHaveLength(1);
 });
 
-test('the scene comes again after a reload further down than the address says', async ({ page }) => {
+test('whoever loads the page again sees the day from its beginning', async ({ page }) => {
   await open(page, '/#networks');
   await scrollToMoment(page, 'software', 0.8);
   await page.reload();
   await isReady(page);
+  expect(await moment(page)).toBeLessThan(0.1);
 });
 
 test('the scene does not wait for a picture that never comes', async ({ page }) => {

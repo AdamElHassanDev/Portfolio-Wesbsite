@@ -362,8 +362,7 @@ for (const { name, size, use } of DEVICES)
       await keeps('after a link');
       // Above them a part of the stage still shows, so the scene comes back.
       await page.evaluate(() => scrollBy({ top: -0.3 * innerHeight, behavior: 'instant' }));
-      await page.reload();
-      await keeps('after loading the page again');
+      await keeps('below the end of the day');
       await page.setViewportSize({ width: size.height, height: size.width });
       await keeps('after turning the screen');
     });
@@ -851,11 +850,13 @@ test('Pause stops the day in every language until somebody presses Play', async 
   await page.locator(HOOKS.move).click();
   await expectState(page, 'playing');
   await expectPlaying(page);
-  // A pause is over when somebody opens the page anew.
+  // A pause is over when somebody loads the page again, and the day begins anew.
   await page.locator(HOOKS.move).click();
   await expectState(page, 'paused');
+  expect(new URL(page.url()).hash).toBe('#software');
   await page.reload();
   await expectState(page, 'playing');
+  expect(await moment(page)).toBeLessThan(1);
   await expectPlaying(page);
 });
 
