@@ -22,11 +22,15 @@ const START = 0.4;
 /** Heading and pitch of a direction, in degrees. */
 const angles = ([x, y, z]: Vec) => [Math.atan2(x, -z) / RAD, Math.asin(y) / RAD];
 
-/** Soon at its highest speed, and slower with every second, but never at rest. */
+/** How much of the way is left: 1 in the first picture. Soon it is at its highest speed, and slower with every second. */
+export function wayLeft(second: number): number {
+  const since = second - START * (1 - Math.exp(-second / START));
+  return (1 - clamp(since / LENGTH)) ** 2;
+}
+
 export function glide({ camera, way, corner }: Path, second: number): Camera {
   const { eye, target, fov } = camera;
-  const since = second - START * (1 - Math.exp(-second / START));
-  const left = (1 - clamp(since / LENGTH)) ** 2;
+  const left = wayLeft(second);
   const ahead = norm(sub(target, eye));
   const right = norm(cross(ahead, [0, 1, 0]));
   const back = cross(right, [0, 1, 0]);

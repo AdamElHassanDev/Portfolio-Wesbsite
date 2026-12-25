@@ -31,10 +31,13 @@ const SERVICE: Omit<Moment, 'at'> = {
   free: { wide: [-0.77, -0.6, 0.77, 0.6], tall: [-0.96, -0.64, 0.96, 0.64] },
 };
 
+/** The scene goes on from the sunset on every phone, so its words begin where src/story/hillside.ts expects them. */
+const SUNSET: Moment = { ...OPENING, free: { wide: OPENING.free.wide, tall: [-1, 0.235, 1, 1] } };
+
 /** A sketch lies exactly on its picture, so tools/stills.ts takes the pictures of these moments too. */
 export const MOMENTS: Record<Name, Moment> = {
   open: OPENING,
-  sunset: OPENING,
+  sunset: SUNSET,
   solar: { at: 0.5, ...SERVICE },
   electrical: { at: 0.6, ...SERVICE },
   networks: { at: 0.6, ...SERVICE },
