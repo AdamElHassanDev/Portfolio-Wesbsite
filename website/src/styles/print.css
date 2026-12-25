@@ -49,11 +49,11 @@
 
   /* The whole sign with the house below it. */
   [data-chapter='open'] .still img {
-    object-position: 75% 0;
+    object-position: 88% 0;
   }
 
   [dir='rtl'] [data-chapter='open'] .still img {
-    object-position: 25% 0;
+    object-position: 20% 0;
   }
 
   [data-chapter='open'] > [data-panel]::before {
