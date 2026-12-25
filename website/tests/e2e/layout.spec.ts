@@ -103,6 +103,7 @@ for (const [path, size, decision] of [
   ['/fr/', { width: 1024, height: 768 }, `[${MODE}="still"]`],
   ['/ar/', PHONE, `[${MODE}="live"]`],
   ['/solar/', PHONE, 'html'],
+  ['/guides/wifi-stone-house/', PHONE, 'html'],
 ] as const)
   test(`with wide letters nothing is lost on ${path} at ${size.width} x ${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);

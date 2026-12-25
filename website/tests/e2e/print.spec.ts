@@ -45,7 +45,7 @@ const look = (page: Page) =>
     };
   }, SHEET.width);
 
-for (const path of ['/', '/ar/', '/solar/', '/privacy/'])
+for (const path of ['/', '/ar/', '/solar/', '/guides/wifi-stone-house/', '/privacy/'])
   test(`the window of Safari does not change the sheets of ${path}`, async ({ page }) => {
     await page.emulateMedia({ media: 'print' });
     await page.setViewportSize(SHEET);
