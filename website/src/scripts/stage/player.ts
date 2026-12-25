@@ -95,6 +95,8 @@ export class Player {
   private free = 0;
   /** Until this second a movement that nobody has made is the browser on its way to a quoted sentence. */
   private searched = 0;
+  /** Somebody has written a name while the day waited for them. */
+  private isNamed = false;
   /** Somebody was brought straight to the last chapter. They have come for the phone number, not for the day. */
   private isSent = true;
   /** The day has left the beginning behind. */
@@ -128,6 +130,8 @@ export class Player {
     window.addEventListener('pointerdown', ({ target }) => target === root && this.take(), options);
     window.addEventListener('keydown', (event) => isScrolling(event) && this.take(), options);
     document.addEventListener('click', (event) => this.open(event), { signal });
+    const naming = document.querySelector('[data-naming]');
+    naming?.addEventListener('change', () => (this.isNamed = !this.isMoving && !this.isPulled), { signal });
     control.line.onpull = (second, isOver) => this.pull(second, isOver);
     const notice = () => this.notice();
     chapters.onmove.add(notice);
@@ -231,6 +235,10 @@ export class Player {
     const isAiming = attention.isAiming && chapters.isLeaving;
     const isBusy = attention.holds(time) || isAiming || (attention.isPressed && !press.isOn);
     const plays = isPlaying && !isBusy && !(isFilm && tape.moment < TOP);
+    // The keyboard of a phone has hidden the building. So the lights write the name once more, from its first letter. A
+    // mouse may just be pressing something that leads elsewhere.
+    if (plays && this.isNamed && movement.writing.text && !document.querySelector(':active'))
+      this.windTo(chapters.names.indexOf('software'), () => {});
     const [wasMoving, wasWinding] = [this.isMoving, tape.isWinding];
     tape.step(seconds, press.side ? press.side * RUN : plays ? 1 : 0);
     if (tape.moment > AWAY) this.isAway = true;
@@ -243,6 +251,7 @@ export class Player {
       this.leave();
     }
     if (isFilm || tape.speed) this.moved = time;
+    if (tape.speed) movement.writing.byHand = false;
     if (!isBusy) this.free = time;
     // The day may just have come to its end.
     if (control.state === 'playing') control.show(this.isMoving || this.isPulled || time - this.free < BLINK);
@@ -409,6 +418,7 @@ export class Player {
 
   /** The way to a chapter ends, wherever it has come. */
   private leave() {
+    this.isNamed = false;
     this.arrive = null;
     this.parts.control.goal = null;
     this.epilogue.stop();

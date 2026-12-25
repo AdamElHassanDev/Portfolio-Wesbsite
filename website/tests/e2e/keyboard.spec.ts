@@ -25,7 +25,7 @@ async function walk(page: Page) {
     await page.keyboard.press('Tab');
     await still(page);
     const found = await page.evaluate(
-      ({ look, before, skip }) => {
+      ({ look, before, skip, naming }) => {
         const here = document.activeElement!;
         if (here === document.body || before.has(here)) return undefined;
         const last = [...before].at(-1);
@@ -39,14 +39,15 @@ async function walk(page: Page) {
         if (front && !here.matches(skip)) wrong.push(`${name} has the focus behind ${look.describe(front)}`);
         // The row of our work marks the picture in the light, or the first one while the title is there.
         const picture = here.querySelector('[data-lit] figure') ?? here.querySelector('[data-job] figure');
+        // The field for a name marks the line below it.
         const { outlineStyle, outlineWidth, boxShadow } = picture
           ? getComputedStyle(picture, '::before')
-          : getComputedStyle(here);
+          : getComputedStyle(here.matches(naming) ? here.parentElement! : here);
         if ((outlineStyle === 'none' || parseFloat(outlineWidth) < 2) && boxShadow === 'none')
           wrong.push(`${name} does not show that it has the focus`);
         return wrong;
       },
-      { look: eyes, before: seen, skip: HOOKS.skip },
+      { look: eyes, before: seen, skip: HOOKS.skip, naming: HOOKS.naming },
     );
     if (!found) break;
     faults.push(...found);

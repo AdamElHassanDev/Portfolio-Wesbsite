@@ -29,7 +29,7 @@ export class Movement implements Clock {
   nearer = 1;
   pointer: [number, number] = [0, 0];
   /** `before` is what the windows wrote until now. */
-  writing = { text: '', since: OVER, before: '' };
+  writing = { text: '', since: OVER, before: '', byHand: false };
   /** Nothing moves by itself. */
   isStopped = false;
   private mouse: [number, number] = [0, 0];
@@ -58,7 +58,7 @@ export class Movement implements Clock {
       const { text: before } = this.writing;
       const text = lettersOf(typed);
       if (text === before) return;
-      this.writing = { text, since: this.isStopped ? OVER : 0, before };
+      this.writing = { text, since: this.isStopped ? OVER : 0, before, byHand: !!text };
       this.stir();
       onchange();
     };
