@@ -67,6 +67,21 @@ for (const language of LANGUAGES)
       }
       expect(faults).toEqual([]);
     });
+
+    test('shows the beginning of the answer on a low phone at once', async ({ page }) => {
+      for (const { path } of pages.filter((one) => one.page !== 'guides')) {
+        await page.goto(path);
+        const lines = await page.locator('#answer + p').evaluate((answer) => {
+          const { top } = answer.getBoundingClientRect();
+          const bars = [...document.querySelectorAll('body *')]
+            .filter((one) => getComputedStyle(one).position === 'fixed')
+            .map((one) => one.getBoundingClientRect().top)
+            .filter((edge) => edge > top);
+          return (Math.min(innerHeight, ...bars) - top) / parseFloat(getComputedStyle(answer).lineHeight);
+        });
+        expect(lines, path).toBeGreaterThan(3);
+      }
+    });
   });
 
 for (const { path, language } of GUIDES) {
