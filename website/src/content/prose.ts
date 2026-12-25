@@ -44,7 +44,8 @@ const UNKNOWN: [RegExp, string][] = [
 /** The text of a piece of HTML, without its elements. */
 const plain = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&\w+;/g, '.');
 
-const NOWRAP = new RegExp(WHOLE, 'gu');
+/** Names, and ranges such as 5–10. */
+const NOWRAP = new RegExp(`${WHOLE.source}|\\d[\\d.,]*–[\\d.,]*\\d`, 'gu');
 const UNITS =
   'kWh|Wh|kWp|kWc|kW|MW|kVA|W|mAh|Ah|A|V|Hz|mm²|m²|m³|mm|cm|km|m|kg|dBm|dB|GHz|MHz|Mbps|Gbps|Mbit/s|Gbit/s|°C|°|%';
 const UNIT = `(?:${UNITS})(?![\\p{L}\\d])`;
@@ -79,7 +80,7 @@ export function finish(html: string, language: Language, source: (number: string
     .split(/(<[^>]*>)/)
     .map((part, i) => {
       if (i % 2) return part;
-      const kept = measured(part, language).replace(NOWRAP, '<span class="whole">$1</span>');
+      const kept = measured(part, language).replace(NOWRAP, '<span class="whole">$&</span>');
       const ordered = language === 'ar' ? kept.replace(FOREIGN, '<bdi dir="ltr">$&</bdi>') : kept;
       return ordered.replace(/(?: ?\[\d+\])+/g, (marks) => {
         const links = (marks.match(/\d+/g) ?? []).map((number) => mark(number, source(number)));
