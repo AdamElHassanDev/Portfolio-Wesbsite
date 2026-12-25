@@ -143,7 +143,7 @@ const sizes = '(min-width: 78rem) 31vw, (min-width: 52rem) 46vw, 100vw';
   }
 
   /* A phone held sideways: in half of it a wide picture is seen whole. */
-  @media (orientation: landscape) and (max-height: 19.99rem) {
+  @media (orientation: landscape) and (min-width: 30rem) and (max-height: 19.99rem) {
     ul {
       columns: 2;
     }
