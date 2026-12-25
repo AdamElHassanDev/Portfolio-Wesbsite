@@ -372,7 +372,7 @@ void main() {
   if (vKind == 7) { vKind = 0; if (abs(vQ.x) > uCells.x * 1.2 + 19.) gl_Position = vec4(2., 2., 2., 1.); }
 }`,
   fragment: `${COMMON}${STREET}${TRAFFIC}
-in vec3 vP, vQ, vN, vC; in float vX; in vec4 vAir; flat in int vKind; out vec4 o; uniform sampler2D uNoise, uGrid; uniform vec3 uAmbient, uGlow; uniform vec4 uLamp;
+in vec3 vP, vQ, vN, vC; in float vX; in vec4 vAir; flat in int vKind; out vec4 o; uniform sampler2D uNoise, uGrid; uniform vec3 uAmbient, uGlow; uniform vec4 uLamp; uniform float uSeen;
 const vec2 CELL = vec2(2.4, 3.);
 float line(float x, float half_, float px) { return clamp((half_ - abs(x)) / px + .5, 0., 1.) * min(1., 2. * half_ / px); }
 float area(vec2 p, vec2 lo, vec2 hi, vec2 px) { vec2 a = clamp((p - lo) / px + .5, 0., 1.) * clamp((hi - p) / px + .5, 0., 1.); return a.x * a.y; }
@@ -412,7 +412,7 @@ void main() {
   } else if (vKind == 6) {
     vec2 k = vec2((vQ.x + vQ.z) / 2.9, vQ.y / 3.), w = floor(k); c = mix(c, mix(uAmbient * .2, WARM * .30 * (.5 + .5 * hash(w)), step(.80, hash(w + 11.))), area((fract(k) - .5) * vec2(2.9, 3.), vec2(-.55, -.75), vec2(.55, .65), px));
   }
-  o = finish(c * vAir.a + vAir.rgb, 1.);
+  o = finish(c * vAir.a + vAir.rgb, uSeen);
 }`,
 };
 

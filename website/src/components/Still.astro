@@ -71,7 +71,7 @@ const loading = head ? 'eager' : 'lazy';
 
   /* Behind the living scene nobody sees them, and what is not shown is not loaded. For the moment in which the scene
      fades to leap to another chapter the blurred pictures are enough. They stay until it has faded in. */
-  @media (min-height: 32rem) and (min-width: 20rem) {
+  @media screen and (min-height: 32rem) and (min-width: 20rem) {
     :global([data-mode='live'][data-ready] [data-chapter]:not([data-chapter='open'])) .still > :global(:not(.preview)) {
       display: none;
       transition: display 0.8s allow-discrete;

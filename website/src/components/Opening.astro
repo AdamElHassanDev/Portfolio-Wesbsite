@@ -104,7 +104,7 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
 
   /* The film begins at sunset. It does not run for somebody who has stopped the scene before, and it runs only once:
      when the scene has to be opened again, it is night. Its end changes nothing as long as the scene hides both. */
-  @media (min-height: 32rem) and (min-width: 20rem) {
+  @media screen and (min-height: 32rem) and (min-width: 20rem) {
     :global([data-dusk]) .night,
     :global([data-mode='live']:not([data-play='paused']):is(:not([data-lit]), [data-ready])) .night {
       display: none;
@@ -160,7 +160,7 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
   }
 
   /* The control of the scene stands on the bar below the words, or in the lower corner of the picture beside them. */
-  @media (min-height: 32rem) and (min-width: 20rem) {
+  @media screen and (min-height: 32rem) and (min-width: 20rem) {
     :global([data-mode='live']) [data-panel] {
       padding-block-end: 1rem;
     }
@@ -194,7 +194,7 @@ const lines = open.title.split(/(?<=[.!؟،])\s+/);
     }
   }
 
-  @media (min-height: 32rem) and (min-width: 20rem) {
+  @media screen and (min-height: 32rem) and (min-width: 20rem) {
     :global([data-mode='live'][data-ready]) h1 span:last-child {
       animation: lamp 0.8s 5s both;
     }

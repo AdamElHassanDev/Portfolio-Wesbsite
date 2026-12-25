@@ -1,8 +1,9 @@
 // Draws any moment of the day, as finely as the graphics card of this device can do it in time.
 import type { Language } from '../../i18n/languages.ts';
 import { CHAPTERS, type Clock, type Place } from '../../story/index.ts';
+import { journey, swingOf, type Journey } from '../../story/journey.ts';
 import type { Inhabit } from '../../story/life/index.ts';
-import { clamp } from '../../world/math.ts';
+import { clamp, mix } from '../../world/math.ts';
 import { breathe, openWorld, settled, type Renderer } from '../../world/index.ts';
 import type { Frame } from '../../world/render/frame.ts';
 import { beatOf } from './beat.ts';
@@ -18,6 +19,8 @@ const language = document.documentElement.lang as Language;
 
 /** Milliseconds for the rehearsal. A device that needs more is not made for this. */
 const PATIENCE = 6000;
+/** With more milliseconds between its pictures, a flight would only be a row of jumps. */
+const JERKY = 45;
 
 const placeAt = (room: Room, moment: number): Place => ({
   width: room.width,
@@ -45,8 +48,16 @@ export class Picture {
   private measured = '';
   /** Adds what lives in the scene, once it is there. */
   private inhabit: Inhabit = (frame) => frame;
+  /** Milliseconds from one picture to the next while something moves, on average. */
+  private interval = 0;
   /** Draws what was drawn last. */
   private repeat = () => {};
+  /** The picture that was drawn last, the one before it, and the seconds between them. 0 when they did not follow each other. */
+  private last: Frame | null = null;
+  private before: Frame | null = null;
+  private passed = 0;
+  /** The camera flies to the moment that is drawn, for so many seconds already. */
+  private flight: { way: Journey; second: number } | null = null;
   /** What the visitor can touch: it changes the pictures of the story, and gets each one as it is drawn. */
   touch: Touch | null = null;
 
@@ -82,11 +93,47 @@ export class Picture {
     this.watch = new Stopwatch(renderer.gl);
   }
 
-  /** Draws the part `seen` of the stage, or all of it. */
-  draw(moment: number, clock: Clock, seen?: Box) {
-    // Whoever lives there goes by what the finished picture shows: its light, the sign, the windows.
-    this.repeat = () => this.paint(this.inhabit(this.frameAt(moment, clock), placeAt(this.room, moment), clock), seen);
+  /** Draws the part `seen` of the stage, or all of it, so many seconds after the picture before. */
+  draw(moment: number, clock: Clock, seen?: Box, seconds = 0) {
+    const { flight } = this;
+    if (flight) flight.second += seconds;
+    [this.before, this.passed] = [this.last, seconds];
+    this.repeat = () => {
+      const goal = this.frameAt(moment, clock);
+      // The next flight starts from this one, so nothing is added to it.
+      this.last = flight ? flight.way.at(flight.second, goal) : goal;
+      const touched = this.touch?.dress(this.last) ?? this.last;
+      // Whoever lives there goes by what the finished picture shows: its light, the sign, the windows.
+      this.paint(this.inhabit(touched, placeAt(this.room, moment), clock), seen);
+    };
     this.watch.measure(this.repeat);
+    if (flight && flight.second >= flight.way.seconds) this.flight = null;
+  }
+
+  /** The camera leaves for another moment of the day, from wherever it is. Returns how many seconds it takes. */
+  fly(moment: number, clock: Clock) {
+    const { before, last, passed } = this;
+    if (!last) return 0;
+    const swing = before && passed ? swingOf(before, last, passed) : undefined;
+    // The cursor in the windows blinks, but the red dot that flies there always shines.
+    const steady = { ...clock, writing: { ...clock.writing, since: 0 } };
+    const way = journey(last, this.frameAt(moment, steady), placeAt(this.room, moment), swing);
+    this.flight = { way, second: 0 };
+    return way.seconds;
+  }
+
+  /** Forgets where the camera was going. */
+  land() {
+    this.flight = null;
+  }
+
+  get isFlying() {
+    return !!this.flight;
+  }
+
+  /** Whether this device draws quickly enough for a flight. */
+  get canFly() {
+    return this.interval < JERKY;
   }
 
   private frameAt(moment: number, clock: Clock) {
@@ -94,8 +141,7 @@ export class Picture {
     const name = this.names[chapter];
     const place = placeAt(this.room, moment);
     // The building of the software goes on, from 1 to 2, and writes the phone number beside the contact details.
-    const frame = name === 'contact' ? CHAPTERS.software(1 + t, place, clock) : CHAPTERS[name](t, place, clock);
-    return this.touch?.dress(frame) ?? frame;
+    return name === 'contact' ? CHAPTERS.software(1 + t, place, clock) : CHAPTERS[name](t, place, clock);
   }
 
   /** Brings the animals, the cars and the people. The first picture does not wait for them. */
@@ -127,6 +173,7 @@ export class Picture {
   /** Milliseconds between two pictures that followed each other. When they come too late, the next one is coarser. */
   note(interval: number) {
     const { level } = this.pace;
+    this.interval = mix(this.interval, interval, 0.1);
     this.pace.note(interval, this.watch.taken);
     if (this.pace.level !== level) this.apply(this.list[this.pace.level]);
   }

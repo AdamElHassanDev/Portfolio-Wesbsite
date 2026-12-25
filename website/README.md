@@ -49,7 +49,7 @@ media/            films as HLS and DASH, made by tools/films.ts, kept outside of
 src/
   content/        facts about the business and the longer pages
   i18n/           every short text, one file per language, all of the same type
-  styles/         tokens.css (all colours and sizes), base.css, fonts.css, and story.css for the home page
+  styles/         tokens.css (all colours and sizes), base.css, fonts.css, change.css, print.css, and story.css for the home page
   layouts/        the frame around every page
   components/     one job each; styles stand in the component they belong to
   pages/[...lang] one file per page, built once for each language
@@ -75,8 +75,10 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 - **Life.** What moves by itself, from the pigeons to the cars, comes with a script of its own when the scene stands: `story/life/` says who does what, `world/life/` how they are built. It follows a clock instead of the scroll position, so the same second always shows the same picture, and after Pause everything comes to rest within a second. The `rank` of a shape says how much it matters: weak graphics cards leave out the small things first.
 - **Playing.** The day plays by itself, because the script moves the page: `story/pace.ts` says at which second it reaches which picture. Links, the address and a reload work as on every page. Only Pause, or a tap on the picture, stops it: after scrolling, a link or a press on the line it goes on from there. Whoever holds a side of the picture runs ahead or back. It waits while somebody writes, chooses, or reads with the keyboard, and a text whose button is under the mouse stays until the mouse leaves. `components/Player.astro` has a line to pull it to any moment, Back, Pause or Play, and Next.
 - **Things that answer.** The breakers, the windows of the block, the letters of the sign, the panels, the net and some things around the house answer a tap themselves (`tricks/`), and the day goes on meanwhile. A tap beside them stops it. No text says so: over such a thing the mouse is a hand, and on a phone one thing in a chapter moves once by itself. After a while everything is as it was. `src/tricks/aim.ts` finds what lies under a finger.
-- **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen.
+- **Flights.** Next winds through the day to the chapter that follows. To every other moment the camera flies directly: `story/journey.ts` takes it over whatever stands in between, and `story/meanwhile.ts` turns the hour here into the hour there. Another press on the way bends the flight to the new goal. Under a pulling finger the picture follows at once, and where a device is too slow for a flight, the old picture dissolves into the new one.
+- **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen. Before a sheet comes up, the picture has the whole stage. Phones leave out the list of a service, which stands on its page too.
 - **Loading.** Text first, then a tiny picture out of focus, then the still, then the 3D scene. Each step is optional.
+- **From page to page.** `styles/change.css` lets the picture and the text of one page turn into those of the next while the bars stand still. `scripts/boot.js` marks the page as long as that takes (`<html data-change>`). Browsers that do not know `@view-transition` open the next page as always.
 
 Once the scene stands and the browser has time, photo scans of grass, plaster, stone, earth and wood make its surfaces clearer, and a strong graphics card draws finer shadows and edges (`scripts/stage/sharpen.ts`). Slow lines, data savers and busy graphics cards go without. `assets/surfaces/sources.json` names the scans, and `tools/surfaces.ts` makes the pictures from them.
 

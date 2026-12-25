@@ -67,7 +67,8 @@ export interface Frame extends Camera {
   clouds: number[];
   /** Colour of the glow around the sun, and its strength on the sea. */
   disc: number[];
-  sign?: { matrix: Matrix; front: Vec; lit: number[] };
+  /** `seen` is 0 when it is out of sight, and 1 when it is missing. In between one sees through it. */
+  sign?: { matrix: Matrix; front: Vec; lit: number[]; seen?: number };
   dots: Dot[];
   flares: Flare[];
   /** Shapes that move, the glow of their lamps, and the light in front of cars, of which the first two are drawn. */
@@ -83,7 +84,17 @@ export interface Frame extends Camera {
   board: number;
   /** Strength, movement, distance between rings, how far they have come; where the word stands on the screen of `view`. */
   wave?: { now: number[]; from: Vec; box: number[]; view: Matrix };
-  /** `isFixed`: nobody may play with the windows, because they show the phone number. */
-  block?: { columns: number; rows: number; at: Vec; light: Uint8Array<ArrayBuffer>; isFixed?: boolean };
+  /**
+   * The lamps in its windows. `seen` as for the sign. `isFixed`: nobody may play with them, because they show the phone
+   * number.
+   */
+  block?: {
+    columns: number;
+    rows: number;
+    at: Vec;
+    light: Uint8Array<ArrayBuffer>;
+    seen?: number;
+    isFixed?: boolean;
+  };
   touched?: Partial<Touched>;
 }

@@ -10,6 +10,13 @@
     }
   };
   var isFromHere = !document.referrer.indexOf(location.origin);
+  // styles/change.css allows the browser to turn one page into the next. Chrome wants to know it before the first style
+  // sheet has arrived, or it often refuses.
+  if ('onpagereveal' in window) {
+    var early = new CSSStyleSheet();
+    early.replaceSync('@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }');
+    document.adoptedStyleSheets = [early];
+  }
   try {
     var theme = saved('theme');
     if (theme) data.theme = theme;
@@ -49,4 +56,39 @@
   } catch {
     // An old browser: the page stays as it is.
   }
+
+  // While this page turns into another one, or the other way round: see styles/change.css.
+  var change = function (event) {
+    var turn = event.viewTransition;
+    var press = function (event) {
+      turn.skipTransition();
+      var there = document.elementFromPoint(event.clientX, event.clientY);
+      var ask = there && there.closest('body > :is(header, .bar) a[href^="https://wa.me/"]');
+      if (ask) ask.click();
+    };
+    var leave = function () {
+      delete data.change;
+      removeEventListener('click', press);
+    };
+    leave();
+    if (!turn) return;
+    data.change = '';
+    // The browser shows nothing but pictures of the two pages meanwhile, and nobody can press a picture. WhatsApp has to
+    // answer at every moment, and in the bars it stands still.
+    addEventListener('click', press);
+    turn.ready.then(
+      function () {
+        // The column has a text on both pages. Only then there may be paper behind the two.
+        var texts = document.getAnimations().filter(function (one) {
+          return /(old|new)\(column/.test(one.effect.pseudoElement);
+        });
+        if (texts.length > 1) data.change = 'text';
+      },
+      // A reader who is faster skips it, and that is no mistake.
+      function () {},
+    );
+    turn.finished.then(leave, leave);
+  };
+  addEventListener('pageswap', change);
+  addEventListener('pagereveal', change);
 })();

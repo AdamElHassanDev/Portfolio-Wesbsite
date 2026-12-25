@@ -293,8 +293,10 @@ for (const { name, size, use } of DEVICES)
 
     for (const [i, service] of SERVICES.entries())
       test(`whoever comes from a search to a sentence about ${service} reads it in peace`, async ({ page }) => {
-        const sentence = messages('en').services[service].needs.at(-1)!;
-        await open(page, `/#:~:text=${encodeURIComponent(sentence)}`);
+        const { sentence: first, needs } = messages('en').services[service];
+        // Phones leave out the list.
+        const sentence = size.touch ? first : needs.at(-1)!;
+        await open(page, `/#:~:text=${encodeURIComponent(sentence).replaceAll('-', '%2D')}`);
         await expectMoment(page, i + 1 + READABLE[service]);
         // On a slow phone Chrome goes to the sentence once more, and again stops anywhere in the chapter.
         await page.evaluate(() => scrollBy({ top: 0.5 * innerHeight, behavior: 'instant' }));

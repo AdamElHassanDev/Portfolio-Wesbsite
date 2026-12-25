@@ -677,19 +677,21 @@ export class Renderer {
     }
     use('panel');
     this.triangles(meshes.panels);
-    // The hill with the sign belongs to the evening. When the night is complete it has melted into the dark land.
-    const hill = smooth(-14, -12.7, f.sun.height);
-    if (f.sign && hill > 0) {
+    const isThin = (part?: { seen?: number }) => (part?.seen ?? 1) < 1;
+    const drawSign = ({ matrix, front, lit, seen = 1 }: NonNullable<Frame['sign']>) => {
+      // The hill with the sign belongs to the evening. When the night is complete it has melted into the dark land.
+      const hill = smooth(-14, -12.7, f.sun.height) * seen;
+      if (!hill) return;
       const fading = hill < 1;
       gl.enable(gl.CULL_FACE);
       gl.enable(fading ? gl.BLEND : gl.SAMPLE_ALPHA_TO_COVERAGE);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       const [sun] = f.flares;
       const sign = {
-        uPlace: f.sign.matrix,
+        uPlace: matrix,
         uSeen: hill,
-        uLit: f.sign.lit,
-        uFront: f.sign.front,
+        uLit: lit,
+        uFront: front,
         uLetters: parts.sign.lamps,
         uHaloBox: parts.haloBox,
         uBall: sun ? [...sun.at, sun.reach] : [0, 0, 0, 1],
@@ -704,19 +706,25 @@ export class Renderer {
       this.triangles(meshes.sign);
       gl.disable(fading ? gl.BLEND : gl.SAMPLE_ALPHA_TO_COVERAGE);
       gl.disable(gl.CULL_FACE);
-    }
+    };
+    if (f.sign && !isThin(f.sign)) drawSign(f.sign);
     const block = f.block && this.setBlock(f.block);
     // The red dot shines on the wall behind it: its place, and its size as strength.
     const dot = f.dots[0]?.matrix;
     const lamp = dot ? [dot[12], dot[13], dot[14], dot[0]] : [0, 0, 0, 0];
-    const wall = f.block && { uBlock: f.block.at, uCells: [f.block.columns, f.block.rows], uLamp: lamp };
-    if (block) {
+    const { at, columns, rows, seen: uSeen = 1 } = f.block ?? { at: [0, 0, 0], columns: 0, rows: 0 };
+    const wall = { uBlock: at, uCells: [columns, rows], uLamp: lamp, uSeen };
+    const drawBlock = ({ storey, rest }: Block) => {
+      if (uSeen < 1) gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       use('block', { ...wall, uStorey: CELL[1] });
-      gl.bindVertexArray(block.storey.vao);
-      gl.drawElementsInstanced(gl.TRIANGLES, block.storey.count, gl.UNSIGNED_INT, 0, block.rows);
+      gl.bindVertexArray(storey.vao);
+      gl.drawElementsInstanced(gl.TRIANGLES, storey.count, gl.UNSIGNED_INT, 0, rows);
       use('block', { ...wall, uStorey: 0 });
-      this.triangles(block.rest);
-    }
+      this.triangles(rest);
+      gl.disable(gl.BLEND);
+    };
+    if (block && !isThin(f.block)) drawBlock(block);
     const [place, ...light] = f.cable?.current ?? [];
     const cable = f.cable && { uRadius: parts.cable.radius, uCurrent: [place * parts.cable.length, ...light] };
     if (cable) {
@@ -757,6 +765,9 @@ export class Renderer {
       use('heights', sky);
       gl.drawElements(gl.TRIANGLES, high, gl.UNSIGNED_INT, low * 4);
     } else gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // Through these one sees the sky, so they come after it.
+    if (f.sign && isThin(f.sign)) this.front(() => drawSign(f.sign!));
+    if (block && isThin(f.block)) this.front(() => drawBlock(block));
 
     gl.depthMask(false);
     gl.enable(gl.BLEND);
@@ -795,6 +806,14 @@ export class Renderer {
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     gl.disable(gl.SCISSOR_TEST);
+  }
+
+  /** Draws only what is in front of something, so that one never sees its back through it. */
+  private front(draw: () => void) {
+    this.gl.colorMask(false, false, false, false);
+    draw();
+    this.gl.colorMask(true, true, true, true);
+    draw();
   }
 
   /** Gives the graphics memory back at once. */
