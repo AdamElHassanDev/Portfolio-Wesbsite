@@ -13,6 +13,7 @@ interface Entry {
 export const GUIDES = {
   'how-many-solar-panels': { service: 'solar' },
   'solar-or-generator': { service: 'solar' },
+  'hybrid-inverter': { service: 'solar' },
   'wifi-stone-house': { service: 'networks' },
 } satisfies Record<string, Entry>;
 
