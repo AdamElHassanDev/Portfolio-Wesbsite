@@ -42,15 +42,18 @@ export const settle = (page: Page) =>
   page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
 
 /**
- * Waits until the words of a chapter have come up. After a jump over several chapters they do that softly. A photo of our
- * work that passes by takes its time, and nobody waits for it.
+ * Waits until the words of a chapter have come up. After a jump over several chapters they do that softly. Nobody waits
+ * for the handle on the line, which goes its way meanwhile, or for a photo of our work that passes by.
  */
 export const arrive = (page: Page) =>
-  page.evaluate(async () => {
-    const isShort = ({ effect }: Animation) => Number(effect?.getComputedTiming().endTime) < 2000;
-    const isOwn = (one: Animation) => one.constructor === Animation && isShort(one);
-    await Promise.allSettled(document.getAnimations().flatMap((one) => (isOwn(one) ? one.finished : [])));
-  });
+  page.evaluate(async (line) => {
+    const isWaited = (one: Animation) => {
+      const { effect } = one;
+      if (one.constructor !== Animation || !(effect instanceof KeyframeEffect)) return false;
+      return Number(effect.getComputedTiming().endTime) < 2000 && !effect.target?.matches(line);
+    };
+    await Promise.allSettled(document.getAnimations().flatMap((one) => (isWaited(one) ? one.finished : [])));
+  }, HOOKS.line);
 
 /** The same with scripts switched off, where nothing in the page can wait: a photo, however small, needs a new drawing. */
 const settleWithoutScripts = (page: Page) => page.screenshot({ clip: { x: 0, y: 0, width: 1, height: 1 } });
