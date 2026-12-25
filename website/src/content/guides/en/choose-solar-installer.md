@@ -58,7 +58,7 @@ You need no technical knowledge for the questions below. Put the same ones to ev
 | Work | Mounting, connection, test, explanation | What is not included? |
 | Warranty | Years for every part | Who in Lebanon takes back a broken part? |
 
-Earthing, a safety switch, surge and overcurrent protection are not extras. The Ministry of Energy called them necessary in 2021 [2]. The numbers in the quote must come from your bills and appliances. The guide [How many solar panels](/guides/how-many-solar-panels/) shows how.
+Earthing, a safety switch, surge and overcurrent protection are not extras. The Ministry of Energy called them necessary in 2021 [2]. What each of them does is explained in [earthing and voltage protection](/guides/earthing-voltage-protection/). The numbers in the quote must come from your bills and appliances. The guide [How many solar panels](/guides/how-many-solar-panels/) shows how.
 
 ## Papers of the products
 
@@ -91,7 +91,7 @@ Look at a finished job of the same installer, and talk to the people who live wi
 
 ## Pay in steps
 
-Let the payments follow the work: a part with the order, a part when the goods from the quote have arrived, the rest after the test. In the test the installer switches off one source after the other while you watch, and the house runs on. They also measure that the safety switch (RCD) trips while the house runs on the battery alone. After that you should hold the papers, the diagram, the warranties and the password of the app. Get a receipt for every payment.
+Let the payments follow the work: a part with the order, a part when the goods from the quote have arrived, the rest after the test. In the test the installer switches off one source after the other while you watch, and the house runs on. They also measure that the safety switch (RCD) trips while the house runs on the battery alone. After that you should hold the papers, the diagram, the warranties and the password of the app. Get a receipt for every payment. The same steps protect you when you order [a website](/guides/website-cost-lebanon/).
 
 ## The official list
 

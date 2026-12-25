@@ -82,7 +82,7 @@ Tout doit être conservé pendant dix ans [10]. C’est la situation en décembr
 
 ## Quand le courant ou internet est coupé
 
-Un logiciel dont les données se trouvent sur un ordinateur du magasin vend aussi sans internet. Un logiciel en ligne ne le peut que s’il a été conçu pour cela. Plusieurs caisses travaillent ensemble grâce au réseau du magasin, tant que [le routeur a du courant](/fr/guides/wifi-stone-house/). Les cartes et les portefeuilles électroniques ont besoin d’une connexion, les espèces non.
+Un logiciel dont les données se trouvent sur un ordinateur du magasin vend aussi sans internet. Un logiciel en ligne ne le peut que s’il a été conçu pour cela. Plusieurs caisses travaillent ensemble grâce au réseau du magasin, tant que [le routeur a du courant](/fr/guides/wifi-stone-house/). Les cartes et les portefeuilles électroniques ont besoin d’une connexion, les espèces non. Si votre ligne est lente, vérifiez [si la fibre arrive au magasin](/fr/guides/fiber-internet-lebanon/).
 
 Un ordinateur fixe et l’imprimante ont besoin d’une petite batterie de secours (UPS), ou d’un circuit alimenté par l’onduleur solaire. Un ordinateur portable a déjà la sienne. Le logiciel doit enregistrer chaque ligne immédiatement, pour que rien ne manque au retour du courant.
 
@@ -114,6 +114,8 @@ Vous devez pouvoir tout exporter, à tout moment, dans un format de fichier cour
 | Sur mesure | Un travail qu’aucun logiciel ne connaît, avec pièces, heures et acomptes par exemple | Il faut du temps, et quelqu’un qui s’en occupe pendant des années |
 
 : Notre avis. Pour la plupart des commerces, un logiciel prêt à l’emploi est le bon choix.
+
+Pour un site web, voyez [ce qu’il coûte au Liban](/fr/guides/website-cost-lebanon/).
 
 ## Sept essais avant de payer
 

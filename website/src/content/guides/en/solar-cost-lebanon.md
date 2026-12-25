@@ -38,6 +38,18 @@ sources:
   - name: 'Ministry of Energy and Water, generator tariff of January 2026 and its rules (in Arabic)'
     url: https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc
     date: 2026-01-30
+  - name: 'Metas, shop for batteries'
+    url: https://metastech.com/collections/battery-accessories
+    date: 2026-12-25
+  - name: 'Ghaddar, shop for solar batteries'
+    url: https://shop.ghaddar.com/product-category/solar-energy/solar-batteries/
+    date: 2026-12-25
+  - name: 'Ghaddar, shop for solar inverters'
+    url: https://shop.ghaddar.com/product-category/solar-energy/solar-inverters/
+    date: 2026-12-25
+  - name: 'Active Tech Solutions, shop for solar inverters'
+    url: https://active-techs.com/product-category/solar-products/solar-inverters/
+    date: 2026-12-25
 ---
 
 ## Four examples with prices
@@ -64,13 +76,13 @@ For the shop and the large house we found no ready offer. We took three offers w
 | Part | Dollars | Seen in |
 |---|---:|---|
 | Solar panel, 590 to 650 W | 100–130 | 3 shops [1][5][7] |
-| Inverter, 5 to 6.6 kW | 370–990 | 3 shops [1][5][6] |
-| Inverter, 10 to 12.6 kW | 850–1,850 | 2 shops [1][5] |
-| Lithium battery, 5 kWh | 700–990 | 2 shops [5][6] |
-| Lithium battery, 10 kWh | 1,250–1,300 | 2 shops [5][6] |
-| Lithium battery, 14 to 16 kWh | 1,650–2,100 | 3 shops [1][5][6] |
+| Inverter, 5 to 6.6 kW | 360–990 | 5 shops [1][5][6][14][15] |
+| Inverter, 10 to 12.6 kW | 450–1,850 | 4 shops [1][5][14][15] |
+| Lithium battery, 5 kWh | 650–1,000 | 4 shops [5][6][12][13] |
+| Lithium battery, 10 kWh | 1,250–1,550 | 4 shops [5][6][12][13] |
+| Lithium battery, 14 to 16 kWh | 1,650–2,200 | 5 shops [1][5][6][12][13] |
 
-: In stock on 25 December 2026, without installation.
+: In stock on 25 December 2026, without installation. One shop’s pages from 2024 and before are left out [15].
 
 None of these shops shows a price for a whole frame or for the work. If you subtract the shop prices of the parts from the offers with eight panels, about 500 to 1,200 dollars are left for frame, cables, protection and work.
 
@@ -78,9 +90,9 @@ The newest official average we found is from 2023: a finished system with batter
 
 ## What makes it more expensive
 
-- **The battery, more than the panels.** 10 kWh cost at least 1,250 dollars, eight panels 800 to 1,040. The step from 10 to 15 kWh costs only 350 to 550 dollars in the same shop [5][6], and many offers contain the larger battery.
+- **The battery, more than the panels.** 10 kWh cost at least 1,250 dollars, eight panels 800 to 1,040. The step from 10 to 15 kWh costs only 350 to 550 dollars in the same shop [5][6], and many offers contain the larger battery. Why batteries of the same size cost more or less is in the guide [Lithium battery price in Lebanon](/guides/lithium-battery-price-lebanon/).
 - **The brand.** In one shop, a 6 kW inverter and a 10 kWh battery cost 3,895 dollars together [9]. In another you get both sizes from 1,620, with a simpler inverter [5].
-- **The inverter.** One company asks 350 dollars more for the same system with a [hybrid inverter](/guides/hybrid-inverter/) in place of a simpler off-grid one [3].
+- **The inverter.** One company asks 350 dollars more for the same system with a [hybrid inverter](/guides/hybrid-inverter/) in place of a simpler off-grid one [3]. What each size costs, and why, is in the guide [Inverter price in Lebanon](/guides/inverter-price-lebanon/).
 - **Three phases.** They need a [three-phase inverter](/guides/water-pump-three-phase-solar/). One of 12 kW costs 1,600 to 1,650 dollars in one shop [5].
 - **The roof.** A high frame and long cables cost more, and none of the offers says how much of them is included.
 

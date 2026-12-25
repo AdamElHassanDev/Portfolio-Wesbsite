@@ -63,7 +63,7 @@ for (const language of LANGUAGES)
       const faults: string[] = [];
       for (const { path } of pages) {
         await page.goto(path);
-        for (const width of [320, 360, 390, 430, 600, 640, 768, 970, 1024, 1100, 1280, 1440]) {
+        for (const width of [320, 344, 360, 390, 430, 600, 640, 768, 970, 1024, 1100, 1280, 1440]) {
           await page.setViewportSize({ width, height: 800 });
           faults.push(...(await broken(page)).map((fault) => `${path} at ${width} px: ${fault}`));
         }

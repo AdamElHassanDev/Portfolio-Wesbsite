@@ -5,7 +5,7 @@
  * and a French verb keeps its pronoun: faut-il, passe-t-il. The last one is a range such as 5–10.
  */
 const NAME =
-  /Wi-Fi|three-phase|Liban-Nord|El[ -]Mina|Minieh-\p{L}+|IEC \d+(?:-\d+)?|\S*واي فاي|3 فاز|[\p{L}’]+-(?:t-)?(?:ils?|elles?|on|ce|je|mêmes?)(?![\p{L}-])|\d[\d.,]*–[\d.,]*\d/u
+  /Wi-Fi|three-phase|Liban-Nord|El[ -]Mina|Minieh-\p{L}+|IEC \d+(?:[-:]\d+)*|\S*واي فاي|3 فاز|[\p{L}’]+-(?:t-)?(?:ils?|elles?|on|ce|je|mêmes?)(?![\p{L}-])|\d[\d.,]*–[\d.,]*\d/u
     .source;
 
 /** A number, with its unit or the word that it counts if an unbreakable space holds them together. */

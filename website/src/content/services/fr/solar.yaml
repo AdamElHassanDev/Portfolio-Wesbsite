@@ -54,5 +54,6 @@ questions:
       answer: Oui, chaque élément bénéficie de la garantie de son fabricant. S’il tombe en panne pendant la période de garantie, il est remplacé.
     - question: Réparez-vous les installations solaires posées par d’autres ?
       answer: Oui, y compris l’onduleur. Envoyez-nous sur WhatsApp une photo de son écran et dites-nous ce qui se passe.
+      guide: inverter-not-working
     - question: Je vis à l’étranger. Pouvez-vous équiper ma maison au Liban ?
       answer: Oui. Nous organisons tout avec vous sur WhatsApp et vous envoyons des photos une fois les travaux terminés.

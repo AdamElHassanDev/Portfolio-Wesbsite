@@ -120,7 +120,7 @@ Une installation au lithium peut souvent être agrandie plus tard, mais seulemen
 - **Les ampères-heures du plomb.** Ils valent d’habitude pour un usage lent, en 20 heures (C20). Vidée en cinq heures, la batterie donne 15 à 20 % de moins [4]. Un chiffre donné pour 100 heures (C100) est encore plus flatteur.
 - **La norme de sécurité.** Pour le lithium, c’est la norme IEC 62619 [12]. Demandez le rapport d’essai où figure exactement ce modèle.
 - **L’âge.** La date de fabrication et le numéro de série, écrits aussi sur la facture.
-- **La garantie par écrit.** Combien d’années, combien de charges ou de kWh, quelle capacité à la fin, et qui remplace la batterie au Liban.
+- **La garantie par écrit.** Combien d’années, combien de charges ou de kWh, quelle capacité à la fin, et qui remplace la batterie au Liban. Le guide [Prix d’une batterie lithium au Liban](/fr/guides/lithium-battery-price-lebanon/) dit ce que vaut cette garantie au Liban, et combien coûtent les batteries.
 
 ## Quand elle est usée
 

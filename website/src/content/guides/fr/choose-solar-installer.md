@@ -61,7 +61,7 @@ Les questions qui suivent ne demandent aucune connaissance technique. Posez les 
 | Travaux | Pose, raccordement, essai, explications | Qu’est-ce qui n’est pas compris ? |
 | Garantie | Durée pour chaque élément | Au Liban, qui reprend une pièce en panne ? |
 
-La mise à la terre, l’interrupteur différentiel, le parafoudre et la protection contre les surintensités ne sont pas des options. Le ministère de l’Énergie les jugeait nécessaires dès 2021 [2]. Quant aux chiffres du devis, ils doivent être calculés d’après vos factures et vos appareils. Le guide [Combien de panneaux solaires ?](/fr/guides/how-many-solar-panels/) montre le calcul.
+La mise à la terre, l’interrupteur différentiel, le parafoudre et la protection contre les surintensités ne sont pas des options. Le ministère de l’Énergie les jugeait nécessaires dès 2021 [2]. Le guide [prise de terre et protection des appareils](/fr/guides/earthing-voltage-protection/) explique à quoi sert chacune de ces protections. Quant aux chiffres du devis, ils doivent être calculés d’après vos factures et vos appareils. Le guide [Combien de panneaux solaires ?](/fr/guides/how-many-solar-panels/) montre le calcul.
 
 ## Fiches techniques et certificats
 
@@ -94,7 +94,7 @@ Allez voir une installation déjà terminée par le même installateur, et parle
 
 ## Payer par étapes
 
-Les paiements doivent suivre les travaux : une partie à la commande, une partie quand le matériel prévu au devis est livré, le solde après l’essai. Pendant l’essai, l’installateur coupe les sources l’une après l’autre devant vous, et la maison reste alimentée. Il vérifie aussi, par une mesure, que l’interrupteur différentiel se déclenche quand la maison fonctionne sur la batterie seule. Vous devez ensuite avoir en main les documents, le schéma, les garanties et le mot de passe de l’application. Demandez un reçu pour chaque paiement.
+Les paiements doivent suivre les travaux : une partie à la commande, une partie quand le matériel prévu au devis est livré, le solde après l’essai. Pendant l’essai, l’installateur coupe les sources l’une après l’autre devant vous, et la maison reste alimentée. Il vérifie aussi, par une mesure, que l’interrupteur différentiel se déclenche quand la maison fonctionne sur la batterie seule. Vous devez ensuite avoir en main les documents, le schéma, les garanties et le mot de passe de l’application. Demandez un reçu pour chaque paiement. Les mêmes étapes vous protègent quand vous commandez [un site web](/fr/guides/website-cost-lebanon/).
 
 ## La liste officielle
 

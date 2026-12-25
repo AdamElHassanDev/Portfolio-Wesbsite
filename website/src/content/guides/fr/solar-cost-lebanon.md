@@ -39,6 +39,18 @@ sources:
   - name: 'Ministère de l’Énergie et de l’Eau, tarif des générateurs de janvier 2026 et ses règles (en arabe)'
     url: https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc
     date: 2026-01-30
+  - name: 'Metas, magasin de batteries (en anglais)'
+    url: https://metastech.com/collections/battery-accessories
+    date: 2026-12-25
+  - name: 'Ghaddar, magasin de batteries solaires (en anglais)'
+    url: https://shop.ghaddar.com/product-category/solar-energy/solar-batteries/
+    date: 2026-12-25
+  - name: 'Ghaddar, magasin d’onduleurs solaires (en anglais)'
+    url: https://shop.ghaddar.com/product-category/solar-energy/solar-inverters/
+    date: 2026-12-25
+  - name: 'Active Tech Solutions, magasin d’onduleurs solaires (en anglais)'
+    url: https://active-techs.com/product-category/solar-products/solar-inverters/
+    date: 2026-12-25
 ---
 
 ## Quatre exemples de prix
@@ -65,13 +77,13 @@ Pour le petit commerce et la grande maison, nous n’avons trouvé aucune offre 
 | Matériel | Dollars | Vu dans |
 |---|---:|---|
 | Panneau solaire, 590 à 650 W | 100–130 | 3 magasins [1][5][7] |
-| Onduleur, 5 à 6,6 kW | 370–990 | 3 magasins [1][5][6] |
-| Onduleur, 10 à 12,6 kW | 850–1 850 | 2 magasins [1][5] |
-| Batterie au lithium, 5 kWh | 700–990 | 2 magasins [5][6] |
-| Batterie au lithium, 10 kWh | 1 250–1 300 | 2 magasins [5][6] |
-| Batterie au lithium, 14 à 16 kWh | 1 650–2 100 | 3 magasins [1][5][6] |
+| Onduleur, 5 à 6,6 kW | 360–990 | 5 magasins [1][5][6][14][15] |
+| Onduleur, 10 à 12,6 kW | 450–1 850 | 4 magasins [1][5][14][15] |
+| Batterie au lithium, 5 kWh | 650–1 000 | 4 magasins [5][6][12][13] |
+| Batterie au lithium, 10 kWh | 1 250–1 550 | 4 magasins [5][6][12][13] |
+| Batterie au lithium, 14 à 16 kWh | 1 650–2 200 | 5 magasins [1][5][6][12][13] |
 
-: Matériel en stock le 25 décembre 2026, sans la pose.
+: Matériel en stock le 25 décembre 2026, sans la pose. Nous avons laissé de côté les pages d’un magasin qui datent de 2024 ou d’avant [15].
 
 Aucun de ces magasins n’affiche le prix d’une structure complète ni celui de la pose. Si l’on retire du prix des offres à huit panneaux ce que coûtent les panneaux, l’onduleur et la batterie en magasin, il reste environ 500 à 1 200 dollars pour la structure, les câbles, les protections et la pose.
 
@@ -79,9 +91,9 @@ La moyenne officielle la plus récente que nous ayons trouvée date de 2023 : 
 
 ## Ce qui fait monter le prix
 
-- **La batterie, plus que les panneaux.** Une batterie de 10 kWh coûte au moins 1 250 dollars, huit panneaux 800 à 1 040. Passer de 10 à 15 kWh ne coûte que 350 à 550 dollars de plus dans le même magasin [5][6], et beaucoup d’offres contiennent la plus grande des deux.
+- **La batterie, plus que les panneaux.** Une batterie de 10 kWh coûte au moins 1 250 dollars, huit panneaux 800 à 1 040. Passer de 10 à 15 kWh ne coûte que 350 à 550 dollars de plus dans le même magasin [5][6], et beaucoup d’offres contiennent la plus grande des deux. Le guide [Prix d’une batterie lithium au Liban](/fr/guides/lithium-battery-price-lebanon/) explique pourquoi deux batteries de même taille n’ont pas le même prix.
 - **La marque.** Dans un magasin, un onduleur de 6 kW et une batterie de 10 kWh coûtent ensemble 3 895 dollars [9]. Dans un autre, un ensemble de même taille se trouve à partir de 1 620 dollars, avec un onduleur plus simple [5].
-- **Le type d’onduleur.** Pour la même installation, une entreprise demande 350 dollars de plus avec un [onduleur hybride](/fr/guides/hybrid-inverter/) qu’avec un modèle « off-grid » (hors réseau) [3].
+- **Le type d’onduleur.** Pour la même installation, une entreprise demande 350 dollars de plus avec un [onduleur hybride](/fr/guides/hybrid-inverter/) qu’avec un modèle « off-grid » (hors réseau) [3]. Le guide [Prix d’un onduleur au Liban](/fr/guides/inverter-price-lebanon/) donne le prix de chaque taille et explique l’écart.
 - **Le triphasé.** Il demande un [onduleur triphasé](/fr/guides/water-pump-three-phase-solar/). Un modèle de 12 kW coûte 1 600 à 1 650 dollars dans un magasin [5].
 - **Le toit.** Une structure haute et de longs câbles coûtent plus cher, et aucune offre ne précise quelle hauteur et quelle longueur sont comprises.
 

@@ -55,10 +55,10 @@ const UNIT = `(?:${UNITS})(?![\\p{L}\\d])`;
  * a standard counts nothing.
  */
 const LOOSE =
-  'and|or|to|on|of|at|in|the|is|are|was|were|has|et|ou|à|de|du|la|le|les|sur|par|ont|أو|إلى|حتى|عن|على|من|في|و(?=\\d)';
+  'and|or|to|on|of|at|in|the|is|are|was|were|has|et|ou|à|de|du|la|le|les|sur|par|ont|أو|إلى|حتى|عن|على|من|في|وأكثر|و(?=\\d)';
 const COUNTED = new RegExp(`(?<!IEC \\d*)(\\d) (?=${UNIT}|(?!(?:${LOOSE})(?!\\p{L}))\\p{L})`, 'gu');
-/** In Arabic text these would be read from the wrong end: 220 V, 2.4 GHz. */
-const FOREIGN = new RegExp(`\\d[\\d.,]*\\u00A0${UNIT}`, 'gu');
+/** In Arabic text these would be read from the wrong end: 220 V, 2.4 GHz, .com.lb. */
+const FOREIGN = new RegExp(`\\d[\\d.,]*\\u00A0${UNIT}|(?<![\\p{L}\\d])(?:\\.[a-z]{2,})+`, 'gu');
 
 /**
  * A number never stands on another line than its unit or the word that it counts, and a line of a calculation begins
@@ -124,37 +124,41 @@ export function followLinks(html: string, language: Language, pages: readonly st
 /** The numbers of the sources that a text names. */
 export const cited = (html: string) => [...plain(html).matchAll(/\[(\d+)\]/g)].map(([, number]) => Number(number));
 
-const longest = (texts: string[]) => Math.max(0, ...texts.map((text) => text.length));
-const longestWord = (texts: string[]) => longest(texts.flatMap((text) => text.split(/\s+/)));
+/** These signs take about half as much room as the others. Those above and below Arabic letters take none. */
+const SLIM = /[\sfijlrtI.,:;’()[\]/|اأإآرزل،؛«»-]/u;
 
-/** The same text with a hyphen for every space at which no line ends. */
+/** The room that a text takes on one line, in rem like the sizes in Table.astro. */
+const width = (text: string) =>
+  [...text.replace(/\p{M}/gu, '')].reduce((sum, sign) => sum + (SLIM.test(sign) ? 0.32 : 0.59), 0);
+const widest = (texts: string[]) => Math.max(0, ...texts.map(width));
+/** The same when a line ends wherever it may. That is only at an ordinary space. */
+const widestWord = (texts: string[]) => widest(texts.flatMap((text) => text.split(' ')));
+
+/** The text of a cell, with unbreakable spaces in everything that stays on one line. */
 const joined = (html: string) =>
-  plain(html.replace(/<span class="[a-z]+">(.*?)<\/span>/g, (_, text: string) => text.replaceAll(' ', '-'))).replace(
-    /[\u00A0\u202F]/g,
-    '-',
-  );
+  plain(html.replace(/<span class="[a-z]+">(.*?)<\/span>/g, (_, text: string) => text.replaceAll(' ', '\u00A0')));
 
-/** Letters that fit side by side on the smallest phone, on a common one and on a tablet, with the gaps between the columns. */
-const SMALL = 34;
-const PHONE = 43;
-const TABLET = 70;
+/** The room for a table on the smallest phone, on a common one and on a tablet. An estimate needs a reserve. */
+const SMALL = 17;
+const PHONE = 19.4;
+const TABLET = 36;
 
 /** Two columns always stay side by side. On a phone more do if they are as narrow as columns of numbers. */
 function smallest(columns: string[], rows: string[][], brief: boolean): Table['fits'] {
   if (columns.length < 3) return 'small';
-  /** Letters side by side, when the words of the headings stand below each other and the cells need so much. */
-  const across = (read: (html: string) => string, needed: (cells: string[], column: number) => number) => {
-    const cells = columns.map((_, i) => rows.map((row) => read(row[i])));
-    const widths = columns.map((name, i) => Math.max(longestWord([read(name)]), needed(cells[i], i)));
-    return widths.reduce((sum, letters) => sum + letters + 2, 0);
-  };
-  // There no value should break. The first column may.
-  const onPhone = across(plain, (cells, i) => (i ? longest(cells) : Math.max(longestWord(cells), 9)));
-  if (onPhone <= SMALL) return 'small';
-  if (onPhone <= PHONE) return 'phone';
-  // There a value may break too, but nothing that belongs together. A short first column stays whole.
-  const onTablet = across(joined, (cells, i) => (brief && !i ? longest : longestWord)(cells));
-  return onTablet <= TABLET ? 'tablet' : 'laptop';
+  /** All columns side by side with a gap of 1 rem, when the words of the smaller headings stand below each other. */
+  const across = (needed: (cells: string[], column: number) => number) =>
+    columns.reduce((sum, name, i) => {
+      const cells = rows.map((row) => joined(row[i]));
+      return sum + 1 + Math.max(0.92 * widestWord([joined(name)]), needed(cells, i));
+    }, -1);
+  // What the rows are about may break, but no value.
+  const whole = across((cells, i) => (i ? widest : widestWord)(cells));
+  if (whole <= SMALL) return 'small';
+  // There one value or the other may break too, but nothing that belongs together.
+  if (whole <= PHONE + 2 && across(widestWord) <= PHONE) return 'phone';
+  // There every value may break. A short first column stays whole.
+  return across((cells, i) => (brief && !i ? widest : widestWord)(cells)) <= TABLET ? 'tablet' : 'laptop';
 }
 
 function readTable(html: string, caption?: string): Table {
@@ -170,7 +174,7 @@ function readTable(html: string, caption?: string): Table {
   const name = plain(columns.join(' | '));
   if (columns.some((cell) => !cell)) throw new Error(`Every column of the table "${name}" needs a name`);
   if (!body.length) throw new Error(`The table "${name}" has no rows`);
-  const brief = longest(cells.map(([first]) => plain(first))) <= 24;
+  const brief = cells.every(([first]) => plain(first).length <= 24);
   return {
     columns,
     rows: cells,

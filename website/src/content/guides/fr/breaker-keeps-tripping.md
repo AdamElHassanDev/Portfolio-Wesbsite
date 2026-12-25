@@ -88,16 +88,16 @@ La batterie consomme aussi, sans que cela se voie. Un modèle d’onduleur la ch
 
 ## Quand l’onduleur bipe
 
-Cherchez d’abord dans le manuel le numéro ou le symbole affiché à l’écran. Selon un manuel, par exemple, un bip par seconde annonce une batterie presque vide, deux une surcharge, trois un ventilateur bloqué. Un son continu avec un voyant rouge signale une panne [7]. D’autres marques ont d’autres signaux.
+Cherchez d’abord dans le manuel le numéro ou le symbole affiché à l’écran. Selon un manuel, par exemple, un bip par seconde annonce une batterie presque vide, deux une surcharge, trois un ventilateur bloqué. Un son continu avec un voyant rouge signale une panne [7]. D’autres marques peuvent avoir d’autres signaux. Le guide sur les [codes d’erreur de l’onduleur](/fr/guides/inverter-not-working/) explique les numéros des marques courantes.
 
 - **Batterie vide.** Inutile de rallumer. L’onduleur attend que la batterie se soit rechargée, de 20 % à 50 % selon un manuel [8]. Si elle est vide chaque soir, même après une journée de soleil, faites vérifier la batterie et les réglages.
-- **Surcharge.** Un onduleur supporte environ le double de sa puissance nominale, mais pendant cinq à dix secondes seulement [7][8]. Éteignez le plus gros appareil. Attendez deux à trois minutes avant de rallumer un climatiseur [8].
+- **Surcharge.** Beaucoup d’onduleurs supportent environ le double de leur puissance nominale, mais pendant cinq à dix secondes seulement [7][8]. Éteignez le plus gros appareil. Attendez deux à trois minutes avant de rallumer un climatiseur [8].
 - **Chaleur.** Laissez l’air circuler autour de l’onduleur. Les disjoncteurs aussi craignent la chaleur : à 40 °C, un disjoncteur de 10 A saute vers 9,5 A [9].
 
 ## Quand appeler un électricien
 
 - Un disjoncteur, une prise ou une fiche chauffe anormalement ou sent le brûlé.
 - Le disjoncteur saute alors que rien n’est branché, ou chaque fois qu’il pleut.
-- Un appareil ou un robinet donne une décharge, même légère. Abaissez aussitôt toutes les manettes, et ne touchez ni l’appareil ni aucun robinet tant que le défaut n’est pas trouvé.
+- Un appareil ou un robinet donne une décharge, même légère. Ne touchez ni l’appareil ni aucun robinet tant que le défaut n’est pas trouvé. Si le tableau électrique est en métal, n’y touchez pas non plus. S’il est en plastique, abaissez aussitôt toutes les manettes, avec les mains sèches. Le guide [prise de terre et protection des appareils](/fr/guides/earthing-voltage-protection/) explique quelle protection manque alors.
 - Des lampes deviennent soudain beaucoup trop vives, ou les unes vives et les autres faibles. Abaissez d’abord toutes les manettes, car le fil neutre est peut-être desserré.
 - Il n’y a pas d’interrupteur différentiel, ou il ne saute pas quand vous appuyez sur son bouton de test. Essayez-le deux fois par an [5].

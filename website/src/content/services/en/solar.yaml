@@ -54,5 +54,6 @@ questions:
       answer: Yes. Every part carries its manufacturer’s warranty and is replaced if it fails within that period.
     - question: Do you repair systems that somebody else installed?
       answer: Yes, inverters too. Send us a photo of the inverter’s display on WhatsApp and tell us what happens.
+      guide: inverter-not-working
     - question: I live abroad. Can you work on my house in Lebanon?
       answer: Yes. We arrange everything with you on WhatsApp and send you photos when the work is finished.

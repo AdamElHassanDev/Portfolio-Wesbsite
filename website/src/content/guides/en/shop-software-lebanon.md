@@ -80,7 +80,7 @@ Everything is kept for ten years [10]. This is how things stand in December 2026
 
 ## When power or internet fail
 
-A program with its data on a computer in the shop sells without internet. One that runs on the internet can only do so if it was built for it. Several tills work together through the shop’s own network, as long as [the router has power](/guides/wifi-stone-house/). Cards and electronic wallets need a connection, cash does not.
+A program with its data on a computer in the shop sells without internet. One that runs on the internet can only do so if it was built for it. Several tills work together through the shop’s own network, as long as [the router has power](/guides/wifi-stone-house/). Cards and electronic wallets need a connection, cash does not. If your line is slow, check [whether fiber reaches the shop](/guides/fiber-internet-lebanon/).
 
 A desktop computer and the printer need a small backup battery (UPS) or a circuit of the inverter. A laptop has its own battery. The program has to save every line at once, so that nothing is missing when the power returns.
 
@@ -112,6 +112,8 @@ You must be able to export all of it into a common file at any time. Otherwise y
 | Made to measure | Work that no program knows, such as jobs with parts, hours and deposits | It takes time, and somebody has to look after it for years |
 
 : Our judgment. For most shops a ready-made program is the right choice.
+
+For a website, see [what it costs in Lebanon](/guides/website-cost-lebanon/).
 
 ## Seven tests before you pay
 

@@ -88,16 +88,16 @@ The battery is a hidden consumer, too. One inverter model charges it with up to 
 
 ## When the inverter beeps
 
-First compare the number or symbol on its display with the manual. In one manual: one beep a second for an almost empty battery, two for an overload, three for a blocked fan. A continuous tone with a red light is a fault [7]. Other makes sound different.
+First compare the number or symbol on its display with the manual. In one manual: one beep a second for an almost empty battery, two for an overload, three for a blocked fan. A continuous tone with a red light is a fault [7]. Other makes can sound different. What the numbers mean on common makes is in the guide to [inverter error codes](/guides/inverter-not-working/).
 
 - **Empty battery.** Switching on again does not help. The inverter waits until the battery has recovered, in one manual from 20% to 50% [8]. If it is empty every evening, even after sunny days, have the battery and settings checked.
-- **Overload.** An inverter carries about twice its rated power, but only for five to ten seconds [7][8]. Switch off the largest device. Wait two to three minutes before an air conditioner starts again [8].
+- **Overload.** Many inverters carry about twice their rated power, but only for five to ten seconds [7][8]. Switch off the largest device. Wait two to three minutes before an air conditioner starts again [8].
 - **Heat.** Keep the air around it free. Breakers, too, trip earlier in the heat: at 40 °C one for 10 A trips at about 9.5 A [9].
 
 ## When to call an electrician
 
 - A breaker, a socket or a plug is unusually warm or smells burnt.
 - The breaker trips with nothing plugged in, or whenever it rains.
-- A device or a tap gives a shock, even a slight one. Switch off all breakers at once, and touch neither the device nor any tap until the fault is found.
+- A device or a tap gives a shock, even a slight one. Touch neither the device nor any tap until the fault is found. If the breaker box is made of metal, leave that alone too. If it is made of plastic, switch off all breakers at once, with dry hands. Which protection is missing then is explained in [earthing and voltage protection](/guides/earthing-voltage-protection/).
 - Lamps suddenly shine far too bright, or some bright and others dim. Switch off all breakers first, because the neutral wire may be loose.
 - There is no RCD, or it does not trip when you press its test button. Try it twice a year [5].

@@ -15,11 +15,11 @@ interface Entry {
 export const GUIDES = {
   'how-many-solar-panels': {
     service: 'solar',
-    related: ['solar-cost-lebanon', 'lithium-or-lead-acid', 'hybrid-inverter'],
+    related: ['solar-cost-lebanon', 'inverter-price-lebanon', 'lithium-battery-price-lebanon'],
   },
   'solar-cost-lebanon': {
     service: 'solar',
-    related: ['how-many-solar-panels', 'choose-solar-installer', 'solar-or-generator'],
+    related: ['inverter-price-lebanon', 'lithium-battery-price-lebanon', 'choose-solar-installer'],
     othersPrices: true,
   },
   'solar-or-generator': {
@@ -28,11 +28,21 @@ export const GUIDES = {
   },
   'hybrid-inverter': {
     service: 'solar',
-    related: ['lithium-or-lead-acid', 'solar-or-generator', 'breaker-keeps-tripping'],
+    related: ['inverter-price-lebanon', 'inverter-not-working', 'lithium-or-lead-acid'],
+  },
+  'inverter-price-lebanon': {
+    service: 'solar',
+    related: ['how-many-solar-panels', 'hybrid-inverter', 'lithium-battery-price-lebanon'],
+    othersPrices: true,
   },
   'lithium-or-lead-acid': {
     service: 'solar',
-    related: ['hybrid-inverter', 'how-many-solar-panels', 'choose-solar-installer'],
+    related: ['lithium-battery-price-lebanon', 'hybrid-inverter', 'choose-solar-installer'],
+  },
+  'lithium-battery-price-lebanon': {
+    service: 'solar',
+    related: ['how-many-solar-panels', 'lithium-or-lead-acid', 'choose-solar-installer'],
+    othersPrices: true,
   },
   'choose-solar-installer': {
     service: 'solar',
@@ -46,22 +56,40 @@ export const GUIDES = {
     service: 'solar',
     related: ['how-many-solar-panels', 'solar-roof-rules-lebanon', 'choose-solar-installer'],
   },
+  'inverter-not-working': {
+    service: 'solar',
+    related: ['breaker-keeps-tripping', 'hybrid-inverter', 'inverter-price-lebanon'],
+  },
   'how-many-amps': {
     service: 'electrical',
     related: ['breaker-keeps-tripping', 'how-many-solar-panels', 'solar-or-generator'],
   },
   'breaker-keeps-tripping': {
     service: 'electrical',
-    related: ['how-many-amps', 'hybrid-inverter', 'lithium-or-lead-acid'],
+    related: ['how-many-amps', 'earthing-voltage-protection', 'inverter-not-working'],
+  },
+  'earthing-voltage-protection': {
+    service: 'electrical',
+    related: ['breaker-keeps-tripping', 'hybrid-inverter', 'choose-solar-installer'],
   },
   'water-pump-three-phase-solar': {
     service: 'electrical',
     related: ['how-many-solar-panels', 'hybrid-inverter', 'how-many-amps'],
   },
-  'wifi-stone-house': { service: 'networks', related: ['hybrid-inverter', 'shop-software-lebanon', 'how-many-amps'] },
+  'wifi-stone-house': { service: 'networks', related: ['fiber-internet-lebanon', 'hybrid-inverter', 'how-many-amps'] },
+  'fiber-internet-lebanon': {
+    service: 'networks',
+    related: ['wifi-stone-house', 'hybrid-inverter', 'website-cost-lebanon'],
+    othersPrices: true,
+  },
   'shop-software-lebanon': {
     service: 'software',
-    related: ['wifi-stone-house', 'hybrid-inverter', 'solar-or-generator'],
+    related: ['website-cost-lebanon', 'wifi-stone-house', 'hybrid-inverter'],
+  },
+  'website-cost-lebanon': {
+    service: 'software',
+    related: ['shop-software-lebanon', 'fiber-internet-lebanon', 'wifi-stone-house'],
+    othersPrices: true,
   },
 } satisfies Record<string, Entry>;
 

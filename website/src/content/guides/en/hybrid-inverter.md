@@ -52,7 +52,7 @@ If the generator bill has hardly fallen despite your panels, look at this settin
 
 You hear the click of a relay, a switch inside the inverter. The change takes about 10 to 20 thousandths of a second [1]. A lamp may blink once, and most devices notice nothing. Because the inverter feeds the house from the sun and the battery, the wires stay live in a power cut too: never touch an open lamp or socket, even when “the power is out”. If a computer restarts every time, ask for the input range for computers. It changes over faster [1].
 
-When state power returns, the inverter first watches it, in one manual for 60 seconds, and only then connects [2]. Some models beep when the power from outside fails. That sound can be switched off.
+When state power returns, the inverter first watches it, in one manual for 60 seconds, and only then connects [2]. Some models beep when the power from outside fails. That sound can be switched off. If a number and a red light appear as well, see [what the inverter’s error codes mean](/guides/inverter-not-working/).
 
 ## Why the lights sometimes flicker
 
@@ -83,7 +83,7 @@ Some inverters have a separate input for the generator [2]. Others have one for 
 
 ## What it can carry
 
-The rated power is what it delivers for hours: 5 kW are about 23 A at 220 V. When a motor starts, the inverter gives about twice as much for five to ten seconds [1][2]. After that it switches off. In great heat it delivers less, in one model from 45 °C [4].
+The rated power is what it delivers for hours: 5 kW are about 23 A at 220 V. When a motor starts, the inverter gives more for a moment, many models about twice as much for five to ten seconds [1][2]. After that it switches off. In great heat it delivers less, in one model from 45 °C [4]. What inverters from 3 to 12 kW cost is in the guide [Inverter price in Lebanon](/guides/inverter-price-lebanon/).
 
 Most homes have one phase. With three phases, look at each one: in the same model a single phase carries at most half the rated power [4], so 6 kW with a 12 kW inverter. A single-phase inverter does not run a three-phase pump. See [pumps and solar power](/guides/water-pump-three-phase-solar/).
 

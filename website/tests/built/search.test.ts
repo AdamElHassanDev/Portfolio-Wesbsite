@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { BUSINESS, SERVICES, type Service } from '../../src/content/business.ts';
-import { guidePage, guidesOf, type Guide } from '../../src/content/guides.ts';
+import { guidePage, guidesOf, subjectOf, type Guide } from '../../src/content/guides.ts';
 import type { Graph, Thing } from '../../src/content/schema.ts';
 import { address, INDEXNOW_KEY, siteName } from '../../src/content/site.ts';
 import { DEFAULT, direction, LANGUAGES, messages, path, type Language } from '../../src/i18n/index.ts';
@@ -287,17 +287,22 @@ test('every page says where we are, and leads to the page that names every place
   }
 });
 
-test('the only price in the data is that of other companies, and it says so and stands beside no offer of ours', () => {
-  const others: Record<Language, string> = { en: 'other companies', ar: 'شركات أخرى', fr: 'autres entreprises' };
+test('the only prices in the data are those of others, and they say whose they are and stand beside no offer of ours', () => {
+  const others: Record<Language, RegExp> = {
+    en: /other companies|Ogero/,
+    ar: /شركات أخرى|أوجيرو/,
+    fr: /autres entreprises|Ogero/,
+  };
+  const guides = guidesOf().filter((guide) => !subjectOf(guide));
   const priced = pages.filter(({ data }) => /\d\s*(dollars|USD|دولار)|[$€]\s?\d|"price/i.test(JSON.stringify(data)));
   assert.deepEqual(
     priced.map(({ place }) => place).toSorted(),
-    LANGUAGES.map((language) => path(language, guidePage('solar-cost-lebanon'))).toSorted(),
+    LANGUAGES.flatMap((language) => guides.map((guide) => path(language, guidePage(guide)))).toSorted(),
   );
   for (const { place, language, data } of priced)
     for (const { '@type': type, about, description } of things(data[0]['@graph'])) {
       assert.ok(type !== 'Service' && type !== 'Offer' && !about, `${place}: ${type}`);
-      if (description) assert.ok(String(description).includes(others[language]), `${place}: ${description}`);
+      if (description) assert.match(String(description), others[language], place);
     }
 });
 

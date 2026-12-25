@@ -32,7 +32,7 @@ sources:
     url: https://pubs.ext.vt.edu/2901/2901-9014/2901-9014.html
     date: 2020-01-01
     language: en
-  - name: 'LG، بيانات مكيّف إنفرتر بقوّة 12,000 BTU على 220 فولت (بالإنكليزية)'
+  - name: 'LG، بيانات مكيّف إنفرتر بقوّة ‎12,000 BTU على 220 فولت (بالإنكليزية)'
     url: https://www.lg.com/eg_en/split-air-conditioners/lg-S4-W12JA3AA
     date: 2026-12-25
   - name: 'DAB، ورقة مواصفات مضخّة مياه بقوّة حصان (بالإنكليزية)'

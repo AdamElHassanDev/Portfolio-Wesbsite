@@ -45,3 +45,4 @@ questions:
       answer: Oui, avec une petite batterie de secours pour le routeur, tant que votre fournisseur a lui aussi du courant.
     - question: Faut-il choisir la fibre ou le DSL ?
       answer: La fibre, là où elle est disponible. Le DSL devient plus lent à mesure que l’on s’éloigne du central téléphonique.
+      guide: fiber-internet-lebanon

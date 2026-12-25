@@ -15,7 +15,12 @@ const folder = folderWith({
   'ar/404.html': page('Arabic missing'),
   'boot.js': 'let mode;',
   'media/roof/1.m4s': 'film',
-  _headers: '/*\n  Content-Security-Policy: default-src *\n/boot.js\n  Cache-Control: public, max-age=600',
+  '_astro/page.x7.css': 'p{}',
+  _headers: [
+    '/*\n  Content-Security-Policy: default-src *',
+    '/boot.js\n  Cache-Control: public, max-age=600',
+    '/_astro/*\n  Cache-Control: public, max-age=31536000, immutable',
+  ].join('\n'),
   _redirects: '/en/ / 301',
 });
 
@@ -53,6 +58,13 @@ test('the script that Cloudflare puts into every page does not count', async () 
   });
   assert.deepEqual((await compare(folder, origin)).faults, []);
   assert.equal(await hasArrived(folder, origin), true);
+});
+
+test('a file that is kept for a year may still have the policy of an older day', async () => {
+  const origin = await internet(({ headers }, path) => {
+    if (path.startsWith('/_astro/')) headers.set('content-security-policy', "default-src 'none'");
+  });
+  assert.deepEqual((await compare(folder, origin)).faults, []);
 });
 
 const FAULTS: Record<string, [change: (answer: Answer, path: string) => void, fault: RegExp]> = {

@@ -58,6 +58,15 @@ function strange(headers: Headers, body: string) {
     : ['has other content: it is an older version, or a switch at Cloudflare changes the pages on their way'];
 }
 
+/**
+ * A file whose name changes with its content is kept by Cloudflare for a year, together with the headers of the day on which
+ * somebody first asked for it. A newer security policy never reaches it, and need not: the one of the page counts.
+ */
+const headersOf = (wanted: Answer) =>
+  wanted.headers.get('cache-control')?.includes('immutable')
+    ? HEADERS.filter((name) => name !== 'content-security-policy')
+    : HEADERS;
+
 /** How an answer from the internet differs from the one of this computer. */
 async function differences(url: URL, wanted: Answer, real: Response) {
   if (real.status !== wanted.status) return [`answers with ${real.status} instead of ${wanted.status}`];
@@ -66,7 +75,7 @@ async function differences(url: URL, wanted: Answer, real: Response) {
     const [to, should] = [goal(real.headers), goal(wanted.headers)];
     return to === should ? [] : [`leads to ${to} instead of ${should}`];
   }
-  const found = HEADERS.flatMap((name) => {
+  const found = headersOf(wanted).flatMap((name) => {
     const [is, should] = [real.headers.get(name), wanted.headers.get(name)];
     return is === should ? [] : [`${name} is ${is ?? 'missing'} instead of ${should ?? 'nothing'}`];
   });

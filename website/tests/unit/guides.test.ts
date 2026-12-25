@@ -1,6 +1,6 @@
 // The guides: the list, the files, and how a text is taken apart.
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { SERVICES } from '../../src/content/business.ts';
@@ -45,9 +45,18 @@ test('an address is made of plain words, and a page knows its guide', () => {
   );
 });
 
-test('in the data every guide leads to its service, except the one with the prices of other companies', () => {
+test('in the data a guide leads to its service, unless it says that the prices in it are not ours', () => {
+  const says: Record<Language, RegExp> = {
+    en: /\bnot (our prices|ours)\b/,
+    ar: /ليست (أسعارنا|لنا)/,
+    fr: /pas (nos prix|les nôtres)/,
+  };
   for (const name of guidesOf())
-    assert.equal(subjectOf(name), name === 'solar-cost-lebanon' ? undefined : GUIDES[name].service, name);
+    for (const language of LANGUAGES) {
+      const text = readFileSync(join(SRC, 'content/guides', language, `${name}.md`), 'utf8');
+      const service = says[language].test(text) ? undefined : GUIDES[name].service;
+      assert.equal(subjectOf(name), service, `${name} in ${language}: see "othersPrices" in src/content/guides.ts`);
+    }
 });
 
 test('a guide leads to three others: first the chosen ones, then its own service, never to itself', () => {
@@ -147,6 +156,10 @@ test('ranges and sums stay together, in the text and in what is shown without on
     { text: 'IEC 61215-1', kind: 'whole' },
     { text: '، 2021' },
   ]);
+  assert.deepEqual(pieces('IEC 62619:2022، متطلّبات'), [
+    { text: 'IEC 62619:2022', kind: 'whole' },
+    { text: '، متطلّبات' },
+  ]);
 });
 
 test('a table stays a table on a phone when it is narrow enough', () => {
@@ -185,6 +198,23 @@ test('a table stays a table on a phone when it is narrow enough', () => {
     ]),
     'phone',
   );
+  // Digits are wider than many letters, and a line ends at no space of an amount.
+  const battery = (size: string, price: string) =>
+    fits([
+      ['Battery', 'Dollars', 'Per kWh', 'Shops'],
+      [size, price, '105–135', '5'],
+    ]);
+  assert.equal(battery('14 to 16 kWh', 'a few'), 'small');
+  assert.equal(battery('14 to 16 kWh', '1,650–2,200'), 'phone');
+  assert.equal(battery('<span class="amount">14 to 16\u00A0kWh</span>', '1,650–2,200'), 'tablet');
+  assert.equal(
+    fits([
+      ['GB per month', 'Mbps up to', 'LBP with VAT', 'Dollars'],
+      ['1,000', '300', '3,885,000', '43.40'],
+      ['Unlimited', '50', '2,497,500', '27.90'],
+    ]),
+    'phone',
+  );
   // The place and the range stay whole, the last column may break between its words.
   const prices = (source: string) =>
     fits([
@@ -197,7 +227,7 @@ test('a table stays a table on a phone when it is narrow enough', () => {
       ],
     ]);
   assert.equal(prices('An offer that anybody can read'), 'tablet');
-  assert.equal(prices('Several manufacturers’ recommendations'), 'laptop');
+  assert.equal(prices('Several manufacturers’ recommendations-in-writing'), 'laptop');
 });
 
 test('what a guide cannot have stops the build and says what to do', () => {
@@ -220,6 +250,7 @@ test('names, numbers and sources are set the way they are read', () => {
       '<span class="whole">5–10</span>\u00A0A, not 5\u00A0Apples\u202F<a class="cite" href="#source-1" aria-label="Source 1"><sup>[1]</sup></a>.</p>',
   );
   assert.equal(finish('على 2.4 GHz', 'ar', source), 'على <bdi dir="ltr">2.4\u00A0GHz</bdi>');
+  assert.equal(finish('عنوان .com.lb في لبنان.', 'ar', source), 'عنوان <bdi dir="ltr">.com.lb</bdi> في لبنان.');
   assert.equal(finish('IEC 62619 وRCD', 'ar', source), '<span class="whole">IEC 62619</span> وRCD');
   assert.equal(finish('Où passe-t-il demain ?', 'fr', source), 'Où <span class="whole">passe-t-il</span> demain ?');
   assert.equal(
@@ -235,6 +266,7 @@ test('a number stays with what it counts, and percent is written as the language
   assert.equal(measured('20 cm leave 3 % of 5 GHz, 7 mice', 'en'), '20\u00A0cm leave 3% of 5\u00A0GHz, 7\u00A0mice');
   assert.equal(measured('5 or 10 at 220 V, 15 orders', 'en'), '5 or 10 at 220\u00A0V, 15\u00A0orders');
   assert.equal(measured('5 و10 أمتار أو 20 مترًا', 'ar'), '5 و10\u00A0أمتار أو 20\u00A0مترًا');
+  assert.equal(measured('إلى 30,000 وأكثر أو 5 واط', 'ar'), 'إلى 30,000 وأكثر أو 5\u00A0واط');
   assert.equal(measured('10 كيلوواط ساعة في الساعة', 'ar'), '10\u00A0كيلوواط\u00A0ساعة في الساعة');
   assert.equal(measured('3%, 4 % et 5\u202F%', 'fr'), '3\u00A0%, 4\u00A0% et 5\u00A0%');
   assert.equal(measured('نحو 90 % أو 20%', 'ar'), 'نحو 90% أو 20%');

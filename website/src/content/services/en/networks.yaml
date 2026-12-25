@@ -45,3 +45,4 @@ questions:
       answer: Yes, with a small backup battery for the router, as long as your provider also has power.
     - question: Should I choose fiber or DSL?
       answer: Fiber, where it is available. DSL becomes slower the farther you are from the telephone exchange.
+      guide: fiber-internet-lebanon
