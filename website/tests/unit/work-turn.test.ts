@@ -13,10 +13,14 @@ class Reel {
   private wait = 0;
   private readonly delay: number;
   readonly length: number;
+  /** At this second the line breaks off, for so many seconds. */
+  private readonly gap: { at: number; lasts: number };
+  private lost = 0;
 
-  constructor(length: number, delay = 0.2) {
+  constructor(length: number, delay = 0.2, gap = { at: Infinity, lasts: 0 }) {
     this.length = length;
     this.delay = delay;
+    this.gap = gap;
   }
 
   play() {
@@ -35,7 +39,9 @@ class Reel {
   }
 
   pass(seconds: number) {
+    const { at, lasts } = this.gap;
     if (this.state === 'loading' && (this.wait -= seconds) <= 0) this.state = 'moving';
+    else if (this.state === 'moving' && this.second >= at && this.lost < lasts) this.lost += seconds;
     else if (this.state === 'moving' && (this.second += seconds) >= this.length) {
       this.second = 0;
       this.state = 'over';
@@ -92,6 +98,18 @@ test('a film that comes late is waited for, and one that never comes counts as a
   const broken = new Reel(6);
   broken.play = () => (broken.state = 'broken');
   assert.ok(run(new Turn(broken), broken).passed < 8);
+});
+
+test('a film that breaks off in the middle does not keep the light for ever', () => {
+  const lost = new Reel(8, 0.2, { at: 1.9, lasts: Infinity });
+  const turn = new Turn(lost);
+  const { passed, told } = run(turn, lost);
+  assert.ok(passed < turn.length + 4, String(passed));
+  assert.ok(never(told), 'the time never goes back');
+  // One that goes on after a while is seen to its end.
+  const slow = new Reel(8, 2.5, { at: 1.9, lasts: 2.5 });
+  run(new Turn(slow), slow);
+  assert.equal(slow.state, 'over');
 });
 
 test('a turn can begin again', () => {

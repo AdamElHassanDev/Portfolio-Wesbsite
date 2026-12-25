@@ -56,7 +56,9 @@ export class Line {
     const stay = (event: TouchEvent) => event.cancelable && event.preventDefault();
     element.addEventListener('touchstart', stay, { passive: false, signal });
     element.addEventListener('pointermove', (event) => this.pulled !== null && this.pull(event), { signal });
-    for (const name of ['pointerup', 'pointercancel']) element.addEventListener(name, () => this.release(), { signal });
+    // The last one comes after the others, and alone when the system takes a mouse away.
+    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      element.addEventListener(name, () => this.release(), { signal });
   }
 
   /** Every piece gets as much of the line as it has seconds. */

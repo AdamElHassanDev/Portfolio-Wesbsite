@@ -6,7 +6,10 @@ const PHOTO = 5.5;
 const REST = 1.2;
 /** A film that is shorter than this, in seconds, comes twice. */
 const SHORT = 4.5;
-/** Seconds that everything waits for a film. After that its picture counts as a photo, and the film comes when it can. */
+/**
+ * Seconds that everything waits for a film that does not come, or comes no further. After that its picture counts as a
+ * photo, and the film goes on when it can.
+ */
 const PATIENCE = 3;
 
 /** What it needs to know about a film: see film/control.ts. */
@@ -22,6 +25,7 @@ export class Turn {
   second = 0;
   private readonly film: Moving | undefined;
   private rounds = 0;
+  /** So long nothing new has come from the film, in seconds. */
   private waited = 0;
 
   constructor(film?: Moving) {
@@ -51,8 +55,11 @@ export class Turn {
       this.waited += seconds;
       return false;
     }
-    if (state === 'moving') this.second = Math.max(this.second, this.rounds * this.round + film!.second);
-    else this.second = Math.min(this.length, this.second + seconds);
+    if (state === 'moving') {
+      const second = this.rounds * this.round + film!.second;
+      this.waited = second > this.second ? 0 : this.waited + seconds;
+      this.second = Math.max(this.second, second);
+    } else this.second = Math.min(this.length, this.second + seconds);
     if (state === 'over' && this.rest > 0 && this.second >= (this.rounds + 1) * this.round) {
       this.rounds++;
       film!.again();
