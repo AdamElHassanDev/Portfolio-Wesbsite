@@ -2,6 +2,7 @@
 // The end of a guide: the way to its author, and to the page about the service. It is quiet, because somebody who came
 // for an answer has not asked for an offer.
 import type { Service } from '../content/business.ts';
+import { serviceText } from '../content/texts.ts';
 import { messages, path, type Language } from '../i18n/index.ts';
 import Ask from './Ask.astro';
 import Text from './Text.astro';
@@ -13,14 +14,16 @@ interface Props {
   question: string;
 }
 const { language, service, question } = Astro.props;
-const { contact, guides, services } = messages(language);
+const { guides, services } = messages(language);
+// Whoever reads only this page, a person or a program, learns here who wrote it, what we do and where.
+const { intro } = await serviceText(language, service);
 ---
 
 <section>
   <h2>{guides.question}</h2>
   <div>
     <p>
-      <Text text={contact.text[1]} />
+      <Text text={intro} />
     </p>
     <div class="ways">
       <Ask message={guides.message(question)} data-guide-ask>
