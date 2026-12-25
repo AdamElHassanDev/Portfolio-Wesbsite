@@ -71,7 +71,7 @@ const PLACES = [
   '',
   'solar',
   'software',
-  'area/akkar',
+  'area/batroun',
   'guides/wifi-stone-house',
   'guides/how-many-solar-panels',
   '404',

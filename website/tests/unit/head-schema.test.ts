@@ -209,20 +209,20 @@ test('a guide with prices of other companies names no service of ours', () => {
 });
 
 test('the page about a district offers our services there, and no second business and no address', () => {
-  const place = { place: 'akkar', heading: 'Solar in Akkar', answer: 'We install it.', sources } as const;
-  const data = make('fr', placePage('akkar'), { place });
-  const url = 'https://elhassanservices.com/fr/area/akkar/';
+  const place = { place: 'batroun', heading: 'Solar in Batroun', answer: 'We install it.', sources } as const;
+  const data = make('fr', placePage('batroun'), { place });
+  const url = 'https://elhassanservices.com/fr/area/batroun/';
   const { serviceType, ...service } = find(data, 'Service')!;
   assert.deepEqual(serviceType, named('fr'));
   assert.deepEqual(service, {
     '@type': 'Service',
     '@id': `${url}#service`,
-    name: 'Solar in Akkar',
+    name: 'Solar in Batroun',
     description: 'We install it.',
     url,
     provider: { '@id': 'https://elhassanservices.com/#business' },
     areaServed: [
-      { '@type': 'AdministrativeArea', name: 'Akkar', containedInPlace: { '@type': 'Country', name: 'Liban' } },
+      { '@type': 'AdministrativeArea', name: 'Batroun', containedInPlace: { '@type': 'Country', name: 'Liban' } },
     ],
   });
   assert.equal(data['@graph'].filter(({ '@type': type }) => type === 'Electrician').length, 1);
@@ -233,7 +233,7 @@ test('the page about a district offers our services there, and no second busines
     [
       ['ElHassan Services', 'https://elhassanservices.com/fr/'],
       [messages('fr').footer.area, 'https://elhassanservices.com/fr/area/'],
-      ['Akkar', url],
+      ['Batroun', url],
     ],
   );
 });

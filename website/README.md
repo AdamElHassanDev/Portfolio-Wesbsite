@@ -45,7 +45,7 @@ In the text, `[1]` leads to the first source. A line that begins with `: ` direc
 
 ### Change or add a district
 
-The pages such as `/area/akkar/` are written like guides, with `place: akkar` instead of a service. The list in `src/content/places.ts` names them, and beside each the districts nearby, to which its page leads. For a new one, add it there, write its three files, its name under `places.names` in `src/i18n`, and its line in the table of the three files `area.md`. `pnpm check` says what is missing.
+The pages such as `/area/batroun/` are written like guides, with `place: batroun` instead of a service. The list in `src/content/places.ts` names them, and beside each the districts nearby, to which its page leads. For a new one, add it there, write its three files, its name under `places.names` in `src/i18n`, and its line in the table of the three files `area.md`. `pnpm check` says what is missing.
 
 ### Add a photo of our work
 

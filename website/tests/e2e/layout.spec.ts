@@ -9,7 +9,8 @@ import { isQuickScene, openLiving, visit } from './visit.ts';
 const QUICK_SIZES = [PHONE, LAPTOP];
 const isHome = ({ page }: Address) => page === '';
 /** One page of every kind. */
-const isExample = ({ page }: Address) => ['', 'solar', 'area', 'area/akkar', 'guides/wifi-stone-house'].includes(page);
+const isExample = ({ page }: Address) =>
+  ['', 'solar', 'area', 'area/batroun', 'guides/wifi-stone-house'].includes(page);
 
 for (const size of SIZES) {
   const { width, height, touch = false } = size;
