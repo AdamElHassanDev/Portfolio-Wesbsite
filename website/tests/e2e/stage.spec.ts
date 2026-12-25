@@ -457,6 +457,38 @@ test('a browser that answers with noise when a canvas is read gets still picture
   await isStill(page);
 });
 
+test('after a busy start the scene soon has a picture for every turn of the screen again', async ({ page }) => {
+  await countPictures(page);
+  await page.addInitScript(() => {
+    // The page gets every third turn, and as in Safari nothing tells it about the others.
+    const ask = requestAnimationFrame.bind(window);
+    let isBusy = true;
+    Object.assign(window, { rest: () => (isBusy = false) });
+    window.requestAnimationFrame = (call) => ask((now) => (isBusy ? ask(() => ask(call)) : call(now)));
+  });
+  await openPlaying(page);
+  // Long enough for the scene to believe it.
+  await page.waitForTimeout(2000);
+  await page.evaluate(() => (window as unknown as { rest: () => void }).rest());
+  /** The share of the turns that bring a new picture. */
+  const share = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((done) => {
+          const drawn: number[] = [];
+          const look = () => {
+            drawn.push((window as unknown as { pictures: number }).pictures);
+            if (drawn.length === 60) done(new Set(drawn).size / 60);
+            else requestAnimationFrame(look);
+          };
+          look();
+        }),
+    );
+  expect(await share(), 'the scene still goes by the busy start').toBeLessThan(0.8);
+  await page.locator(HOOKS.ahead).click();
+  await expect.poll(share).toBeGreaterThan(0.9);
+});
+
 test('nothing is drawn for a tab that nobody sees', async ({ page }) => {
   const pictures = await countPictures(page);
   await openPlaying(page);

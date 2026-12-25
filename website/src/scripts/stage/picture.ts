@@ -38,6 +38,8 @@ const FEW: Record<Name, number[]> = {
 const JERKY = 45;
 /** Milliseconds for the picture that stays when nothing moves any more. After a longer one the page would seem to hang. */
 const LASTING = 500;
+/** No screen of a phone has longer turns than this, in milliseconds, unless it saves its battery. */
+const LAZY = 20;
 /** With less than a fifth more pixels, along one side, nobody sees that it has become sharper. */
 const SHARPER = 1.2;
 
@@ -54,7 +56,7 @@ export class Picture {
   private readonly names: Name[];
   private readonly watch: Stopwatch;
   /** Milliseconds that this screen shows one picture. */
-  private readonly beat: number;
+  private beat: number;
   private list: Quality[] = [];
   /** The pixels of every level. */
   private counts: number[] = [];
@@ -129,7 +131,10 @@ export class Picture {
     const { flight } = this;
     if (flight) flight.second += seconds;
     const { chapter } = split(moment, this.names.length);
-    if (chapter !== this.chapter) this.follow((pace) => pace.renew?.());
+    if (chapter !== this.chapter) {
+      this.follow((pace) => pace.renew?.());
+      void this.listen();
+    }
     this.chapter = chapter;
     [this.before, this.passed] = [this.last, seconds];
     this.repeat = () => {
@@ -200,6 +205,18 @@ export class Picture {
     else renderer.draw(frame);
   }
 
+  /**
+   * A busy start hides turns of the screen, and in Safari one of them seems as long as two or three then. So every
+   * chapter looks again, until they are as short as on other phones.
+   */
+  private async listen() {
+    if (this.beat < LAZY) return;
+    const beat = await beatOf(new AbortController().signal);
+    if (beat > this.beat * 0.75) return;
+    this.beat = beat;
+    this.pace = this.paceFrom(this.pace.level);
+  }
+
   /** Shortest time from one picture to the next. Half a turn less than wanted, because the clocks of screens are not exact. */
   get rest() {
     return this.pace.rhythm - this.beat / 2;
@@ -261,12 +278,16 @@ export class Picture {
     this.budget = Math.max(this.budget, this.plenty, this.counts[this.pace.level] ?? 0);
     this.list = this.levelsWith(this.plenty);
     this.counts = this.list.map(({ ratio }) => ratio ** 2 * width * height);
-    const { counts, beat } = this;
-    const first = within(counts, this.budget);
-    this.pace = this.renderer.isPlain
-      ? new WeakPace(first, counts, beat, within(counts, this.careful))
-      : new StrongPace(first, counts.length - 1, beat);
+    this.pace = this.paceFrom(within(this.counts, this.budget));
     this.apply(this.list[this.pace.level]);
+  }
+
+  /** Watches the pictures from this level on. */
+  private paceFrom(level: number): Pace {
+    const { counts, beat } = this;
+    return this.renderer.isPlain
+      ? new WeakPace(level, counts, beat, within(counts, this.careful))
+      : new StrongPace(level, counts.length - 1, beat);
   }
 
   private levelsWith(plenty: number) {
