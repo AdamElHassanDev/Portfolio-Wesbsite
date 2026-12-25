@@ -658,9 +658,9 @@ for (const { path, language } of HOMES)
     for (const { width, height } of [LAPTOP, PHONE]) {
       await page.setViewportSize({ width, height });
       const missing = async () => {
-        const place = (await film.boundingBox())!;
-        // At its sides, as a share of its width. On a phone it has to be as wide as the window.
-        return Math.max(1 - place.width / place.height / (9 / 16), width < height ? 1 - place.width / width : 0);
+        const [place, whole] = [(await film.boundingBox())!, (await row(page).boundingBox())!];
+        // At its sides, as a share of its width. On a phone it has to be as wide as the row.
+        return Math.max(1 - place.width / place.height / (9 / 16), width < height ? 1 - place.width / whole.width : 0);
       };
       // Between two pictures there is a thin line.
       await expect.poll(missing, `in ${width} x ${height}`).toBeLessThan(0.01);
