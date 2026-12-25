@@ -63,6 +63,13 @@ const { contact, guides, services } = messages(language);
     min-block-size: var(--touch);
   }
 
+  /* Paper has the phone number at its end. */
+  @media print {
+    .ways {
+      display: none;
+    }
+  }
+
   @media screen and (min-width: 60rem) {
     section {
       display: grid;

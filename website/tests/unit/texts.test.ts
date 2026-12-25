@@ -21,8 +21,7 @@ function collect(value: unknown, place = ''): Texts {
 }
 
 /** Lines that nobody reads: marks, names of files and figures, and the sources, which keep the words of others. */
-const UNREAD =
-  /^---$|^\|[-:| ]+\|$|^\{\{.*\}\}$|^\s*(service|url|date|language|photo|still|drawing|component): .*|^ {2}- name: .*/;
+const UNREAD = /^---$|^\|[-:| ]+\|$|^\{\{.*\}\}$|^\s*(service|url|date|language|photo|component): .*|^ {2}- name: .*/;
 
 /** The lines of the longer texts, without their keys, the signs of Markdown and the addresses of links. */
 const longTexts = (language: Language): Texts =>

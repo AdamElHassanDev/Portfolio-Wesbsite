@@ -131,6 +131,11 @@ const { id, title, blocks } = section;
       column-gap: var(--space-5);
     }
 
+    /* The first line of a picture would be its lower edge. */
+    section:has(> .text > :global(.figure:first-child)) {
+      align-items: start;
+    }
+
     .text {
       grid-column: 2;
     }

@@ -60,9 +60,16 @@ export async function guideText(language: Language, guide: Guide): Promise<Guide
     if (times !== 1) throw wrong(`the figure "${name}" stands in the text ${times} times. It needs one {{${name}}}.`);
   }
   if (language !== DEFAULT) {
-    const others = Object.keys((await guideText(DEFAULT, guide)).figures);
-    const different = [...others, ...names].find((name) => !others.includes(name) || !names.includes(name));
-    if (different) throw wrong(`every language has the same figures, and "${different}" is not in all of them.`);
+    /** The figures and their words, for example "floors" and "floors.router". */
+    const parts = (figures: GuideData['figures']) =>
+      Object.entries(figures).flatMap(([name, { words }]) => [
+        name,
+        ...Object.keys(words).map((word) => `${name}.${word}`),
+      ]);
+    const [ours, others] = [data, await guideText(DEFAULT, guide)].map(({ figures }) => parts(figures));
+    const different = [...ours, ...others].find((name) => !ours.includes(name) || !others.includes(name));
+    if (different)
+      throw wrong(`every language has the same figures and words, and "${different}" is not in all of them.`);
   }
 
   const say = (text: string) => measured(text, language);
@@ -76,7 +83,7 @@ export async function guideText(language: Language, guide: Guide): Promise<Guide
     heading: say(heading),
     answer: say(answer),
     figures: Object.fromEntries(
-      Object.entries(data.figures).map(([name, { words = {}, ...figure }]) => [
+      Object.entries(data.figures).map(([name, { words, ...figure }]) => [
         name,
         {
           ...figure,

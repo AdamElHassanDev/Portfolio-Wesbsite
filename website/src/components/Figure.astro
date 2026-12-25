@@ -1,28 +1,34 @@
 ---
-// What stands between the paragraphs of a guide, by the kind that its front matter names.
+// What stands between the paragraphs of a guide: one of our photos, or a component that its front matter names.
 import { FILMS } from '../content/films.ts';
 import { filmOf, jobText } from '../content/jobs.ts';
 import type { Figure } from '../content/texts.ts';
-import { messages, type Language } from '../i18n/index.ts';
+import type { Language } from '../i18n/index.ts';
 import { photo } from './photo.ts';
 import Picture from './Picture.astro';
-import Plan from './Plan.astro';
-import Still from './Still.astro';
 
 interface Props {
   language: Language;
   figure: Figure;
 }
 const { language, figure } = Astro.props;
-const { photo: job, still, drawing, component, alt, caption, words = {} } = figure;
+const { photo: job, component, alt, caption, words } = figure;
 
-/** The components that a guide can name: "Floors" is figures/Floors.astro. The calculator has a place of its own. */
+/** "Floors" is figures/Floors.astro. The calculator has a place of its own. */
 const PARTS = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>(
   ['./figures/*.astro', './Sizer.astro'],
   { eager: true },
 );
 const Part = component && Object.entries(PARTS).find(([file]) => file.endsWith(`/${component}.astro`))?.[1].default;
 if (component && !Part) throw new Error(`A guide asks for the component "${component}", and there is none.`);
+
+/** A word that a drawing needs and does not get stops the build. */
+const said = new Proxy(words, {
+  get(all, name: string) {
+    if (!(name in all)) throw new Error(`The figure "${component}" needs the word "${name}" in ${language}.`);
+    return all[name];
+  },
+});
 
 /** A film shows its last picture: the finished work. */
 const POSTERS = import.meta.glob<{ default: ImageMetadata }>('../assets/posters/*-last.webp', { eager: true });
@@ -32,22 +38,14 @@ const picture = job && (film ? POSTERS[`../assets/posters/${film}-${shape}-last.
 const seen = job && jobText(language, job);
 ---
 
-{Part && !caption ? (
-  <div class="figure">
-    <Part {language} />
-  </div>
-) : (
+{caption ? (
   <figure class:list={['figure', { tall: picture && picture.height > picture.width }]}>
     {seen && picture && <Picture src={picture} alt={seen.still ?? seen.alt} sizes="(min-width: 60rem) 62vw, 100vw" />}
-    {still && (
-      <div class="still">
-        <Still name={still} {language} alt={messages(language).services[still].picture} />
-      </div>
-    )}
-    {drawing && <Plan name={drawing} {language} {words} alt={alt!} />}
-    {Part && <Part {language} {alt} {words} />}
+    {Part && <Part {language} {alt} words={said} />}
     <figcaption>{caption}</figcaption>
   </figure>
+) : (
+  <div class="figure">{Part && <Part {language} />}</div>
 )}
 
 <style>
@@ -78,15 +76,5 @@ const seen = job && jobText(language, job);
 
   .tall {
     max-inline-size: 27rem;
-  }
-
-  .still {
-    aspect-ratio: 3 / 2;
-  }
-
-  @media (orientation: portrait) {
-    .still {
-      aspect-ratio: 4 / 5;
-    }
   }
 </style>

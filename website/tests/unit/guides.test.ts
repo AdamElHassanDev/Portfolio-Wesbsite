@@ -1,10 +1,9 @@
-// The guides: the list, the files, and how a text and a drawing are taken apart.
+// The guides: the list, the files, and how a text is taken apart.
 import assert from 'node:assert/strict';
-import { globSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { SERVICES } from '../../src/content/business.ts';
-import { readDrawing } from '../../src/content/drawing.ts';
 import { GUIDES, guideOn, guidePage, guidesOf, relatedTo, type Guide } from '../../src/content/guides.ts';
 import { cited, finish, followLinks, measured, placed, takeApart, type Table } from '../../src/content/prose.ts';
 import { LANGUAGES } from '../../src/i18n/languages.ts';
@@ -173,34 +172,4 @@ test('a link stays in its language, and a guide may be named before it is there'
   assert.throws(() => follow('/ar/solar/'), /begin with \//);
   assert.throws(() => follow('/solar'), /end with a slash/);
   assert.throws(() => follow('/prices/'), /leads nowhere/);
-});
-
-const drawing = (inside: string, box = '0 0 640 400') => readDrawing(`<svg viewBox="${box}">${inside}</svg>`);
-
-test('a drawing hands over its shapes and the places of its words', () => {
-  const { width, height, shapes, labels } = drawing(
-    '\n<!-- a wall -->\n<g class="line"> <path d="M0 0H9"/> </g>\n<text x="160" y="100" class="middle">{router}</text>',
-  );
-  assert.deepEqual([width, height], [640, 400]);
-  assert.equal(shapes, '<g class="line"><path d="M0 0H9"/></g>');
-  assert.deepEqual(labels, [{ word: 'router', x: 0.25, y: 0.25, kinds: ['middle'] }]);
-});
-
-test('a drawing leaves colours, letters and words to the page', () => {
-  assert.throws(() => drawing('<path d="M0 0" fill="#f00"/>'), /has "fill"/);
-  assert.throws(() => drawing('<g style="opacity:0"/>'), /has "style"/);
-  assert.throws(() => drawing('<image href="a.png"/>'), /has "image"/);
-  assert.throws(() => drawing('<g class="blue"/>'), /class "blue"/);
-  assert.throws(() => drawing('<text x="1" y="1">Router</text>'), /Write \{name\}/);
-  assert.throws(() => drawing('<text x="1">{router}</text>'), /needs x and y/);
-  assert.throws(() => drawing('<g/>', '10 0 5 5'), /viewBox/);
-});
-
-test('every drawing that a guide names can be used', () => {
-  for (const file of globSync('content/guides/*/*.md', { cwd: SRC }))
-    for (const [, name] of readFileSync(join(SRC, file), 'utf8').matchAll(/^ {4}drawing: ([\w-]+)$/gm))
-      assert.doesNotThrow(
-        () => readDrawing(readFileSync(join(SRC, 'assets/drawings/guides', `${name}.svg`), 'utf8')),
-        `${file}: ${name}`,
-      );
 });

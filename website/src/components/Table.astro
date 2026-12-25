@@ -27,7 +27,9 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
         <tr role="row">
           <th scope="row" role="rowheader" set:html={first} />
           {cells.map((cell, i) => (
-            <td role="cell" class:list={{ number: numbers[i + 1] }} data-name={names[i + 1]} set:html={cell} />
+            <td role="cell" class:list={{ number: numbers[i + 1] }} data-name={names[i + 1]}>
+              <div set:html={cell} />
+            </td>
           ))}
         </tr>
       ))}
