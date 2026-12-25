@@ -382,7 +382,7 @@ test('whoever asks an assistant for somebody finds one sentence with our name, t
       /electrical work.*Koura/,
       /develops custom software.*Lebanon.*shops/,
     ],
-    ar: [/نركّب.*الشمسية ونصلحها.*طرابلس وعكار/, /الكهرباء.*الكورة/, /نطوّر.*برامج.*للمحلّات.*لبنان/],
+    ar: [/نركّب.*الشمسية ونصلحها.*طرابلس وعكار/, /الأعمال الكهربائية.*والكورة/, /نطوّر.*برامج.*للمحلّات.*لبنان/],
     fr: [
       /installe et répare.*solaires.*Tripoli, au Akkar/,
       /électricité.*Koura/,
