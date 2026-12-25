@@ -80,13 +80,13 @@ test('a graphics card without a clock that was only busy at the start ends with 
     WebGL2RenderingContext.prototype.getExtension = function (this: WebGL2RenderingContext, name: string) {
       return name === 'EXT_disjoint_timer_query_webgl2' ? null : (getExtension.call(this, name as never) as unknown);
     } as typeof getExtension;
-    // In the first two seconds every picture misses a turn of the screen, later none, whatever this computer does.
+    // In the first five seconds every picture misses a turn of the screen, later none, whatever this computer does.
     const ask = window.requestAnimationFrame.bind(window);
     let [turn, last, begun] = [0, 0, Infinity];
     window.requestAnimationFrame = (paint) =>
       ask((now) => {
         if (begun === Infinity && document.documentElement.hasAttribute(ready)) begun = now;
-        if (now !== last) turn += (1000 / 60) * (now >= begun && now < begun + 2000 ? 2 : 1);
+        if (now !== last) turn += (1000 / 60) * (now >= begun && now < begun + 5000 ? 2 : 1);
         last = now;
         paint(turn);
       });
