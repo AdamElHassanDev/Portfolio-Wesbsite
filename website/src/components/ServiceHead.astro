@@ -118,7 +118,7 @@ const phrases = heading.split(/(?<=[,،.])\s+/);
   }
 
   /* Text beside the picture, as on the home page. */
-  @media (min-width: 60rem), (min-width: 40rem) and (orientation: landscape) {
+  @media screen and (min-width: 60rem), screen and (min-width: 40rem) and (orientation: landscape) {
     header {
       grid-template-columns: 5fr 7fr;
       min-block-size: min(82vh, 50vw);
@@ -157,7 +157,7 @@ const phrases = heading.split(/(?<=[,،.])\s+/);
     }
   }
 
-  @media (min-width: 60rem) and (min-height: 40rem) {
+  @media screen and (min-width: 60rem) and (min-height: 40rem) {
     .text {
       padding-block-start: calc(var(--space-6) + 6rem);
     }

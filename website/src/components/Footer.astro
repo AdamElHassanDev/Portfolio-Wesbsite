@@ -78,7 +78,7 @@ const { footer } = messages(language);
   }
 
   /* Tablets: beside the logo there is only room for one of the two lines. */
-  @media (max-width: 64rem) {
+  @media print, (max-width: 64rem) {
     footer {
       grid-template-columns: auto minmax(0, 1fr);
       align-items: start;
@@ -90,7 +90,7 @@ const { footer } = messages(language);
     }
   }
 
-  @media (max-width: 47.5rem) {
+  @media print, (max-width: 47.5rem) {
     footer {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-4);

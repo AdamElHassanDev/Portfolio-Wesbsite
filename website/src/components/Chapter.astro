@@ -225,7 +225,7 @@ const door = doors[service];
   }
 
   /* Beside the picture there is room for the name to be as large as it is on the wall. */
-  @media (orientation: landscape) and (min-width: 40rem) {
+  @media screen and (orientation: landscape) and (min-width: 40rem) {
     .text {
       gap: calc(1.5 * var(--beat));
       padding-block: calc(1.75 * var(--beat) + 0.75rem) calc(1.25 * var(--beat) + 0.5rem);
@@ -375,14 +375,14 @@ const door = doors[service];
 
   /* Small phones held sideways, and low windows of a computer: the text is higher than the picture beside it is wide,
      and a higher picture would lose both ends of its word. */
-  @media (orientation: landscape) and (min-width: 40rem) and (max-width: 45rem) {
+  @media screen and (orientation: landscape) and (min-width: 40rem) and (max-width: 45rem) {
     [data-still] {
       max-block-size: calc(100vw - 20rem);
     }
   }
 
   /* Low windows, such as a small laptop with all the bars of its browser. */
-  @media (orientation: landscape) and (min-width: 40rem) and (max-height: 47rem) {
+  @media screen and (orientation: landscape) and (min-width: 40rem) and (max-height: 47rem) {
     .text {
       font-size: 1.0625rem;
     }
@@ -402,8 +402,8 @@ const door = doors[service];
   }
 
   /* Very low, or low and narrow such as a tablet on its side with larger text: the icon stands beside the name. */
-  @media (orientation: landscape) and (min-width: 40rem) and (max-height: 36.99rem),
-    (orientation: landscape) and (min-width: 40rem) and (max-width: 75rem) and (max-height: 40rem) {
+  @media screen and (orientation: landscape) and (min-width: 40rem) and (max-height: 36.99rem),
+    screen and (orientation: landscape) and (min-width: 40rem) and (max-width: 75rem) and (max-height: 40rem) {
     .text {
       padding-block-start: calc(1.5 * var(--beat));
       font-size: 1rem;

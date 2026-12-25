@@ -59,7 +59,7 @@
 }
 
 /* On wide screens the text stands beside the picture. */
-@media (orientation: landscape) and (min-width: 40rem) {
+@media screen and (orientation: landscape) and (min-width: 40rem) {
   :where([data-chapter]:not([data-chapter='open'], [data-chapter='contact'])) {
     grid-template: 1fr / var(--column) minmax(0, 1fr);
     min-block-size: min(100vh - var(--header), 44rem);
