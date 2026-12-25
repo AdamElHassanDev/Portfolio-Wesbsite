@@ -23,11 +23,23 @@ The tests need Google Chrome. Of the tools, the films need ffmpeg, the pictures 
 | Phone, email, services     | `src/content/business.ts`                                        |
 | Short texts and buttons    | `src/i18n/en.ts`, `ar.ts`, `fr.ts`                               |
 | Pages about a service      | `src/content/services/<language>/<service>.yaml`                 |
+| Guides                     | `src/content/guides/<language>/<guide>.md`, see below            |
 | Privacy page               | `src/content/pages/<language>/privacy.md`                        |
 | Colours, type, spacing     | `src/styles/tokens.css`                                          |
 | Photos and films of jobs   | `src/content/jobs.ts`, see below                                 |
+| Goods of the shop to try   | `src/content/shop.ts`, see "How the shop to try works"           |
 
 A text that is missing in one language stops the build. There is no silent fallback to English.
+
+### Add a guide
+
+A guide answers one question that people really ask: first in a few sentences, then with the reasons, tables and sources. The name of its three files is also its address: `src/content/guides/en/wifi-stone-house.md`, `ar/wifi-stone-house.md` and `fr/wifi-stone-house.md` are `/guides/wifi-stone-house/` in three languages.
+
+1. Copy the three files of a guide that is there, and write your own texts into them. Between the two `---` stand the question, its answer and the sources, each with the limits that `src/content.config.ts` names. Put these texts in 'single quotes'.
+2. Add a line to the list in `src/content/guides.ts`, at the place that the guide should have among the others. It names the service whose page leads to it, and under `related` the guides that a reader may want next.
+3. Run `pnpm check`. It stops when something is missing or does not fit, and says what.
+
+In the text, `[1]` leads to the first source. A line that begins with `: ` directly below a table is its caption. `{{name}}` on a line of its own is the place of a figure, which is described under `figures`: one of our photos by its name in `src/content/jobs.ts`, or a component from `src/components/figures`. Everything else happens by itself: the list at `/guides/`, the links from the service and from other guides, the first message on WhatsApp, the sitemap and what search engines read. The date on the page is that of the last commit of the text, so commit a text only when it has changed.
 
 ### Add a photo of our work
 
@@ -47,7 +59,7 @@ A film stands in the same list, with `film` instead of `photo`, and needs the sa
 public/           files that are copied as they are: headers, icons and robots.txt
 media/            films as HLS and DASH, made by tools/films.ts, kept outside of git by tools/store.ts
 src/
-  content/        facts about the business and the longer pages
+  content/        facts about the business, the longer pages and the guides
   i18n/           every short text, one file per language, all of the same type
   styles/         tokens.css (all colours and sizes), base.css, fonts.css, change.css, print.css, and story.css for the home page
   layouts/        the frame around every page
@@ -73,11 +85,12 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 - **Two pictures of the opening.** At sunset its film begins, so that picture stands there until the scene goes on from it. Without the scene there is the night, when the sign shines. Only the one that is seen is loaded.
 - **The day.** `scripts/stage.ts` turns the scroll position into a chapter and its progress from 0 to 1. `story/` turns that into a `Frame`, and `world/` draws it.
 - **Life.** What moves by itself, from the pigeons to the cars, comes with a script of its own when the scene stands: `story/life/` says who does what, `world/life/` how they are built. It follows a clock instead of the scroll position, so the same second always shows the same picture, and after Pause everything comes to rest within a second. The `rank` of a shape says how much it matters: weak graphics cards leave out the small things first.
-- **Playing.** The day plays by itself, because the script moves the page: `story/pace.ts` says at which second it reaches which picture. Links, the address and a reload work as on every page. Only Pause, or a tap on the picture, stops it: after scrolling, a link or a press on the line it goes on from there. Whoever holds a side of the picture runs ahead or back. It waits while somebody writes, chooses, or reads with the keyboard, and a text whose button is under the mouse stays until the mouse leaves. At its end the phone number stands for ten seconds, and then the page goes on to the photos. Whoever does anything meanwhile, or has come through a link to the number, keeps it. `components/Player.astro` has a line to pull it to any moment, Back, Pause or Play, and Next.
+- **Playing.** The day plays by itself, because the script moves the page: `story/pace.ts` says at which second it reaches which picture. Links and the address work as on every page, and a reload begins the day again. Only Pause, or a tap on the picture, stops it: after scrolling, a link or a press on the line it goes on from there. Whoever holds a side of the picture runs ahead or back, and whoever comes back to the beginning sees its film again. It waits while somebody writes, chooses, or reads with the keyboard, and a text whose button is under the mouse stays until the mouse leaves. At its end the phone number stands for ten seconds, and then the page goes on to the photos. Whoever does anything meanwhile, or has come through a link to the number, keeps it. `components/Player.astro` has a line to pull it to any moment, Back, Pause or Play, and Next.
 - **Things that answer.** The breakers, the windows of the block, the letters of the sign, the net and some things around the house answer a tap themselves (`tricks/`), and the day goes on meanwhile. A tap beside them stops it, and also one on the panels, which only let the light run over them. No text says so: over such a thing the mouse is a hand, and on a phone one thing in a chapter moves once by itself. After a while everything is as it was. `src/tricks/aim.ts` finds what lies under a finger.
+- **A name in lights.** In the chapter about software every letter that somebody writes is lit at once, wherever the day stands, and stays in the browser. The keyboard of a phone hides the building. So when they are done, the lights write the name once more from its first letter, and the day goes on.
 - **Flights.** Next winds through the day to the chapter that follows. To every other moment the camera flies directly: `story/journey.ts` takes it over whatever stands in between, and `story/meanwhile.ts` turns the hour here into the hour there. Another press on the way bends the flight to the new goal. Under a pulling finger the picture follows at once, and where a device is too slow for a flight, the old picture dissolves into the new one.
-- **Smooth before sharp.** A weak graphics card gets programs that calculate the light for the corners of the shapes instead of for every pixel (`render/shaders/plain.ts`), and only what is in the picture. Every chapter begins with as many pixels as a short measurement at the start has found, and gets more when all pictures are in time (`scripts/stage/quality.ts`). When they come late it loses pixels, and only when even that does not help, every second turn of the screen. To measure that, count the pictures on the canvas: `requestAnimationFrame` comes at every turn, also when nothing new is drawn.
-- **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen. Before a sheet comes up, the picture has the whole stage. Phones leave out the list of a service, which stands on its page too.
+- **Smooth before sharp.** A weak graphics card gets programs that calculate the light for the corners of the shapes instead of for every pixel (`render/shaders/plain.ts`), and only what is in the picture. The colours of its sky are finished once for each picture (`render/dome.ts`), and its shadows are drawn in three shares, one with each picture. Every chapter begins with as many pixels as a short measurement at the start has found, and gets more when all pictures are in time (`scripts/stage/quality.ts`). When they come late it loses pixels, and only when even that does not help, every second turn of the screen. To measure that, count the pictures on the canvas: `requestAnimationFrame` comes at every turn, also when nothing new is drawn.
+- **Room for text.** The page measures which part of the screen its text leaves free, and the story keeps the word of every chapter inside that part. This is how one scene fits every screen. Before a sheet comes up, the picture has the whole stage. Phones leave out the list of a service, which stands on its page too. Only solar keeps one line of it.
 - **Loading.** Text first, then a tiny picture out of focus, then the still, then the 3D scene. Each step is optional.
 - **From page to page.** `styles/change.css` lets the picture and the text of one page turn into those of the next while the bars stand still. `scripts/boot.js` marks the page as long as that takes (`<html data-change>`). Browsers that do not know `@view-transition` open the next page as always.
 
@@ -90,9 +103,17 @@ The house is clad in limestone. `world/scene/masonry.ts` lays its stones as a ma
 `components/Jobs.astro` stands on the home page and on the pages of the services. Without scripts it is a list of whole pictures with their words. It stays that list for everybody who wants less movement or less data, on very slow lines and in very small windows, and it comes back when a script of the show gets lost: `<html data-films="still">`.
 
 - **The show.** For everybody else `scripts/work.ts` turns the list into a row of windows, as soon as somebody comes near it. `scripts/work/compose.ts` puts up to four neighbours together so that they fill a window of any shape from edge to edge, and hide as little of the pictures as possible.
-- **The light.** One work after the other has the light, and all others wait in half of it. A film plays once or twice, and a photo that is larger than its place passes by slowly. After the last work the first one comes again.
+- **The light.** One work after the other has the light, and all others wait in two thirds of it. A film plays once or twice, and a photo that is larger than its place passes by slowly. After the last work the first one comes again.
 - **Taking over.** A swipe, Back, Next, the arrow keys, the line, a link such as `/#work-solar`, a caption that a search engine quotes or a press on a waiting picture bring the light to a work, and it goes on from there. Only Pause stops it, or a press on the picture in the light, and then every picture has its full light. It waits while a finger lies on it, while somebody looks at an enlarged photo, and while the mouse or the keyboard is on the question about this work.
 - **One control.** `components/Strip.astro` with `scripts/stage/line.ts` is the same strip that leads through the day.
+
+## How the shop to try works
+
+`components/Shop.astro` stands on the page about software. Visitors send an order from the phone of a customer, make its invoice at the counter and see the shelves in the storeroom get emptier. Nothing is sent or kept anywhere. Without scripts, on paper and when its script gets lost, it is a picture of an order that has been through, with a sentence at each of the three places.
+
+- **The books.** `scripts/shop/stock.ts` says what an order, an invoice and a delivery change: pure functions, no page.
+- **The page.** `scripts/shop.ts` loads `scripts/shop/open.ts` as soon as somebody comes near. It shows what the books say, and lets the dot carry the order. The dot measures its way on the page, so it finds it in every window. Whoever is faster finds everything done.
+- **The goods.** `content/shop.ts` has their prices and how many stand on the shelf. Their names stand under `shop` in `src/i18n`, and `tools/draw/pieces.ts` draws them: run `node tools/draw.ts shop` after a change. How wide a new one is stands in the styles of `Shop.astro`.
 
 ## Rules of the code
 

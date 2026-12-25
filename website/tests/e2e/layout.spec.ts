@@ -8,7 +8,8 @@ import { isQuickScene, openLiving, visit } from './visit.ts';
 
 const QUICK_SIZES = [PHONE, LAPTOP];
 const isHome = ({ page }: Address) => page === '';
-const isHomeOrSolar = ({ page }: Address) => ['', 'solar'].includes(page);
+/** One page of every kind. */
+const isExample = ({ page }: Address) => ['', 'solar', 'guides/wifi-stone-house'].includes(page);
 
 for (const size of SIZES) {
   const { width, height, touch = false } = size;
@@ -27,7 +28,7 @@ for (const size of SIZES) {
     test.use({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
 
     test.describe('as it arrives', () =>
-      each(PAGES, isHomeOrSolar, async (page, path) => {
+      each(PAGES, isExample, async (page, path) => {
         await page.goto(path);
         expect(await visit(page)).toEqual([]);
       }));
@@ -103,6 +104,7 @@ for (const [path, size, decision] of [
   ['/fr/', { width: 1024, height: 768 }, `[${MODE}="still"]`],
   ['/ar/', PHONE, `[${MODE}="live"]`],
   ['/solar/', PHONE, 'html'],
+  ['/guides/wifi-stone-house/', PHONE, 'html'],
 ] as const)
   test(`with wide letters nothing is lost on ${path} at ${size.width} x ${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);

@@ -7,7 +7,16 @@ import { after, before, test } from 'node:test';
 import { chromium, type Browser } from '@playwright/test';
 
 const DIST = process.env.DIST ?? join(import.meta.dirname, '../../dist');
-const PLACES = ['/', '/ar/', '/solar/', '/privacy/', '/404.html'];
+const PLACES = [
+  '/',
+  '/ar/',
+  '/solar/',
+  '/software/',
+  '/guides/',
+  '/guides/wifi-stone-house/',
+  '/privacy/',
+  '/404.html',
+];
 const SIZES = [
   { width: 390, height: 844 },
   { width: 844, height: 390 },

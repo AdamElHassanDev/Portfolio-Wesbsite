@@ -10,6 +10,7 @@
     }
   };
   var isFromHere = !document.referrer.indexOf(location.origin);
+  var isHome = /^\/((ar|fr)\/)?$/.test(location.pathname);
   // styles/change.css allows the browser to turn one page into the next. Chrome wants to know it before the first style
   // sheet has arrived, or it often refuses.
   if ('onpagereveal' in window) {
@@ -36,6 +37,13 @@
     // A pause lasts while somebody walks through this site. Whoever opens the page anew sees the day play.
     var way = performance.getEntriesByType('navigation')[0] || {};
     if (saved('play') && (way.type === 'back_forward' || (way.type !== 'reload' && isFromHere))) data.play = 'paused';
+
+    // Whoever loads the home page again sees the day from its beginning. The control of the day writes the chapter into
+    // the address, and only another address keeps the browser from going there.
+    if (isHome && way.type === 'reload' && location.hash) {
+      sessionStorage.removeItem('play');
+      location.replace(location.pathname + location.search);
+    }
 
     // Only the plain address chooses a language, never a click on this site.
     var language = saved('language') || navigator.language.slice(0, 2);
@@ -75,12 +83,16 @@
     // An old browser: the page stays as it is.
   }
 
-  // The show of our work brings its pictures to light. When the script that starts it gets lost, they stay a list.
+  // The show of our work brings its pictures to light. When the script that starts it gets lost, they stay a list, and the
+  // small shop to try stays a picture.
   addEventListener(
     'error',
     function (event) {
       var lost = event.target;
-      if (lost.localName === 'script' && lost.closest('[data-work]')) data.films = 'still';
+      if (lost.localName !== 'script') return;
+      if (lost.closest('[data-work]')) data.films = 'still';
+      var shop = lost.closest('[data-shop]');
+      if (shop) shop.dataset.still = '';
     },
     true,
   );
@@ -99,6 +111,26 @@
       data.arrived = '';
     });
   });
+
+  // Loading the home page again leads to its beginning, but whoever leaves it by a link and comes back finds their place.
+  // The browser asks for this when the page is loaded again, so it has to know it before.
+  if (isHome) {
+    var stay = function () {
+      requestAnimationFrame(function () {
+        history.scrollRestoration = 'manual';
+      });
+    };
+    addEventListener('pageshow', stay);
+    document.addEventListener('visibilitychange', stay);
+    addEventListener(
+      'click',
+      function (event) {
+        var link = event.target.closest('a');
+        if (link && link.href.split('#')[0] !== location.href.split('#')[0]) history.scrollRestoration = 'auto';
+      },
+      true,
+    );
+  }
 
   // While this page turns into another one, or the other way round: see styles/change.css.
   var present;

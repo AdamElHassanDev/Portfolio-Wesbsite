@@ -12,6 +12,8 @@ export interface Table {
   caption?: string;
   /** Wider than a phone. There every row becomes a small block of its own. */
   wide: boolean;
+  /** What the rows are about is short enough to stay in one line. */
+  brief: boolean;
 }
 
 export type Block = { html: string } | { table: Table } | { figure: string };
@@ -42,33 +44,54 @@ const UNKNOWN: [RegExp, string][] = [
 /** The text of a piece of HTML, without its elements. */
 const plain = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&\w+;/g, '.');
 
-const NOWRAP = new RegExp(WHOLE.source, 'g');
-const UNITS = 'kWh|Wh|kWp|kW|kVA|W|Ah|A|V|Hz|mm²|m²|mm|cm|km|m|dB|GHz|MHz|Mbps|Gbps|Mbit/s|Gbit/s|°C|%';
-/** A number and its unit never stand on two lines. */
-const MEASURE = new RegExp(`(\\d) (?=(?:${UNITS})(?![\\p{L}\\d]))`, 'gu');
-/** In Arabic text these would be read from the wrong end: 5–10, 220 V, 2.4 GHz. */
-const RUN = new RegExp(`\\d[\\d.,]*(?:[–-]\\d[\\d.,]*)?(?:\\u00A0(?:${UNITS}))|\\d[\\d.,]*[–-]\\d[\\d.,]*`, 'gu');
+const NOWRAP = new RegExp(WHOLE, 'gu');
+const UNITS =
+  'kWh|Wh|kWp|kWc|kW|MW|kVA|W|mAh|Ah|A|V|Hz|mm²|m²|m³|mm|cm|km|m|kg|dBm|dB|GHz|MHz|Mbps|Gbps|Mbit/s|Gbit/s|°C|°|%';
+const UNIT = `(?:${UNITS})(?![\\p{L}\\d])`;
+/** A number does not count these, so a line may begin with them: "5 or 10", but "10 amperes" stays together. */
+const LOOSE =
+  'and|or|to|on|of|at|in|the|is|are|was|were|has|et|ou|à|de|du|la|le|les|sur|par|ont|أو|إلى|حتى|عن|على|من|في|و(?=\\d)';
+const COUNTED = new RegExp(`(\\d) (?=${UNIT}|(?!(?:${LOOSE})(?!\\p{L}))\\p{L})`, 'gu');
+/** In Arabic text these would be read from the wrong end: 220 V, 2.4 GHz. */
+const FOREIGN = new RegExp(`\\d[\\d.,]*\\u00A0${UNIT}`, 'gu');
 
 /**
- * Everything that a reader should not notice: names that stay in one line, numbers with their unit, and [1], which leads
- * to the first source. Only the words are changed, never what stands inside an element's brackets.
+ * A number never stands on another line than its unit or the word that it counts, and a line of a calculation begins
+ * with its sign.
+ */
+export const unbroken = (text: string) => text.replace(COUNTED, '$1\u00A0').replace(/([×÷+=−]) (?=[\d(])/g, '$1\u00A0');
+
+/** The same for our own words. Only French has a space before the sign for percent. */
+export const measured = (text: string, language: Language) =>
+  unbroken(text.replace(/(\d)[ \u00A0\u202F]?%/g, language === 'fr' ? '$1 %' : '$1%'));
+
+/** [1] leads to the first source. In brackets, because a small 2 after a measure would make square metres of it. */
+const mark = (number: string, name: string) =>
+  `<a class="cite" href="#source-${number}" aria-label="${name}"><sup>[${number}]</sup></a>`;
+const NARROW = '\u202F';
+
+/**
+ * Everything that a reader should not notice: names that stay in one line, numbers with their unit, and the way to the
+ * sources. Only the words are changed, never what stands inside an element's brackets.
  */
 export function finish(html: string, language: Language, source: (number: string) => string) {
   return html
     .split(/(<[^>]*>)/)
     .map((part, i) => {
       if (i % 2) return part;
-      const kept = part.replace(MEASURE, '$1\u00A0').replace(NOWRAP, '<span class="whole">$1</span>');
-      const ordered = language === 'ar' ? kept.replace(RUN, '<bdi dir="ltr">$&</bdi>') : kept;
-      // In brackets, because a small 2 after a measure would make square metres of it.
-      return ordered.replace(
-        / ?\[(\d+)\]/g,
-        (_, number: string) =>
-          `\u202F<a class="cite" href="#source-${number}" aria-label="${source(number)}"><sup>[${number}]</sup></a>`,
-      );
+      const kept = measured(part, language).replace(NOWRAP, '<span class="whole">$1</span>');
+      const ordered = language === 'ar' ? kept.replace(FOREIGN, '<bdi dir="ltr">$&</bdi>') : kept;
+      return ordered.replace(/(?: ?\[\d+\])+/g, (marks) => {
+        const links = (marks.match(/\d+/g) ?? []).map((number) => mark(number, source(number)));
+        // Two marks beside each other are far enough apart to be hit with a finger.
+        return NARROW + links.join(NARROW.repeat(3));
+      });
     })
     .join('');
 }
+
+/** Arabic writes "and", "in" or "for" as the first letter of the next word. A link begins with the whole word. */
+const FIRST_LETTER = /(?<=^|[\s(«>])([وفبكل])(<a [^>]*>)/g;
 
 /**
  * Links to our own pages stay in their language and lead somewhere. Only a guide may be named before it is there: until
@@ -76,7 +99,8 @@ export function finish(html: string, language: Language, source: (number: string
  */
 export function followLinks(html: string, language: Language, pages: readonly string[]) {
   const others = LANGUAGES.filter((other) => other !== language && other !== DEFAULT).map((other) => path(other));
-  return html.replace(/<a href="(\/[^"#]*)[^"]*">(.*?)<\/a>/gs, (link: string, to: string, words: string) => {
+  const whole = html.replace(FIRST_LETTER, '$2$1');
+  return whole.replace(/<a href="(\/[^"#]*)[^"]*">(.*?)<\/a>/gs, (link: string, to: string, words: string) => {
     const home = path(language);
     if (!to.startsWith(home) || !to.endsWith('/') || others.some((other) => to.startsWith(other)))
       throw new Error(`The link to ${to} has to begin with ${home} and to end with a slash`);
@@ -125,6 +149,7 @@ function readTable(html: string, caption?: string): Table {
     numbers: head.map(({ align }) => align === 'right'),
     caption,
     wide: isWide(columns, cells),
+    brief: longest(cells.map(([first]) => plain(first))) <= 24,
   };
 }
 

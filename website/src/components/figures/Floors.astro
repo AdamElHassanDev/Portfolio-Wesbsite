@@ -12,15 +12,24 @@ interface Props {
 }
 const { language, alt, words } = Astro.props;
 
+interface Label {
+  word: string;
+  x: number;
+  y: number;
+  /** It ends a little before this place instead of standing around it. */
+  ends?: boolean;
+}
+
 const [WIDE, HIGH] = [900, 1010];
 /** The words of a house and where they stand on the drawing, for English. */
-const HOUSES = [
+const HOUSES: { name: string; title: string; labels: Label[] }[] = [
   { name: 'before', title: words.alone, labels: [{ word: words.router, x: 618, y: 943 }] },
   {
     name: 'after',
     title: words.reaches,
     labels: [
-      { word: words.cable, x: 208, y: 672 },
+      // Outside, at the wall in which the cable goes up.
+      { word: words.cable, x: 135, y: 570, ends: true },
       { word: words.point, x: 495, y: 505 },
     ],
   },
@@ -32,7 +41,7 @@ const share = (part: number) => `${Number((part * 100).toFixed(1))}%`;
 
 <div role="img" aria-label={alt}>
   {HOUSES.map(({ name, title, labels }) => (
-    <div class="house">
+    <div class="house" aria-hidden="true">
       <p>
         <Text text={title} />
       </p>
@@ -45,8 +54,13 @@ const share = (part: number) => `${Number((part * 100).toFixed(1))}%`;
           </g>
         </svg>
         <svg class="words">
-          {labels.map(({ word, x, y }) => (
-            <text x={share(mirrored ? 1 - x / WIDE : x / WIDE)} y={share(y / HIGH)}>
+          {labels.map(({ word, x, y, ends }) => (
+            <text
+              class:list={{ ends }}
+              x={share(mirrored ? 1 - x / WIDE : x / WIDE)}
+              y={share(y / HIGH)}
+              dx={ends ? `${mirrored ? 0.5 : -0.5}em` : undefined}
+            >
               {word}
             </text>
           ))}
@@ -94,16 +108,16 @@ const share = (part: number) => `${Number((part * 100).toFixed(1))}%`;
 
   svg {
     grid-area: 1 / 1;
-    inline-size: 122%;
+    inline-size: 121%;
     max-inline-size: none;
-    margin-inline: -11.5% -10.5%;
+    margin-inline: -11.5% -9.5%;
   }
 
   .words {
-    display: none;
     block-size: 100%;
   }
 
+  .words,
   .fine {
     display: none;
   }
@@ -119,6 +133,10 @@ const share = (part: number) => `${Number((part * 100).toFixed(1))}%`;
     text-anchor: middle;
   }
 
+  .ends {
+    text-anchor: end;
+  }
+
   @container (min-width: 36rem) {
     p {
       padding-inline: 15% 10%;
@@ -130,14 +148,15 @@ const share = (part: number) => `${Number((part * 100).toFixed(1))}%`;
       margin-inline: 0;
     }
 
+    .words,
     .fine {
       display: inline;
     }
-  }
 
-  @container (min-width: 44rem) {
+    /* A long word beside the house may reach into the free place between the two. */
+    .frame,
     .words {
-      display: inline;
+      overflow: visible;
     }
   }
 

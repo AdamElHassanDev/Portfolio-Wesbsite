@@ -24,6 +24,7 @@ import { SKY, skyAt } from '../sky.ts';
 import { createBlock, spread, type BlockShape } from './block.ts';
 import type { Bodies, Body, Rank } from './bodies.ts';
 import { sidesOf, type Aim, type Part } from './choice.ts';
+import { Dome, type Moment } from './dome.ts';
 import type { Camera, Frame } from './frame.ts';
 import {
   breathe,
@@ -47,10 +48,12 @@ import { RIDGES, highest, ridges, summits } from './ridges.ts';
 import { FLARE, GLOW, SKYDOME } from './shaders/air.ts';
 import { BLOCK, BLOCK_CARDS, BLOCK_GLOW } from './shaders/block.ts';
 import { CABLE, CABLE_DEPTH, CABLE_SHADE } from './shaders/cable.ts';
+import { lighter } from './shaders/common.ts';
 import { DEPTH, LEAVES, LEAVES_DEPTH } from './shaders/leaves.ts';
 import {
   PLAIN_BLOCK,
   PLAIN_CABLE,
+  PLAIN_FRONTS,
   PLAIN_HEIGHTS,
   PLAIN_LEAVES,
   PLAIN_LETTERS,
@@ -89,7 +92,7 @@ const SHADERS = {
   cableDepth: CABLE_DEPTH,
   cableShade: CABLE_SHADE,
 };
-type Name = keyof typeof SHADERS | keyof typeof PLAIN_SOLIDS | 'needles' | 'heights';
+type Name = keyof typeof SHADERS | keyof typeof PLAIN_SOLIDS | 'needles' | 'heights' | 'fronts';
 /** What a weak graphics card draws instead. */
 const PLAIN: Partial<Record<Name, Shader>> = {
   ...SHADERS,
@@ -103,6 +106,7 @@ const PLAIN: Partial<Record<Name, Shader>> = {
   heights: PLAIN_HEIGHTS,
   cable: PLAIN_CABLE,
   block: PLAIN_BLOCK,
+  fronts: PLAIN_FRONTS,
 };
 
 /** Milliseconds for a million pixels, see strength.ts. A card that needs more gets the plain programs. */
@@ -200,6 +204,7 @@ function muted(q: Vec, sunHeight: number): Vec {
 interface Block {
   columns: number;
   rows: number;
+  fronts: Mesh;
   storey: Mesh;
   rest: Mesh;
   cards: Mesh & { count: number };
@@ -261,8 +266,9 @@ export class Renderer {
   private readonly seen?: Selection;
   /** The same of the leaves. */
   private foliage?: { seen: Leafage; shaded: Leafage };
-  /** Then too: how high the hills on the horizon are, all the way round. */
+  /** Then too: how high the hills on the horizon are, all the way round, and the sky at a height of the sun. */
   private summits?: number[];
+  private readonly dome?: { sky: Dome; sun: number };
   private readonly shaded?: Selection;
 
   private constructor(
@@ -282,6 +288,7 @@ export class Renderer {
       const room = new Uint32Array(pieces.index.length);
       this.seen = new Selection(gl, pieces, sibling(gl, this.meshes.solid, layoutOf(gl)), room);
       this.shaded = new Selection(gl, pieces, sibling(gl, this.meshes.solid, layoutOf(gl)), room);
+      this.dome = { sky: new Dome(parts.sky), sun: NaN };
       later.push(
         () => Object.assign(this.meshes, simpler(gl, parts, this.meshes)),
         () => this.raise(ridges(parts.noise)),
@@ -322,7 +329,7 @@ export class Renderer {
       for (const [name, shader] of Object.entries(isWeak ? PLAIN : SHADERS)) {
         if (!shader) continue;
         await breathe();
-        programs[name as Name] = compile(gl, shader);
+        programs[name as Name] = compile(gl, isWeak ? lighter(shader) : shader);
         // Otherwise the browser only sends the orders on when the parts are there, and the driver waits for nothing. Sent
         // one by one they leave room for others: the workers cannot open a canvas while the driver is busy.
         gl.flush();
@@ -404,9 +411,11 @@ export class Renderer {
       gl.deleteTexture(old?.picture ?? null);
       gl.deleteFramebuffer(old?.frame ?? null);
     }
+    // 16 bits are steps of two millimetres here, and a weak card reads them quicker.
+    const depth = this.isPlain ? gl.DEPTH_COMPONENT16 : gl.DEPTH_COMPONENT24;
     // The one that is made last is the one in use.
-    this.nextShadow = this.isPlain ? createShadow(gl, size) : null;
-    this.shadow = createShadow(gl, size);
+    this.nextShadow = this.isPlain ? createShadow(gl, size, depth) : null;
+    this.shadow = createShadow(gl, size, depth);
   }
 
   private use(name: Name, values: Record<string, Value>) {
@@ -415,9 +424,9 @@ export class Renderer {
     set(this.gl, program, values);
   }
 
-  private triangles(m: Mesh) {
-    this.gl.bindVertexArray(m.vao);
-    this.gl.drawElements(this.gl.TRIANGLES, m.count, this.gl.UNSIGNED_INT, 0);
+  private triangles({ vao, count }: Mesh, from = 0, to = count) {
+    this.gl.bindVertexArray(vao);
+    this.gl.drawElements(this.gl.TRIANGLES, to - from, this.gl.UNSIGNED_INT, from * 4);
   }
 
   private cards(m: Mesh, count: number) {
@@ -462,7 +471,10 @@ export class Renderer {
     this.gl.bindTexture(this.gl.TEXTURE_2D, map.picture);
   }
 
-  /** Draws one share of what throws a shadow, or everything with -1: the solid things, the leaves, and what moves. */
+  /**
+   * Draws one share of what throws a shadow, or everything with -1: one half of the solid things, the other half, or the
+   * leaves with what moves. Each of them takes about as long as the others.
+   */
   private cast({ frame, view }: Shadow, share: number, f: Frame, direction: Vec, leaves: number, bodies: Body[]) {
     const { gl, meshes, shadowSize: size } = this;
     const things = moved(f);
@@ -471,22 +483,25 @@ export class Renderer {
     gl.depthMask(true);
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.POLYGON_OFFSET_FILL);
-    gl.polygonOffset(1.5, 2);
-    if (share < 1) {
-      gl.clear(gl.DEPTH_BUFFER_BIT);
+    // The few wide looks of a weak card would find a surface in its own shadow here and there: fine dots all over the ground.
+    gl.polygonOffset(this.isPlain ? 3 : 1.5, 2);
+    if (share < 2) {
+      if (share < 1) {
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        this.shaded?.shine(sidesOf(view), direction, f.shadow.middle, f.shadow.reach);
+      }
+      const solid = this.shaded?.mesh ?? meshes.solid;
+      const half = Math.floor(solid.count / 6) * 3;
       this.use('depth', { uView: view, uPlace: UNCHANGED, ...things });
-      this.shaded?.shine(sidesOf(view), direction, f.shadow.middle, f.shadow.reach);
-      this.triangles(this.shaded?.mesh ?? meshes.solid);
-      this.triangles(meshes.panels);
+      this.triangles(solid, share === 1 ? half : 0, share === 0 ? half : solid.count);
+      if (share !== 0) this.triangles(meshes.panels);
       this.use('depth', { uMoved: 0 });
     }
-    if (share < 0 || share === 1) {
+    if (share < 0 || share === 2) {
       this.use('leavesDepth', { ...UNIT, uView: view, ...things });
       const shaded = this.foliage?.shaded;
       shaded?.shine(sidesOf(view), direction, f.shadow.middle, f.shadow.reach);
       this.cards(shaded?.mesh ?? meshes.leaves, shaded?.mesh.count ?? leaves);
-    }
-    if (share < 0 || share === 2) {
       if (f.word) {
         this.use('depth', { uView: view, uPlace: f.word });
         this.triangles(meshes.word);
@@ -508,7 +523,6 @@ export class Renderer {
   /** The solid things of a weak card: only what can be seen, and every group with its own small program. */
   private pieces(seen: Selection, f: Frame, common: Record<string, Value>) {
     const { gl } = this;
-    const { vao } = seen.mesh;
     const isSunny = (common.uSunColour as Vec).some((c) => c > 1e-3);
     const time = f.wave && f.wave.now[0] > 0 ? 'wave' : isSunny ? 'day' : 'night';
     gl.enable(gl.CULL_FACE);
@@ -516,8 +530,7 @@ export class Renderer {
       const [from, to] = [seen.starts[i], seen.starts[i + 1]];
       if (from === to) return;
       this.use(`${time}-${group}`, common);
-      gl.bindVertexArray(vao);
-      gl.drawElements(gl.TRIANGLES, to - from, gl.UNSIGNED_INT, from * 4);
+      this.triangles(seen.mesh, from, to);
     });
     gl.disable(gl.CULL_FACE);
   }
@@ -543,6 +556,16 @@ export class Renderer {
     gl.drawElements(gl.TRIANGLES, isFlat ? flat : round, gl.UNSIGNED_INT, isFlat ? round * 4 : 0);
   }
 
+  /** Paints the sky of a weak card, when the sun has moved since the last picture. */
+  private setDome(sun: number, moment: Moment) {
+    const { gl, dome } = this;
+    if (!dome || Math.abs(dome.sun - sun) < 0.01) return;
+    dome.sun = sun;
+    const { width, height } = SKY;
+    gl.activeTexture(gl.TEXTURE0 + UNIT.uSky);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, gl.RGBA, gl.FLOAT, dome.sky.paint(moment));
+  }
+
   /** Moves the cables, when the work on them has gone on since the last picture. */
   private setCable(pull: number) {
     const { gl, cable } = this;
@@ -558,7 +581,8 @@ export class Renderer {
     const { gl } = this;
     if (this.block) {
       gl.deleteTexture(this.block.grid);
-      for (const old of [this.block.storey, this.block.rest, this.block.cards]) drop(gl, old);
+      const { fronts, storey, rest, cards } = this.block;
+      for (const old of [fronts, storey, rest, cards]) drop(gl, old);
     }
     return (this.block = createBlockMeshes(gl, columns, rows, shape));
   }
@@ -617,9 +641,19 @@ export class Renderer {
     const lightDir = moon ? compass(moon.azimuth, moon.height) : sunDir;
     if (sunPower > 0 || moon) this.drawShadow(lightDir, f);
 
+    const moment: Moment = {
+      uSlice: sky.slice,
+      uSkyPower: power,
+      uSqueeze: 0.44 * smooth(11, -2, height),
+      uMute: mix(0.84, 0.7, smooth(4, 16, height)),
+      uNight: night,
+    };
+    this.setDome(height, moment);
+
     const look = lookAt(f.eye, f.target);
     return {
       ...UNIT,
+      ...moment,
       uView: multiply(projection(f, aspect), look),
       uRight: [look[0], look[4], look[8]],
       uUp: [look[1], look[5], look[9]],
@@ -627,11 +661,6 @@ export class Renderer {
       uTime: f.time,
       uExposure: EXPOSURE(height) * (f.exposure ?? 1),
       uSunSide: [side[0], side[2]],
-      uSlice: sky.slice,
-      uSkyPower: power,
-      uSqueeze: 0.44 * smooth(11, -2, height),
-      uMute: mix(0.84, 0.7, smooth(4, 16, height)),
-      uNight: night,
       uSunDir: lightDir,
       uSunColour: direct,
       uAmbient: ambient,
@@ -729,12 +758,16 @@ export class Renderer {
     const lamp = dot ? [dot[12], dot[13], dot[14], dot[0]] : [0, 0, 0, 0];
     const { at, columns, rows, seen: uSeen = 1 } = f.block ?? { at: [0, 0, 0], columns: 0, rows: 0 };
     const wall = { uBlock: at, uCells: [columns, rows], uLamp: lamp, uSeen };
-    const drawBlock = ({ storey, rest }: Block) => {
+    const drawStoreys = (name: Name, { vao, count }: Mesh) => {
+      use(name, { ...wall, uStorey: CELL[1] });
+      gl.bindVertexArray(vao);
+      gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0, rows);
+    };
+    const drawBlock = ({ fronts, storey, rest }: Block) => {
       if (uSeen < 1) gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      use('block', { ...wall, uStorey: CELL[1] });
-      gl.bindVertexArray(storey.vao);
-      gl.drawElementsInstanced(gl.TRIANGLES, storey.count, gl.UNSIGNED_INT, 0, rows);
+      drawStoreys(this.isPlain ? 'fronts' : 'block', fronts);
+      drawStoreys('block', storey);
       use('block', { ...wall, uStorey: 0 });
       this.triangles(rest);
       gl.disable(gl.BLEND);
@@ -842,11 +875,11 @@ export class Renderer {
 const isAlike = (a: number[], b: number[], most: number) =>
   a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < most);
 
-function createShadow(gl: WebGL2RenderingContext, size: number): Shadow {
+function createShadow(gl: WebGL2RenderingContext, size: number, inside: number): Shadow {
   const picture = texture(gl, UNIT.uShadow, {
     width: size,
     height: size,
-    inside: gl.DEPTH_COMPONENT24,
+    inside,
     format: gl.DEPTH_COMPONENT,
     type: gl.UNSIGNED_INT,
     data: null,
@@ -1033,7 +1066,7 @@ function createBlockMeshes(
   gl: WebGL2RenderingContext,
   columns: number,
   rows: number,
-  { storey, rest, cards }: BlockShape,
+  { fronts, storey, rest, cards }: BlockShape,
 ): Block {
   const shape = (s: Shape) =>
     mesh(
@@ -1049,6 +1082,7 @@ function createBlockMeshes(
   return {
     columns,
     rows,
+    fronts: shape(fronts),
     storey: shape(storey),
     rest: shape(rest),
     cards: {
@@ -1065,7 +1099,9 @@ function createBlockMeshes(
 }
 
 function createTextures(gl: WebGL2RenderingContext, parts: Parts) {
-  texture(gl, UNIT.uSky, { ...SKY, inside: gl.RGBA16F, format: gl.RGBA, type: gl.FLOAT, data: parts.sky.data });
+  // A weak card gets one sky at a time, see dome.ts.
+  const sky = parts.sorted ? { ...SKY, depth: 0, data: null } : { ...SKY, data: parts.sky.data };
+  texture(gl, UNIT.uSky, { ...sky, inside: gl.RGBA16F, format: gl.RGBA, type: gl.FLOAT });
   texture(gl, UNIT.uNoise, { ...parts.noise, inside: gl.RGBA8, format: gl.RGBA, mip: true, repeat: true });
   texture(gl, UNIT.uLeaves, { ...parts.leafPicture, inside: gl.RGBA8, format: gl.RGBA, mip: true });
   texture(gl, UNIT.uHalo, { ...parts.halo, inside: gl.R8, format: gl.RED });

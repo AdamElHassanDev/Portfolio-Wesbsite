@@ -42,6 +42,25 @@ for (const isPhone of [true, false])
       });
   });
 
+test.describe('on phones', () => {
+  test.use({ viewport: PHONE, isMobile: true, hasTouch: true, living: true });
+  test.skip(!SCENE.length, 'this build has no 3D scene');
+
+  for (const { path } of HOMES)
+    test(`${path} says in one line why people want solar, and leaves the other lists to their pages`, async ({
+      page,
+    }) => {
+      await openLiving(page, path);
+      for (const width of [320, 340, 360, 390, 430]) {
+        await page.setViewportSize({ width, height: 740 });
+        const [solar, ...others] = SERVICES.map((service) => page.locator(`#${service} ul`));
+        const { height } = (await solar.boundingBox())!;
+        expect(height > 15 && height < 32, `${width} px wide, the list is ${height} px high`).toBe(true);
+        for (const list of others) await expect(list).toBeHidden();
+      }
+    });
+});
+
 for (const size of [PHONE, LAPTOP])
   for (const isLiving of [false, true])
     test.describe(`${size.width} x ${size.height}, ${isLiving ? 'living scene' : 'still pictures'}`, () => {
@@ -78,6 +97,33 @@ for (const size of [PHONE, LAPTOP])
         }
       });
     });
+
+for (const { path } of HOMES)
+  test(`${path} begins at its beginning when it is loaded again, and "Back" leads to the place from before`, async ({
+    page,
+  }) => {
+    const place = () => page.evaluate(() => Math.round(scrollY));
+    for (const chapter of ['#electrical', '#work', '']) {
+      await page.goto('/privacy/');
+      await page.goto(path + chapter);
+      await page.evaluate(() => scrollBy({ top: 0.5 * innerHeight, behavior: 'instant' }));
+      for (const time of ['first', 'second']) {
+        await page.reload();
+        await page.waitForTimeout(300);
+        expect(await place(), `the ${time} time, at "${chapter}"`).toBe(0);
+        expect(new URL(page.url()).hash).toBe('');
+      }
+    }
+    await page.evaluate(() => scrollTo({ top: 2.5 * innerHeight, behavior: 'instant' }));
+    const before = await place();
+    await page.locator('footer a[href$="/privacy/"]').evaluate((link: HTMLAnchorElement) => link.click());
+    await page.waitForURL('**/privacy/');
+    await page.goBack();
+    await expect.poll(place).toBe(before);
+    await page.reload();
+    await page.waitForTimeout(300);
+    expect(await place(), 'after "Back"').toBe(0);
+  });
 
 test('a chosen theme stays, also on the other pages, until the choice is taken back', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });

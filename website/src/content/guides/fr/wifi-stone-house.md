@@ -6,13 +6,15 @@ heading: 'Pourquoi le Wi-Fi passe-t-il mal dans une maison en pierre ou en béto
 answer: 'La pierre et le béton absorbent les ondes du Wi-Fi. Une dalle de béton de 20 cm laisse 3 % du signal ou moins. Un routeur plus puissant n’y change presque rien, car le téléphone répond à travers les mêmes murs. Ce qui aide : un petit émetteur (borne Wi-Fi) à chacun des autres étages, avec son propre câble. Un répéteur, ou un mesh sans câble, coûte la moitié du débit environ à chaque saut.'
 figures:
   floors:
-    drawing: wifi-floors
-    alt: 'Une maison en pierre de trois niveaux, en coupe, dessinée deux fois. Dans la première, un routeur au rez-de-chaussée ne couvre que son étage, et rien n’arrive en haut. Dans la seconde, un câble mène du routeur à une borne Wi-Fi à chacun des deux étages, et le signal arrive partout.'
-    caption: 'Un routeur seul couvre son étage. Avec un câble et une borne pour chacun des autres étages, le signal arrive dans toutes les pièces.'
+    component: Floors
+    alt: 'La même maison en pierre de trois niveaux, dessinée deux fois en coupe. Dans la première, un routeur au rez-de-chaussée. Son signal remplit ce niveau, il en reste un peu à l’étage au-dessus et rien au dernier étage. Dans la seconde, un câble va du routeur à une borne Wi-Fi sous le plafond de chaque étage, et le signal est bon partout.'
+    caption: 'Un seul routeur couvre son étage. Avec un câble et une borne pour chacun des autres étages, le signal est bon partout.'
     words:
-      router: Routeur
-      point: Borne Wi-Fi
-      cable: Câble
+      alone: 'Le routeur seul'
+      reaches: 'Un câble vers chaque étage'
+      router: 'Routeur'
+      cable: 'Câble'
+      point: 'Borne Wi-Fi'
 sources:
   - name: 'University of Southern California for Magis Networks, Propagation Losses Through Common Building Materials: 2.4 GHz vs 5 GHz'
     url: https://www.am1.us/wp-content/uploads/Documents/E10589_Propagation_Losses_2_and_5GHz.pdf

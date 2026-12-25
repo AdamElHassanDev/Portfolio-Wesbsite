@@ -25,7 +25,7 @@ const { contact, guides, services } = messages(language);
     <div class="ways">
       <Ask message={guides.message(question)} data-guide-ask>
         {guides.ask}
-      </Ask>
+      </Ask>{' '}
       <a class="more" href={path(language, service)}>
         {services[service].more}
       </a>
@@ -61,6 +61,13 @@ const { contact, guides, services } = messages(language);
     display: inline-flex;
     align-items: center;
     min-block-size: var(--touch);
+  }
+
+  /* Paper has the phone number at its end. */
+  @media print {
+    .ways {
+      display: none;
+    }
   }
 
   @media screen and (min-width: 60rem) {

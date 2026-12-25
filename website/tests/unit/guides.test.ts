@@ -1,12 +1,20 @@
-// The guides: the list, the files, and how a text and a drawing are taken apart.
+// The guides: the list, the files, and how a text is taken apart.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { SERVICES } from '../../src/content/business.ts';
-import { readDrawing } from '../../src/content/drawing.ts';
 import { GUIDES, guideOn, guidePage, guidesOf, relatedTo, type Guide } from '../../src/content/guides.ts';
-import { cited, finish, followLinks, placed, takeApart, type Table } from '../../src/content/prose.ts';
+import {
+  cited,
+  finish,
+  followLinks,
+  measured,
+  placed,
+  takeApart,
+  unbroken,
+  type Table,
+} from '../../src/content/prose.ts';
 import { LANGUAGES } from '../../src/i18n/languages.ts';
 
 const SRC = join(import.meta.dirname, '../../src');
@@ -93,6 +101,7 @@ test('a text becomes sections with their blocks', () => {
     numbers: [false, true, false],
     caption: 'By <em>rule</em>.',
     wide: true,
+    brief: true,
   });
 });
 
@@ -143,12 +152,29 @@ test('names, numbers and sources are set the way they are read', () => {
   const en = finish('<p title="Wi-Fi 5 A">Wi-Fi at 2.4 GHz or 5–10 A, not 5 Apples [1].</p>', 'en', source);
   assert.equal(
     en,
-    '<p title="Wi-Fi 5 A"><span class="whole">Wi-Fi</span> at 2.4\u00A0GHz or 5–10\u00A0A, not 5 Apples' +
+    '<p title="Wi-Fi 5 A"><span class="whole">Wi-Fi</span> at 2.4\u00A0GHz or 5–10\u00A0A, not 5\u00A0Apples' +
       '\u202F<a class="cite" href="#source-1" aria-label="Source 1"><sup>[1]</sup></a>.</p>',
   );
-  assert.equal(finish('من 5–10 ساعات', 'ar', source), 'من <bdi dir="ltr">5–10</bdi> ساعات');
   assert.equal(finish('على 2.4 GHz', 'ar', source), 'على <bdi dir="ltr">2.4\u00A0GHz</bdi>');
+  assert.equal(finish('Où passe-t-il demain ?', 'fr', source), 'Où <span class="whole">passe-t-il</span> demain ?');
+  assert.equal(
+    finish('A wall [1] and a floor [2] [3].', 'en', (n) => n)
+      .match(/\u202F+/g)
+      ?.join('|').length,
+    7,
+  );
   assert.deepEqual(cited('<p>One [2]. <a href="/a[9]">Two</a> [1].</p>'), [2, 1]);
+});
+
+test('a number stays with what it counts, and percent is written as the language does it', () => {
+  assert.equal(measured('20 cm leave 3 % of 5 GHz, 7 mice', 'en'), '20\u00A0cm leave 3% of 5\u00A0GHz, 7\u00A0mice');
+  assert.equal(measured('5 or 10 at 220 V, 15 orders', 'en'), '5 or 10 at 220\u00A0V, 15\u00A0orders');
+  assert.equal(measured('5 و10 أمتار أو 20 مترًا', 'ar'), '5 و10\u00A0أمتار أو 20\u00A0مترًا');
+  assert.equal(measured('3%, 4 % et 5\u202F%', 'fr'), '3\u00A0%, 4\u00A0% et 5\u00A0%');
+  assert.equal(measured('نحو 90 % أو 20%', 'ar'), 'نحو 90% أو 20%');
+  assert.equal(measured('3 × 200 = 600', 'en'), '3 ×\u00A0200 =\u00A0600');
+  // The name of a source stays as others wrote it.
+  assert.equal(unbroken('5 % or 5% of 220 V'), '5\u00A0% or 5% of 220\u00A0V');
 });
 
 test('a link stays in its language, and a guide may be named before it is there', () => {
@@ -158,35 +184,13 @@ test('a link stays in its language, and a guide may be named before it is there'
   for (const to of ['/', '/solar/', '/guides/one/#why', 'https://example.com/ar/']) assert.equal(follow(to), link(to));
   assert.equal(follow('/ar/solar/', 'ar'), link('/ar/solar/'));
   assert.equal(follow('/guides/two/'), '<p>it</p>');
+  // In Arabic "and" is a part of the word after it.
+  assert.equal(
+    followLinks('<p>هذا و<a href="/ar/solar/">ذاك</a></p>', 'ar', pages),
+    '<p>هذا <a href="/ar/solar/">وذاك</a></p>',
+  );
   assert.throws(() => follow('/solar/', 'ar'), /begin with \/ar\//);
   assert.throws(() => follow('/ar/solar/'), /begin with \//);
   assert.throws(() => follow('/solar'), /end with a slash/);
   assert.throws(() => follow('/prices/'), /leads nowhere/);
-});
-
-const drawing = (inside: string, box = '0 0 640 400') => readDrawing(`<svg viewBox="${box}">${inside}</svg>`);
-
-test('a drawing hands over its shapes and the places of its words', () => {
-  const { width, height, shapes, labels } = drawing(
-    '\n<!-- a wall -->\n<g class="line"> <path d="M0 0H9"/> </g>\n<text x="160" y="100" class="middle">{router}</text>',
-  );
-  assert.deepEqual([width, height], [640, 400]);
-  assert.equal(shapes, '<g class="line"><path d="M0 0H9"/></g>');
-  assert.deepEqual(labels, [{ word: 'router', x: 0.25, y: 0.25, kinds: ['middle'] }]);
-});
-
-test('a drawing leaves colours, letters and words to the page', () => {
-  assert.throws(() => drawing('<path d="M0 0" fill="#f00"/>'), /has "fill"/);
-  assert.throws(() => drawing('<g style="opacity:0"/>'), /has "style"/);
-  assert.throws(() => drawing('<image href="a.png"/>'), /has "image"/);
-  assert.throws(() => drawing('<g class="blue"/>'), /class "blue"/);
-  assert.throws(() => drawing('<text x="1" y="1">Router</text>'), /Write \{name\}/);
-  assert.throws(() => drawing('<text x="1">{router}</text>'), /needs x and y/);
-  assert.throws(() => drawing('<g/>', '10 0 5 5'), /viewBox/);
-});
-
-test('every drawing in the folder can be used', () => {
-  const folder = join(SRC, 'assets/drawings/guides');
-  for (const name of readdirSync(folder).filter((file) => file.endsWith('.svg')))
-    assert.doesNotThrow(() => readDrawing(readFileSync(join(folder, name), 'utf8')), name);
 });

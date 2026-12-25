@@ -3,7 +3,7 @@ import { seen } from './eye.ts';
 import { battery, breakerBox, inverter, lamp, panels, slope, tank } from './gear.ts';
 import { HOME, cuts, home } from './home.ts';
 import { sitting, standing } from './people.ts';
-import { FRAME, type Plate } from './plate.ts';
+import type { Plate } from './plate.ts';
 import { bicycle, chair, festoon, kitchen, table } from './things.ts';
 import { cypress, pine } from './trees.ts';
 
@@ -48,7 +48,6 @@ export function solar(): Plate {
       cypress(view, [7.98, 0.5], 3.5, 10, 9),
     ],
     cuts: cuts(),
-    frame: FRAME,
     ways: [
       { points: [[top[0], edge[1]], top] },
       { points: [foot, [foot[0], seen([1.3, 1.1, back + 0.34])[1]]] },

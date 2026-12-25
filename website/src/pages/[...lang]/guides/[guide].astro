@@ -33,7 +33,7 @@ const { service, title, description, heading, answer, sections, figures, sources
       ))}
       <Sources {language} {sources} reviewed={modified(language, page)} />
     </article>
-    <Guides {language} title={messages(language).guides.more} guides={relatedTo(guide)} />
+    <Guides {language} title={messages(language).guides.more} guides={relatedTo(guide)} small />
     <AskHere {language} {service} question={heading} />
   </main>
 </Page>

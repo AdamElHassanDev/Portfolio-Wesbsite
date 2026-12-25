@@ -32,7 +32,7 @@ Then paste these addresses one by one into the field at the top and press "Test 
 - `https://elhassanservices.com/ar/`
 - `https://elhassanservices.com/fr/`
 
-_Why: the sitemap gives Google all 18 pages with their languages and dates. The home pages lead to all others, so they go first. It takes a few days to a few weeks until a new site is listed, and asking twice makes nothing faster._
+_Why: the sitemap gives Google all pages with their languages and dates. The home pages lead to all others, so they go first. It takes a few days to a few weeks until a new site is listed, and asking twice makes nothing faster._
 
 ## 4. Bing
 
@@ -117,12 +117,12 @@ The numbers start small. Change one thing at a time and give it a month, because
 
 **After three days**
 
-- Search Console > Sitemaps: "Success" and 18 pages.
+- Search Console > Sitemaps: "Success" and as many pages as `pnpm check` names.
 - Search Console, the three addresses of step 3 in the field at the top: "URL is on Google". If not yet, wait. Only a fault that Google names needs work.
 
 **After two weeks**
 
-- Search Console > Pages: the goal is 18. "Page with redirect" and "Alternate page with proper canonical tag" are normal. "Discovered - currently not indexed" and "Crawled - currently not indexed" mean waiting.
+- Search Console > Pages: the goal is the same number. "Page with redirect" and "Alternate page with proper canonical tag" are normal. "Discovered - currently not indexed" and "Crawled - currently not indexed" mean waiting.
 - Search Google for the name in both alphabets. The site should come first, with our name and our icon.
 
 **Every week, for two months**

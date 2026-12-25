@@ -179,10 +179,31 @@ const door = doors[service];
     font-size: clamp(0.875rem, 4.1cqi, 0.9375rem);
   }
 
-  /* Phones: the living picture needs the room more than the list, which stands on the page of the service too. */
+  /* Phones: the living picture needs the room more than the list, which stands on the page of the service too. Only solar
+     keeps one line of it: power cuts and the generator are the reasons why people want it. */
   @media screen and (orientation: portrait) and (min-width: 20rem) and (max-width: 39.99rem) and (min-height: 32rem) {
-    :global([data-mode='live']) .how > div {
+    :global([data-mode='live']) section:not(#solar) .how > div,
+    :global([data-mode='live']) .write,
+    :global([data-mode='live']) li:nth-child(3) {
       display: none;
+    }
+
+    :global([data-mode='live']) ul {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 1rem;
+      font-size: clamp(0.875rem, 4.1cqi, 0.9375rem);
+    }
+
+    /* French has only room for one of them, and so has English on the smallest phones. */
+    :global([data-mode='live'][lang='fr']) li:first-child {
+      display: none;
+    }
+
+    @container panel (max-width: 20.99rem) {
+      :global([data-mode='live'][lang='en']) li:first-child {
+        display: none;
+      }
     }
   }
 

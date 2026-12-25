@@ -35,36 +35,25 @@ const pages = defineCollection({
   schema: z.strictObject({ title: line, description: line.max(170) }),
 });
 
-/** What stands between the paragraphs of a guide. It is one of these four, each with the lines that belong to it. */
-const KINDS = {
-  /** One of our own photos or films, by its name in content/jobs.ts. It is described there. */
-  photo: ['caption'],
-  /** A picture of the day on the home page, by its service. */
-  still: ['caption'],
-  /** A file in src/assets/drawings/guides. */
-  drawing: ['alt', 'caption'],
-  /** A component of its own: see components/Figure.astro. */
-  component: [],
-} as const;
-const kinds = Object.keys(KINDS) as (keyof typeof KINDS)[];
-
+/** What stands between the paragraphs of a guide: one of our photos, or a component that draws or calculates. */
 const figure = z
   .strictObject({
+    /** A photo or a film, by its name in content/jobs.ts. It is described there. */
     photo: z.enum(Object.keys(JOBS) as [Job, ...Job[]]).optional(),
-    still: z.enum(SERVICES).optional(),
-    drawing: line.optional(),
+    /** See components/Figure.astro. */
     component: line.optional(),
-    /** Describes the figure to somebody who cannot see it. */
+    /** Describes a drawing to somebody who cannot see it. */
     alt: line.optional(),
     caption: line.optional(),
-    /** The words in a drawing, by the names that they have in its file. */
-    words: z.record(z.string(), line).optional(),
+    /** The words in a drawing, by the names that its component has for them. */
+    words: z.record(z.string(), line).default({}),
   })
-  .superRefine((value, context) => {
+  .superRefine(({ photo, component, alt, caption, words }, context) => {
     const say = (message: string) => context.addIssue({ code: 'custom', message });
-    const [kind, ...more] = kinds.filter((name) => value[name]);
-    if (!kind || more.length) say(`A figure is one of these: ${kinds.join(', ')}`);
-    else for (const name of KINDS[kind]) if (!value[name]) say(`A ${kind} needs "${name}"`);
+    if (!photo === !component) say('A figure is either a "photo" or a "component"');
+    if (photo && !caption) say('A photo needs a "caption"');
+    if (photo && (alt || Object.keys(words).length)) say('A photo has only a "caption": jobs.ts describes it');
+    if (component && !alt !== !caption) say('A drawing needs "alt" and "caption"');
   });
 
 /** Letters that Google shows. */

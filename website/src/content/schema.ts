@@ -144,7 +144,7 @@ function breadcrumbs({ language, page, article }: PageFacts): Thing | undefined 
 
 /** A guide, written and published by the business. */
 function guide(facts: PageFacts, { service, heading, published, sources }: ArticleFacts): Thing[] {
-  const { language, page, description, image, modified } = facts;
+  const { language, page, description, image, photos: [photo = image] = [], modified } = facts;
   const url = address(language, page);
   const about = { '@id': serviceId(language, service) };
   return [
@@ -160,7 +160,7 @@ function guide(facts: PageFacts, { service, heading, published, sources }: Artic
       publisher: { '@id': BUSINESS_ID },
       about,
       citation: sources.map(({ name, url }): Thing => ({ '@type': 'CreativeWork', name, url })),
-      image,
+      image: photo,
       isPartOf: { '@id': url },
       mainEntityOfPage: { '@id': url },
     },

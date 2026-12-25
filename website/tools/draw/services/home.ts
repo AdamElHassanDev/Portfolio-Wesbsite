@@ -18,22 +18,12 @@ export const HOME = {
   rail: 6.55,
 } as const;
 
-const { west, middle, back, ground, ceiling, upper, upperCeiling, roof, rail } = HOME;
+const { west, middle, east, back, ground, ceiling, upper, upperCeiling, roof, rail } = HOME;
 const WALL = 0.2;
 const TERRACE_RAIL = upper + 0.86;
-/** The door of a shop is open and this high. */
-const DOOR = 2.25;
-
-export interface Options {
-  east?: number;
-  /** Where the wall between the two rooms downstairs stands. */
-  inner?: number;
-  /** Downstairs is a shop with its door to the west; the upper floor keeps its south wall. */
-  shop?: boolean;
-}
 
 /** What the saw went through: the ground, walls, floors and the roof. */
-export function cuts({ east = HOME.east, inner = middle, shop = false }: Options = {}): Point[][] {
+export function cuts(): Point[][] {
   const [low, thick] = [-0.12, 0.1];
   const land: Point[][] = [
     // West of the house the land falls towards the sea.
@@ -54,8 +44,8 @@ export function cuts({ east = HOME.east, inner = middle, shop = false }: Options
   ];
   const downstairs = [
     [west, low, east, ground],
-    [west, shop ? DOOR : ground, west + WALL, ceiling],
-    [inner - 0.08, ground, inner + 0.08, ceiling],
+    [west, ground, west + WALL, ceiling],
+    [middle - 0.08, ground, middle + 0.08, ceiling],
     [east - WALL, ground, east, ceiling],
     [west, ceiling, east, upper],
   ];
@@ -67,10 +57,9 @@ export function cuts({ east = HOME.east, inner = middle, shop = false }: Options
     // A column that waits for the next floor, as on every roof here.
     [east - 0.28, rail, east, rail + 0.42],
   ];
-  const walls = [...downstairs, ...(shop ? [] : upstairs)];
   return [
     ...land,
-    ...walls.map(([x0, y0, x1, y1]): Point[] => [
+    ...[...downstairs, ...upstairs].map(([x0, y0, x1, y1]): Point[] => [
       [x0, y0],
       [x1, y0],
       [x1, y1],
@@ -79,42 +68,26 @@ export function cuts({ east = HOME.east, inner = middle, shop = false }: Options
   ];
 }
 
-export function home({ east = HOME.east, inner = middle, shop = false }: Options = {}) {
+export function home() {
   const m = new Model({ weight: 'detail' });
-  m.box(west, shop ? DOOR : 0, back - WALL, west + WALL, shop ? upper : TERRACE_RAIL, 0);
+  m.box(west, 0, back - WALL, west + WALL, TERRACE_RAIL, 0);
   m.box(east - WALL, 0, back - WALL, east, rail, 0);
   m.box(west, 0, back, east - WALL, ground, 0);
-  m.box(inner - 0.08, ground, back, inner + 0.08, ceiling, 0);
+  m.box(middle - 0.08, ground, back, middle + 0.08, ceiling, 0);
   m.box(west, 0, back - WALL, east - WALL, upper, back);
   m.box(west + WALL, ceiling, back - WALL, east - WALL, upper, 0);
   m.box(middle, upper, back - WALL, east - WALL, rail, back);
   m.box(middle, upperCeiling, back, east - WALL, roof, 0);
-  if (shop) facade(m, east);
-  else {
-    m.box(middle - 0.1, upper, back - WALL, middle + 0.1, rail, 0);
-    rebar(m, east);
-  }
+  m.box(middle - 0.1, upper, back - WALL, middle + 0.1, rail, 0);
+  rebar(m);
   livingRoom(m);
-  terrace(m, !shop);
+  terrace(m);
   garden(m);
   return m;
 }
 
-/** The upper floor from outside: the edge of the terrace, a door and a window. */
-function facade(m: Model, east: number) {
-  m.box(west, upper, -0.15, middle + 0.2, TERRACE_RAIL, 0);
-  m.box(middle, upper, -0.6, east, rail, -0.4);
-  const front = -0.39;
-  m.line(ring(0.6, upper + 0.05, 1.45, upper + 2.1, front));
-  m.line(upright(1.36, upper + 1, upper + 1.14, front));
-  const [x0, x1] = [2.1, east - 0.8];
-  m.line(ring(x0, upper + 0.9, x1, upper + 2.1, front));
-  m.line(ring(x0 - 0.08, upper + 0.82, x1 + 0.08, upper + 0.9, front));
-  m.line(upright((x0 + x1) / 2, upper + 0.9, upper + 2.1, front));
-}
-
 /** Iron that sticks out of the column on the roof. */
-function rebar(m: Model, east: number) {
+function rebar(m: Model) {
   for (const [dx, lean] of [
     [0.05, -0.03],
     [0.14, 0.02],
@@ -165,11 +138,11 @@ function livingRoom(m: Model) {
   );
 }
 
-function terrace(m: Model, plants: boolean) {
+function terrace(m: Model) {
   table(m, [-1.98, upper, -0.95], 0.42);
   chair(m, [-2.68, upper, -0.95], 1);
   chair(m, [-1.28, upper, -0.95], -1);
-  if (plants) pot(m, [-0.42, upper, -1.7], 1);
+  pot(m, [-0.42, upper, -1.7], 1);
 }
 
 /** The ground, and the wall along the end of the garden. */

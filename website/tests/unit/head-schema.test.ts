@@ -63,6 +63,8 @@ test('the home page offers the four services in their order and in its own langu
 });
 
 const photos = ['https://elhassanservices.com/roof.webp', 'https://elhassanservices.com/house.webp'];
+const sources = [{ name: 'ITU, a table', url: 'https://example.com/table' }];
+const article = { service: 'networks', heading: 'Why is it weak?', published: '2026-12-25', sources } as const;
 
 test('only the home page describes the business', () => {
   const home = find(make('en', '', { photos }), 'Electrician')!;
@@ -72,6 +74,9 @@ test('only the home page describes the business', () => {
 });
 
 test('our photos show what a page is about, and the first one stands for the page', () => {
+  const guide = PAGES.find((name) => name.startsWith('guides/'))!;
+  assert.equal(find(make('en', guide, { article, photos }), 'Article')!.image, photos[0]);
+  assert.equal(find(make('en', guide, { article }), 'Article')!.image, 'https://elhassanservices.com/a.jpg');
   for (const [page, type] of [
     ['', 'Electrician'],
     ['solar', 'Service'],
@@ -117,6 +122,34 @@ test('a service page leads back to the home page of its language', () => {
     ],
   );
   assert.equal(find(make('fr', 'privacy'), 'BreadcrumbList'), undefined);
+});
+
+test('a guide is an article of the business about one of its services, with its sources', () => {
+  const page = PAGES.find((name) => name.startsWith('guides/'))!;
+  const url = `https://elhassanservices.com/ar/${page}/`;
+  const data = make('ar', page, { article, modified: '2026-12-26' });
+  const { author, publisher, about, citation, ...text } = find(data, 'Article')!;
+  assert.deepEqual([author, publisher], Array(2).fill({ '@id': 'https://elhassanservices.com/#business' }));
+  assert.deepEqual(citation, [{ '@type': 'CreativeWork', ...sources[0] }]);
+  assert.deepEqual(
+    [text.headline, text.inLanguage, text.datePublished, text.dateModified, text.mainEntityOfPage],
+    ['Why is it weak?', 'ar', '2026-12-25', '2026-12-26', { '@id': url }],
+  );
+  const { '@id': id, name } = find(data, 'Service')!;
+  assert.deepEqual([{ '@id': id }, name], [about, messages('ar').services.networks.name]);
+  assert.deepEqual(find(data, 'WebPage')!.mainEntity, { '@id': `${url}#article` });
+
+  const steps = find(data, 'BreadcrumbList')!.itemListElement as Thing[];
+  assert.deepEqual(
+    steps.map(({ name, item }) => [name, (item as Thing)['@id']]),
+    [
+      ['خدمات الحسن', 'https://elhassanservices.com/ar/'],
+      [messages('ar').guides.name, 'https://elhassanservices.com/ar/guides/'],
+      ['Why is it weak?', url],
+    ],
+  );
+  const unknown = find(make('ar', page, { article: { ...article, published: undefined } }), 'Article')!;
+  assert.ok(!('datePublished' in unknown) && !('dateModified' in unknown));
 });
 
 test('a text cannot end the script element', () => {

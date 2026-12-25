@@ -4,7 +4,8 @@ import { serviceText } from '../content/texts.ts';
 import type { Language } from '../i18n/index.ts';
 
 interface Props {
-  service: Service;
+  /** Software has a small shop to try instead: Shop.astro. */
+  service: Exclude<Service, 'software'>;
   language: Language;
 }
 

@@ -4,6 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { BUSINESS, SERVICES } from '../../src/content/business.ts';
+import { guidePage, guidesOf } from '../../src/content/guides.ts';
 import type { Graph, Thing } from '../../src/content/schema.ts';
 import { address, INDEXNOW_KEY, siteName } from '../../src/content/site.ts';
 import { DEFAULT, direction, LANGUAGES, messages, path } from '../../src/i18n/index.ts';
@@ -152,15 +153,80 @@ test('what the structured data says also stands in the text of the page', () => 
 });
 
 test('picture search finds our photos under the same addresses in the data and on the page', () => {
-  for (const { place, document, data } of pages) {
+  for (const { place, document, data, meta } of pages) {
     const shown = find(document, 'li')
       .filter(({ attributes }) => 'data-job' in attributes)
       .filter((job) => !find(job, 'div').some(({ attributes }) => 'data-film' in attributes))
       .map((job) => find(job, 'img').find(({ attributes }) => attributes.alt)?.attributes.src)
       .map((src) => src && new URL(src, BUSINESS.site).href);
-    const named = data[0]['@graph'].flatMap(({ image }) => image ?? []);
+    const named = data[0]['@graph'].flatMap(({ '@type': type, image }) => (type === 'Article' ? [] : (image ?? [])));
     assert.deepEqual(named, shown, place);
+    // A guide always names one: a photo in its text, or else the picture for chats.
+    const article = data[0]['@graph'].find(({ '@type': type }) => type === 'Article');
+    const pictures = find(document, 'article')
+      .flatMap((text) => find(text, 'img'))
+      .map(({ attributes }) => new URL(attributes.src, BUSINESS.site).href);
+    if (article)
+      assert.ok([...pictures, ...meta('og:image')].includes(String(article.image)), `${place} ${article.image}`);
   }
+});
+
+test('a guide says to programs what its reader sees: the question, the answer, the dates and the sources', () => {
+  const guides = pages.filter(({ data }) => data[0]['@graph'].some(({ '@type': type }) => type === 'Article'));
+  assert.equal(guides.length, guidesOf().length * LANGUAGES.length);
+  for (const { place, language, document, meta, data } of guides) {
+    const article = data[0]['@graph'].find(({ '@type': type }) => type === 'Article')!;
+    const [heading, answer] = [find(document, 'h1')[0], find(document, 'article')[0]].map(words);
+    assert.equal(String(article.headline).replace(/\s+/g, ' '), heading, place);
+    assert.deepEqual([article.inLanguage, meta('og:type')], [language, ['article']], place);
+    // The answer is the first thing below the question, and it is short enough to be quoted.
+    const [short] = find(document, 'p');
+    const length = words(short).split(' ').length;
+    assert.ok(length >= 30 && length <= 75, `${place} answers in ${length} words`);
+    assert.ok(answer.indexOf(words(short)) < heading.length + 150, `${place}: the answer comes too late`);
+
+    const cited = (article.citation as Thing[]).map(({ url }) => url);
+    const listed = find(document, 'li').filter(({ attributes }) => attributes.id?.startsWith('source-'));
+    assert.deepEqual(
+      listed.map((source) => find(source, 'a')[0].attributes.href),
+      cited,
+      place,
+    );
+    const marks = find(document, 'a').filter(({ attributes }) => attributes.class?.includes('cite'));
+    for (const { attributes } of marks)
+      assert.ok(
+        listed.some((source) => `#${source.attributes.id}` === attributes.href),
+        `${place}${attributes.href}`,
+      );
+    if (article.dateModified) {
+      const [seen] = find(document, 'time').slice(-1);
+      assert.equal(seen.attributes.datetime, article.dateModified, place);
+      assert.ok(String(article.datePublished) <= String(article.dateModified), place);
+    }
+  }
+});
+
+test('every heading of a guide can be linked to, and its name stays the same', () => {
+  for (const { place, document } of pages.filter(({ place }) => /\/guides\/./.test(place))) {
+    const headings = find(find(document, 'article')[0], 'h2').map(({ attributes }) => attributes.id);
+    assert.ok(headings.length > 3 && headings.every(Boolean), `${place}: ${headings}`);
+    assert.equal(new Set(headings).size, headings.length, place);
+  }
+});
+
+test('every guide can be reached from the list, from the page of its service and from other guides', () => {
+  const leads = (from: string, to: string) =>
+    find(everything.find(({ place }) => place === from)!.document, 'a').some(
+      ({ attributes }) => attributes.href === to,
+    );
+  for (const language of LANGUAGES)
+    for (const service of SERVICES)
+      for (const guide of guidesOf(service)) {
+        const to = path(language, guidePage(guide));
+        for (const from of ['guides', service]) assert.ok(leads(path(language, from), to), `${from} to ${to}`);
+        const near = guidesOf().filter((other) => other !== guide && leads(path(language, guidePage(other)), to));
+        assert.ok(near.length || guidesOf().length === 1, `no other guide leads to ${to}`);
+      }
 });
 
 test('every page says where we are and where we work', () => {

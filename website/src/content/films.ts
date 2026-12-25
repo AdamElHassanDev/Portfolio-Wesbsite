@@ -113,15 +113,15 @@ export const FILMS: Record<FilmName, Partial<Record<Shape, Film>>> = {
   },
   sunset: {
     tall: {
-      folder: 'sunset-tall-02a30713',
-      seconds: 4.6,
-      bytes: 3498725,
+      folder: 'sunset-tall-9023bf93',
+      seconds: 6.97,
+      bytes: 5419979,
       qualities: [
-        { name: '426', width: 240, height: 426, peak: 24931 },
-        { name: '640', width: 360, height: 640, peak: 57795 },
-        { name: '960', width: 540, height: 960, peak: 118850 },
-        { name: '1280', width: 720, height: 1280, peak: 237084 },
-        { name: '1920', width: 1080, height: 1920, peak: 468625 },
+        { name: '426', width: 240, height: 426, peak: 25935 },
+        { name: '640', width: 360, height: 640, peak: 59308 },
+        { name: '960', width: 540, height: 960, peak: 129842 },
+        { name: '1280', width: 720, height: 1280, peak: 252999 },
+        { name: '1920', width: 1080, height: 1920, peak: 501598 },
       ],
     },
   },

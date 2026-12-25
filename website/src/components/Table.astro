@@ -6,13 +6,13 @@ import type { Table } from '../content/prose.ts';
 interface Props {
   table: Table;
 }
-const { columns, rows, numbers, caption, wide } = Astro.props.table;
+const { columns, rows, numbers, caption, wide, brief } = Astro.props.table;
 /** The names stand in front of the values as plain text. */
 const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll('&amp;', '&'));
 ---
 
 {/* With another display the browser would no longer call these elements a table, so they say it themselves. */}
-<div class:list={['table', { wide }]}>
+<div class:list={['table', { wide, brief }]}>
   <table role="table">
     {caption && <caption set:html={caption} />}
     <thead role="rowgroup">
@@ -27,7 +27,9 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
         <tr role="row">
           <th scope="row" role="rowheader" set:html={first} />
           {cells.map((cell, i) => (
-            <td role="cell" class:list={{ number: numbers[i + 1] }} data-name={names[i + 1]} set:html={cell} />
+            <td role="cell" class:list={{ number: numbers[i + 1] }} data-name={names[i + 1]}>
+              <div set:html={cell} />
+            </td>
           ))}
         </tr>
       ))}
@@ -38,8 +40,16 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
 <style>
   .table {
     container-type: inline-size;
-    margin-block: var(--space-5);
+    margin-block: var(--space-4) var(--space-5);
     font-size: var(--text);
+  }
+
+  .table:first-child {
+    margin-block-start: 0;
+  }
+
+  .table:last-child {
+    margin-block-end: 0;
   }
 
   table {
@@ -55,6 +65,7 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
     color: var(--soft);
     font-size: var(--text-small);
     text-align: start;
+    text-wrap: pretty;
   }
 
   th,
@@ -64,6 +75,7 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
     border-block-end: 1px solid var(--line);
     font-weight: 400;
     text-align: start;
+    text-wrap: pretty;
     vertical-align: baseline;
   }
 
@@ -83,8 +95,13 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
     font-weight: var(--bold);
   }
 
+  /* Ones below ones, tens below tens. Numbers run from left to right in Arabic too, so there they end at the start. */
   .number {
     text-align: end;
+  }
+
+  :global([lang='ar']) .number {
+    text-align: start;
   }
 
   .number + :not(.number) {
@@ -93,6 +110,12 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
 
   :global([lang='ar']) table {
     line-height: 1.65;
+  }
+
+  @container (min-width: 36rem) {
+    .brief tbody th {
+      white-space: nowrap;
+    }
   }
 
   @container (max-width: 35.99rem) {

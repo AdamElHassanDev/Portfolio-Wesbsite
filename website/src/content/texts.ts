@@ -3,7 +3,7 @@ import { getEntry, type CollectionEntry } from 'astro:content';
 import { DEFAULT, messages, type Language } from '../i18n/index.ts';
 import type { Service } from './business.ts';
 import { GUIDES, type Guide } from './guides.ts';
-import { cited, finish, followLinks, placed, takeApart, type Section } from './prose.ts';
+import { cited, finish, followLinks, measured, placed, takeApart, type Section } from './prose.ts';
 import { PAGES } from './site.ts';
 
 /** Everything on a service page. The questions, for example, are in serviceText('en', 'solar').questions.items. */
@@ -60,9 +60,39 @@ export async function guideText(language: Language, guide: Guide): Promise<Guide
     if (times !== 1) throw wrong(`the figure "${name}" stands in the text ${times} times. It needs one {{${name}}}.`);
   }
   if (language !== DEFAULT) {
-    const others = Object.keys((await guideText(DEFAULT, guide)).figures);
-    const different = [...others, ...names].find((name) => !others.includes(name) || !names.includes(name));
-    if (different) throw wrong(`every language has the same figures, and "${different}" is not in all of them.`);
+    /** The figures and their words, for example "floors" and "floors.router". */
+    const parts = (figures: GuideData['figures']) =>
+      Object.entries(figures).flatMap(([name, { words }]) => [
+        name,
+        ...Object.keys(words).map((word) => `${name}.${word}`),
+      ]);
+    const [ours, others] = [data, await guideText(DEFAULT, guide)].map(({ figures }) => parts(figures));
+    const different = [...ours, ...others].find((name) => !ours.includes(name) || !others.includes(name));
+    if (different)
+      throw wrong(`every language has the same figures and words, and "${different}" is not in all of them.`);
   }
-  return { ...data, sections };
+
+  const say = (text: string) => measured(text, language);
+  const sayAll = (words: Record<string, string>) =>
+    Object.fromEntries(Object.entries(words).map(([name, word]) => [name, say(word)]));
+  const { title, description, heading, answer } = data;
+  return {
+    ...data,
+    title: say(title),
+    description: say(description),
+    heading: say(heading),
+    answer: say(answer),
+    figures: Object.fromEntries(
+      Object.entries(data.figures).map(([name, { words, ...figure }]) => [
+        name,
+        {
+          ...figure,
+          alt: figure.alt && say(figure.alt),
+          caption: figure.caption && say(figure.caption),
+          words: sayAll(words),
+        },
+      ]),
+    ),
+    sections,
+  };
 }

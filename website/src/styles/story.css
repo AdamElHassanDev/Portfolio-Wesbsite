@@ -325,7 +325,7 @@
 
 /* Below the pictures: a sheet that stands on the bottom bar. */
 @media screen and (min-height: 32rem) and (min-width: 20rem) and (orientation: portrait) {
-  /* Phones leave out the list of a service, see components/Chapter.astro. */
+  /* Phones leave out most of the list of a service, see components/Chapter.astro. */
   [data-mode='live'] [data-chapter] {
     --sheet: 30svh;
   }

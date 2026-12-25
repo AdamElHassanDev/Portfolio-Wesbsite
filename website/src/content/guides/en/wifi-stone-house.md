@@ -6,13 +6,15 @@ heading: 'Why is Wi-Fi weak in a stone or concrete house, and what really helps?
 answer: 'Stone and concrete swallow radio waves. A concrete floor of 20 cm leaves 3 % of the signal or less. A stronger router changes little, because the phone has to answer through the same walls. What helps is a small Wi-Fi transmitter (access point) on each of the other floors, with its own cable to the router. A repeater, or a mesh without cables, costs about half the speed at every step.'
 figures:
   floors:
-    drawing: wifi-floors
-    alt: 'A stone house with three floors, cut open, shown twice. In the first house a router on the ground floor covers only that floor, and nothing arrives at the top. In the second house a cable leads from the router to an access point on each of the two floors above, and the signal reaches everybody.'
-    caption: 'One router covers its own floor. A cable and an access point for each of the other floors bring the signal to every room.'
+    component: Floors
+    alt: 'The same stone house with three floors twice, cut open. In the first one a router stands on the ground floor. Its signal fills that floor, a little of it is left on the floor above, and nothing on the top floor. In the second one a cable leads from the router to an access point under the ceiling of each upper floor, and the signal is strong everywhere.'
+    caption: 'One router serves its own floor. An access point on each of the other floors, with a cable of its own, brings the full signal there.'
     words:
-      router: Router
-      point: Access point
-      cable: Cable
+      alone: 'A router alone'
+      reaches: 'With a cable to each floor'
+      router: 'Router'
+      cable: 'Cable'
+      point: 'Access point'
 sources:
   - name: 'University of Southern California for Magis Networks, Propagation Losses Through Common Building Materials: 2.4 GHz vs 5 GHz'
     url: https://www.am1.us/wp-content/uploads/Documents/E10589_Propagation_Losses_2_and_5GHz.pdf

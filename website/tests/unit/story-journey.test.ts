@@ -8,6 +8,7 @@ import { people } from '../../src/story/life/people.ts';
 import { LENGTH, secondOf } from '../../src/story/pace.ts';
 import type { Place } from '../../src/story/place.ts';
 import { EARLIER, READABLE } from '../../src/story/readable.ts';
+import { PLATES } from '../../src/world/lettering/sign.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { highest } from './heights.ts';
 import { NAMES, at, change, middle, seen } from './moving.ts';
@@ -128,6 +129,19 @@ test('on the way it is never darker than at both ends, unless a night lies betwe
       const lowest = Math.min(heights[0], heights[heights.length - 1]);
       assert.ok(Math.min(...heights) > lowest - 2, `${name}: the sun sinks to ${Math.min(...heights)}`);
     }
+});
+
+test('on the Arabic sign the end of the upper word never burns without its beginning: it would be another word', () => {
+  const { letters } = PLATES.arabic;
+  const line = Math.max(...letters.map(([, up]) => up));
+  const upper = [...letters.keys()].filter((i) => letters[i][1] === line).sort((a, b) => letters[b][0] - letters[a][0]);
+  for (const place of SCREENS.filter(({ language }) => language === 'ar'))
+    for (const { name, way, show } of ways(place).filter(({ name }) => name.includes('open')))
+      for (const second of times(way)) {
+        const { sign } = show(second);
+        const [first, ...others] = upper.map((i) => sign?.lit[i] ?? 0);
+        assert.ok(Math.min(...others) < first + 0.05, `${name}, after ${second.toFixed(2)} s: ${first} and ${others}`);
+      }
 });
 
 test('nobody appears or vanishes at once, neither at the table nor in the sky, and a new morning begins without them', () => {
