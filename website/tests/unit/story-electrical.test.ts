@@ -102,7 +102,8 @@ test('the word, and then the board, stay clear of the text on every screen', () 
 test('the lamps go on only after the current has come through the word', () => {
   for (const place of PLACES) {
     const frames = steps(0.36, 0.6, 240).map((t) => at(t, place));
-    const lit = frames.find(({ dots }) => dots.some(({ colour }) => colour[0] > 0.5));
+    // Until then they have the red of the logo.
+    const lit = frames.find(({ dots }) => dots.some(({ colour }) => colour[0] > 0.6));
     assert.ok(lit?.cable && lit.cable.pull === 1 && lit.cable.current[0] >= 1, nameOf(place));
     const digits = frames.find(({ board }) => board > 0);
     const arrived = digits?.cable?.current[0] ?? 0;
