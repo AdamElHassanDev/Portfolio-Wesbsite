@@ -1,0 +1,321 @@
+---
+// The control of whatever plays by itself: a line to pull, Back, a large Pause or Play, and Next. The day has one, see
+// Player.astro, and so has our work. Their scripts bring it to life.
+import type { HTMLAttributes } from 'astro/types';
+import { messages, type Language } from '../i18n/index.ts';
+
+interface Props extends HTMLAttributes<'div'> {
+  language: Language;
+  /** What it controls, for a screen reader. */
+  label: string;
+  /** So many pieces make the line. */
+  pieces: number;
+  /** Where Back and Next lead to when the page has just come. Nothing lies behind yet. Without them both are buttons. */
+  ways?: { back: string; ahead: string };
+}
+const { language, label, pieces, ways, class: className, ...rest } = Astro.props;
+const { actions, player } = messages(language);
+const [next] = actions.next('').split(/\s?:/);
+const Way = ways ? 'a' : 'button';
+const type = ways ? undefined : 'button';
+---
+
+<div {...rest} class:list={['strip', className]} data-nosnippet role="group" aria-label={label}>
+  {/* A finger pulls the handle to any place. For a keyboard and a screen reader there are the buttons. */}
+  <div class="line" data-line aria-hidden="true">
+    {Array.from({ length: pieces }, () => (
+      <span class="part"></span>
+    ))}
+    <span class="way">
+      <span class="handle" data-dot></span>
+    </span>
+  </div>
+  <slot name="hint" />
+  <Way class="step back" data-back href={ways?.back} {type} hidden={!!ways}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 12H4m7-7-7 7 7 7"></path>
+    </svg>
+    <span class="word" aria-hidden={Astro.slots.has('back') ? 'true' : undefined}>
+      {player.back}
+    </span>{' '}
+    <slot name="back" />
+  </Way>{' '}
+  {/* Both words share one place, so the button keeps its size. */}
+  <button class="move" type="button" data-move="on">
+    <span data-when="on">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 4h5v16H5zM14 4h5v16h-5z"></path>
+      </svg>
+      {player.pause}
+    </span>{' '}
+    <span data-when="off">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m6 3.5 15 8.5-15 8.5z"></path>
+      </svg>
+      {player.play}
+    </span>
+  </button>{' '}
+  <Way class="step ahead" data-ahead href={ways?.ahead} {type}>
+    <slot name="ahead">
+      <span class="word">{next}</span>
+    </slot>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 12h17m-7-7 7 7-7 7"></path>
+    </svg>
+  </Way>
+  <span class="unseen" role="status" data-status></span>
+</div>
+
+<style>
+  .strip {
+    container: strip / inline-size;
+    /* The row is never higher than the strip, whatever the words need: the bar below would hide the buttons. */
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto minmax(max-content, 1fr);
+    row-gap: 0.125rem;
+    background: var(--paper);
+    font-size: calc(var(--text-small) - 0.5 * var(--grown));
+    line-height: 1.2;
+    /* Two quick presses are two wishes, not a selection. */
+    user-select: none;
+    --inset: var(--edge);
+  }
+
+  /* Its place is there from the beginning, the buttons only when the script that they need has arrived. */
+  .strip:not([data-works]) > :global(*) {
+    visibility: hidden;
+  }
+
+  .step,
+  .move {
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .step {
+    gap: 0.5rem;
+    min-inline-size: 3rem;
+  }
+
+  .step:focus-visible,
+  .move:focus-visible {
+    outline-offset: -0.1875rem;
+    box-shadow: none;
+  }
+
+  svg {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  /* --- The line. What has passed is dark, and between two pieces there is a gap --- */
+
+  .line {
+    grid-area: 1 / 1 / 2 / -1;
+    position: relative;
+    display: grid;
+    block-size: 0.5rem;
+    margin-inline: var(--inset);
+    background: linear-gradient(to right, var(--ink) calc(100% * (var(--at, 0) + var(--behind, 0))), var(--line) 0);
+    cursor: pointer;
+    /* It is pulled sideways. The page must not take the finger away from it. */
+    touch-action: none;
+  }
+
+  :global([dir='rtl']) .line {
+    background: linear-gradient(to left, var(--ink) calc(100% * (var(--at, 0) + var(--behind, 0))), var(--line) 0);
+  }
+
+  /* Higher than it looks, and as long as the strip. It reaches up, away from the buttons. */
+  .line::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem calc(-1 * var(--inset)) -0.25rem;
+  }
+
+  .part + .part {
+    border-inline-start: 0.125rem solid var(--paper);
+  }
+
+  /* As long as the line without the handle, so its own length is the way, and the handle never leaves the window. */
+  .way {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline: 0 calc(1.125rem * var(--pebble));
+    translate: calc(100% * (var(--at, 0) + var(--behind, 0)));
+    pointer-events: none;
+    will-change: translate;
+  }
+
+  :global([dir='rtl']) .way {
+    translate: calc(-100% * (var(--at, 0) + var(--behind, 0)));
+  }
+
+  /* The dot of the logo. */
+  .handle {
+    position: absolute;
+    inset-block-start: -0.3125rem;
+    inset-inline-start: 0;
+    inline-size: calc(1.125rem * var(--pebble));
+    block-size: 1.125rem;
+  }
+
+  .handle::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 0.5625rem;
+    background: var(--dot);
+    outline: 0.125rem solid var(--paper);
+    transition: transform 0.15s;
+  }
+
+  .line[data-pulled] .handle::before {
+    transform: scale(1.3);
+  }
+
+  /* --- Back --- */
+
+  .back {
+    grid-column: 1;
+    justify-self: start;
+    padding-inline: var(--inset) 0.75rem;
+  }
+
+  .back[hidden] {
+    display: none;
+  }
+
+  /* Where a device enlarges the letters there is no room for this word. The arrow says it too. */
+  .word {
+    font-size: max(0em, 1em - 99 * var(--grown));
+  }
+
+  /* --- Pause or Play --- */
+
+  .move {
+    grid-column: 2;
+    display: grid;
+    padding-inline: 1rem;
+    background: var(--play);
+    color: var(--play-ink);
+    font-size: 1.1875em;
+    font-weight: var(--bold);
+    --focus: var(--play-ink);
+  }
+
+  [data-when] {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .move svg {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    fill: currentColor;
+    stroke: none;
+  }
+
+  [data-move='on'] [data-when='off'],
+  [data-move='off'] [data-when='on'] {
+    visibility: hidden;
+  }
+
+  @media (hover: hover) {
+    .move:hover {
+      background: color-mix(in srgb, var(--play), var(--play-ink) 18%);
+    }
+  }
+
+  /* --- Next --- */
+
+  .ahead {
+    grid-column: 3;
+    justify-content: end;
+    padding-inline: 0.75rem var(--inset);
+    font-weight: var(--bold);
+  }
+
+  :global([dir='rtl']) .step svg {
+    transform: scaleX(-1);
+  }
+
+  @media (hover: hover) {
+    .step:hover .word {
+      text-decoration: underline;
+      text-decoration-thickness: 0.0625em;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  /* On wide screens the strip lies on the picture. What it says has a ground, and the rest of it shows what is behind. */
+  @media (orientation: landscape) and (min-width: 64rem) {
+    .strip {
+      background: none;
+      pointer-events: none;
+    }
+
+    .strip > :global(*) {
+      pointer-events: auto;
+    }
+
+    .step {
+      background: var(--paper);
+    }
+
+    .line {
+      --ink: var(--on-picture);
+      --line: var(--picture-line);
+      --paper: var(--night);
+      outline: 0.125rem solid var(--night);
+    }
+
+    .handle {
+      --paper: var(--on-picture);
+    }
+  }
+
+  /* The three buttons stay together, however long the line is. */
+  @container strip (min-width: 34rem) {
+    .line {
+      margin-inline: 0;
+    }
+
+    .line::after {
+      inset-inline: 0;
+    }
+
+    .back {
+      justify-self: end;
+      padding-inline: 1rem;
+    }
+
+    .ahead {
+      justify-self: start;
+      padding-inline: 1rem;
+    }
+
+    .move {
+      padding-inline: 1.75rem;
+    }
+  }
+
+  @container strip (max-width: 22.4rem) {
+    .word {
+      display: none;
+    }
+
+    .move {
+      padding-inline: 0.75rem;
+    }
+  }
+</style>

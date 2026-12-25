@@ -1,5 +1,5 @@
 // The control of the day: Back, Pause or Play, Next, and the line with its handle.
-import { momentAfter, secondOf } from '../../story/pace.ts';
+import { LENGTHS, momentAfter, secondOf } from '../../story/pace.ts';
 import type { Chapters } from './chapters.ts';
 import { Line } from './line.ts';
 
@@ -45,7 +45,7 @@ export class Control {
     this.status = find('status');
     this.words = [...element.querySelectorAll<HTMLElement>('[data-from]')];
     this.after = chapters.sections[chapters.sections.length - 1].nextElementSibling?.id ?? '';
-    this.line = new Line(find('line'), signal);
+    this.line = new Line(find('line'), LENGTHS, signal);
     this.line.onpull = (second) => chapters.go(momentAfter(second));
     // A pause from an earlier visit is over.
     remember(this.isPaused);
