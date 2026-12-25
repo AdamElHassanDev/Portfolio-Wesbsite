@@ -12,6 +12,8 @@ import type { Touch } from './touch.ts';
 const LONGEST = 50;
 /** Safari shows a new text one picture late. So long the picture is behind it too, or there would be a black hole. */
 const LATE = 120;
+/** When nothing has moved for so many milliseconds, the picture becomes as sharp as the screen. */
+const CALM = 250;
 
 export interface Scene {
   canvas: HTMLCanvasElement;
@@ -33,6 +35,10 @@ export class Loop {
   private wasMoving = false;
   /** Until this time the ground of a text is still to come, and the picture shines through. */
   private bare = 0;
+  /** Waits until everything has been still for a while. */
+  private calm = 0;
+  /** Takes the soft picture away that dissolves into the sharp one. */
+  private lift = () => {};
 
   constructor(scene: Scene) {
     this.scene = scene;
@@ -41,12 +47,14 @@ export class Loop {
 
   /** Something has changed. */
   wake() {
+    clearTimeout(this.calm);
     if (this.frame) return;
     this.frame = requestAnimationFrame((now) => this.next(now));
   }
 
   /** Nobody can see the stage. */
   sleep() {
+    clearTimeout(this.calm);
     cancelAnimationFrame(this.frame);
     this.frame = 0;
     this.wasMoving = false;
@@ -70,16 +78,43 @@ export class Loop {
     movement.advance(seconds);
     touch.advance(seconds);
     const isLate = picture.isFlying && player.isPulling;
+    const before = this.shown;
     if (player.hasCut || isLate || isJump(this.shown, chapters.moment)) this.cut();
     // While everything is stopped, the picture belongs to the place of the page and to nothing else.
     else if (movement.isStopped && !player.isMoving) this.shown = chapters.moment;
     else this.shown = follow(this.shown, chapters.moment, seconds);
 
-    if (this.wasMoving) picture.note(passed);
+    if (this.wasMoving) picture.note(passed, player.isRunning);
+    if (this.moves || this.shown !== before) this.loosen();
     this.draw(this.wasMoving ? seconds : 0);
-    const moves = player.isMoving || movement.isQuick || movement.runs || touch.isMoving || picture.isFlying;
-    this.wasMoving = moves || this.shown !== chapters.moment;
+    this.wasMoving = this.moves || this.shown !== chapters.moment;
     if (this.wasMoving) this.wake();
+    else this.calm = window.setTimeout(() => this.sharpen(), CALM);
+  }
+
+  /** The next picture will be another one than this, also when the page stands still. */
+  private get moves() {
+    const { movement, picture, player, touch } = this.scene;
+    return player.isMoving || movement.isQuick || movement.runs || touch.isMoving || picture.isFlying;
+  }
+
+  /** While nothing moves, there is time for every pixel of the screen. The soft picture dissolves into the sharp one. */
+  private sharpen() {
+    const { canvas, chapters, picture, room } = this.scene;
+    if (!picture.isSoft) return;
+    // The picture is drawn once more, because a canvas forgets it when it has been shown.
+    this.draw();
+    const ground = groundOf(panelOf(chapters.sections[chapters.present]));
+    this.lift = dissolve(canvas, room.seenAt(chapters.y), ground);
+    picture.sharpen();
+    this.draw();
+  }
+
+  /** Something moves. The soft picture shows the same moment as the next one, so nobody sees it go. */
+  private loosen() {
+    this.lift();
+    this.lift = () => {};
+    this.scene.picture.loosen();
   }
 
   /** Too far to follow: the camera flies there. Under a hand, and on a slow device, the old picture dissolves. */

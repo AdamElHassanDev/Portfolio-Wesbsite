@@ -12,7 +12,8 @@ type Paint = (paint: CanvasRenderingContext2D, x: number, y: number, width: numb
 
 /**
  * Lays something over a canvas and lets it fade. Beside what could be `seen` of the canvas there was the ground of a
- * text, so there it has that colour. What it shows at the place of the picture is up to `inside`.
+ * text, so there it has that colour. What it shows at the place of the picture is up to `inside`. Returns what takes it
+ * away at once.
  */
 function fade(canvas: HTMLCanvasElement, { left, top, right, bottom }: Box, ground: string, inside: Paint) {
   const old = document.createElement('canvas');
@@ -26,11 +27,13 @@ function fade(canvas: HTMLCanvasElement, { left, top, right, bottom }: Box, grou
     inside(paint, x, y, width, height);
   }
   canvas.after(old);
-  old.animate({ opacity: [1, 0] }, { ...SOFTLY, fill: 'forwards' }).onfinish = () => {
+  const end = () => {
     old.remove();
     // Safari would keep its memory for a while, and has little for all canvases together.
     old.width = 0;
   };
+  old.animate({ opacity: [1, 0] }, { ...SOFTLY, fill: 'forwards' }).onfinish = end;
+  return end;
 }
 
 /** The ground of a text goes away softly. The picture is as it was. */

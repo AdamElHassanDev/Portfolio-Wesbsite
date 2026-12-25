@@ -241,6 +241,8 @@ export class Renderer {
   softest = 0;
   /** How much of every fine surface is in the picture, from 0 to 1. They come later, see finer.ts. */
   readonly fine = LAYERS.map(() => 0);
+  /** Corners that the last picture has sent to the card. */
+  corners = 0;
   /** What moves, as soon as it is prepared. It comes later, see bodies.ts. */
   bodies: Bodies | null = null;
   /** What moves is shown up to this rank. Who is far away goes together with some of the leaves. */
@@ -407,15 +409,19 @@ export class Renderer {
     if (size === this.shadowSize) return;
     this.shadowSize = size;
     this.shadowLight = [];
-    for (const old of [this.shadow, this.nextShadow]) {
-      gl.deleteTexture(old?.picture ?? null);
-      gl.deleteFramebuffer(old?.frame ?? null);
-    }
+    this.dropShadows();
     // 16 bits are steps of two millimetres here, and a weak card reads them quicker.
     const depth = this.isPlain ? gl.DEPTH_COMPONENT16 : gl.DEPTH_COMPONENT24;
     // The one that is made last is the one in use.
     this.nextShadow = this.isPlain ? createShadow(gl, size, depth) : null;
     this.shadow = createShadow(gl, size, depth);
+  }
+
+  private dropShadows() {
+    for (const old of [this.shadow, this.nextShadow]) {
+      this.gl.deleteTexture(old?.picture ?? null);
+      this.gl.deleteFramebuffer(old?.frame ?? null);
+    }
   }
 
   private use(name: Name, values: Record<string, Value>) {
@@ -425,11 +431,13 @@ export class Renderer {
   }
 
   private triangles({ vao, count }: Mesh, from = 0, to = count) {
+    this.corners += to - from;
     this.gl.bindVertexArray(vao);
     this.gl.drawElements(this.gl.TRIANGLES, to - from, this.gl.UNSIGNED_INT, from * 4);
   }
 
   private cards(m: Mesh, count: number) {
+    this.corners += count * 4;
     this.gl.bindVertexArray(m.vao);
     this.gl.drawArraysInstanced(this.gl.TRIANGLE_STRIP, 0, 4, count);
   }
@@ -691,8 +699,26 @@ export class Renderer {
     };
   }
 
+  /**
+   * Draws a picture that stays for a while, so a weak card has time for finer shadows, too. It puts them on a map of
+   * their own, and the next pictures go on with theirs as if nothing had been.
+   */
+  drawStill(f: Frame) {
+    const { gl, shadow, nextShadow, shadowSize, shadowLight, shadowBodies, share, softest } = this;
+    if (!this.isPlain) return this.draw(f);
+    this.shadow = this.nextShadow = null;
+    this.setShadowSize(shadowSize * 2);
+    this.softest /= 2;
+    this.draw(f);
+    this.dropShadows();
+    Object.assign(this, { shadow, nextShadow, shadowSize, shadowLight, shadowBodies, share, softest });
+    gl.activeTexture(gl.TEXTURE0 + UNIT.uShadow);
+    gl.bindTexture(gl.TEXTURE_2D, shadow!.picture);
+  }
+
   draw(f: Frame) {
     const { gl, meshes, parts } = this;
+    this.corners = 0;
     const [width, height] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
     const aspect = width / height;
     if (f.cable) this.setCable(f.cable.pull);
@@ -760,6 +786,7 @@ export class Renderer {
     const wall = { uBlock: at, uCells: [columns, rows], uLamp: lamp, uSeen };
     const drawStoreys = (name: Name, { vao, count }: Mesh) => {
       use(name, { ...wall, uStorey: CELL[1] });
+      this.corners += count * rows;
       gl.bindVertexArray(vao);
       gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0, rows);
     };
