@@ -29,19 +29,21 @@ for (const { name, width, height, density } of SCREENS)
       }
     });
 
-test('the plain programs give up pixels first, and at last the edges of the shadows', () => {
+test('the plain programs give up nothing but pixels', () => {
   for (const { name, width, height, density } of SCREENS) {
     const plain = levels(width, height, density, 0, true);
-    const [last, before] = [plain.at(-1)!, plain.at(-2)!];
-    assert.deepEqual(last, { ...before, shadow: 512 });
-    assert.ok(plain.slice(0, -1).every(({ shadow }) => shadow === 1024));
+    const last = plain.at(-1)!;
+    assert.ok(
+      plain.every(({ shadow }) => shadow === 1024),
+      'a new shadow map would stop the day for a moment',
+    );
     assert.ok(
       plain.every(({ leaves }) => leaves === 1),
       'they choose their leaves themselves',
     );
     const least = Math.min(1, Math.sqrt(0.6e6 / (width * height)));
     assert.ok(last.ratio >= least * (name.includes('phone') ? 0.848 : 1) - 1e-9, `${name}: ${last.ratio}`);
-    for (let i = 1; i < plain.length - 1; i++)
+    for (let i = 1; i < plain.length; i++)
       assert.ok(plain[i].ratio >= plain[i - 1].ratio * 0.83, 'no visible leap between two levels');
   }
 });
@@ -246,7 +248,7 @@ function steps(pace: Pace, seconds: number, cost: (level: number) => number, ref
   return seen;
 }
 
-test('a weak card gives up pixels, then the edges of the shadows, and only then turns of the screen', () => {
+test('a weak card gives up pixels, and only then turns of the screen', () => {
   for (const hertz of [60, 90]) {
     const pace = new Pace(3, 6, { beat: at(hertz), isWeak: true });
     const seen = steps(pace, 9, () => at(hertz) * 1.8, at(hertz));
@@ -272,6 +274,20 @@ test('45 even pictures a second are better than 70 uneven ones, but 45 uneven on
   assert.equal(after(90, 4), 2);
   assert.equal(after(60, 4), 1);
   assert.equal(after(60, 2), 2);
+});
+
+test('a weak card begins every chapter as carefully as the day', () => {
+  const pace = new Pace(3, 6, { beat: at(90), isWeak: true });
+  play(pace, 3000, () => 6, { refresh: at(90) });
+  assert.ok(pace.level < 3, 'an easy chapter gets finer pictures');
+  pace.renew();
+  assert.equal(pace.level, 3);
+  play(pace, 500, () => 6, { refresh: at(90) });
+  assert.equal(pace.level, 3, 'and nothing finer is tried in the first seconds');
+  const strong = new Pace(3, 6, { beat: at(90) });
+  play(strong, 300, () => 4, { refresh: at(90), isKnown: true });
+  strong.renew();
+  assert.ok(strong.level < 3, 'a strong one keeps what it can do');
 });
 
 /** Seconds with half of the turns, before all of them are tried again. */
@@ -301,11 +317,11 @@ test('a new chapter is a new chance, and a success stays', () => {
   halves(pace, 30, () => 20, at(90));
   while (pace.every === 1) pace.note(22);
   pace.renew();
+  assert.equal(pace.every, 1);
   assert.deepEqual(
     halves(pace, 20, () => 6, at(90)),
-    [0],
+    [],
   );
-  assert.equal(pace.every, 1);
 });
 
 test('when the hard part is over a weak card comes back to every turn of the screen', () => {

@@ -15,14 +15,18 @@ export function sidesOf(m: Matrix, [left, bottom, right, top] = ALL) {
   return [side(0, left, 1), side(0, right, -1), side(1, bottom, 1), side(1, top, -1)];
 }
 
-/** Whether a box lies outside of one of these sides. Six numbers from `at` on: its middle, and half its size. */
+/**
+ * Whether a box lies outside of one of these sides. Six numbers from `at` on: its middle, and half its size. Thousands
+ * of boxes are asked for one picture, so this makes no lists.
+ */
 export function isOutside(boxes: Float32Array, at: number, sides: Vec[], slack: number) {
-  for (const [x, y, z, d] of sides) {
-    const middle = x * boxes[at] + y * boxes[at + 1] + z * boxes[at + 2] + d;
+  for (let i = 0; i < sides.length; i++) {
+    const side = sides[i];
+    const middle = side[0] * boxes[at] + side[1] * boxes[at + 1] + side[2] * boxes[at + 2] + side[3];
     const size =
-      Math.abs(x) * (boxes[at + 3] + slack) +
-      Math.abs(y) * (boxes[at + 4] + slack) +
-      Math.abs(z) * (boxes[at + 5] + slack);
+      Math.abs(side[0]) * (boxes[at + 3] + slack) +
+      Math.abs(side[1]) * (boxes[at + 4] + slack) +
+      Math.abs(side[2]) * (boxes[at + 5] + slack);
     if (middle < -size) return true;
   }
   return false;

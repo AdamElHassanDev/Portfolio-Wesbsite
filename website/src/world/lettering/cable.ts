@@ -136,9 +136,10 @@ const [before, after, shift] = [new Float64Array(3), new Float64Array(3), new Fl
 function curve(moments: Moments, start: number, count: number, node: number, out: Float64Array) {
   const i = clamp(Math.floor(node), 0, count - 2);
   const k = node - i;
-  const a = (1 - k) ** 3 / 6;
+  const far = 1 - k;
+  const a = (far * far * far) / 6;
   const b = (4 + (3 * k - 6) * k * k) / 6;
-  const d = k ** 3 / 6;
+  const d = (k * k * k) / 6;
   const first = start + Math.max(i - 1, 0) * 3;
   const last = start + Math.min(i + 2, count - 1) * 3;
   for (let x = 0; x < 3; x++)
@@ -201,22 +202,30 @@ function turn(table: Float32Array, l: number, first: number) {
   const place = l * 3 * RINGS * 4;
   const [away, across] = [place + RINGS * 4, place + RINGS * 8];
   let [ox, oy, oz] = first ? table.subarray(away + first * 4 - 4, away + first * 4) : [-1, 0, 0];
+  // A phone does this for thousands of rings in every picture, so it makes no lists.
   for (let i = first; i < RINGS; i++) {
-    const [a, p, b] = [Math.max(i - 1, 0) * 3, i * 3, Math.min(i + 1, RINGS - 1) * 3];
-    const [ax, ay, az] = [places[p] - places[a], places[p + 1] - places[a + 1], places[p + 2] - places[a + 2]];
-    const [bx, by, bz] = [places[b] - places[p], places[b + 1] - places[p + 1], places[b + 2] - places[p + 2]];
+    const p = i * 3;
+    const a = Math.max(i - 1, 0) * 3;
+    const b = Math.min(i + 1, RINGS - 1) * 3;
+    const ax = places[p] - places[a];
+    const ay = places[p + 1] - places[a + 1];
+    const az = places[p + 2] - places[a + 2];
+    const bx = places[b] - places[p];
+    const by = places[b + 1] - places[p + 1];
+    const bz = places[b + 2] - places[p + 2];
     const la = Math.sqrt(ax * ax + ay * ay + az * az) || 1e-6;
     const lb = Math.sqrt(bx * bx + by * by + bz * bz) || 1e-6;
-    let [dx, dy, dz] = [
-      (ax * lb) / la + (bx * la) / lb,
-      (ay * lb) / la + (by * la) / lb,
-      (az * lb) / la + (bz * la) / lb,
-    ];
+    let dx = (ax * lb) / la + (bx * la) / lb;
+    let dy = (ay * lb) / la + (by * la) / lb;
+    let dz = (az * lb) / la + (bz * la) / lb;
     const ld = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
     dx /= ld;
     dy /= ld;
     dz /= ld;
-    if (places[p] > WEST + DEEP && dx * dx < 0.98) [ox, oy, oz] = [-1, 0, 0];
+    if (places[p] > WEST + DEEP && dx * dx < 0.98) {
+      ox = -1;
+      oy = oz = 0;
+    }
     ox -= 0.15;
     const d = ox * dx + oy * dy + oz * dz;
     ox -= dx * d;
@@ -256,9 +265,10 @@ function strokeEnds(word: Float32Array, l: number, flat: number) {
   return found;
 }
 
-/** The same shapes with half the rings and half the sides. Rings where a stroke ends stay, or its light would end too early. */
-export function coarse({ vertices, index, round }: Cable) {
+/** The same shapes with half the rings and fewer sides. Rings where a stroke ends stay, or its light would end too early. */
+export function coarse({ vertices, index, round }: Cable, sides: 6 | 9 = 9) {
   const row = SIDES + 1;
+  const side = SIDES / sides;
   const [tubes, bands]: number[][] = [[], []];
   let flat = round;
   for (let lane = 0, first = 0; lane < 3; lane++) {
@@ -267,9 +277,9 @@ export function coarse({ vertices, index, round }: Cable) {
     for (; vertices[last * 3 + 2] === lane; last++) for (const way of [-1, 0, 1]) kept.add(vertices[last * 3] + way);
     const rings = [...kept].filter((ring) => ring >= 0 && ring < RINGS).sort((a, b) => a - b);
     for (let i = 1; i < rings.length; i++)
-      for (let k = 0; k < SIDES; k += 2) {
+      for (let k = 0; k < SIDES; k += side) {
         const [a, b] = [first + rings[i - 1] * row + k, first + rings[i] * row + k];
-        tubes.push(a, a + 2, b + 2, a, b + 2, b);
+        tubes.push(a, a + side, b + side, a, b + side, b);
         if (k % (SIDES / 2) < 2) {
           const [c, d] = [
             first + rings[i - 1] * row + (k ? SIDES / 2 : 0),

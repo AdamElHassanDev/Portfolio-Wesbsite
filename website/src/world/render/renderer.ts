@@ -879,7 +879,8 @@ function indexed(gl: WebGL2RenderingContext, vao: WebGLVertexArrayObject, index:
 
 /** Other meshes from the same corners: coarser cables, and the sign without its needles and leaves, which are apart. */
 function simpler(gl: WebGL2RenderingContext, parts: Parts, { cable, sign }: Record<string, Mesh>) {
-  const { round, flat } = coarse(parts.cable);
+  // In the window of a phone a cable is only a few pixels wide.
+  const { round, flat } = coarse(parts.cable, isSmall(gl) ? 6 : 9);
   const rings = [{ size: 3 }];
   const letters = [{ size: 3 }, { size: 4, type: gl.BYTE }, { size: 4, type: gl.UNSIGNED_SHORT, normalized: true }];
   const light = gl.createBuffer();

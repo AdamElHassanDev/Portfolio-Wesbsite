@@ -126,7 +126,7 @@ export class Leafage extends Choice {
     for (let p = 0; p < last; p++) {
       const o = p * 6;
       if (isOutside(boxes, o, sides, slack)) continue;
-      const far = Math.hypot(boxes[o] - x, boxes[o + 1] - y, boxes[o + 2] - z);
+      const far = Math.sqrt((boxes[o] - x) ** 2 + (boxes[o + 1] - y) ** 2 + (boxes[o + 2] - z) ** 2);
       const share = isLight ? 1 : Math.min(1, Math.max(LEAST, FULL / far));
       const count = Math.ceil((from[p + 1] - from[p]) * share);
       room.set(leaves.subarray(from[p] * LEAF, (from[p] + count) * LEAF), used * LEAF);
