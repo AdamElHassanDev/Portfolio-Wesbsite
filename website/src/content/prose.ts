@@ -139,7 +139,7 @@ const joined = (html: string) =>
   plain(html.replace(/<span class="[a-z]+">(.*?)<\/span>/g, (_, text: string) => text.replaceAll(' ', '\u00A0')));
 
 /** The room for a table on the smallest phone, on a common one and on a tablet. An estimate needs a reserve. */
-const SMALL = 16.6;
+const SMALL = 17;
 const PHONE = 19.4;
 const TABLET = 36;
 
