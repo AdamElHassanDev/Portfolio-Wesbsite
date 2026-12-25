@@ -90,11 +90,16 @@ export abstract class Pace {
   /** Another chapter has begun, or a flight to one. Most cards go on as they are. */
   renew?(isFlight: boolean): void;
 
-  protected change(level: number) {
-    this.level = level;
+  /** The canvas gets another size. The next pictures are late for that, and say nothing about the level. */
+  rest() {
     this.group = [];
     this.work = Infinity;
     this.skip = SETTLE;
+  }
+
+  protected change(level: number) {
+    this.level = level;
+    this.rest();
   }
 }
 

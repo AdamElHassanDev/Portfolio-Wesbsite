@@ -103,6 +103,7 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
     room.measure();
     scene.picture.fit();
     scene.loop.draw();
+    wake();
   }
 
   function look() {

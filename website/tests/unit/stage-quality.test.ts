@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { choose, levels, type Quality } from '../../src/scripts/stage/quality.ts';
+import { choose, finest, levels, type Quality } from '../../src/scripts/stage/quality.ts';
 
 const SCREENS = [
   { name: 'cheap phone', width: 360, height: 736, density: 2 },
@@ -90,6 +90,13 @@ test('the first level follows from what the graphics card can do', async () => {
 test('a graphics card that was asleep gets a second chance', async () => {
   const [awake, asleep] = [await chosen(1.5, 7), await chosen(1.5, 7, 1)];
   assert.equal(asleep.level, awake.level);
+});
+
+test('a picture that stands still gets every pixel of the screen when there is time for them, and never more', () => {
+  const { width, height, density } = SCREENS[1];
+  assert.equal(finest(width, height, density, 9e6), density);
+  assert.equal(finest(width, height, density, width * height), 1);
+  assert.ok(finest(2560, 1440, 3, Infinity) < 3, 'the largest screens would take too much memory');
 });
 
 test('a processor alone cannot do it, and is asked only once', async () => {

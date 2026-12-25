@@ -47,6 +47,10 @@ export function levels(width: number, height: number, density: number, plenty = 
   return isPlain ? list : [...list, { ...list[steps], shadow: 1024, leaves: 0.6 }];
 }
 
+/** Pixels of the canvas for one of the page, along one side, when a card has so many `pixels` time for: at most what the screen has. */
+export const finest = (width: number, height: number, density: number, pixels: number) =>
+  Math.sqrt(Math.min(density ** 2, Math.min(pixels, MOST) / (width * height)));
+
 /** Milliseconds a picture may take, so the browser keeps enough of its 16 for the page itself. */
 export const GOOD = 11;
 /** Slower than this, scrolling feels broken. */
@@ -54,7 +58,7 @@ const BEARABLE = 33;
 /**
  * A weak card is asked with pictures that wait for each other. While the day plays, the processor and the card work on
  * two pictures at the same time, so the card has more time than that says: so many times the turn of the screen. It is
- * not asked again and again before it may begin. `Pace` sees soon enough what it can do.
+ * not asked again and again before it may begin. `WeakPace` sees soon enough what it can do.
  */
 export const WEAK = { good: 1.35, bearable: 45, isBrief: true };
 /** A processor without a graphics card. Asking it again would only stop the page once more. */

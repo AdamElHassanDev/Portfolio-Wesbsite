@@ -466,6 +466,70 @@ test('nothing is drawn while everything stands still, but scrolling still moves 
   await expect.poll(pictures).toBeGreaterThan(before);
 });
 
+test.describe('a phone with a fine screen', () => {
+  test.use({ ...PHONE, deviceScaleFactor: 3 });
+
+  test('moves with fewer pixels than it shows when the day stands still, and never shows an empty picture', async ({
+    page,
+  }) => {
+    // On a slow line nothing comes after the start, so a quick computer goes on with these pixels, too.
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'connection', { value: { effectiveType: '4g', downlink: 0.8 } }),
+    );
+    // A canvas that gets another size is empty. A picture has to follow before the browser shows it.
+    await page.addInitScript(() => {
+      const { getContext } = HTMLCanvasElement.prototype;
+      const width = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width')!;
+      const { drawElements } = WebGL2RenderingContext.prototype;
+      const empty = new Set<HTMLCanvasElement | OffscreenCanvas>();
+      Object.assign(window, { holes: 0 });
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...options: [string]) {
+        const context = getContext.apply(this, options);
+        if (options[0] !== 'webgl2') return context;
+        Object.defineProperty(this, 'width', {
+          get: () => width.get!.call(this) as number,
+          set: (value: number) => {
+            width.set!.call(this, value);
+            if (!('ready' in document.documentElement.dataset)) return;
+            empty.add(this);
+            queueMicrotask(() => {
+              if (empty.has(this)) (window as unknown as { holes: number }).holes++;
+            });
+          },
+        });
+        return context;
+      } as typeof getContext;
+      WebGL2RenderingContext.prototype.drawElements = function (...what) {
+        empty.delete(this.canvas);
+        drawElements.apply(this, what);
+      };
+    });
+    const fineness = () =>
+      page
+        .locator(HOOKS.canvas)
+        .first()
+        .evaluate((canvas: HTMLCanvasElement) => canvas.width / canvas.clientWidth);
+    const press = () => page.locator(HOOKS.move).click();
+    await openPlaying(page);
+    expect(await fineness()).toBeLessThan(2.1);
+
+    await press();
+    await expect.poll(fineness).toBeCloseTo(3, 1);
+    await expect(page.locator(HOOKS.canvas), 'the soft picture has gone').toHaveCount(1);
+    await press();
+    await expect.poll(fineness).toBeLessThan(2.1);
+    await expectPlaying(page);
+
+    for (const wait of [50, 300, 900, 1100, 1300, 100, 1500]) {
+      await press();
+      await page.waitForTimeout(wait);
+    }
+    await expect.poll(fineness).toBeCloseTo(3, 1);
+    await expect(page.locator(HOOKS.canvas)).toHaveCount(1);
+    expect(await page.evaluate(() => (window as unknown as { holes: number }).holes)).toBe(0);
+  });
+});
+
 test('a name on the windows is drawn, and never leaves the browser', async ({ page }) => {
   const pictures = await countPictures(page);
   await open(page, '/#software');
