@@ -115,6 +115,19 @@ test('every page names the region and the country we work in, and only software 
     assert.deepEqual(find(make('en', name), 'Service')!.areaServed, name === 'software' ? undefined : area);
 });
 
+test('a service lists what it includes, in the words of its page', () => {
+  const work = { title: 'What we do', items: [{ title: 'House wiring', text: 'Cables and sockets.' }] };
+  const catalog = find(make('en', 'electrical', { work }), 'Service')!.hasOfferCatalog as Thing;
+  assert.equal(catalog.name, 'What we do');
+  assert.deepEqual(catalog.itemListElement, [
+    {
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: 'House wiring', description: 'Cables and sockets.' },
+    },
+  ]);
+  assert.ok(!('hasOfferCatalog' in find(make('en', 'electrical'), 'Service')!));
+});
+
 test('a service page leads back to the home page of its language', () => {
   const steps = find(make('fr', 'solar'), 'BreadcrumbList')!.itemListElement as Thing[];
   assert.deepEqual(

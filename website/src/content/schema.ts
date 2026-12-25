@@ -26,6 +26,8 @@ export interface PageFacts {
   modified?: string;
   /** The first words of the page about a service. */
   intro?: string;
+  /** What this service includes, as it stands on its page. */
+  work?: { title: string; items: { title: string; text: string }[] };
   /** The full addresses of our photos on this page. */
   photos?: string[];
   /** Only on the page of a guide. */
@@ -96,17 +98,27 @@ const portrait = (language: Language) => ({
   makesOffer: SERVICES.map((name): Thing => ({ '@type': 'Offer', itemOffered: service(language, name) })),
 });
 
-function service(language: Language, name: Service, description?: string): Thing {
+function service(language: Language, name: Service, { intro, work }: Pick<PageFacts, 'intro' | 'work'> = {}): Thing {
   const text = messages(language).services[name];
   return {
     '@type': 'Service',
     '@id': serviceId(language, name),
     name: text.name,
-    description: description ?? text.sentence,
+    description: intro ?? text.sentence,
     url: address(language, name),
     provider: { '@id': BUSINESS_ID },
     // Software is made for customers anywhere, so it has no area.
     ...(name !== 'software' && { areaServed: area(language) }),
+    ...(work && {
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: work.title,
+        itemListElement: work.items.map(({ title, text: what }): Thing => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: title, description: what },
+        })),
+      },
+    }),
   };
 }
 
@@ -183,7 +195,7 @@ function guide(facts: PageFacts, { service, heading, published, sources }: Artic
 
 /** Everything about one page in a single graph. Its parts point to each other by their identifiers. */
 export function graph(facts: PageFacts): Graph {
-  const { language, page, title, description, image, modified, intro, photos = [], article } = facts;
+  const { language, page, title, description, image, modified, photos = [], article } = facts;
   const url = address(language, page);
   const name = SERVICES.find((known) => known === page);
   const subject =
@@ -211,7 +223,7 @@ export function graph(facts: PageFacts): Graph {
       { ...business(language), ...(page === '' && { ...portrait(language), ...shown }) },
       website,
       webpage,
-      ...(name ? [{ ...service(language, name, intro), ...shown }] : []),
+      ...(name ? [{ ...service(language, name, facts), ...shown }] : []),
       ...(article ? guide(facts, article) : []),
       ...(way ? [way] : []),
     ],
