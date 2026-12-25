@@ -46,7 +46,7 @@ sources:
 |---|---|---:|---|
 | Flat, 5 A | 4 panels, 5 kWh | 1,700–1,900 | 3 offers, only one with a lithium battery [1][2] |
 | House, 10 A | 6 to 8 panels, 10 kWh | 2,800–4,800 | 8 offers from three companies [1][3][4] |
-| Small shop, 10 A | 10 to 12 panels, 10 kWh | 4,100–5,200 | Calculated with 12 panels, see below |
+| Small shop, 15 A | 10 to 12 panels, 10 kWh | 4,100–5,200 | Calculated with 12 panels, see below |
 | Large house, 15 A | 12 to 14 panels, 20 kWh | 6,000–7,500 | Calculated with 12 panels, see below |
 
 : Panels of about 600 W. The kWh say how much the battery holds. Rounded to 100 dollars.

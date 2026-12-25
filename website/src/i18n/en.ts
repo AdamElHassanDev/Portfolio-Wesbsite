@@ -212,7 +212,7 @@ export const en: Messages = {
       flat: 'Flat, 5\u00A0A',
       house: 'House, 10\u00A0A',
       large: 'Large\u00A0house, 15\u00A0A',
-      shop: 'Small\u00A0shop, 10\u00A0A',
+      shop: 'Small\u00A0shop, 15\u00A0A',
     },
     where: 'Nearest town',
     regions: {

@@ -227,7 +227,7 @@ export const fr: Messages = {
       flat: 'Appartement, 5\u00A0A',
       house: 'Maison, 10\u00A0A',
       large: 'Grande\u00A0maison, 15\u00A0A',
-      shop: 'Petit\u00A0commerce, 10\u00A0A',
+      shop: 'Petit\u00A0commerce, 15\u00A0A',
     },
     where: 'Ville la plus proche',
     regions: {

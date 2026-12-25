@@ -20,7 +20,7 @@ export const SMALL: Record<Kind, Use> = {
 };
 
 /** The generator subscription that people name when they speak of such a home. */
-export const AMPERES: Record<Kind, number> = { flat: 5, house: 10, large: 15, shop: 10 };
+export const AMPERES: Record<Kind, number> = { flat: 5, house: 10, large: 15, shop: 15 };
 
 /** The average one sold in the EU needed 1.3 in 1990 and 0.5 in 2020. A large one in a warm kitchen needs more. */
 export const FRIDGE: Use = { energy: 1.5, night: 0.6, power: 0.15 };

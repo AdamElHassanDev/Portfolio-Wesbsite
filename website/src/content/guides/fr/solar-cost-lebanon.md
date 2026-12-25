@@ -47,7 +47,7 @@ sources:
 |---|---|---:|---|
 | Appartement, 5 A | 4 panneaux, 5 kWh | 1 700–1 900 | 3 offres, dont une seule avec une batterie au lithium [1][2] |
 | Maison, 10 A | 6 à 8 panneaux, 10 kWh | 2 800–4 800 | 8 offres de trois entreprises [1][3][4] |
-| Petit commerce, 10 A | 10 à 12 panneaux, 10 kWh | 4 100–5 200 | Calculé avec 12 panneaux, voir plus bas |
+| Petit commerce, 15 A | 10 à 12 panneaux, 10 kWh | 4 100–5 200 | Calculé avec 12 panneaux, voir plus bas |
 | Grande maison, 15 A | 12 à 14 panneaux, 20 kWh | 6 000–7 500 | Calculé avec 12 panneaux, voir plus bas |
 
 : Panneaux d’environ 600 W. Les kWh indiquent ce que la batterie peut stocker. Prix arrondis à 100 dollars près.
