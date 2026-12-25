@@ -97,7 +97,7 @@ test('the plan tells for every place of a wall which stone lies there', () => {
         const where = `${name}, course ${first + i}, ${x} cm`;
         assert.equal((joined >> (isNext ? 2 : 0)) & 3, (found.below ? 1 : 0) + (found.above ? 2 : 0), where);
         const paint = pixel(column, row + rows * (isNext ? 2 : 1));
-        assert.deepEqual(paint, found.paint!.map((part) => Math.round(part * 255)), where); // prettier-ignore
+        assert.deepEqual(paint, found.paint, where);
         // A number of the plan ends at 255.
         if (column * 16 - found.from < 255) assert.equal(from, found.from, where);
         if (found.to - column * 16 < 255) assert.equal(to, found.to, where);

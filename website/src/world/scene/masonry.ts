@@ -20,7 +20,7 @@ export interface Piece {
   above?: boolean;
   /** At the side of an opening. */
   jamb?: boolean;
-  /** Its colour as the shader reckons with it, and how rough it is, each from 0 to 1. */
+  /** Its colour as the shader reckons with it, and how rough it is, each from 0 to 255. */
   paint?: number[];
 }
 
@@ -100,12 +100,19 @@ const KEY = 34;
 /** So far a joint stays away from the joints of the course below. */
 const LAP = 9;
 
+/** How far every centimetre of a wall is from the nearest of these joints. LAP is far enough. */
+function distances(joints: number[]) {
+  const far = new Uint8Array(cm(SOUTH) + LAP).fill(LAP);
+  for (const joint of joints)
+    for (let x = Math.max(0, joint - LAP); x < joint + LAP; x++) far[x] = Math.min(far[x], Math.abs(x - joint));
+  return far;
+}
+
 /** Cuts the stones between two places, so that each joint stays clear of those below, or else as far from them as it can. */
-function cut(from: number, to: number, [short, long]: number[], below: number[], r: Random): number[] {
-  const clear = (x: number) => below.reduce((near, b) => Math.min(near, Math.abs(b - x)), LAP);
+function cut(from: number, to: number, [short, long]: number[], clear: Uint8Array, r: Random): number[] {
   // A narrow place has one stone and two stones in turn.
   if (to - from <= long + LAP) {
-    const isTurn = to - from >= 2 * short && !below.some((b) => b > from && b < to);
+    const isTurn = to - from >= 2 * short && !clear.subarray(from + 1, to).includes(0);
     return isTurn ? [Math.round((from + to) / 2)] : [];
   }
   const row = () => {
@@ -115,15 +122,15 @@ function cut(from: number, to: number, [short, long]: number[], below: number[],
       const most = Math.min(long, to - at - short);
       const next = () => at + Math.round(short + (most - short) * r() ** 1.3);
       let best = next();
-      for (let i = 0; i < 20 && clear(best) < LAP; i++) {
+      for (let i = 0; i < 20 && clear[best] < LAP; i++) {
         const other = next();
-        if (clear(other) > clear(best)) best = other;
+        if (clear[other] > clear[best]) best = other;
       }
       joints.push((at = best));
     }
     return joints;
   };
-  const room = (joints: number[]) => Math.min(...joints.map(clear));
+  const room = (joints: number[]) => Math.min(...joints.map((x) => clear[x]));
   let best = row();
   for (let i = 0; i < 20 && room(best) < LAP; i++) {
     const other = row();
@@ -215,11 +222,12 @@ function square(courses: Piece[][]) {
 function lay(side: Side, course: number, ready: Piece[], joints: number[], r: Random): Piece[] {
   const [start, end] = side.ends(course);
   const isBand = course === BAND;
+  const clear = distances(joints);
   const out: Piece[] = [];
   const upTo = (to: number) => {
     const from = out.at(-1)?.to ?? start;
     if (to <= from) return;
-    const cuts = cut(from, to, isBand ? LONG : ROUGH, joints, r);
+    const cuts = cut(from, to, isBand ? LONG : ROUGH, clear, r);
     const face = isBand ? 'smooth' : 'rough';
     [from, ...cuts].forEach((x, i, all) => out.push({ from: x, to: all[i + 1] ?? to, face }));
   };
@@ -247,16 +255,26 @@ function paint(face: Face, isWord: boolean, r: Random): number[] {
   const tint = warm > 0 ? [0.08, 0, -0.22] : [0.056, -0.02, -0.12];
   const isRusty = face === 'rough' && r() > 0.9;
   const mixed = linear(colour).map((c, i) => c * (1 + 1.25 * rough * (light + warm * tint[i])));
-  return [...mixed, isRusty ? rough + 0.2 : rough];
+  return [...mixed, isRusty ? rough + 0.2 : rough].map((part) => Math.round(part * 255));
+}
+
+/** Water darkens the two courses below a sill and below the edge of a roof. */
+function weather({ courses: [, top], holes = [] }: Side, course: number, { from, to }: Piece) {
+  const sills = holes.filter(([left, right]) => from < right + FRAME && to > left - FRAME).map(([, , first]) => first);
+  const down = [top + 1, ...sills].map((edge) => edge - course);
+  return down.includes(1) ? 0.88 : down.includes(2) ? 0.95 : 1;
 }
 
 /** Gives every stone its paint: a tall one the same in all its courses, and a corner stone the same on both walls. */
-function paintStones(name: Name, first: number, courses: Piece[][], r: Random) {
+function paintStones(name: Name, side: Side, courses: Piece[][], r: Random) {
   courses.forEach((pieces, i) => {
+    const course = side.courses[0] + i;
     for (const piece of pieces) {
       const under = piece.below && courses[i - 1].find((p) => p.from === piece.from);
-      const own = piece.face === 'corner' ? random(7 + 31 * pairOf(first + i).pair) : r;
-      piece.paint = under ? under.paint : paint(piece.face, name === 'west', own);
+      const own = piece.face === 'corner' ? random(7 + 31 * pairOf(course).pair) : r;
+      const [red, green, blue, rough] = under ? under.paint! : paint(piece.face, name === 'west', own);
+      const share = piece.face === 'rough' && name !== 'west' ? weather(side, course, piece) : 1;
+      piece.paint = [red * share, green * share, blue * share, rough].map(Math.round);
     }
   });
 }
@@ -273,7 +291,7 @@ export function layStones() {
       const joints = [...(courses[i - 1] ?? []), ...(ready[i + 1] ?? [])].flatMap(({ from, to }) => [from, to]);
       courses.push(lay(side, first + i, pieces, joints, lengths));
     });
-    paintStones(name, first, courses, tones);
+    paintStones(name, side, courses, tones);
     return { name, first, courses };
   });
 }
@@ -304,17 +322,19 @@ export function bondPicture() {
     courses.forEach((pieces, i) => {
       // A wall can begin inside a column.
       const all = [{ ...pieces[0], from: -Infinity, to: pieces[0].from }, ...pieces];
+      let k = 0;
       for (let column = 0; column < COLUMNS; column++) {
         const x = column * CELL;
-        const k = all.findLastIndex((p) => p.from <= x);
-        const [here, next = here] = all.slice(k, k + 2);
+        while (all[k + 1]?.from <= x) k++;
+        const here = all[k];
+        const next = all[k + 1] ?? here;
         const at = (side * COURSES + first + i) * COLUMNS + column;
-        data.set([near(x - here.from), near(here.to - x), near(next.to - x), joined(here) + 4 * joined(next)], at * 4);
-        for (const [n, { paint = [] }] of [here, next].entries())
-          data.set(
-            paint.map((part) => Math.round(part * 255)),
-            (at + (n + 1) * rows * COLUMNS) * 4,
-          );
+        data[at * 4] = near(x - here.from);
+        data[at * 4 + 1] = near(here.to - x);
+        data[at * 4 + 2] = near(next.to - x);
+        data[at * 4 + 3] = joined(here) + 4 * joined(next);
+        data.set(here.paint!, (at + rows * COLUMNS) * 4);
+        data.set(next.paint!, (at + 2 * rows * COLUMNS) * 4);
       }
     }),
   );
