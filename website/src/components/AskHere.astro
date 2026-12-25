@@ -25,7 +25,7 @@ const { contact, guides, services } = messages(language);
     <div class="ways">
       <Ask message={guides.message(question)} data-guide-ask>
         {guides.ask}
-      </Ask>
+      </Ask>{' '}
       <a class="more" href={path(language, service)}>
         {services[service].more}
       </a>

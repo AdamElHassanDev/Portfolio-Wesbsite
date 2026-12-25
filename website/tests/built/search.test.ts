@@ -158,7 +158,8 @@ test('picture search finds our photos under the same addresses in the data and o
       .filter((job) => !find(job, 'div').some(({ attributes }) => 'data-film' in attributes))
       .map((job) => find(job, 'img').find(({ attributes }) => attributes.alt)?.attributes.src)
       .map((src) => src && new URL(src, BUSINESS.site).href);
-    const named = data[0]['@graph'].flatMap(({ image }) => image ?? []);
+    // A guide names the picture for chats, as Google asks for one.
+    const named = data[0]['@graph'].flatMap(({ '@type': type, image }) => (type === 'Article' ? [] : (image ?? [])));
     assert.deepEqual(named, shown, place);
   }
 });

@@ -47,7 +47,7 @@ export const NAMES = [
   'Français',
   'Cloudflare',
   ...['Longi', 'Deye', 'Dyness', 'Felicity', 'Growatt', 'Cudy'],
-  ...['DSL', 'IP', 'Mesh', 'PoE', 'RCD'],
+  ...['DSL', 'IEC', 'IP', 'Mesh', 'PoE', 'RCD'],
 ];
 
 /** The two ways the home page can be. boot.js chooses before the first picture, scripts/stage.ts may change it later. */

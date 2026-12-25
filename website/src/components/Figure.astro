@@ -52,8 +52,15 @@ const seen = job && jobText(language, job);
 
 <style>
   .figure {
-    margin-block: var(--space-5);
-    margin-inline: 0;
+    margin: var(--space-5) 0;
+  }
+
+  .figure:first-child {
+    margin-block-start: 0;
+  }
+
+  .figure:last-child {
+    margin-block-end: 0;
   }
 
   figcaption {

@@ -175,7 +175,7 @@ export const fr: Messages = {
   },
   guides: {
     name: 'Guides',
-    title: 'Guides sur le solaire, l’électricité et le Wi-Fi au Liban',
+    title: 'Guides\u202F: solaire, électricité et Wi-Fi au Liban',
     description:
       'Des réponses courtes aux questions de tous les jours sur le solaire, l’électricité, le Wi-Fi et les logiciels au Liban, avec chiffres et sources.',
     intro: 'Chaque page répond à une question dès les premières lignes. Le calcul et les sources viennent ensuite.',

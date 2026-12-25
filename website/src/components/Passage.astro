@@ -45,7 +45,8 @@ const { id, title, blocks } = section;
     font-size: var(--text-large);
   }
 
-  .text > :global(* + *) {
+  /* Tables and figures bring their own distances. */
+  .text > :global(* + :where(:not(.table, .figure))) {
     margin-block-start: var(--space-3);
   }
 
@@ -108,10 +109,6 @@ const { id, title, blocks } = section;
     color: var(--soft);
     text-decoration: none;
     white-space: nowrap;
-  }
-
-  .text :global(.cite + .cite) {
-    margin-inline-start: 0.3em;
   }
 
   .text :global(sup) {

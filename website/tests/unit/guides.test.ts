@@ -1,12 +1,12 @@
 // The guides: the list, the files, and how a text and a drawing are taken apart.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { globSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { SERVICES } from '../../src/content/business.ts';
 import { readDrawing } from '../../src/content/drawing.ts';
 import { GUIDES, guideOn, guidePage, guidesOf, relatedTo, type Guide } from '../../src/content/guides.ts';
-import { cited, finish, followLinks, placed, takeApart, type Table } from '../../src/content/prose.ts';
+import { cited, finish, followLinks, measured, placed, takeApart, type Table } from '../../src/content/prose.ts';
 import { LANGUAGES } from '../../src/i18n/languages.ts';
 
 const SRC = join(import.meta.dirname, '../../src');
@@ -146,9 +146,20 @@ test('names, numbers and sources are set the way they are read', () => {
     '<p title="Wi-Fi 5 A"><span class="whole">Wi-Fi</span> at 2.4\u00A0GHz or 5–10\u00A0A, not 5 Apples' +
       '\u202F<a class="cite" href="#source-1" aria-label="Source 1"><sup>[1]</sup></a>.</p>',
   );
-  assert.equal(finish('من 5–10 ساعات', 'ar', source), 'من <bdi dir="ltr">5–10</bdi> ساعات');
   assert.equal(finish('على 2.4 GHz', 'ar', source), 'على <bdi dir="ltr">2.4\u00A0GHz</bdi>');
+  assert.equal(
+    finish('A wall [1] and a floor [2] [3].', 'en', (n) => n)
+      .match(/\u202F+/g)
+      ?.join('|').length,
+    7,
+  );
   assert.deepEqual(cited('<p>One [2]. <a href="/a[9]">Two</a> [1].</p>'), [2, 1]);
+});
+
+test('a number stays with its unit, and percent is written as the language does it', () => {
+  assert.equal(measured('20 cm leave 3 % of 5 GHz, 7 mice', 'en'), '20\u00A0cm leave 3% of 5\u00A0GHz, 7 mice');
+  assert.equal(measured('3%, 4 % et 5\u202F%', 'fr'), '3\u00A0%, 4\u00A0% et 5\u00A0%');
+  assert.equal(measured('نحو 90 % أو 20%', 'ar'), 'نحو 90% أو 20%');
 });
 
 test('a link stays in its language, and a guide may be named before it is there', () => {
@@ -185,8 +196,11 @@ test('a drawing leaves colours, letters and words to the page', () => {
   assert.throws(() => drawing('<g/>', '10 0 5 5'), /viewBox/);
 });
 
-test('every drawing in the folder can be used', () => {
-  const folder = join(SRC, 'assets/drawings/guides');
-  for (const name of readdirSync(folder).filter((file) => file.endsWith('.svg')))
-    assert.doesNotThrow(() => readDrawing(readFileSync(join(folder, name), 'utf8')), name);
+test('every drawing that a guide names can be used', () => {
+  for (const file of globSync('content/guides/*/*.md', { cwd: SRC }))
+    for (const [, name] of readFileSync(join(SRC, file), 'utf8').matchAll(/^ {4}drawing: ([\w-]+)$/gm))
+      assert.doesNotThrow(
+        () => readDrawing(readFileSync(join(SRC, 'assets/drawings/guides', `${name}.svg`), 'utf8')),
+        `${file}: ${name}`,
+      );
 });

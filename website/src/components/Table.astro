@@ -38,8 +38,16 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
 <style>
   .table {
     container-type: inline-size;
-    margin-block: var(--space-5);
+    margin-block: var(--space-4) var(--space-5);
     font-size: var(--text);
+  }
+
+  .table:first-child {
+    margin-block-start: 0;
+  }
+
+  .table:last-child {
+    margin-block-end: 0;
   }
 
   table {
