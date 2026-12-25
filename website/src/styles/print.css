@@ -8,6 +8,8 @@
   .call,
   [data-next],
   [data-chapter] :is(.photos, .more),
+  #work li > a,
+  main > section:last-child:not(#work) > ul,
   body > header > :not(.home),
   body::after {
     display: none !important;
@@ -20,7 +22,8 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  h2 + p {
     break-after: avoid;
   }
 
@@ -76,5 +79,40 @@
   [data-chapter='contact'] {
     min-block-size: 0;
     break-before: page;
+  }
+
+  /* Our work: rows of three pictures, all equally high. Of an upright one the middle is seen. */
+  #work h2 {
+    padding-block: 1cm 0.4cm;
+  }
+
+  #work ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5cm;
+    padding: 0 var(--edge);
+  }
+
+  #work li {
+    padding: 0;
+  }
+
+  #work img {
+    block-size: 4.4cm;
+  }
+
+  #work figcaption {
+    padding-inline: 0;
+    font-size: var(--text-small);
+  }
+
+  #work figcaption > strong {
+    font-size: var(--text);
+  }
+
+  /* The last words of a service page, which are red on the screen. */
+  main > section:last-child:not(#work) {
+    margin-block-start: 0;
+    break-inside: avoid;
   }
 }
