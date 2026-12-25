@@ -84,6 +84,8 @@ For the shop and the large house we found no ready offer. We took three offers w
 
 : In stock on 25 December 2026, without installation. One shop’s pages from 2024 and before are left out [15].
 
+What panels of other sizes cost, and what the words on their labels mean, is in the guide [Solar panel price in Lebanon](/guides/solar-panel-price-lebanon/).
+
 None of these shops shows a price for a whole frame or for the work. If you subtract the shop prices of the parts from the offers with eight panels, about 500 to 1,200 dollars are left for frame, cables, protection and work.
 
 The newest official average we found is from 2023: a finished system with batteries cost 1,384 dollars per kW of panels [8]. The ten offers with a list of parts [1][3] come to 660 to 930. To compare your own quote, divide its price by the kW of the panels. Eight panels of 600 W are 4.8 kW.

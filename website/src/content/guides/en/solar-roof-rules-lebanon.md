@@ -72,6 +72,8 @@ Some later reports still describe the conditions as being in force [5]. We looke
 
 : As of 25 December 2026.
 
+What feeding surplus into the grid takes, and whether it is worth it for a home, is in the guide [Net metering in Lebanon](/guides/net-metering-lebanon/).
+
 ## In an apartment building
 
 {{building}}
