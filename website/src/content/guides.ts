@@ -111,15 +111,23 @@ export const GUIDES = {
     service: 'electrical',
     related: ['how-many-amps', 'solar-or-generator', 'electricity-bill-lebanon'],
   },
-  'wifi-stone-house': { service: 'networks', related: ['fiber-internet-lebanon', 'hybrid-inverter', 'how-many-amps'] },
+  'wifi-stone-house': {
+    service: 'networks',
+    related: ['best-wifi-router-lebanon', 'fiber-internet-lebanon', 'hybrid-inverter'],
+  },
+  'best-wifi-router-lebanon': {
+    service: 'networks',
+    related: ['wifi-stone-house', 'fiber-internet-lebanon', 'starlink-lebanon'],
+    othersPrices: true,
+  },
   'fiber-internet-lebanon': {
     service: 'networks',
-    related: ['starlink-lebanon', 'wifi-stone-house', 'hybrid-inverter'],
+    related: ['best-wifi-router-lebanon', 'starlink-lebanon', 'wifi-stone-house'],
     othersPrices: true,
   },
   'starlink-lebanon': {
     service: 'networks',
-    related: ['fiber-internet-lebanon', 'wifi-stone-house', 'hybrid-inverter'],
+    related: ['fiber-internet-lebanon', 'best-wifi-router-lebanon', 'wifi-stone-house'],
     othersPrices: true,
   },
   'shop-software-lebanon': {

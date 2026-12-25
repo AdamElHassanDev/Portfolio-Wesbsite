@@ -39,6 +39,7 @@ questions:
       guide: wifi-stone-house
     - question: Pouvez-vous rendre ma connexion plus rapide ?
       answer: À l’intérieur du bâtiment, souvent. La vitesse de la ligne elle-même dépend de votre fournisseur.
+      guide: best-wifi-router-lebanon
     - question: Faut-il ouvrir les murs ?
       answer: Pas toujours. Les câbles peuvent passer dans les gaines déjà présentes dans les murs, ou dans une fine goulotte posée en surface.
     - question: Peut-on garder internet pendant une coupure de courant ?

@@ -39,6 +39,7 @@ questions:
       guide: wifi-stone-house
     - question: Can you make my internet faster?
       answer: Inside the building, often. The speed of the line itself is set by your provider.
+      guide: best-wifi-router-lebanon
     - question: Do you have to open the walls?
       answer: Not always. Cables can run through pipes that are already in the walls, or in a slim channel on the surface.
     - question: Does the internet stay on when the power goes out?
