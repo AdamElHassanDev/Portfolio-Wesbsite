@@ -20,7 +20,7 @@ const HOUSES = [
     name: 'after',
     title: words.reaches,
     labels: [
-      { word: words.cable, x: 224, y: 672 },
+      { word: words.cable, x: 232, y: 672 },
       { word: words.point, x: 495, y: 505 },
     ],
   },
@@ -100,10 +100,10 @@ const share = (part: number) => `${Number((part * 100).toFixed(1))}%`;
   }
 
   .words {
-    display: none;
     block-size: 100%;
   }
 
+  .words,
   .fine {
     display: none;
   }
@@ -130,13 +130,8 @@ const share = (part: number) => `${Number((part * 100).toFixed(1))}%`;
       margin-inline: 0;
     }
 
+    .words,
     .fine {
-      display: inline;
-    }
-  }
-
-  @container (min-width: 44rem) {
-    .words {
       display: inline;
     }
   }
