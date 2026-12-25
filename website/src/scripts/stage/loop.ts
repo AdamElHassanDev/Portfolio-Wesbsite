@@ -10,6 +10,8 @@ import type { Touch } from './touch.ts';
 
 /** The longest time between two pictures that counts. After a pause nothing leaps. */
 const LONGEST = 50;
+/** Safari shows a new text one picture late. So long the picture is behind it too, or there would be a black hole. */
+const LATE = 120;
 
 export interface Scene {
   canvas: HTMLCanvasElement;
@@ -29,7 +31,7 @@ export class Loop {
   private last = 0;
   /** Something moved in the picture before, so this one follows it directly. */
   private wasMoving = false;
-  /** Until this time the ground of a text comes up, and the picture still shines through it. */
+  /** Until this time the ground of a text is still to come, and the picture shines through. */
   private bare = 0;
 
   constructor(scene: Scene) {
@@ -99,7 +101,7 @@ export class Loop {
     }
     this.shown = chapters.moment;
     if (present !== from) rise(panelOf(sections[present]), isBare);
-    if (isBare) this.bare = performance.now() + DISSOLVE;
+    this.bare = performance.now() + (isBare ? DISSOLVE : LATE);
     player.hasCut = false;
   }
 }
