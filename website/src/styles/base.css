@@ -97,10 +97,21 @@ bdi {
   text-align: end;
 }
 
-/* "10 to 12 panels" and "36 ÷ 5.1 = 7 kW" stay on one line, except on a phone that greatly enlarges the letters. The box
-   around the text says how much room there is. */
+/* A name such as "IEC 61215-1" stays on one line. In Arabic, Safari ends a line before such a piece only if it is
+   isolated; otherwise it would run out of the page. */
+.whole,
+.amount {
+  unicode-bidi: isolate;
+}
+
+.whole {
+  white-space: nowrap;
+}
+
+/* So do "10 to 12 panels" and "36 ÷ 5.1 = 7 kW", except on a phone that greatly enlarges the letters. The box around the
+   text says how much room there is. */
 @container (min-width: 16rlh) {
-  .numbers {
+  .amount {
     white-space: nowrap;
   }
 }

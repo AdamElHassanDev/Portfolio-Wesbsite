@@ -5,7 +5,7 @@
  * and a French verb keeps its pronoun: faut-il, passe-t-il. The last one is a range such as 5–10.
  */
 const NAME =
-  /Wi-Fi|three-phase|Liban-Nord|El[ -]Mina|Minieh-\p{L}+|IEC \d+|\S*واي فاي|3 فاز|[\p{L}’]+-(?:t-)?(?:ils?|elles?|on|ce|je|mêmes?)(?![\p{L}-])|\d[\d.,]*–[\d.,]*\d/u
+  /Wi-Fi|three-phase|Liban-Nord|El[ -]Mina|Minieh-\p{L}+|IEC \d+(?:-\d+)?|\S*واي فاي|3 فاز|[\p{L}’]+-(?:t-)?(?:ils?|elles?|on|ce|je|mêmes?)(?![\p{L}-])|\d[\d.,]*–[\d.,]*\d/u
     .source;
 
 /** A number, with its unit or the word that it counts if an unbreakable space holds them together. */
@@ -21,8 +21,8 @@ const LONGEST = 24;
 
 interface Piece {
   text: string;
-  /** A name always stays in one line. Numbers do where there is room for them: see styles/base.css. */
-  kind?: 'whole' | 'numbers';
+  /** A name always stays in one line. An amount does where there is room for it: see styles/base.css. */
+  kind?: 'whole' | 'amount';
 }
 
 /** Cuts a text into what belongs together and what stands between. */
@@ -33,6 +33,6 @@ export const pieces = (text: string): Piece[] =>
     if (i % 3 === 1) return [{ text: part, kind: 'whole' }];
     // The result of a long sum may stand on the next line.
     const end = part.length > LONGEST ? part.indexOf(' =') : -1;
-    if (end < 0) return [{ text: part, kind: 'numbers' }];
-    return [{ text: part.slice(0, end), kind: 'numbers' }, { text: part.slice(end) }];
+    if (end < 0) return [{ text: part, kind: 'amount' }];
+    return [{ text: part.slice(0, end), kind: 'amount' }, { text: part.slice(end) }];
   });

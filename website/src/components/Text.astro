@@ -7,9 +7,3 @@ interface Props {
 ---
 
 {pieces(Astro.props.text).map(({ text, kind }) => (kind ? <span class={kind}>{text}</span> : text))}
-
-<style>
-  .whole {
-    white-space: nowrap;
-  }
-</style>
