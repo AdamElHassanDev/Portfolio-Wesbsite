@@ -40,7 +40,7 @@ export class Picture {
   private measured = '';
   /** Draws what was drawn last. */
   private repeat = () => {};
-  /** Changes a finished picture of the story before it is drawn. */
+  /** Puts what the visitor has changed into a picture of the story. */
   dress = (frame: Frame) => frame;
 
   /** Rejects when something is missing, when the graphics card is too slow, and when `signal` says stop. */
@@ -75,7 +75,7 @@ export class Picture {
 
   /** Draws the part `seen` of the stage, or all of it. */
   draw(moment: number, clock: Clock, seen?: Box) {
-    this.repeat = () => this.paint(this.dress(this.frameAt(moment, clock)), seen);
+    this.repeat = () => this.paint(this.frameAt(moment, clock), seen);
     this.watch.measure(this.repeat);
   }
 
@@ -84,7 +84,7 @@ export class Picture {
     const name = this.names[chapter];
     const place = placeAt(this.room, moment);
     // The building of the software goes on, from 1 to 2, and writes the phone number beside the contact details.
-    return name === 'contact' ? CHAPTERS.software(1 + t, place, clock) : CHAPTERS[name](t, place, clock);
+    return this.dress(name === 'contact' ? CHAPTERS.software(1 + t, place, clock) : CHAPTERS[name](t, place, clock));
   }
 
   private paint(frame: Frame, seen?: Box) {
