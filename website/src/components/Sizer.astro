@@ -493,8 +493,8 @@ const table = {
     text-align: center;
   }
 
-  /* What the Tab key reaches must not lie behind the numbers below. */
-  [open] :global(:is(input, button)) {
+  /* What the Tab key reaches must not lie behind the numbers below, neither in the list nor above it. */
+  form :global(:is(input, button, select, summary)) {
     scroll-margin-block-end: calc(5rem + 4 * var(--grown));
   }
 
@@ -519,6 +519,13 @@ const table = {
 
   [open] + .short {
     display: flex;
+  }
+
+  /* A page enlarged to 400 % has no height for both. The result comes right after the list. */
+  @media (max-height: 20rem) {
+    [open] + .short {
+      display: none;
+    }
   }
 
   .short b {

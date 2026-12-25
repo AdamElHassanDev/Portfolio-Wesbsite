@@ -41,6 +41,16 @@ export const isQuickScene = (size: object, { language }: Address) => language ==
 export const settle = (page: Page) =>
   page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
 
+/** Waits until the page stands still after it moved to something. */
+export const still = (page: Page) =>
+  page.evaluate(async () => {
+    for (let same = 0, before = -1; same < 4;) {
+      await new Promise(requestAnimationFrame);
+      same = scrollY === before ? same + 1 : 0;
+      before = scrollY;
+    }
+  });
+
 /**
  * Waits until everything has come up that comes softly: the words of a chapter after a jump, or the names in the bar
  * after the day. Nobody waits for the handle on the line, which goes its way meanwhile, or for what a finger holds.
