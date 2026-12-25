@@ -19,7 +19,7 @@ export const GUIDES = {
   },
   'solar-cost-lebanon': {
     service: 'solar',
-    related: ['how-many-solar-panels', 'choose-solar-installer', 'solar-or-generator'],
+    related: ['choose-solar-installer', 'how-many-solar-panels', 'solar-or-generator'],
     othersPrices: true,
   },
   'solar-or-generator': {
@@ -32,7 +32,7 @@ export const GUIDES = {
   },
   'lithium-or-lead-acid': {
     service: 'solar',
-    related: ['hybrid-inverter', 'how-many-solar-panels', 'choose-solar-installer'],
+    related: ['hybrid-inverter', 'choose-solar-installer', 'how-many-solar-panels'],
   },
   'choose-solar-installer': {
     service: 'solar',
@@ -52,13 +52,17 @@ export const GUIDES = {
   },
   'breaker-keeps-tripping': {
     service: 'electrical',
-    related: ['how-many-amps', 'hybrid-inverter', 'lithium-or-lead-acid'],
+    related: ['how-many-amps', 'earthing-voltage-protection', 'hybrid-inverter'],
+  },
+  'earthing-voltage-protection': {
+    service: 'electrical',
+    related: ['breaker-keeps-tripping', 'hybrid-inverter', 'choose-solar-installer'],
   },
   'water-pump-three-phase-solar': {
     service: 'electrical',
     related: ['how-many-solar-panels', 'hybrid-inverter', 'how-many-amps'],
   },
-  'wifi-stone-house': { service: 'networks', related: ['hybrid-inverter', 'shop-software-lebanon', 'how-many-amps'] },
+  'wifi-stone-house': { service: 'networks', related: ['hybrid-inverter', 'how-many-amps', 'shop-software-lebanon'] },
   'shop-software-lebanon': {
     service: 'software',
     related: ['wifi-stone-house', 'hybrid-inverter', 'solar-or-generator'],

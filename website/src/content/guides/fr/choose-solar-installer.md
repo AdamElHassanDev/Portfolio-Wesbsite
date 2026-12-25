@@ -61,7 +61,7 @@ Les questions qui suivent ne demandent aucune connaissance technique. Posez les 
 | Travaux | Pose, raccordement, essai, explications | Qu’est-ce qui n’est pas compris ? |
 | Garantie | Durée pour chaque élément | Au Liban, qui reprend une pièce en panne ? |
 
-La mise à la terre, l’interrupteur différentiel, le parafoudre et la protection contre les surintensités ne sont pas des options. Le ministère de l’Énergie les jugeait nécessaires dès 2021 [2]. Quant aux chiffres du devis, ils doivent être calculés d’après vos factures et vos appareils. Le guide [Combien de panneaux solaires ?](/fr/guides/how-many-solar-panels/) montre le calcul.
+La mise à la terre, l’interrupteur différentiel, le parafoudre et la protection contre les surintensités ne sont pas des options. Le ministère de l’Énergie les jugeait nécessaires dès 2021 [2]. Le guide [prise de terre et protection des appareils](/fr/guides/earthing-voltage-protection/) explique à quoi sert chacune de ces protections. Quant aux chiffres du devis, ils doivent être calculés d’après vos factures et vos appareils. Le guide [Combien de panneaux solaires ?](/fr/guides/how-many-solar-panels/) montre le calcul.
 
 ## Fiches techniques et certificats
 
