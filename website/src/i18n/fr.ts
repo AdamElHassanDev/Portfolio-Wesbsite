@@ -114,7 +114,7 @@ export const fr: Messages = {
     name: 'Contact',
     title: 'Dites-nous ce qu’il vous faut.',
     text: [
-      'Du début à la fin, votre interlocuteur est le chef d’entreprise en personne. Nous répondons en arabe ou en anglais.',
+      'Le chef d’entreprise reste votre interlocuteur du début à la fin. Nous répondons en arabe ou en anglais.',
       'Basés au Liban-Nord, nous intervenons partout, en équipe pour les gros chantiers.',
     ],
     photo: 'Une photo du toit, du tableau ou du routeur nous aide.',
