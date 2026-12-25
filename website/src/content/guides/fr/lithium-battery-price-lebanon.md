@@ -80,9 +80,13 @@ Une batterie au lithium donne environ 90 % de sa capacité, et l’onduleur en
 
 Avec 5 kWh, un appartement qui n’a qu’un réfrigérateur passe donc la nuit. Une maison avec un congélateur en plus, et un climatiseur pendant six heures, a besoin de 10 kWh. Avec deux climatiseurs, il en faut 15. Le guide [Combien de panneaux solaires ?](/fr/guides/how-many-solar-panels/) contient un calculateur pour votre maison.
 
+## Batterie de 5 ou 10 kW : combien d’ampères-heures ?
+
+Les magasins écrivent souvent kW au lieu de kWh, l’énergie que la batterie peut stocker. Volts × ampères-heures ÷ 1 000 donne ce chiffre : à 51,2 V, 100 Ah font 5 kWh, 200 Ah en font 10 et 300 Ah en font 15.
+
 ## Pourquoi deux batteries de 10 kWh n’ont pas le même prix
 
-- **L’une ne fait pas vraiment 10 kWh.** Volts × ampères-heures ÷ 1 000 donne la taille. À 51,2 V, 100 Ah font 5 kWh, 200 Ah en font 10 et 300 Ah en font 15. À 25,6 V, une batterie de « 200 ampères » ne contient que 5,1 kWh et coûte 650 à 850 dollars [1][2][3]. Les magasins écrivent souvent kW au lieu de kWh, et une batterie « 15 kW » peut ne contenir que 14,3 kWh [3].
+- **L’une ne fait pas vraiment 10 kWh.** À 25,6 V, une batterie de « 200 ampères » ne contient que 5,1 kWh et coûte 650 à 850 dollars [1][2][3]. Et une batterie « 15 kW » peut ne contenir que 14,3 kWh [3].
 - **L’une promet moins.** Un même fabricant propose deux batteries de 5,12 kWh. La première donne 80 % de sa capacité, et sa garantie couvre 5 ans et 8 000 kWh. La seconde en donne 90 %, et sa garantie couvre 5 ou 10 ans, selon le lieu d’installation, et 16 000 kWh [6].
 - **L’une fournit moins de courant à la fois.** L’électronique de protection (BMS) limite le courant. Parmi deux batteries de 5 kWh, l’une donne 50 A en permanence [1][3], l’autre 100 A [6]. À 51,2 V, cela fait 2,6 ou 5,1 kW. La première ne peut pas alimenter en même temps une machine à laver et un climatiseur.
 - **L’une fonctionne en haute tension.** Un ensemble de modules empilés, 10,24 kWh en tout, est affiché à 2 800 dollars [7]. Il lui faut un onduleur prévu pour la haute tension.

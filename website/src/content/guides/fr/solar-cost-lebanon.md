@@ -85,6 +85,8 @@ Pour le petit commerce et la grande maison, nous n’avons trouvé aucune offre 
 
 : Matériel en stock le 25 décembre 2026, sans la pose. Nous avons laissé de côté les pages d’un magasin qui datent de 2024 ou d’avant [15].
 
+Le guide [Prix d’un panneau solaire au Liban](/fr/guides/solar-panel-price-lebanon/) donne le prix des autres puissances et explique les mots des étiquettes.
+
 Aucun de ces magasins n’affiche le prix d’une structure complète ni celui de la pose. Si l’on retire du prix des offres à huit panneaux ce que coûtent les panneaux, l’onduleur et la batterie en magasin, il reste environ 500 à 1 200 dollars pour la structure, les câbles, les protections et la pose.
 
 La moyenne officielle la plus récente que nous ayons trouvée date de 2023 : une installation complète avec batteries coûtait 1 384 dollars par kW de panneaux [8]. Les dix offres qui détaillent leur matériel [1][3] vont de 660 à 930 dollars par kW. Pour situer votre devis, divisez son prix par la puissance des panneaux en kW. Huit panneaux de 600 W font 4,8 kW.

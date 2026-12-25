@@ -1,6 +1,6 @@
 ---
 service: solar
-title: 'Solar inverter price in Lebanon: 3 to 12 kW, December 2026'
+title: 'Solar inverter price in Lebanon: Deye, Felicity, 3 to 12 kW'
 description: 'A simple 6 kW inverter costs 360 to 650 dollars in shops of other companies, a full hybrid 850 to 990. Why, and which size fits 5, 10 or 15 amperes.'
 heading: 'How much does an inverter cost in Lebanon, and which size do I need?'
 answer: 'In five shops in Lebanon, seen on 25 December 2026, a 5 to 6.6 kW inverter costs 360 to 650 dollars as a simple model and 850 to 990 as a full hybrid that can also feed the state grid. A flat with 5 amperes needs about 3.6 kW, a house with 10 amperes 5 kW, a large house with 15 amperes 10 kW. These are not our prices.'
@@ -81,9 +81,9 @@ We left out one shop’s pages from 2024 and before, because their prices look o
 
 The word “hybrid” does not explain it: one shop writes it on a 6.2 kW model for 360 dollars and on a 6 kW one for 850 [5]. In our guide [Hybrid inverter](/guides/hybrid-inverter/) it means both kinds, because the simple ones, too, work with all four sources of power [6][7].
 
-Two models show what the dearer kind adds:
+Two Deye models show what the dearer kind adds:
 
-| One maker, one shop | Simple, 6.6 kW | Full hybrid, 6 kW |
+| Deye, both in one shop | Simple, 6.6 kW | Full hybrid, 6 kW |
 |---|---|---|
 | Price [1] | 450 dollars | 860 dollars |
 | Takes from the panels | Up to 10.6 kW, on two inputs | Up to 9.6 kW, on two inputs |
@@ -96,7 +96,7 @@ Two models show what the dearer kind adds:
 
 So the extra 410 dollars do not buy more power, but the connection to the state grid, cooling without a fan and perhaps a longer warranty. Feeding in [needs the approval of EDL](/guides/solar-roof-rules-lebanon/), the state electricity company, and in May 2026 the new rules for it were still to come [10]. If you do not plan to feed in, a simple model in a dry and clean place is often enough.
 
-With another maker the warranty differs more: 2 years for the simple 8 kW model, “10 years (5+5)” for the hybrid one [11][12]. In one shop they cost 600 and 1,120 dollars [1].
+With Felicity the warranty differs more: 2 years for the simple 8 kW model, “10 years (5+5)” for the hybrid one [11][12]. In one shop they cost 600 and 1,120 dollars [1].
 
 {{hybrid}}
 

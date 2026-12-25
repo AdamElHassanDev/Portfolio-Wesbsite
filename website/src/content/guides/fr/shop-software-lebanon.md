@@ -90,6 +90,8 @@ Un ordinateur fixe et l’imprimante ont besoin d’une petite batterie de secou
 
 Avec un lecteur de code-barres, chaque vente retire la marchandise du stock et chaque livraison l’y ajoute. Pour ce que vous pesez ou emballez vous-même, le logiciel imprime une étiquette.
 
+À chaque livraison, le logiciel doit aussi enregistrer le coût de la marchandise en dollars, au taux du jour. Le calcul du bénéfice reste ainsi juste, même si le taux change ensuite.
+
 | Activité | Ce qu’il lui faut en plus |
 |---|---|
 | Commerce | Vente au poids, dates de péremption, retours, liste de ce qui va manquer |
@@ -114,6 +116,8 @@ Vous devez pouvoir tout exporter, à tout moment, dans un format de fichier cour
 | Sur mesure | Un travail qu’aucun logiciel ne connaît, avec pièces, heures et acomptes par exemple | Il faut du temps, et quelqu’un qui s’en occupe pendant des années |
 
 : Notre avis. Pour la plupart des commerces, un logiciel prêt à l’emploi est le bon choix.
+
+Quel que soit votre choix, gardez l’ancienne méthode en parallèle pendant quelques jours avant de l’abandonner.
 
 Pour un site web, voyez [ce qu’il coûte au Liban](/fr/guides/website-cost-lebanon/).
 

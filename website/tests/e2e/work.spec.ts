@@ -1,7 +1,7 @@
 // Our work: photos and films fill the window, and one of them has the light. It goes on by itself, everybody can take it
 // over, and only Pause stops it. Who does not want movement or has a poor line gets a list of whole pictures.
 import type { Locator, Page } from '@playwright/test';
-import { whatsapp } from '../../src/content/business.ts';
+import { SERVICES, whatsapp } from '../../src/content/business.ts';
 import { filmOf, jobsOf, jobText, photoOf, type Job } from '../../src/content/jobs.ts';
 import { messages } from '../../src/i18n/index.ts';
 import { countShifts, setHidden, setLine } from './browser.ts';
@@ -710,6 +710,16 @@ test('a page about a service shows its own work', async ({ page }) => {
   await openPaused(page, '/electrical/#work');
   await expect(page.locator('#work [data-job]')).toHaveCount(jobsOf('electrical').length);
   await expectLit(page, jobsOf('electrical')[0]);
+});
+
+test('a single work has a Pause, but nothing to go back or on to', async ({ page }) => {
+  const alone = SERVICES.find((service) => jobsOf(service).length === 1);
+  test.skip(!alone, 'every service has more than one');
+  await openPaused(page, `/${alone}/#work`);
+  await expect(part(page, 'back')).toHaveCount(0);
+  await expect(part(page, 'ahead')).toHaveCount(0);
+  const [button, line] = await Promise.all([part(page, 'move').boundingBox(), part(page, 'line').boundingBox()]);
+  expect(button!.x, 'Pause begins where Back would have').toBeLessThanOrEqual(line!.x);
 });
 
 test('nothing of it is loaded before somebody comes near, and then only what comes next', async ({ page }) => {

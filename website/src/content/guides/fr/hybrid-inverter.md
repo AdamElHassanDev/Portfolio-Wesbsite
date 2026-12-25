@@ -81,6 +81,12 @@ Ne touchez ni au type de batterie ni aux tensions du même menu. Une mauvaise te
 
 Certains onduleurs ont une entrée réservée au générateur [2]. D’autres n’en ont qu’une pour les deux. Ils ne distinguent pas l’électricité de l’État, bon marché, de celle du générateur, qui est chère, et votre réglage vaut pour l’une et l’autre.
 
+## Peut-il démarrer un générateur tout seul ?
+
+Certains modèles le font, si le générateur est à vous et peut être démarré par un signal extérieur. Vous fixez un niveau de batterie, par exemple 30 %. Quand la batterie descend à ce niveau, l’onduleur envoie le signal, et le générateur démarre et charge la batterie [2]. Avant l’achat, demandez deux choses qui doivent aller ensemble : un contact de démarrage sur l’onduleur (« contact sec ») et l’entrée correspondante sur le générateur.
+
+Avec un abonnement, cela ne marche pas : c’est le propriétaire du générateur qui décide quand il tourne.
+
 ## Ce qu’il peut alimenter
 
 La puissance nominale est celle qu’il fournit pendant des heures : 5 kW font environ 23 A à 220 V. Au démarrage d’un moteur, l’onduleur donne un instant davantage : pour beaucoup de modèles, environ le double pendant cinq à dix secondes [1][2]. Ensuite, il s’arrête. Par forte chaleur, il donne moins : à partir de 45 °C pour l’un des modèles [4]. Les prix des onduleurs de 3 à 12 kW sont dans le guide [Prix d’un onduleur au Liban](/fr/guides/inverter-price-lebanon/).
