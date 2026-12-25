@@ -1,7 +1,7 @@
 // The guides: a text that reads in the direction of its language, tables that fit on every phone, and sources that one
 // finds. That all of it can be read, in both themes and without scripts, is the matter of layout.spec.ts.
 import { direction, messages } from '../../src/i18n/index.ts';
-import { LAPTOP, SIZES } from './contract.ts';
+import { LAPTOP, PHONE, SIZES } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { PAGES } from './site.ts';
 
@@ -49,6 +49,17 @@ for (const { path, language } of GUIDES) {
         // The bar at the top does not lie on it.
         const bar = (await page.locator('body > header').boundingBox())!;
         expect((await source.boundingBox())!.y).toBeGreaterThan(bar.y + bar.height);
+      });
+    });
+
+    test.describe('on a common phone', () => {
+      test.use({ viewport: PHONE, isMobile: true, hasTouch: true });
+
+      test('a table with short values stays a table', async ({ page }) => {
+        await page.goto(path);
+        const names = await page.getByRole('table').first().getByRole('columnheader').all();
+        expect(names.length).toBeGreaterThan(2);
+        for (const name of names) expect((await name.boundingBox())!.width).toBeGreaterThan(40);
       });
     });
 

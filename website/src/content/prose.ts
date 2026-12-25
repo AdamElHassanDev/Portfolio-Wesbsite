@@ -10,8 +10,8 @@ export interface Table {
   /** The columns with numbers, one under the other. */
   numbers: boolean[];
   caption?: string;
-  /** Wider than a phone. There every row becomes a small block of its own. */
-  wide: boolean;
+  /** The smallest screen on which it stays a table. On a smaller one every row becomes a small block of its own. */
+  fits: 'small' | 'phone' | 'large';
   /** What the rows are about is short enough to stay in one line. */
   brief: boolean;
 }
@@ -122,19 +122,21 @@ export function followLinks(html: string, language: Language, pages: readonly st
 export const cited = (html: string) => [...plain(html).matchAll(/\[(\d+)\]/g)].map(([, number]) => Number(number));
 
 const longest = (texts: string[]) => Math.max(0, ...texts.map((text) => text.length));
-/** Letters that fit side by side on the smallest phone, with the gaps between the columns. */
-const PHONE = 34;
+/** Letters that fit side by side on the smallest phone and on a common one, with the gaps between the columns. */
+const SMALL = 34;
+const PHONE = 43;
 
 /** Two columns always stay side by side. More do if they are as narrow as columns of numbers. */
-function isWide(columns: string[], rows: string[][]) {
-  if (columns.length < 3) return false;
+function smallest(columns: string[], rows: string[][]): Table['fits'] {
+  if (columns.length < 3) return 'small';
   const needed = columns.map((_, i) => {
     const cells = [columns[i], ...rows.map((row) => row[i])].map(plain);
     // The words of the first column and of the headings may stand below each other, a value should not be broken.
     const words = longest(cells.flatMap((cell) => cell.split(/\s+/)));
     return 2 + (i === 0 ? Math.max(words, 9) : Math.max(words, longest(cells.slice(1))));
   });
-  return needed.reduce((sum, width) => sum + width, 0) > PHONE;
+  const letters = needed.reduce((sum, width) => sum + width, 0);
+  return letters <= SMALL ? 'small' : letters <= PHONE ? 'phone' : 'large';
 }
 
 function readTable(html: string, caption?: string): Table {
@@ -155,7 +157,7 @@ function readTable(html: string, caption?: string): Table {
     rows: cells,
     numbers: head.map(({ align }) => align === 'right'),
     caption,
-    wide: isWide(columns, cells),
+    fits: smallest(columns, cells),
     brief: longest(cells.map(([first]) => plain(first))) <= 24,
   };
 }

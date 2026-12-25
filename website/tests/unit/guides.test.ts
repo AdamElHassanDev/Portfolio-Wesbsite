@@ -100,39 +100,46 @@ test('a text becomes sections with their blocks', () => {
     rows: [['<strong>Stone</strong>, 40 cm', '20 dB', 'One access point for each room behind it']],
     numbers: [false, true, false],
     caption: 'By <em>rule</em>.',
-    wide: true,
+    fits: 'large',
     brief: true,
   });
 });
 
 test('a table stays a table on a phone when it is narrow enough', () => {
-  const wide = (rows: string[][]) => {
+  const fits = (rows: string[][]) => {
     const cells = (row: string[], name: string) =>
       `<tr>${row.map((cell) => `<${name}>${cell}</${name}>`).join('')}</tr>`;
     const [head, ...body] = rows;
     const html = `<table>${cells(head, 'th')}${body.map((row) => cells(row, 'td')).join('')}</table>`;
-    return (takeApart(html)[0].blocks[0] as { table: Table }).table.wide;
+    return (takeApart(html)[0].blocks[0] as { table: Table }).table.fits;
   };
   assert.equal(
-    wide([
+    fits([
       ['What', 'What it means for you'],
       ['A', 'A long sentence that needs three lines on a phone'],
     ]),
-    false,
+    'small',
   );
   assert.equal(
-    wide([
+    fits([
       ['Month', '5 A', '10 A', '15 A'],
       ['January', '1.1', '2.2', '3.3'],
     ]),
-    false,
+    'small',
   );
   assert.equal(
-    wide([
+    fits([
       ['What', 'Where', 'Why'],
       ['A', 'On the wall beside the stairs', 'It is short'],
     ]),
-    true,
+    'large',
+  );
+  assert.equal(
+    fits([
+      ['Place', 'Day in December', 'Day from June to August', 'Whole year'],
+      ['Sir ed-Danniyeh', '2.4', '5.7', '1,540'],
+    ]),
+    'phone',
   );
 });
 
