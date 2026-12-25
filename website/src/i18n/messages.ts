@@ -160,7 +160,6 @@ export interface Messages {
     name: string;
     title: string;
     description: string;
-    intro: string;
     /** Names the way above a question, which leads back, for a screen reader. */
     way: string;
     home: string;
