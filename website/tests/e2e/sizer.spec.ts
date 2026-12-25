@@ -65,6 +65,38 @@ for (const { path, language } of PLACES) {
         await expect(page.locator('[data-say="battery"]')).toBeInViewport({ ratio: 1 });
       });
 
+      test('whoever comes back finds a result that belongs to what is chosen', async ({ page }) => {
+        await page.goto(path);
+        await page.getByRole('radio', { name: sizer.kinds.shop, exact: true }).tap();
+        await page.getByRole('combobox', { name: sizer.where }).selectOption('zahle');
+        await expectResult(page, { ...example('shop'), town: 'zahle' });
+        // The tests run without the memory of the browser that keeps whole pages, so this one begins anew.
+        await page.goto('/privacy/');
+        await page.goBack();
+        await expect(page.getByRole('radio', { name: sizer.kinds.house, exact: true })).toBeChecked();
+        await expect(page.getByRole('combobox', { name: sizer.where })).toHaveValue('tripoli');
+        await expectResult(page, example('house'));
+      });
+
+      test('before the calculator has arrived nobody can choose anything', async ({ page }) => {
+        const { promise, resolve } = Promise.withResolvers();
+        await page.route(/\/Sizer[^/]*\.js$/, async (route) => {
+          await promise;
+          await route.continue();
+        });
+        await page.goto(path, { waitUntil: 'commit' });
+        const flat = page.locator(`${HOOKS.sizer} input[value="flat"]`);
+        const label = page.locator(`${HOOKS.sizer} label[for="sizer-flat"]`);
+        await expect(label).toBeVisible();
+        const { x, y } = (await label.boundingBox())!;
+        await page.touchscreen.tap(x + 4, y + 4);
+        await expect(flat).not.toBeChecked();
+        resolve(undefined);
+        await expect(page.locator(`${HOOKS.sizer} form`)).not.toHaveAttribute('inert');
+        await page.getByRole('radio', { name: sizer.kinds.flat, exact: true }).tap();
+        await expectResult(page, example('flat'));
+      });
+
       test('more than a home has gets no number, but the reason and what to do', async ({ page }) => {
         await page.goto(path);
         await page.locator('summary', { hasText: sizer.uses }).tap();

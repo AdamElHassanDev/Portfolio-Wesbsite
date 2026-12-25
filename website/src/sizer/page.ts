@@ -109,4 +109,5 @@ export function startSizer(root: HTMLElement) {
   // The browser may have kept what somebody chose before they went on to another page.
   show();
   clearTimeout(pause);
+  form.inert = false;
 }
