@@ -8,7 +8,7 @@ import { transform } from '../../src/world/math.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
 import { NAMES, at, change, middle, seen } from './moving.ts';
-import { PLACES, nameOf } from './solar-screens.ts';
+import { PLACES, nameOf } from './screens.ts';
 
 /** A laptop, a tablet and a phone, each in three languages. */
 const SCREENS = PLACES.filter(({ width }) => [1440, 768, 390].includes(width));

@@ -5,7 +5,7 @@ import { lerp, type Vec } from '../../src/world/math.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { BOARD, WEST } from '../../src/world/scene/plan.ts';
 import { BREAKERS } from '../../src/world/scene/switchboard.ts';
-import { CLOCK, nameOf } from './solar-screens.ts';
+import { CLOCK, nameOf } from './screens.ts';
 import { PHONE, PHONES, SCREENS, Visitor } from './touching.ts';
 
 const [MAIN, WORD, ROOMS, OUTSIDE] = [0, 1, 2, 3];

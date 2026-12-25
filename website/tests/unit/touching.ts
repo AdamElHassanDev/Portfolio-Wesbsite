@@ -9,7 +9,7 @@ import { add, transform, type Vec } from '../../src/world/math.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
 import { CELL } from '../../src/world/render/storey.ts';
-import { CLOCK } from './solar-screens.ts';
+import { CLOCK } from './screens.ts';
 
 /**
  * The stage of common windows as the page lays it out, measured in a browser. So many pixels of it are hidden: at the

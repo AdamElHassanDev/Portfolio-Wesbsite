@@ -13,11 +13,9 @@ import { WORDS } from '../../src/world/parts.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
 import { BOARD, WEST } from '../../src/world/scene/plan.ts';
-import { CLOCK, PLACES, nameOf } from './solar-screens.ts';
+import { CLOCK, PLACES, nameOf, steps } from './screens.ts';
 
 const at = (t: number, place: Place) => electrical(t, place, CLOCK);
-const steps = (from: number, to: number, count: number) =>
-  Array.from({ length: count + 1 }, (_, i) => from + ((to - from) * i) / count);
 
 const LANGUAGES = Object.keys(WORDS) as Language[];
 const cables = new Map(LANGUAGES.map((language) => [language, createCable(WORDS[language].cable)]));

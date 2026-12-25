@@ -1,4 +1,4 @@
-// The screens on which the solar chapter is tried, with the text where the page puts it.
+// The screens on which the chapters are tried, with the text where the page puts it, and the moments that are looked at.
 import type { Language } from '../../src/i18n/languages.ts';
 import type { Area, Clock, Place } from '../../src/story/place.ts';
 
@@ -27,4 +27,9 @@ export const PLACES: Place[] = SIZES.flatMap(([width, height]) =>
 
 export const nameOf = ({ width, height, language }: Place) => `${width}x${height} ${language}`;
 
+/** A clock for everything that does not depend on it. */
 export const CLOCK: Clock = { time: 5, intro: 99, pointer: [0, 0], writing: { text: '', since: 99 } };
+
+/** Moments from one to another, both included, with the same way between them. */
+export const steps = (from: number, to: number, count: number) =>
+  Array.from({ length: count + 1 }, (_, i) => from + ((to - from) * i) / count);

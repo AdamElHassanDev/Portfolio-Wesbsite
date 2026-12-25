@@ -4,7 +4,7 @@ import { CUTS, LENS, TALL_BELOW, droneView } from '../../src/story/drone.ts';
 import type { Place } from '../../src/story/place.ts';
 import { cross, dot, norm, sub, transform, type Vec } from '../../src/world/math.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
-import { PLACES, nameOf } from './solar-screens.ts';
+import { PLACES, nameOf } from './screens.ts';
 
 /** The free part of the screen in CSS pixels. */
 function windowOf({ width, height, free: [left, bottom, right, top] }: Place) {

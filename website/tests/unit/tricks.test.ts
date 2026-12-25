@@ -13,7 +13,7 @@ import { RINGS } from '../../src/world/render/shaders/signal.ts';
 import { BOARD, WEST } from '../../src/world/scene/plan.ts';
 import { PANEL, ROOFS } from '../../src/world/scene/solar.ts';
 import { BREAKERS } from '../../src/world/scene/switchboard.ts';
-import { CLOCK, nameOf } from './solar-screens.ts';
+import { CLOCK, nameOf } from './screens.ts';
 import { LAPTOP, LAPTOPS, PHONES, SCREENS, Visitor, freeIn, lightIn, on, windowAt } from './touching.ts';
 
 const ROOFTOP: Vec = [-3, 6.3, 2];

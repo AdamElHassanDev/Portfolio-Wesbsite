@@ -32,7 +32,7 @@ import { createScene } from '../../src/world/scene/index.ts';
 import { EAST, PLOT } from '../../src/world/scene/plan.ts';
 import { roadside } from '../../src/world/scene/terrain.ts';
 import { STAGES } from './opening-screens.ts';
-import { CLOCK, PLACES, nameOf } from './solar-screens.ts';
+import { CLOCK, PLACES, nameOf } from './screens.ts';
 
 const scene = createScene();
 const solid = scene.solid.pack(LIGHT_WIDTH).arrays();
