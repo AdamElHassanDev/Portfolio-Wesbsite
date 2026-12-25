@@ -1,6 +1,6 @@
 // The guides: the list, the files, and how a text is taken apart.
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { SERVICES } from '../../src/content/business.ts';
@@ -45,9 +45,18 @@ test('an address is made of plain words, and a page knows its guide', () => {
   );
 });
 
-test('in the data every guide leads to its service, except the one with the prices of other companies', () => {
+test('in the data a guide leads to its service, unless it says that the prices in it are not ours', () => {
+  const says: Record<Language, RegExp> = {
+    en: /\bnot (our prices|ours)\b/,
+    ar: /ليست (أسعارنا|لنا)/,
+    fr: /pas (nos prix|les nôtres)/,
+  };
   for (const name of guidesOf())
-    assert.equal(subjectOf(name), name === 'solar-cost-lebanon' ? undefined : GUIDES[name].service, name);
+    for (const language of LANGUAGES) {
+      const text = readFileSync(join(SRC, 'content/guides', language, `${name}.md`), 'utf8');
+      const service = says[language].test(text) ? undefined : GUIDES[name].service;
+      assert.equal(subjectOf(name), service, `${name} in ${language}: see "othersPrices" in src/content/guides.ts`);
+    }
 });
 
 test('a guide leads to three others: first the chosen ones, then its own service, never to itself', () => {
