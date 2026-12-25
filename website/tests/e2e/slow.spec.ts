@@ -55,12 +55,12 @@ for (const { path, page: name } of PAGES)
     }
   });
 
-// Only a page of Arabic text waits for our letters, and only for visitors from elsewhere: see scripts/boot.js.
+// Only visitors from elsewhere wait for our letters, and not on the home page: see scripts/boot.js.
 for (const { path, from, waits } of [
+  { path: '/networks/', waits: true },
   { path: '/ar/networks/', waits: true },
   { path: '/ar/networks/', from: '/ar/', waits: false },
   { path: '/ar/', waits: false },
-  { path: '/networks/', waits: false },
 ])
   test(`${path} ${from ? `after ${from} ` : ''}shows its words ${waits ? 'late' : 'at once'} when our letters never come`, async ({
     page,
