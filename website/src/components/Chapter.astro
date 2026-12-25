@@ -1,9 +1,11 @@
 ---
 import { SERVICES, type Service } from '../content/business.ts';
-import { jobsOf } from '../content/jobs.ts';
+import type { Job } from '../content/jobs.ts';
 import { messages, path, type Language } from '../i18n/index.ts';
 import Icon from './Icon.astro';
 import Next from './Next.astro';
+import { photo } from './photo.ts';
+import Picture from './Picture.astro';
 import Still from './Still.astro';
 import Text from './Text.astro';
 import WhatsApp from './WhatsApp.astro';
@@ -16,7 +18,9 @@ const { service, language } = Astro.props;
 const { services, needs, actions, contact } = messages(language);
 const text = services[service];
 const after = SERVICES[SERVICES.indexOf(service) + 1];
-const hasJobs = jobsOf(service).length > 0;
+/** A real picture beside the day, which leads to our work. These two are strong in a flat shape. */
+const doors: Partial<Record<Service, Job>> = { solar: 'roof', electrical: 'terminals' };
+const door = doors[service];
 ---
 
 <section id={service} data-chapter={service} aria-labelledby={`${service}-name`}>
@@ -33,10 +37,22 @@ const hasJobs = jobsOf(service).length > 0;
         </p>
         <div class="more">
           <a href={path(language, service)}>{text.more}</a>{' '}
-          {hasJobs && <a href={`#work-${service}`}>{actions.photos}</a>}
+          {door && (
+            <a class="photos" href={`#work-${service}`}>
+              {actions.photos}
+            </a>
+          )}
         </div>
         <slot name="panel" />
       </div>
+      {door && (
+        <div class="room">
+          <a class="door" href={`#work-${door}`}>
+            <Picture src={photo(door)} alt="" sizes="29vw" />
+            <span>{actions.photos}</span>
+          </a>
+        </div>
+      )}
       <div class="how">
         <div>
           <p class="write">{needs}</p>
@@ -115,6 +131,10 @@ const hasJobs = jobsOf(service).length > 0;
     align-items: center;
     min-inline-size: var(--touch);
     min-block-size: var(--touch);
+  }
+
+  .room {
+    display: none;
   }
 
   h2 {
@@ -247,6 +267,79 @@ const hasJobs = jobsOf(service).length > 0;
     .more,
     .how > :global([data-next]) {
       font-size: var(--text-small);
+    }
+
+    /* What the column has left is for a real picture. Where that is too little, only its word stays. */
+    .more > .photos {
+      display: none;
+    }
+
+    .room {
+      display: block;
+      flex: 1 1 0;
+      min-block-size: 1.5rem;
+      container: room / size;
+      font-size: var(--text-small);
+    }
+  }
+
+  .door {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch);
+    margin-block: -0.625rem;
+  }
+
+  .door > :global([data-picture]) {
+    display: none;
+  }
+
+  @container room (min-height: 7rem) {
+    .door {
+      position: relative;
+      display: block;
+      block-size: 100%;
+      margin: 0;
+      overflow: hidden;
+      text-decoration: none;
+    }
+
+    .door > :global([data-picture]) {
+      display: block;
+      block-size: 100%;
+    }
+
+    .door :global(picture img) {
+      block-size: 100%;
+      transition: scale 0.6s;
+    }
+
+    /* The hand and the open inverter. */
+    .door[href='#work-terminals'] :global(img) {
+      object-position: 50% 66%;
+    }
+
+    /* A plate of night, as the captions of our work have it. */
+    .door > span {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-start: 0;
+      padding: 0.375rem 0.875rem 0.4375rem;
+      background: var(--night);
+      color: var(--on-picture);
+      font-weight: var(--bold);
+    }
+  }
+
+  @media (hover: hover) {
+    .door:hover :global(picture img) {
+      scale: 1.03;
+    }
+
+    .door:hover > span {
+      text-decoration: underline;
+      text-decoration-thickness: 0.0625em;
+      text-underline-offset: 0.25em;
     }
   }
 
