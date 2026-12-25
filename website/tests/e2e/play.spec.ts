@@ -518,6 +518,27 @@ test.describe('with a mouse', () => {
     expect(speed(2.5)).toBeGreaterThan(20);
   });
 
+  test('while the scene opens again the wheel moves the page as everywhere', async ({ page }) => {
+    await play(page, '/#electrical');
+    await page.mouse.move(1000, 500);
+    const canvas = page.locator('[data-stage] canvas').first();
+    await canvas.evaluate((one: HTMLCanvasElement) =>
+      one.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext(),
+    );
+    await expect(page.locator('html')).not.toHaveAttribute(READY);
+    await expectRest(page, 0.2);
+    const first = page.evaluate(
+      () =>
+        new Promise<string>((done) => {
+          addEventListener('scroll', () => done('the page moves'), { once: true });
+          const see = () => 'ready' in document.documentElement.dataset && done('the scene is there');
+          new MutationObserver(see).observe(document.documentElement, { attributes: true });
+        }),
+    );
+    await page.mouse.wheel(0, 200);
+    expect(await first).toBe('the page moves');
+  });
+
   test('the page waits for a script before it moves with the wheel only while the day plays', async ({ page }) => {
     await play(page, '/#solar');
     /** Chrome says with the first turn after a rest whether the page waits for an answer. */

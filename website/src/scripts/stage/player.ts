@@ -337,7 +337,9 @@ export class Player {
     const { deltaY, ctrlKey, cancelable } = event;
     if (!deltaY || ctrlKey) return;
     const isLarge = (visualViewport?.scale ?? 1) > 1.01;
-    if (control.state !== 'playing' || !chapters.live || !cancelable || isLarge) return this.take();
+    // While the scene opens again after a long pause, nobody would answer the wheel.
+    const plays = control.state === 'playing' && 'ready' in root.dataset;
+    if (!plays || !chapters.live || !cancelable || isLarge) return this.take();
     event.preventDefault();
     attention.release();
     if (this.isHeld) tape.letGo(chapters.moment, hand.speed(now()));
