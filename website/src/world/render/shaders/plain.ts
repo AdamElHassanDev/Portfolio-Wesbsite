@@ -180,9 +180,11 @@ const { columns, rows, cell } = SHEET;
 export const PLAIN_LEAVES: Shader = {
   attributes: ['aCorner', 'aCentre', 'aRight', 'aUp', 'aNormal', 'aColour', 'aLight'],
   vertex: `${CORNERS}${AIR}${LIGHT}${SHADED}
-in vec2 aCorner, aLight; in vec4 aCentre, aNormal, aColour; in vec3 aRight, aUp; uniform mat4 uView; uniform vec2 uLightSize; uniform float uWind; out vec2 vU; out float vShown; out vec3 vP; flat out vec3 vC; flat out vec4 vAir;
+in vec2 aCorner, aLight; in vec4 aCentre, aNormal, aColour; in vec3 aRight, aUp; uniform mat4 uView; uniform vec2 uLightSize; uniform float uWind; out vec2 vU; out float vShown; const float FULL = 40.; out vec3 vP; flat out vec3 vC; flat out vec4 vAir;
 void main() {
-  vec3 c = aCentre.xyz, p = c + aRight * aCorner.x + aUp * aCorner.y, v = normalize(uEye - c), n = normalize(aNormal.xyz);
+  // Far away half of the cards do, and are larger for it.
+  float share = clamp(FULL / distance(uEye, aCentre.xyz), .5, 1.); if (fract(float(gl_InstanceID) * .618034) > share) { gl_Position = vec4(2., 2., 2., 1.); return; }
+  vec3 c = aCentre.xyz, right = aRight / sqrt(share), up = aUp / sqrt(share), p = c + right * aCorner.x + up * aCorner.y, v = normalize(uEye - c), n = normalize(aNormal.xyz);
   p += vec3(sin(uTime * 1.1 + c.x * .35 + c.z * .2) * .06 + sin(uTime * 2.9 + c.y * 2.1 + c.x) * .022, sin(uTime * 2.3 + c.x * 1.7) * .014, cos(uTime * .9 + c.z * .4) * .05) * aCentre.w * uWind;
   float i = float(int(aColour.a * 255. + .5) & 7); vU = (aCorner * .5 + .5 + vec2(mod(i, ${columns}.), floor(i / ${columns}.))) / vec2(${columns}., ${rows}.);
   vShown = smoothstep(.05, .3, abs(dot(normalize(cross(aRight, aUp)), v))); vP = p; gl_Position = uView * vec4(p, 1.);
@@ -230,22 +232,30 @@ void main() {
 /**
  * Sky, clouds, stars, the sea and the hills in between, on a net of small fields. The colours of the air change so slowly
  * that they are only calculated for its corners, and how high the hills are is read from a finished line, see ridges.ts.
+ * Above all hills there is nothing but clouds and stars, so the upper fields get a program that knows nothing else.
  */
-export const PLAIN_SKY: Shader = {
+const sky = (part: 'high' | 'low'): Shader => ({
   attributes: ['aCorner'],
-  vertex: `${CORNERS}
-in vec2 aCorner; uniform mat4 uBack; uniform float uVivid; uniform vec4 uSunDisc; out vec3 vD, vSky, vMist, vLow, vHigh, vShore; flat out vec3 vWarm; out float vWay;
+  vertex: `#define IS_${part}
+${CORNERS}
+in vec2 aCorner; uniform mat4 uBack; uniform float uVivid; uniform vec4 uSunDisc; out vec3 vD, vSky; flat out vec3 vWarm;
+#ifdef IS_low
+out vec3 vMist, vLow, vHigh, vShore; out float vWay;
+#endif
 const float SEA = -.012;
 vec3 air(vec3 d) { vec3 c = skyLight(normalize(d)); return max(mix(vec3(dot(c, LUMA)), c, uVivid), 0.); }
 void main() {
   vD = (uBack * vec4(aCorner, 1., 1.)).xyz; vec3 d = normalize(vD); gl_Position = vec4(aCorner, 1., 1.); float day = daylight();
   vSky = air(vec3(d.x, max(d.y - SEA, 0.), d.z)); vWarm = air(vec3(uSunSide.x, .03, uSunSide.y));
+#ifdef IS_low
   vMist = mix(air(vec3(d.x, .11, d.z)) * .46, uHazeColour, .35) * vec3(.94, 1., 1.); if (day > 0.) vMist = mix(vMist, air(vec3(d.x, .05, d.z)) * vec3(.50, .555, .645), day);
   float down = max(-d.y, 0.), deep = mix(.58, .24, smoothstep(0., .22, down)); vLow = air(vec3(d.x, down + .02, d.z)) * deep * vec3(.84, .96, .98); vHigh = air(vec3(d.x, down + .22, d.z)) * deep * vec3(.84, .96, .98); vShore = air(vec3(d.x, .02, d.z)) * .8;
   vec2 ahead = normalize(uBack[2].xz + 1e-5); vWay = (atan(ahead.y, ahead.x) + atan(ahead.x * d.z - ahead.y * d.x, dot(ahead, d.xz))) / (2. * PI);
+#endif
 }`,
-  fragment: `${COMMON}
-in vec3 vD, vSky, vMist, vLow, vHigh, vShore; flat in vec3 vWarm; in float vWay; out vec4 o; uniform sampler2D uNoise, uRidges; uniform vec3 uAmbient; uniform vec4 uCloud, uStars, uSunDisc, uTown;
+  fragment: `#define IS_${part}
+${COMMON}
+in vec3 vD, vSky; flat in vec3 vWarm; out vec4 o; uniform sampler2D uNoise, uRidges; uniform vec3 uAmbient; uniform vec4 uCloud, uStars, uSunDisc, uTown;
 const float SEA = -.012;
 
 vec3 clouds(vec3 d, vec3 c) {
@@ -261,6 +271,8 @@ vec3 stars(vec3 d, float pixel) {
   vec2 g = vec2(atan(r.y, r.x) * 60., r.z * 62.), id = floor(g); float h = hash(id); if (h < .8) return vec3(0.); vec2 off = (vec2(hash(id + 3.), hash(id + 9.)) - .5) * .7;
   return vec3(1., .96, .9) * smoothstep(pixel * 70. * uStars.z, 0., length(fract(g) - .5 - off)) * pow(h, 26.) * 3.2 * (.75 + .25 * sin(uTime * (2. + 5. * h) + h * 90.)) * uStars.x * smoothstep(.01, .22, d.y);
 }
+#ifdef IS_low
+in vec3 vMist, vLow, vHigh, vShore; in float vWay;
 vec3 water(vec3 d, float e) {
   vec2 p = uEye.xz + d.xz * (260. / -e); float slow = texture(uNoise, p * .0011 + uTime * .002).r + texture(uNoise, p * vec2(.004, .0052) - uTime * .004).r * .6;
   vec3 c = mix(vLow, vHigh, clamp(slow - .30, 0., 1.)) + uAmbient * vec3(.030, .046, .052);
@@ -277,16 +289,22 @@ vec3 town(vec2 side, float e, float k, float pixel) {
   vec2 off = (fract(g) - .5 - (vec2(hash(id + 3.1), hash(id + 7.7)) - .5) * .6) / vec2(size, size * 1.7); float reach = max(.00062 + .00018 * k, pixel * .85), kind = hash(id + 1.9);
   return (kind < .16 ? vec3(1., .86, .62) : kind < .7 ? vec3(1.25, .64, .12) : vec3(1.3, .46, .03)) * smoothstep(reach * 1.4, reach * .4, length(off)) * (.3 + 1.5 * pow(hash(id + 11.), 3.)) * uTown.y;
 }
+#endif
 
 void main() {
-  vec3 d = normalize(vD), c; float e = d.y, soft = fwidth(e) * .7, open = 1.; vec4 part = vec4(0.), tops = vec4(-1.);
+  vec3 d = normalize(vD), c; float e = d.y, soft = fwidth(e) * .7;
+#ifdef IS_low
+  float open = 1.; vec4 part = vec4(0.), tops = vec4(-1.);
   if (e < .19) { // four rows of hills, the nearest in w
     tops = texture(uRidges, vec2(vWay, .5)); vec4 m = smoothstep(tops + soft + .0004, tops - soft, vec4(e));
     part.w = m.w; open = 1. - m.w; part.z = m.z * open; open *= 1. - m.z; part.y = m.y * open; open *= 1. - m.y; part.x = m.x * open; open *= 1. - m.x;
   }
   if (open <= .01) c = vec3(0.);
   else if (e <= SEA) c = water(d, e);
-  else { c = e > .004 && uCloud.y > 0. ? clouds(d, vSky) : vSky; if (uStars.x > 0. && e > .01) c += stars(d, soft * 1.4); float near = max(dot(d, uSunDir), 0.); if (near > .9) c += uSunDisc.rgb * (pow(near, 700.) * .22 + pow(near, 60.) * .045) * smoothstep(SEA, SEA + .02, e); }
+  else
+#endif
+  { c = e > .004 && uCloud.y > 0. ? clouds(d, vSky) : vSky; if (uStars.x > 0. && e > .01) c += stars(d, soft * 1.4); float near = max(dot(d, uSunDir), 0.); if (near > .9) c += uSunDisc.rgb * (pow(near, 700.) * .22 + pow(near, 60.) * .045) * smoothstep(SEA, SEA + .02, e); }
+#ifdef IS_low
   if (open < 1.) {
     float day = daylight(); vec2 side = normalize(d.xz); vec4 fine = texture(uNoise, vec2((side.x - side.y) * 9., e * 41.)), row = vec4(0., 1., 2., 3.);
     vec3 land = uAmbient * vec3(.060, .063, .052) * (.7 + .7 * fine.r) + uSunColour * vec3(.05, .046, .032) * mix(1., .3 + 1.8 * fine.g, day);
@@ -294,9 +312,12 @@ void main() {
     c = c * open + land * dot(part, 1. - far) + vMist * dot(part, far);
     if (uTown.x > 0.) { float k = part.w > .5 ? 3. : part.z > .5 ? 2. : part.y > .5 ? 1. : 0.; c += town(side, e, k, soft * 1.4 * uStars.z) * (1. - open); }
   }
+#endif
   o = finish(c, 1.);
 }`,
-};
+});
+export const PLAIN_SKY = sky('low');
+export const PLAIN_HEIGHTS = sky('high');
 
 /** The cables with one look into the shadow map, and the sky they mirror calculated for the corners. */
 export const PLAIN_CABLE: Shader = {

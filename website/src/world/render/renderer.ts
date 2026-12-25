@@ -1,6 +1,7 @@
 // Puts the scene on the graphics card and draws one picture for a given state.
 import {
   RAD,
+  TAU,
   UNCHANGED,
   add,
   clamp,
@@ -38,8 +39,8 @@ import {
   type Shader,
   type Value,
 } from './gl.ts';
-import { Selection, cut, sidesOf, type Aim, type Part } from './pieces.ts';
-import { RIDGES, ridges } from './ridges.ts';
+import { Selection, cut, sidesOf, type Aim, type Part, type Pieces } from './pieces.ts';
+import { RIDGES, highest, ridges, summits } from './ridges.ts';
 import { FLARE, GLOW, SKYDOME } from './shaders/air.ts';
 import { BLOCK, BLOCK_CARDS, BLOCK_GLOW } from './shaders/block.ts';
 import { CABLE, CABLE_DEPTH, CABLE_SHADE } from './shaders/cable.ts';
@@ -48,6 +49,7 @@ import {
   GROUPS,
   PLAIN_BLOCK,
   PLAIN_CABLE,
+  PLAIN_HEIGHTS,
   PLAIN_LEAVES,
   PLAIN_LETTERS,
   PLAIN_NEEDLES,
@@ -82,7 +84,7 @@ const SHADERS = {
   cableDepth: CABLE_DEPTH,
   cableShade: CABLE_SHADE,
 };
-type Name = keyof typeof SHADERS | keyof typeof PLAIN_SOLIDS | 'needles';
+type Name = keyof typeof SHADERS | keyof typeof PLAIN_SOLIDS | 'needles' | 'heights';
 /** What a weak graphics card draws instead. */
 const PLAIN: Partial<Record<Name, Shader>> = {
   ...SHADERS,
@@ -93,6 +95,7 @@ const PLAIN: Partial<Record<Name, Shader>> = {
   letters: PLAIN_LETTERS,
   needles: PLAIN_NEEDLES,
   sky: PLAIN_SKY,
+  heights: PLAIN_HEIGHTS,
   cable: PLAIN_CABLE,
   block: PLAIN_BLOCK,
 };
@@ -178,6 +181,10 @@ const EXPOSURE = curve([
 
 /** So far, as a tangent, the triangles that are chosen reach over the edge of the picture. */
 const MARGIN = 0.05;
+/** In so many shares a weak card draws the shadow map. */
+const SHARES = 3;
+/** The light, or what throws the shadow, has moved further than anything moves from one picture to the next. */
+const LEAP = 0.5;
 const NEAR = 0.4;
 const FAR = 5200;
 
@@ -212,6 +219,13 @@ interface Block {
   picture: Uint8Array<ArrayBuffer>;
 }
 
+/** The shadow map, and the matrix from the scene to it. */
+interface Shadow {
+  picture: WebGLTexture;
+  frame: WebGLFramebuffer;
+  view: Matrix;
+}
+
 export interface RendererOptions {
   /** Width and height of the shadow map in pixels. */
   shadowSize?: number;
@@ -238,16 +252,20 @@ export class Renderer {
   private readonly programs: Partial<Record<Name, Program>>;
   private readonly meshes: Record<string, Mesh>;
   private shadowSize = 0;
-  private shadowMap: WebGLTexture | null = null;
-  private shadowFrame: WebGLFramebuffer | null = null;
   private shadowState: number[] = [];
+  /** What the light sees. A weak card works on the next picture of it, in shares, while this one is in use. */
+  private shadow: Shadow | null = null;
+  private nextShadow: Shadow | null = null;
+  /** The share of it that comes next. */
+  private share = 0;
   private readonly cable = { pull: -1, table: new Float32Array(TABLE.width * TABLE.height * 4) };
-  private shadowView: Matrix = UNCHANGED;
   private block?: Block;
   /** Whether this is the scene for a weak graphics card. */
   readonly isPlain: boolean;
   /** Then: what the camera sees of the solid things, and what the light sees of them. */
   private readonly seen?: Selection;
+  /** Then too: how high the hills on the horizon are, all the way round. */
+  private summits?: number[];
   private readonly shaded?: Selection;
 
   private constructor(
@@ -255,20 +273,21 @@ export class Renderer {
     parts: Parts,
     programs: Partial<Record<Name, Program>>,
     later: (() => void)[],
-    plain: boolean,
+    pieces?: Pieces,
   ) {
     this.gl = gl;
-    this.isPlain = plain;
+    this.isPlain = !!pieces;
     this.parts = parts;
     this.programs = programs;
     this.meshes = createMeshes(gl, parts, later);
-    if (plain) {
-      const { position, normal, index } = parts.solid;
-      const pieces = cut(position, index, (corner) => groupOf(normal[corner * 4 + 3]));
-      const room = new Uint32Array(index.length);
+    if (pieces) {
+      const room = new Uint32Array(pieces.index.length);
       this.seen = new Selection(gl, pieces, sibling(gl, this.meshes.solid, layoutOf(gl)), room);
       this.shaded = new Selection(gl, pieces, sibling(gl, this.meshes.solid, layoutOf(gl)), room);
-      Object.assign(this.meshes, simpler(gl, parts, this.meshes));
+      later.push(
+        () => Object.assign(this.meshes, simpler(gl, parts, this.meshes)),
+        () => this.raise(ridges(parts.noise)),
+      );
     }
     this.setLight(null);
   }
@@ -301,8 +320,10 @@ export class Renderer {
         programs[name as Name] = compile(gl, shader);
       }
       const made = await coming;
+      const { position, normal, index } = made.solid;
+      const pieces = plain ? await cut(position, index, (corner) => groupOf(normal[corner * 4 + 3])) : undefined;
       const later: (() => void)[] = [];
-      const renderer = new Renderer(gl, made, programs, later, plain);
+      const renderer = new Renderer(gl, made, programs, later, pieces);
       later.push(
         () => createTextures(gl, made),
         () => renderer.setShadowSize(options.shadowSize ?? 2048),
@@ -317,6 +338,13 @@ export class Renderer {
       release(gl);
       throw reason;
     }
+  }
+
+  /** Puts the hills on the horizon of a weak card, see ridges.ts. */
+  private raise(data: Float32Array<ArrayBuffer>) {
+    const { gl } = this;
+    this.summits = summits(data);
+    texture(gl, UNIT.uRidges, { ...RIDGES, inside: gl.RGBA16F, format: gl.RGBA, type: gl.FLOAT, data, repeat: true });
   }
 
   /** Changes the number of pixels. The canvas is empty afterwards, so a picture must follow before the browser shows it. */
@@ -351,22 +379,13 @@ export class Renderer {
     if (size === this.shadowSize) return;
     this.shadowSize = size;
     this.shadowState = [];
-    gl.deleteTexture(this.shadowMap);
-    gl.deleteFramebuffer(this.shadowFrame);
-    this.shadowMap = texture(gl, UNIT.uShadow, {
-      width: size,
-      height: size,
-      inside: gl.DEPTH_COMPONENT24,
-      format: gl.DEPTH_COMPONENT,
-      type: gl.UNSIGNED_INT,
-      data: null,
-      compare: true,
-    });
-    this.shadowFrame = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFrame);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.shadowMap, 0);
-    gl.drawBuffers([gl.NONE]);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    for (const old of [this.shadow, this.nextShadow]) {
+      gl.deleteTexture(old?.picture ?? null);
+      gl.deleteFramebuffer(old?.frame ?? null);
+    }
+    // The one that is made last is the one in use.
+    this.nextShadow = this.isPlain ? createShadow(gl, size) : null;
+    this.shadow = createShadow(gl, size);
   }
 
   private use(name: Name, values: Record<string, Value>) {
@@ -390,43 +409,67 @@ export class Renderer {
     this.gl.drawArrays(this.gl.TRIANGLE_STRIP, 0, 4);
   }
 
-  /** The shadow map is drawn again only when the light or something that moves has changed. */
+  /**
+   * The shadow map is drawn again only when the light or something that moves has changed. A weak card does it in shares,
+   * one for each picture, so that no picture takes longer than the others. Only after a leap everything is done at once.
+   */
   private drawShadow(direction: Vec, f: Frame) {
-    const { gl, meshes, shadowSize: size } = this;
     const { middle, reach } = f.shadow;
     const leaves = Math.min(this.parts.leaves.casting, Math.ceil(this.parts.leaves.count * this.leaves));
     const state = [...direction, ...middle, reach, leaves, ...(f.word ?? []), f.cable?.pull ?? -1];
-    if (state.length === this.shadowState.length && state.every((x, i) => Math.abs(x - this.shadowState[i]) < 1e-5))
-      return;
-    this.shadowState = state;
-    const up = Math.abs(direction[1]) > 0.95 ? [0, 0, -1] : [0.45, 1, 0];
-    const uView = multiply(orthographic(reach, 1, 130), lookAt(add(middle, mul(direction, 70)), middle, up));
-    this.shadowView = uView;
+    const isSame = (most: number) =>
+      state.length === this.shadowState.length && state.every((x, i) => Math.abs(x - this.shadowState[i]) < most);
+    if (!this.share && isSame(1e-5)) return;
+    const inShares = this.nextShadow && isSame(LEAP);
+    if (!inShares) this.share = 0;
+    const map = (inShares ? this.nextShadow : this.shadow)!;
+    if (!this.share) {
+      this.shadowState = state;
+      const up = Math.abs(direction[1]) > 0.95 ? [0, 0, -1] : [0.45, 1, 0];
+      map.view = multiply(orthographic(reach, 1, 130), lookAt(add(middle, mul(direction, 70)), middle, up));
+    }
+    this.cast(map, f, leaves, direction, inShares ? this.share : -1);
+    if (!inShares) return;
+    this.share = (this.share + 1) % SHARES;
+    if (this.share) return;
+    [this.shadow, this.nextShadow] = [this.nextShadow, this.shadow];
+    this.gl.activeTexture(this.gl.TEXTURE0 + UNIT.uShadow);
+    this.gl.bindTexture(this.gl.TEXTURE_2D, map.picture);
+  }
 
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFrame);
+  /** Draws one share of what throws a shadow, or everything with -1: the solid things, the leaves, and what moves. */
+  private cast({ frame, view }: Shadow, f: Frame, leaves: number, direction: Vec, share: number) {
+    const { gl, meshes, shadowSize: size } = this;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     gl.viewport(0, 0, size, size);
     gl.depthMask(true);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.POLYGON_OFFSET_FILL);
     gl.polygonOffset(1.5, 2);
-    this.use('depth', { uView, uPlace: UNCHANGED });
-    this.triangles(this.shaded?.shine(sidesOf(uView), direction, [...middle, reach]) ?? meshes.solid);
-    this.triangles(meshes.panels);
-    if (f.word) {
-      this.use('depth', { uPlace: f.word });
-      this.triangles(meshes.word);
+    if (share < 1) {
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      this.use('depth', { uView: view, uPlace: UNCHANGED });
+      this.triangles(this.shaded?.shine(sidesOf(view), direction, f.shadow.middle, f.shadow.reach) ?? meshes.solid);
+      this.triangles(meshes.panels);
     }
-    if (f.cable) {
-      this.use('cableDepth', { ...UNIT, uView, uRadius: this.parts.cable.radius });
-      this.cables(false);
-      for (const { matrix } of f.dots) {
-        this.use('depth', { uPlace: matrix });
-        this.triangles(meshes.dot);
+    if (share < 0 || share === 1) {
+      this.use('leavesDepth', { ...UNIT, uView: view });
+      this.cards(meshes.leaves, leaves);
+    }
+    if (share < 0 || share === 2) {
+      if (f.word) {
+        this.use('depth', { uView: view, uPlace: f.word });
+        this.triangles(meshes.word);
+      }
+      if (f.cable) {
+        this.use('cableDepth', { ...UNIT, uView: view, uRadius: this.parts.cable.radius });
+        this.cables(false);
+        for (const { matrix } of f.dots) {
+          this.use('depth', { uView: view, uPlace: matrix });
+          this.triangles(meshes.dot);
+        }
       }
     }
-    this.use('leavesDepth', { ...UNIT, uView });
-    this.cards(meshes.leaves, leaves);
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
@@ -571,7 +614,7 @@ export class Renderer {
         smooth(0, 8, height) * smooth(38, 26, height),
         smooth(26, 38, height),
       ],
-      uShadowView: this.shadowView,
+      uShadowView: this.shadow!.view,
       uFine: this.fine,
       uShadowSoft: Math.max(f.shadow.blur / (2 * f.shadow.reach), this.softest, 2 / this.shadowSize),
       uLightSize: this.parts.lightSize,
@@ -670,7 +713,7 @@ export class Renderer {
     const [x, y] = [mul(right, reach * aspect), mul(up, reach)];
     const town = [f.village[0], f.village[1], f.village[2] ?? 0, 0];
     const ahead = add(add(norm(sub(f.target, f.eye)), mul(x, f.shift?.[0] ?? 0)), mul(y, f.shift?.[1] ?? 0));
-    use('sky', {
+    const sky = {
       uBack: [...x, 0, ...y, 0, ...ahead, 0, 0, 0, 0, 1],
       uCloud: [...f.clouds, 0, 0],
       uStars: [f.stars, f.starTurn, this.samples, 0],
@@ -678,10 +721,16 @@ export class Renderer {
       uSunDir: compass(f.sun.azimuth, f.sun.height),
       uVivid: 1 + 0.5 * smooth(9, 1, f.sun.height),
       uTown: town,
-    });
+    };
+    use('sky', sky);
     gl.bindVertexArray(meshes.screen.vao);
-    if (meshes.screen.count) gl.drawElements(gl.TRIANGLES, meshes.screen.count, gl.UNSIGNED_INT, 0);
-    else gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (this.summits) {
+      const row = clearRow(this.summits, x, y, ahead);
+      const [low, high] = [row, NET.tall - row].map((rows) => rows * NET.wide * 6);
+      gl.drawElements(gl.TRIANGLES, low, gl.UNSIGNED_INT, 0);
+      use('heights', sky);
+      gl.drawElements(gl.TRIANGLES, high, gl.UNSIGNED_INT, low * 4);
+    } else gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     gl.depthMask(false);
     gl.enable(gl.BLEND);
@@ -727,6 +776,24 @@ export class Renderer {
   }
 }
 
+function createShadow(gl: WebGL2RenderingContext, size: number): Shadow {
+  const picture = texture(gl, UNIT.uShadow, {
+    width: size,
+    height: size,
+    inside: gl.DEPTH_COMPONENT24,
+    format: gl.DEPTH_COMPONENT,
+    type: gl.UNSIGNED_INT,
+    data: null,
+    compare: true,
+  });
+  const frame = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, picture, 0);
+  gl.drawBuffers([gl.NONE]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { picture, frame, view: UNCHANGED };
+}
+
 /** What the corners of the solid things bring with them. */
 const layoutOf = (gl: WebGL2RenderingContext) => [
   { size: 3 },
@@ -751,14 +818,6 @@ function simpler(gl: WebGL2RenderingContext, parts: Parts, { cable, sign }: Reco
   const letters = [{ size: 3 }, { size: 4, type: gl.BYTE }];
   const { normal, index } = parts.sign;
   const half = (isLeaf: boolean) => index.filter((_, i) => isLeaf === LEAFY.has(normal[index[i - (i % 3)] * 4 + 3]));
-  texture(gl, UNIT.uRidges, {
-    ...RIDGES,
-    inside: gl.RGBA16F,
-    format: gl.RGBA,
-    type: gl.FLOAT,
-    data: ridges(parts.noise),
-    repeat: true,
-  });
   return {
     cable: indexed(gl, sibling(gl, cable, rings), round),
     cableShade: indexed(gl, sibling(gl, cable, rings), flat),
@@ -768,8 +827,12 @@ function simpler(gl: WebGL2RenderingContext, parts: Parts, { cable, sign }: Reco
   };
 }
 
-/** The whole picture as a net of small fields. */
-function net(gl: WebGL2RenderingContext, wide = 12, tall = 40) {
+/** So many fields has the net over the picture on which a weak card draws the sky. */
+const NET = { wide: 12, tall: 40 };
+
+/** That net, row after row from below. */
+function net(gl: WebGL2RenderingContext) {
+  const { wide, tall } = NET;
   const corners: number[] = [];
   const index: number[] = [];
   for (let y = 0; y <= tall; y++)
@@ -779,6 +842,24 @@ function net(gl: WebGL2RenderingContext, wide = 12, tall = 40) {
       if (x < wide && y < tall) index.push(a, a + 1, b + 1, a, b + 1, b);
     }
   return mesh(gl, [{ data: new Float32Array(corners), size: 2 }], new Uint32Array(index));
+}
+
+/** The first row of the net with nothing but air in it, above all the hills in this direction. */
+function clearRow(summits: number[], right: Vec, up: Vec, ahead: Vec) {
+  const look = (x: number, y: number) => norm(add(add(ahead, mul(right, x)), mul(up, y)));
+  const way = ([x, , z]: Vec) => Math.atan2(z, x) / TAU;
+  const middle = way(ahead);
+  const turns = [-1, 1].flatMap((x) =>
+    [-1, 1].map((y) => {
+      const turn = way(look(x, y)) - middle;
+      return turn - Math.round(turn);
+    }),
+  );
+  // The sea ends just below the height of the eye.
+  const top = Math.max(0, highest(summits, middle + Math.min(...turns), middle + Math.max(...turns))) + 0.004;
+  let row = NET.tall;
+  while (row > 0 && [-1, 0, 1].every((x) => look(x, ((row - 1) / NET.tall) * 2 - 1)[1] > top)) row--;
+  return row;
 }
 
 /** What a camera sees in one part of its picture. */

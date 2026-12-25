@@ -1,7 +1,7 @@
 // Cuts a large mesh into small pieces that lie together and look the same way, and picks those a camera can see.
 // A weak graphics card spends much of its time on corners that never reach the picture.
 import { dot, sub, type Matrix, type Vec } from '../math.ts';
-import type { Mesh } from './gl.ts';
+import { breathe, type Mesh } from './gl.ts';
 
 export interface Pieces {
   /** The corners of all triangles, piece after piece. */
@@ -34,8 +34,15 @@ const WAYS = [
   ...[-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [x, y, z].map((k) => k / Math.sqrt(3))))),
 ];
 
+/** So many triangles are looked at before the page may answer a finger. */
+const BREATH = 4096;
+
 /** `groupOf` tells the group of a corner, a small number. All corners of a triangle have the same one. */
-export function cut(position: Float32Array, index: Uint32Array, groupOf: (corner: number) => number): Pieces {
+export async function cut(
+  position: Float32Array,
+  index: Uint32Array,
+  groupOf: (corner: number) => number,
+): Promise<Pieces> {
   const count = index.length / 3;
   const looks = new Float32Array(count * 3);
   const keys = new Uint32Array(count);
@@ -43,6 +50,7 @@ export function cut(position: Float32Array, index: Uint32Array, groupOf: (corner
   const sizes: number[] = [];
   const kinds: number[] = [];
   for (let i = 0; i < count; i++) {
+    if (i % BREATH === 0) await breathe();
     const a = index[i * 3] * 3;
     const b = index[i * 3 + 1] * 3;
     const c = index[i * 3 + 2] * 3;
@@ -93,6 +101,7 @@ export function cut(position: Float32Array, index: Uint32Array, groupOf: (corner
   const sorted = new Uint32Array(index.length);
   const boxes = new Float32Array(sizes.length * 9);
   for (let i = 0; i < count; i++) {
+    if (i % BREATH === 0) await breathe();
     const piece = keys[i];
     for (let k = 0; k < 3; k++) {
       sorted[at[piece]++] = index[i * 3 + k];
@@ -101,6 +110,7 @@ export function cut(position: Float32Array, index: Uint32Array, groupOf: (corner
   }
   const [low, high] = [new Float32Array(3), new Float32Array(3)];
   for (let p = 0; p < sizes.length; p++) {
+    if (p % 256 === 0) await breathe();
     low.fill(Infinity);
     high.fill(-Infinity);
     for (let i = from[p]; i < from[p + 1]; i++)
@@ -194,15 +204,19 @@ export class Selection {
   }
 
   /** The same for a light. */
-  shine(sides: Vec[], direction: Vec, key: number[]) {
+  shine(sides: Vec[], direction: Vec, middle: Vec, reach: number) {
     const { aim } = this;
-    if (aim && dot(aim.eye, direction) > Math.sqrt(1 - TURN * TURN) && aim.corners[0].every((x, i) => x === key[i]))
+    if (
+      aim &&
+      dot(aim.eye, direction) > Math.sqrt(1 - TURN * TURN) &&
+      Math.hypot(...sub(aim.corners[0], middle)) + Math.abs(aim.corners[0][3] - reach) < SLACK
+    )
       return this.mesh;
-    this.aim = { eye: direction, sides, corners: [key] };
+    this.aim = { eye: direction, sides, corners: [[...middle, reach]] };
     this.choose(
       sides,
       direction.map((x) => x * 1e5),
-      0.5 + TURN * 40,
+      SLACK + TURN * 40,
       TURN,
     );
     return this.mesh;

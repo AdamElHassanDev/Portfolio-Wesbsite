@@ -20,6 +20,7 @@ function reader({ data, width }: Picture, by: number) {
   };
 }
 
+/** Four heights for each direction, for the graphics card. */
 export function ridges(noise: Picture) {
   const [exact, soft, softer] = [1, 2, 8].map((by) => reader(noise, by));
   const out = new Float32Array(RIDGES.width * 4);
@@ -42,4 +43,19 @@ export function ridges(noise: Picture) {
     }
   }
   return out;
+}
+
+const FIELDS = 128;
+/** The highest hill in each of some fields all the way round, from the heights above. */
+export const summits = (heights: Float32Array) =>
+  Array.from({ length: FIELDS }, (_, i) =>
+    Math.max(...heights.subarray((i * heights.length) / FIELDS, ((i + 1) * heights.length) / FIELDS)),
+  );
+
+/** The highest hill between two directions, in turns. */
+export function highest(tops: number[], from: number, to: number) {
+  let top = -1;
+  for (let i = Math.floor(from * FIELDS); i <= Math.floor(to * FIELDS); i++)
+    top = Math.max(top, tops[((i % FIELDS) + FIELDS) % FIELDS]);
+  return top;
 }
