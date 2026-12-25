@@ -41,7 +41,7 @@ Prenons la maison à 10 A, à Tripoli, au Liban-Nord. Elle a un réfrigérateur,
 
 Ce sont des ordres de grandeur. Vos factures sont plus précises : additionnez les kWh de janvier, État et générateur, divisez par 31, ajoutez 1 pour l’onduleur et prenez ce résultat à la place de celui de l’étape 1.
 
-Quand la pompe démarre, elle prend un instant 28 à 38 A. Un [onduleur hybride](/fr/guides/hybrid-inverter/) de 5 kW donne 23 A, et beaucoup de modèles environ le double pendant cinq à dix secondes [2][3]. Cela suffit si peu d’autres appareils marchent à ce moment-là.
+Quand la pompe démarre, elle prend un instant 28 à 38 A. Un [onduleur hybride](/fr/guides/hybrid-inverter/) de 5 kW donne 23 A. Beaucoup de modèles fournissent environ le double pendant cinq à dix secondes [2][3]. Cela suffit si peu d’autres appareils marchent à ce moment-là.
 
 Les maisons réelles n’en sont pas loin. Dans une enquête de 2025, la valeur médiane de 581 foyers équipés est de 7 panneaux, et d’environ 12 kWh pour les batteries au lithium [4].
 
