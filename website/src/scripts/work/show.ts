@@ -4,6 +4,7 @@
 // comes again.
 import { Film } from '../film/control.ts';
 import { Line } from '../stage/line.ts';
+import { isBrought } from '../stage/quote.ts';
 import { Sign } from '../stage/sign.ts';
 import { Pass } from './pass.ts';
 import { Row, type Way } from './row.ts';
@@ -97,10 +98,13 @@ export class Show {
     this.button.addEventListener('click', () => this.toggle(), { signal });
     this.watch(find('row'), find('frame'));
 
+    // For a search engine the browser went to the words of a work.
+    const found = isBrought() ? this.row.found : 0;
     // Until here nobody has seen the buttons, because nothing would have happened.
     find('control').dataset.works = section.dataset.works = '';
     this.row.arrange();
-    this.follow();
+    if (found) this.lead(found);
+    else this.follow();
     signal.addEventListener('abort', () => this.end());
   }
 
@@ -199,11 +203,15 @@ export class Show {
     this.draw();
   }
 
-  /** Links such as #work-solar lead to a work. The page stays where the pictures fill the window. */
+  /** Links such as #work-solar lead to a work. */
   private follow() {
     const goal = document.getElementById(location.hash.slice(1));
     const at = this.works.findIndex(({ item }) => goal && item.contains(goal));
-    if (at < 0) return;
+    if (at >= 0) this.lead(at);
+  }
+
+  /** Straight to a work. The page stays where the pictures fill the window. */
+  private lead(at: number) {
     this.section.scrollIntoView();
     this.go(at, 0);
   }

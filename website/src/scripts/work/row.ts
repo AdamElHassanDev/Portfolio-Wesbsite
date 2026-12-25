@@ -53,6 +53,12 @@ export class Row {
     signal.addEventListener('abort', () => watch.disconnect());
   }
 
+  /** The work in sight before they are put together. Until then every one has a window for itself. */
+  get found() {
+    const { scrollLeft, clientWidth } = this.element;
+    return Math.round(Math.abs(scrollLeft) / (clientWidth || 1));
+  }
+
   /** The works that share the window with this one, and it, by their numbers. */
   together(at: number) {
     const { first, places } = this.groups[this.windowOf(at)];
