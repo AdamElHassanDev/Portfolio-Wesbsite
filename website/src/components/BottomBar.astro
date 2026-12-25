@@ -10,7 +10,8 @@ interface Props {
 const { language, page } = Astro.props;
 ---
 
-<div class="bar">
+{/* scripts/boot.js waits for it. */}
+<div class="bar" id="bar">
   <div class="services">
     <Services {language} {page} />
   </div>

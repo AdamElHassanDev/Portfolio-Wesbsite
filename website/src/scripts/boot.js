@@ -16,6 +16,18 @@
     var early = new CSSStyleSheet();
     early.replaceSync('@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }');
     document.adoptedStyleSheets = [early];
+    // The next page is shown when all of it is there, down to its last part: the bar with WhatsApp. But on a line that
+    // stands still, half a page is better than none.
+    if (isFromHere) {
+      var end = document.createElement('link');
+      end.rel = 'expect';
+      end.href = '#bar';
+      end.setAttribute('blocking', 'render');
+      document.head.append(end);
+      setTimeout(function () {
+        end.remove();
+      }, 1500);
+    }
   }
   try {
     var theme = saved('theme');
@@ -114,17 +126,35 @@
     addEventListener('click', press);
     turn.ready.then(
       function () {
-        // The column has a text on both pages. Only then there may be paper behind the two.
-        var texts = document.getAnimations().filter(function (one) {
-          return /(old|new)\(column/.test(one.effect.pseudoElement);
+        // The column has a text on both pages, and on the same side. Only then there may be paper behind the two.
+        var columns = document.getAnimations().flatMap(function (one) {
+          var part = one.effect.pseudoElement;
+          var name = /(?:old|new)\((column[^)]*)/.exec(part);
+          // Safari also moves parts that are not there. They have no size.
+          return name && parseFloat(getComputedStyle(root, part).width) > 0 ? name[1] : [];
         });
-        if (texts.length > 1) data.change = 'text';
+        if (columns.length > 1 && columns[0] === columns[1]) data.change = 'text';
       },
       // A reader who is faster skips it, and that is no mistake.
       function () {},
     );
     turn.finished.then(leave, leave);
   };
+  // The browser goes to the chapter in the address when it likes, in Safari always a little too late: then the change
+  // would lead to the opening first. Whoever goes back comes to the place that the browser has kept.
+  var arrive = function () {
+    var way = performance.getEntriesByType('navigation')[0] || {};
+    var place = location.hash && document.getElementById(location.hash.slice(1));
+    if (!place || way.type !== 'navigate' || 'arrived' in data) return;
+    place.scrollIntoView();
+    // Later scripts/stage/chapters.ts marks what is in the window.
+    document.querySelectorAll('[data-chapter]').forEach(function (chapter) {
+      chapter.toggleAttribute('data-present', chapter === place);
+    });
+  };
   addEventListener('pageswap', change);
-  addEventListener('pagereveal', change);
+  addEventListener('pagereveal', function (event) {
+    if (event.viewTransition) arrive();
+    change(event);
+  });
 })();
