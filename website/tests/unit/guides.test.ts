@@ -15,7 +15,8 @@ import {
   unbroken,
   type Table,
 } from '../../src/content/prose.ts';
-import { LANGUAGES } from '../../src/i18n/languages.ts';
+import { pieces } from '../../src/content/words.ts';
+import { LANGUAGES, type Language } from '../../src/i18n/languages.ts';
 
 const SRC = join(import.meta.dirname, '../../src');
 
@@ -105,20 +106,36 @@ test('a text becomes sections with their blocks', () => {
   });
 });
 
-test('a value of a table keeps its range together, the first column may break', () => {
-  const cells = (row: string[]) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`;
-  const rowsOf = (...rows: string[][]) =>
-    (
-      takeApart(`<table>${cells(['What', 'Price'])}${rows.map(cells).join('')}</table>`)[0].blocks[0] as {
-        table: Table;
-      }
-    ).table.rows;
-  const range = (text: string) => `<span class="range">${text}</span>`;
-  assert.deepEqual(rowsOf(['5 to 6 kW', '10 to 12\u00A0panels, 5 to choose'], ['محلّ', 'من 1,700 إلى 1,900']), [
-    ['5 to 6 kW', `${range('10 to 12')}\u00A0panels, 5 to choose`],
-    ['محلّ', range('من 1,700 إلى 1,900')],
+test('ranges and sums stay together, in the text and in what is shown without one', () => {
+  /** What belongs together stands in brackets. */
+  const kept = (text: string, language: Language = 'en') =>
+    finish(text, language, (number) => number)
+      .replace(/<span class="numbers">(.*?)<\/span>/g, '($1)')
+      .replace(/<[^>]*>/g, '')
+      .replace(/[\u00A0\u202F]/g, '~');
+  assert.equal(kept('It costs 2,800 to 4,800 dollars.'), 'It costs (2,800 to 4,800~dollars).');
+  assert.equal(
+    kept('De 2\u202F800 à 3\u202F500 dollars, 12 à 14 panneaux', 'fr'),
+    'De (2~800 à 3~500~dollars), (12 à 14~panneaux)',
+  );
+  assert.equal(kept('الكلفة من 2,800 إلى 4,800 دولار', 'ar'), 'الكلفة (من 2,800 إلى 4,800~دولار)');
+  assert.equal(kept('بين 5,100 و5,850 دولارًا، و20 لوحًا', 'ar'), 'بين (5,100 و5,850~دولارًا)، و20~لوحًا');
+  assert.equal(
+    kept('between 25 and 50 A, and in 10 houses and 5 shops'),
+    'between (25 and 50~A), and in 10~houses and 5~shops',
+  );
+  assert.equal(kept('20 to 30% [1]'), '(20 to 30%)~[1]');
+  assert.equal(kept('30 × 54, so 12.5 ÷ 2.5 = 5 kW.'), '(30 ×~54), so (12.5 ÷~2.5 =~5~kW).');
+  assert.equal(kept('(5,000 W ÷ 220 V)'), '((5,000~W ÷~220~V))');
+  // The result of a long sum may stand on the next line, and nothing else.
+  assert.equal(kept('385,000 + 150 × 50,382 = 7,942,300 LBP'), '(385,000 +~150 ×~50,382) =~7,942,300~LBP');
+  assert.deepEqual(pieces('With Wi-Fi, 5 to 6 rooms'), [
+    { text: 'With ' },
+    { text: 'Wi-Fi', kind: 'whole' },
+    { text: ', ' },
+    { text: '5 to 6', kind: 'numbers' },
+    { text: ' rooms' },
   ]);
-  assert.deepEqual(rowsOf(['Maison', '1\u202F700 à 1\u202F900']), [['Maison', range('1\u202F700 à 1\u202F900')]]);
 });
 
 test('a table stays a table on a phone when it is narrow enough', () => {
@@ -161,7 +178,12 @@ test('a table stays a table on a phone when it is narrow enough', () => {
   const prices = (source: string) =>
     fits([
       ['Example', 'What it needs', 'Dollars, installed', 'Where the number is from'],
-      ['Large house, 15 amperes', 'A larger inverter', '1\u202F800 à 2\u202F400', source],
+      [
+        'Large house, 15 amperes',
+        'An inverter, a refrigerator',
+        '<span class="numbers">1\u202F800 à 2\u202F400</span>',
+        source,
+      ],
     ]);
   assert.equal(prices('An offer that anybody can read'), 'tablet');
   assert.equal(prices('Several manufacturers’ recommendations'), 'laptop');

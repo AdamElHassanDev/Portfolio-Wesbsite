@@ -134,13 +134,6 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
     }
   }
 
-  /* Not on a phone that greatly enlarges the letters. */
-  @container (min-width: 17rlh) {
-    td :global(.range) {
-      white-space: nowrap;
-    }
-  }
-
   /* On a tablet the widest tables have smaller letters, so that nothing has to break. */
   @container (min-width: 36rlh) and (max-width: 44rlh) {
     .laptop table {

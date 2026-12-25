@@ -97,6 +97,14 @@ bdi {
   text-align: end;
 }
 
+/* "10 to 12 panels" and "36 ÷ 5.1 = 7 kW" stay on one line, except on a phone that greatly enlarges the letters. The box
+   around the text says how much room there is. */
+@container (min-width: 16rlh) {
+  .numbers {
+    white-space: nowrap;
+  }
+}
+
 /* A browser brings what gets the focus only just into view. With this its frame stands clear of the bars, too. */
 :where(a, button, input, summary) {
   scroll-margin-block: 0.5rem;
