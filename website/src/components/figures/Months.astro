@@ -51,8 +51,10 @@ const bars = (value: number) => {
 ---
 
 <div role="img" aria-label={alt}>
-  <p class="unit">{words.unit}</p>
-  <div class="chart">
+  <p class="unit" aria-hidden="true">
+    {words.unit}
+  </p>
+  <div class="chart" aria-hidden="true">
     {MONTHS.map((value, i) => (
       <div class="month">
         <p>
@@ -135,6 +137,13 @@ const bars = (value: number) => {
     display: none;
   }
 
+  /* Very large letters on a small phone: the names stand above the bars. */
+  @container (max-width: 12rem) {
+    .chart {
+      grid-template-columns: 1fr;
+    }
+  }
+
   @container (min-width: 34rem) {
     .chart {
       grid-template-columns: repeat(12, 1fr);
@@ -173,7 +182,7 @@ const bars = (value: number) => {
   @media (forced-colors: active) {
     [role='img'] {
       --paper: Canvas;
-      --dot: Canvas;
+      --dot: CanvasText;
     }
   }
 </style>

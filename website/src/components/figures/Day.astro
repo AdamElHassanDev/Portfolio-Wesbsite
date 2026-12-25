@@ -145,7 +145,7 @@ const sheets = FORMS.map(({ name, width, left, row, air, step, radius }) => {
 
 <div role="img" aria-label={alt}>
   {sheets.map(({ name, width, height, comb, edge, floors, things, way, names, feeds, hours }) => (
-    <div class={name}>
+    <div class={name} aria-hidden="true">
       <svg viewBox={`0 0 ${width} ${height}`}>
         <g transform={mirrored ? `translate(${width} 0)scale(-1 1)` : undefined}>
           <path class="comb" d={comb} />
@@ -266,6 +266,7 @@ const sheets = FORMS.map(({ name, width, left, row, air, step, radius }) => {
   @media (forced-colors: active) {
     [role='img'] {
       --paper: Canvas;
+      --soft: CanvasText;
       --line: GrayText;
     }
   }
