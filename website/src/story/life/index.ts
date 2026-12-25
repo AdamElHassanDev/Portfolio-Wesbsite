@@ -7,6 +7,7 @@ import { WASHING } from '../../world/life/washing.ts';
 import { len, mul, smooth, sub } from '../../world/math.ts';
 import { isWanted, prepare, type Model } from '../../world/render/bodies.ts';
 import type { Frame } from '../../world/render/frame.ts';
+import { breathe } from '../../world/render/gl.ts';
 import type { Renderer } from '../../world/render/renderer.ts';
 import type { Clock, Place } from '../place.ts';
 import { RESIDENTS, balconies } from './balconies.ts';
@@ -28,11 +29,14 @@ const ARRIVING = 1.2;
 
 /** Makes everything ready. Until then the pictures stay as they are. `born` says at which second it begins to appear. */
 export async function settle(renderer: Renderer, born: () => number): Promise<Inhabit> {
+  await breathe();
   const { models, traffic, all: cars } = createTraffic(renderer.parts.car);
+  // The cat looks through the whole scene for the wall it walks on. A slow device that never shows it is spared that.
+  const cat = renderer.rank > 1 ? createCat(renderer.parts.solid) : () => ({ bodies: [] });
   /** Who lives here: their shapes, whose rank says on which devices they are seen, and what they do. */
   const all: [Model[], ...((now: Now) => Life)[]][] = [
     [PIGEONS, flock],
-    [[CAT.model], createCat(renderer.parts.solid)],
+    [[CAT.model], cat],
     [[DOG.model], dog],
     [HENS, hens],
     [[WASHING], laundry],
