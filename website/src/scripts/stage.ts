@@ -31,12 +31,18 @@ async function usable() {
 
 /**
  * Beside the pictures a text has only the height of the window. With wider letters, as some readers set them, its last
- * lines and its button would be out of reach. What is missing up to one line is empty space below the text.
+ * lines and its button would be out of reach. What is missing up to one line is empty space below the text. Words that
+ * are set large to fill a column give way first: see components/Chapter.astro.
  */
 function isCrowded({ stage, sections, windows }: Chapters) {
   const line = parseFloat(getComputedStyle(document.documentElement).fontSize);
   const room = stage.clientHeight - windows.large + windows.small;
-  return sections.some((section) => section.querySelector('[data-panel]')!.scrollHeight > room + line);
+  return sections.some((section) => {
+    const panel = section.querySelector('[data-panel]')!;
+    const isTooHigh = () => panel.scrollHeight > room + line;
+    panel.removeAttribute('data-tight');
+    return panel.toggleAttribute('data-tight', isTooHigh()) && isTooHigh();
+  });
 }
 
 function begin(stage: HTMLElement, player: HTMLElement, sections: HTMLElement[]) {
