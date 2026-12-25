@@ -46,11 +46,6 @@ async function expectWaiting(page: Page) {
   await expectRest(page, 3);
 }
 
-/** The page has come to rest somewhere else. */
-async function expectRestAfter(page: Page) {
-  await expect.poll(async () => new Set(await watch(page, 0.3)).size, { timeout: 10_000 }).toBe(1);
-}
-
 /** What the button offers from now on, every offer once. */
 async function noteOffers(page: Page) {
   const offers = await page.locator(HOOKS.move).evaluateHandle((button) => {
@@ -409,8 +404,11 @@ for (const { name, size, use } of DEVICES)
         await expectRest(page, 1, time);
         await expectOffer(page, 'Pause');
         await page.clock.fastForward(3000);
+        const way = await watch(page, 1);
+        const steps = way.map((y, i) => y - (way[i - 1] ?? y));
+        expect(Math.min(...steps), 'always forwards').toBeGreaterThanOrEqual(0);
+        expect(Math.max(...steps), 'as softly as the day itself').toBeLessThan(0.05 * size.height);
         await expectState(page, 'ended');
-        await expectRestAfter(page);
         const place = await page.evaluate(() => scrollY);
         await page.locator(HOOKS.work).evaluate((work) => work.scrollIntoView({ behavior: 'instant' }));
         expect(isNear(place, await page.evaluate(() => scrollY)), 'where a link leads').toBe(true);
@@ -445,6 +443,20 @@ for (const { name, size, use } of DEVICES)
         // Whoever goes back from there sees the day play again, and what comes after it.
         await expectEnd(page, 'contact', 0.1);
       }
+    });
+
+    test('a hand stops the page on its way to the photos', async ({ page }) => {
+      await page.clock.install();
+      await open(page, '/#software');
+      await expectEnd(page);
+      const place = () => page.evaluate(() => scrollY);
+      const from = await place();
+      await page.clock.fastForward(10_000);
+      await expect.poll(place).toBeGreaterThan(from + 50);
+      await (size.touch ? page.touchscreen.tap(200, 200) : page.mouse.click(700, 200));
+      await expectState(page, 'ended');
+      await expectRest(page, 1);
+      expect(await place()).toBeLessThan(from + 0.8 * size.height);
     });
 
     test('Pause keeps the phone number too', async ({ page }) => {

@@ -136,9 +136,18 @@ export class Chapters {
     return chapter < this.names.length - 1 && way <= this.stage.clientHeight * (1 + BRAKE);
   }
 
+  /** Where a link to what follows the day leads, as a height on the page. */
+  get after() {
+    return this.bottom - this.bar;
+  }
+
   /** Moves the page to a moment at once. */
   go(moment: number) {
-    const top = heightOf(moment, this.tops) - this.line;
+    this.move(heightOf(moment, this.tops) - this.line, moment);
+  }
+
+  /** Moves the page to a height at once. Below the day the picture shows its end. */
+  move(top: number, moment = this.sections.length) {
     scrollTo({ top, behavior: 'instant' });
     // Where it was sent, and where it is: at the end of the page that can be less.
     this.put = { places: [top, scrollY, ...this.put.places.slice(0, 2 * LATE)], moment };
