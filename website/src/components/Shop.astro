@@ -715,7 +715,8 @@ const drawing = (name: string) => `${file}#${name}`;
     }
   }
 
-  @media (min-width: 48rem) and (min-height: 40rem) {
+  /* Everything a little larger where there is room for it. A laptop has it in a low window too. */
+  @media (min-width: 48rem) and (min-height: 40rem), (min-width: 80rem) {
     section {
       --good: 2.75rem;
     }
