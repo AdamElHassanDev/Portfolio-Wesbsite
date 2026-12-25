@@ -16,6 +16,8 @@ interface Props extends HTMLAttributes<'div'> {
 const { language, label, parts, ahead, class: className, ...rest } = Astro.props;
 const { actions, player } = messages(language);
 const isNamed = parts.some(({ name }) => name);
+/** With a single piece there is nothing to go back or on to. */
+const hasSteps = parts.length > 1;
 /** The word that is seen. Which chapter it is, the line shows. */
 const [next] = actions.next('').split(/\s?:/);
 const Step = ahead ? 'a' : 'button';
@@ -24,7 +26,13 @@ const type = ahead ? undefined : 'button';
 const isSaid = ahead ? 'true' : undefined;
 ---
 
-<div {...rest} class:list={['strip', { named: isNamed }, className]} data-nosnippet role="group" aria-label={label}>
+<div
+  {...rest}
+  class:list={['strip', { named: isNamed, single: !hasSteps }, className]}
+  data-nosnippet
+  role="group"
+  aria-label={label}
+>
   {/* A finger pulls the handle to any place. For a keyboard and a screen reader there are the buttons, and in the day
       the links of the navigation. */}
   <div class="line" data-line aria-hidden="true">
@@ -42,15 +50,17 @@ const isSaid = ahead ? 'true' : undefined;
     </span>
   </div>
   {/* Without an address while nothing lies behind. */}
-  <Step class="step back" data-back {type}>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M21 12H4m7-7-7 7 7 7"></path>
-    </svg>
-    <span class="word" aria-hidden={isSaid}>
-      {player.back}
-    </span>{' '}
-    <slot name="back" />
-  </Step>{' '}
+  {hasSteps && (
+    <Step class="step back" data-back {type}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 12H4m7-7-7 7 7 7"></path>
+      </svg>
+      <span class="word" aria-hidden={isSaid}>
+        {player.back}
+      </span>{' '}
+      <slot name="back" />
+    </Step>
+  )}{' '}
   {/* Both words share one place, so the button keeps its size. */}
   <button class="move" type="button" data-move="on">
     <span data-when="on">
@@ -66,15 +76,17 @@ const isSaid = ahead ? 'true' : undefined;
       {player.play}
     </span>
   </button>{' '}
-  <Step class="step ahead" data-ahead href={ahead} {type}>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M3 12h17m-7-7 7 7-7 7"></path>
-    </svg>
-    <span class="word" aria-hidden={isSaid}>
-      {next}
-    </span>{' '}
-    <slot name="ahead" />
-  </Step>{' '}
+  {hasSteps && (
+    <Step class="step ahead" data-ahead href={ahead} {type}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 12h17m-7-7 7 7-7 7"></path>
+      </svg>
+      <span class="word" aria-hidden={isSaid}>
+        {next}
+      </span>{' '}
+      <slot name="ahead" />
+    </Step>
+  )}{' '}
   <slot />
   <span class="unseen" role="status" data-status></span>
 </div>
@@ -257,6 +269,10 @@ const isSaid = ahead ? 'true' : undefined;
     font-size: 1.0625em;
     font-weight: inherit;
     --focus: var(--play-ink);
+  }
+
+  .single > .move {
+    grid-column: 1 / 4;
   }
 
   [data-when] {
