@@ -92,7 +92,12 @@ export const GUIDES = {
   },
   'earthing-voltage-protection': {
     service: 'electrical',
-    related: ['breaker-keeps-tripping', 'hybrid-inverter', 'choose-solar-installer'],
+    related: ['breaker-keeps-tripping', 'electrical-wiring-cost-lebanon', 'hybrid-inverter'],
+  },
+  'electrical-wiring-cost-lebanon': {
+    service: 'electrical',
+    related: ['earthing-voltage-protection', 'three-phase-electricity-lebanon', 'how-many-amps'],
+    othersPrices: true,
   },
   'three-phase-electricity-lebanon': {
     service: 'electrical',
