@@ -38,7 +38,7 @@ export class Chapters {
   windows = { small: 0, large: 0 };
   /** 2.4 is a little before the middle of the third chapter. */
   moment = 0;
-  /** The chapter whose text has arrived. The navigation and the control name this one. */
+  /** The chapter whose text has arrived. */
   present = 0;
   /** True while the page has long chapters with a stage behind them. Otherwise every chapter is a picture with its text. */
   live = false;
@@ -47,6 +47,8 @@ export class Chapters {
   readonly onlayout = new Set<() => void>();
   private readonly links = [...document.querySelectorAll<HTMLElement>('[data-to]')];
   private marked = -1;
+  /** The chapter somebody is on the way to. */
+  private aim: number | null = null;
   /** The heights on the page at which the texts have arrived, and the end of the day. */
   private arrivals: number[] = [];
   /** How far below the upper edge of the window a chapter begins to be the present one: at the edge of the stage. */
@@ -79,6 +81,16 @@ export class Chapters {
   /** Height on the page of the line that a chapter has to reach. */
   get y() {
     return scrollY + this.line;
+  }
+
+  /** The navigation and the control name this chapter. On the way to another one the names already belong to that one. */
+  get named() {
+    return this.aim ?? this.present;
+  }
+
+  set goal(chapter: number | null) {
+    this.aim = chapter;
+    this.mark();
   }
 
   /** Everything of the stage lies under what follows the chapters. */
@@ -207,10 +219,10 @@ export class Chapters {
 
   /** Shows in the navigation which chapter this is. */
   private mark() {
-    if (this.present === this.marked) return;
-    this.marked = this.present;
+    if (this.named === this.marked) return;
+    this.marked = this.named;
     for (const link of this.links)
-      if (link.dataset.to === this.names[this.present]) link.setAttribute('aria-current', 'true');
+      if (link.dataset.to === this.names[this.named]) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
   }
 }

@@ -149,6 +149,19 @@ test.describe('the names on the line', () => {
         await expect(page.locator(HOOKS.move)).toHaveText(new RegExp(player.pause));
       });
 
+  test('at once the strong one is where somebody wants to go', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await openLiving(page, '/#solar', { plays: true });
+    const strong = page.locator(`.bar ${HOOKS.tab}[aria-current]`);
+    await expect(strong).toHaveText('Solar', { timeout: 100 });
+    // The day comes from a little before it. That is still on the way.
+    await expect(page.locator(HOOKS.back)).toHaveAttribute('href', '#top', { timeout: 100 });
+    await page.locator(`.bar ${HOOKS.tab}`, { hasText: 'Software' }).click();
+    await expect(strong).toHaveText('Software', { timeout: 100 });
+    await expect.poll(async () => Math.floor(await moment(page))).toBe(4);
+    await expect(strong).toHaveText('Software');
+  });
+
   test('after the day they come down to the bar, and go up again with it', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await openLiving(page, '/#contact');
