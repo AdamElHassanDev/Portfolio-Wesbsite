@@ -37,21 +37,27 @@
     root.style.outlineOffset = '1rem';
     var alone = parseFloat(style.outlineOffset) > letters + 1;
     root.style.outlineOffset = '';
-    var still =
-      !window.WebGL2RenderingContext ||
+    var isFinger = matchMedia('(pointer: coarse)').matches;
+    var calm =
       !CSS.supports('height', '1svh') ||
-      // Its pictures are prepared beside the page. Safari can do that since version 16.4.
-      !window.OffscreenCanvas ||
       matchMedia('(prefers-reduced-motion: reduce)').matches ||
       line.saveData ||
       line.effectiveType === 'slow-2g' ||
-      // The scene finds out itself whether a phone is quick enough. This is for those that would run out of memory.
-      navigator.deviceMemory < 2 ||
       // The texts beside the picture have no room to grow.
       alone ||
-      // On low phones the bars of the browser would switch the layout. Letters that the device enlarges need more room:
-      // above 130 % the words would leave none for the picture.
-      (matchMedia('(pointer: coarse)').matches && (innerHeight < 32 * letters || letters > 21));
+      // Letters that the device enlarges need more room: above 130 % the words would leave none for the picture.
+      (isFinger && letters > 21);
+    // The films of our work: scripts/work.ts.
+    data.films = calm || line.effectiveType === '2g' ? 'still' : 'play';
+    var still =
+      calm ||
+      !window.WebGL2RenderingContext ||
+      // Its pictures are prepared beside the page. Safari can do that since version 16.4.
+      !window.OffscreenCanvas ||
+      // The scene finds out itself whether a phone is quick enough. This is for those that would run out of memory.
+      navigator.deviceMemory < 2 ||
+      // On low phones the bars of the browser would switch the layout.
+      (isFinger && innerHeight < 32 * letters);
     data.mode = still ? 'still' : 'live';
   } catch {
     // An old browser: the page stays as it is.

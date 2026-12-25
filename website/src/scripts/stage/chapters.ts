@@ -38,7 +38,7 @@ export class Chapters {
   windows = { small: 0, large: 0 };
   /** 2.4 is a little before the middle of the third chapter. */
   moment = 0;
-  /** The chapter whose text has arrived. The navigation and the control name this one. */
+  /** The chapter whose text has arrived. */
   present = 0;
   /** True while the page has long chapters with a stage behind them. Otherwise every chapter is a picture with its text. */
   live = false;
@@ -47,6 +47,8 @@ export class Chapters {
   readonly onlayout = new Set<() => void>();
   private readonly links = [...document.querySelectorAll<HTMLElement>('[data-to]')];
   private marked = '';
+  /** The chapter somebody is on the way to. */
+  private aim: number | null = null;
   /** The heights on the page at which the texts have arrived, and the end of the day. */
   private arrivals: number[] = [];
   /** How far below the upper edge of the window a chapter begins to be the present one: at the edge of the stage. */
@@ -79,6 +81,16 @@ export class Chapters {
   /** Height on the page of the line that a chapter has to reach. */
   get y() {
     return scrollY + this.line;
+  }
+
+  /** The navigation and the control name this chapter. On the way to another one the names already belong to that one. */
+  get named() {
+    return this.aim ?? this.present;
+  }
+
+  set goal(chapter: number | null) {
+    this.aim = chapter;
+    this.mark();
   }
 
   /** Everything of the stage lies under what follows the chapters. */
@@ -140,9 +152,10 @@ export class Chapters {
     this.line = this.live ? this.stage.offsetTop : innerHeight * 0.4;
     this.windows = windowHeights();
     this.bar = parseFloat(getComputedStyle(root).scrollPaddingBlockStart) || 0;
-    const boxes = this.sections.map((section) => section.getBoundingClientRect());
-    this.bottom = boxes[boxes.length - 1].bottom + scrollY;
-    const tops = [...boxes.map(({ top }) => top + scrollY), this.live ? this.end() : this.bottom];
+    // Not measured from the window: while a browser looks for a quoted sentence, every look moves the page a little.
+    const { offsetTop, offsetHeight } = this.sections[this.sections.length - 1];
+    this.bottom = offsetTop + offsetHeight;
+    const tops = [...this.sections.map((section) => section.offsetTop), this.live ? this.end() : this.bottom];
     const moved = tops.some((top, i) => !(Math.abs(top - this.tops[i]) < 0.5));
     if (moved) {
       this.tops = tops;
@@ -207,12 +220,12 @@ export class Chapters {
 
   /** Shows in the navigation which chapter this is, and tells styles/change.css what is in the window. */
   private mark() {
-    const { isPast, links, names, present, sections, stage } = this;
-    const now = `${present} ${isPast}`;
+    const { isPast, links, named, names, present, sections, stage } = this;
+    const now = `${named} ${present} ${isPast}`;
     if (now === this.marked) return;
     this.marked = now;
     for (const link of links)
-      if (link.dataset.to === names[present]) link.setAttribute('aria-current', 'true');
+      if (link.dataset.to === names[named]) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     // What follows the day goes over the stage and over the last text.
     for (const part of [stage, ...sections])

@@ -77,11 +77,10 @@
   }
 }
 
-/* What follows the last chapter, such as the photos, goes over the stage and its control. */
+/* What follows the last chapter goes over the stage and its control. Our work has a ground of its own. */
 [data-chapter] ~ :not([data-chapter]) {
   position: relative;
   z-index: 3;
-  background: var(--paper);
 }
 
 /* Every chapter takes as much of the line as of the day: these are the seconds in story/pace.ts. */
@@ -192,12 +191,17 @@
     transition: opacity 0.8s;
   }
 
-  /* While the day leaves something out there are two of them. */
+  /* While the day leaves something out there are two of them. The old one goes in a moment, and the end of a touch that
+     had begun on it would be heard by nobody. */
   [data-stage] canvas {
     position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
+  }
+
+  [data-stage] canvas + canvas {
+    pointer-events: none;
   }
 
   /* A finger stops the day, lets it go on and runs through it: see scripts/stage/press.ts. Two quick taps are two
@@ -274,9 +278,15 @@
     font-weight: 400;
   }
 
-  /* After the day the names come down again. */
+  /* After the day the names come down again, and with them the rest of the control goes down behind the bar. */
   [data-mode='live'][data-past] .bar > .services {
     animation: settle 0.25s ease-out;
+  }
+
+  [data-mode='live'][data-past] [data-player] {
+    /* The handle is a little higher than the strip. */
+    translate: 0 calc(var(--player) + 0.25rem);
+    transition: translate 0.25s ease-out;
   }
 
   [data-mode='live'][data-past] [data-player] > :is(a, button) {

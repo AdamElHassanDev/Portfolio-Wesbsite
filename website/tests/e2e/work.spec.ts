@@ -1,235 +1,671 @@
-// Our work: a row of photos and films that moves sideways, by hand, with its two buttons, and with the keys of the large
-// view.
+// Our work: photos and films fill the window, and one of them has the light. It goes on by itself, everybody can take it
+// over, and only Pause stops it. Who does not want movement or has a poor line gets a list of whole pictures.
 import type { Page } from '@playwright/test';
-import { filmOf, jobsOf, photoOf } from '../../src/content/jobs.ts';
+import { whatsapp } from '../../src/content/business.ts';
+import { filmOf, jobsOf, jobText, photoOf, type Job } from '../../src/content/jobs.ts';
 import { messages } from '../../src/i18n/index.ts';
-import { LAPTOP, PHONE, SIZES } from './contract.ts';
+import { LAPTOP, PHONE, SIZES, type Size } from './contract.ts';
 import { expect, test } from './fixtures.ts';
-import { hasFilms } from './site.ts';
-import { settle } from './visit.ts';
+import { HOMES, hasFilms, isFilm } from './site.ts';
+import { arrive } from './visit.ts';
 
-const COUNT = jobsOf().length;
-/** Where the photos stand in the row. Only they open large. */
-const PHOTOS = jobsOf().flatMap((job, at) => (photoOf(job) ? [at] : []));
+const WORKS = jobsOf();
+/** No turn is longer than this, with the time that a film needs to arrive. In milliseconds. */
+const TURN = 20_000;
 
+const use = ({ width, height, touch = false }: Size) => ({
+  viewport: { width, height },
+  isMobile: touch,
+  hasTouch: touch,
+});
+const work = (page: Page) => page.locator('#work');
 const row = (page: Page) => page.locator('#work [data-row]');
-const items = (page: Page) => row(page).locator('> li');
-const button = (page: Page, by: 1 | -1) => page.locator(`#work button[data-step="${by}"]`).first();
-const count = (page: Page) => page.locator('#work [data-count]');
-const large = (page: Page) => page.locator('#work dialog');
+const itemOf = (page: Page, job: Job) => page.locator(`#work-${job}`);
+const words = (page: Page) => page.locator('#work [data-word][data-lit]');
+const part = (page: Page, name: 'back' | 'move' | 'ahead' | 'ask' | 'line' | 'status') =>
+  page.locator(`#work [data-control] [data-${name}]`);
 
-async function open(page: Page, path = '/') {
+/** Opens a page with our work in the window, and waits until the show is there. */
+async function open(page: Page, path = '/#work') {
   await page.goto(path);
-  await page.locator('#work').evaluate((section) => {
-    scrollTo({ top: scrollY + section.getBoundingClientRect().top, behavior: 'instant' });
-  });
-  await expect(count(page)).toHaveText('1');
-  await settle(page);
+  await expect(work(page)).toHaveAttribute('data-works');
+  await expect(row(page)).toBeInViewport({ ratio: 0.95 });
 }
 
-/** How far an item stands from the middle of the window, in points. */
-const fromMiddle = (page: Page, at: number) =>
-  items(page)
-    .nth(at)
-    .evaluate((item) => {
-      const { left, width } = item.getBoundingClientRect();
-      return Math.abs(left + width / 2 - document.documentElement.clientWidth / 2);
+/** The same, and it stands still, so the test has time to look. */
+async function openPaused(page: Page, path?: string) {
+  await open(page, path);
+  await part(page, 'move').click();
+  await expect(part(page, 'move')).toHaveAttribute('data-move', 'off');
+}
+
+const expectLit = (page: Page, job: Job, timeout = 10_000) =>
+  expect(page.locator('#work [data-job][data-lit]')).toHaveAttribute('id', `work-${job}`, { timeout });
+
+const litNow = (page: Page) => page.locator('#work [data-job][data-lit]').getAttribute('id');
+
+/** It has gone on to another work by itself. */
+async function expectGoingOn(page: Page, why?: string) {
+  await expect(part(page, 'move'), why).toHaveAttribute('data-move', 'on');
+  const before = await litNow(page);
+  await expect(page.locator('#work [data-job][data-lit]'), why).not.toHaveAttribute('id', before!, { timeout: TURN });
+}
+
+/** The pictures that are in the window, in points from the corner of the row, and what they leave empty. */
+const seen = (page: Page) =>
+  row(page).evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const all = [...element.querySelectorAll('[data-job]')].map((item) => ({
+      job: item.id,
+      box: item.getBoundingClientRect(),
+      image: [...item.querySelectorAll('picture img')]
+        .map((image) => image.getBoundingClientRect())
+        .find(({ width }) => width)!,
+      shade: Number(getComputedStyle(item.querySelector('figure')!, '::after').opacity),
+    }));
+    const here = all.filter((one) => one.box.right > box.left + 1 && one.box.left < box.right - 1);
+    const filled = here.reduce((sum, one) => sum + one.box.width * one.box.height, 0);
+    return {
+      jobs: here.map(({ job }) => job.replace('work-', '')),
+      shades: here.map(({ shade }) => shade),
+      empty: 1 - filled / (box.width * box.height),
+      // A picture covers its place, or a gap would show. Between two of them there is a line, which grows with the letters.
+      gap: Math.max(
+        ...here.flatMap(({ box: place, image }) => [
+          image.left - place.left,
+          place.right - image.right,
+          image.top - place.top,
+          place.bottom - image.bottom,
+        ]),
+      ),
+      sticksOut: Math.max(...here.flatMap((one) => [box.left - one.box.left, one.box.right - box.right])),
+    };
+  });
+
+/** Fingers on the glass. The tool counts in points of the page, and a page that is enlarged has larger ones. */
+async function takeFingers(page: Page) {
+  const chrome = await page.context().newCDPSession(page);
+  type Point = [x: number, y: number];
+  const touch = async (type: 'touchStart' | 'touchMove' | 'touchEnd', points: Point[]) => {
+    const scale = await page.evaluate(() => visualViewport!.scale);
+    const touchPoints = points.map(([x, y], id) => ({ x: x / scale, y: y / scale, id }));
+    await chrome.send('Input.dispatchTouchEvent', { type, touchPoints });
+  };
+  /** From one set of places to another. */
+  return async (from: Point[], to: Point[], steps = 12) => {
+    await touch('touchStart', from);
+    for (let step = 1; step <= steps; step++) {
+      const at = (start: number, end: number) => start + ((end - start) * step) / steps;
+      await touch(
+        'touchMove',
+        from.map(([x, y], i): Point => [at(x, to[i][0]), at(y, to[i][1])]),
+      );
+      await page.waitForTimeout(16);
+    }
+    await touch('touchEnd', []);
+  };
+}
+
+test.describe('the pictures fill the window from bar to bar', () => {
+  for (const size of SIZES.filter(({ height }) => height >= 320))
+    test.describe(`${size.width} x ${size.height}`, () => {
+      test.use(use(size));
+
+      test('in every one of its windows', async ({ page }) => {
+        await openPaused(page);
+        const shown = new Set<string>();
+        for (const job of WORKS) {
+          await expectLit(page, job);
+          await arrive(page);
+          const { jobs, empty, gap, sticksOut } = await seen(page);
+          expect(jobs).toContain(job);
+          expect(sticksOut, `${jobs}`).toBeLessThan(1);
+          expect(Math.abs(empty), `around ${jobs}`).toBeLessThan(0.01);
+          expect(gap, `beside ${jobs}`).toBeLessThan(Math.max(2.6, size.width / 700));
+          for (const one of jobs) shown.add(one);
+          await part(page, 'ahead').click();
+        }
+        expect([...shown].sort()).toEqual([...WORKS].sort());
+        await expectLit(page, WORKS[0]);
+
+        const [top, left, right, foot] = await work(page).evaluate((section) => {
+          const [pictures, control] = ['[data-row]', '[data-control]'].map((part) =>
+            section.querySelector(part)!.getBoundingClientRect(),
+          );
+          const bar = document.querySelector('.bar')!.getBoundingClientRect();
+          const header = document.querySelector('header')!.getBoundingClientRect();
+          return [
+            pictures.top - Math.max(0, header.bottom),
+            pictures.left,
+            document.documentElement.clientWidth - pictures.right,
+            (bar.height ? bar.top : innerHeight) - control.bottom,
+          ];
+        });
+        for (const space of [top, left, right, foot]) expect(Math.abs(space)).toBeLessThan(1);
+      });
     });
+});
+
+test.describe('the words are whole', () => {
+  for (const { path, language } of HOMES)
+    for (const size of [
+      { width: 320, height: 568, touch: true },
+      { width: 360, height: 640, touch: true },
+      { width: 740, height: 360, touch: true },
+      { width: 1024, height: 768 },
+      LAPTOP,
+    ])
+      test.describe(`${size.width} x ${size.height}`, () => {
+        test.use(use(size));
+
+        test(path, async ({ page }) => {
+          await openPaused(page, `${path}#work`);
+          for (const job of WORKS) {
+            await expectLit(page, job);
+            const { caption, detail } = jobText(language, job);
+            await expect(words(page)).toHaveText(`${caption} ${detail}`);
+            const faults = await work(page).evaluate((section) => {
+              const word = section.querySelector('[data-word][data-lit]')!;
+              const [frame, control, handle, plate] = [
+                section.querySelector('[data-frame]')!,
+                section.querySelector('[data-control]')!,
+                section.querySelector('[data-line]')!,
+                word,
+              ].map((element) => element.getBoundingClientRect());
+              const isWide = matchMedia('(orientation: landscape)').matches;
+              const lines = [...word.children].map((child) => {
+                const range = document.createRange();
+                range.selectNodeContents(child);
+                return range.getBoundingClientRect();
+              });
+              const floor = isWide ? control.top : handle.top - 5;
+              const buttons = [...section.querySelectorAll<HTMLElement>('[data-control] > :is(a, button)')];
+              const boxes = buttons.map((button) => button.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+              return [
+                ...lines.flatMap(({ left, right, top, bottom }) => [
+                  left < Math.max(frame.left, plate.left) && 'cut off at the left',
+                  right > Math.min(frame.right, plate.right) + 0.5 && 'cut off at the right',
+                  top < plate.top && 'cut off at the top',
+                  bottom > floor && 'the control lies on them',
+                ]),
+                word.children[0].getBoundingClientRect().bottom > word.children[1].getBoundingClientRect().top + 1 &&
+                  'one lies on the other',
+                plate.right > frame.right + 0.5 && 'their ground leaves the window',
+                ...buttons.map((button) => button.scrollWidth > button.clientWidth && `cut off: ${button.innerText}`),
+                ...boxes.map(({ left }, i) => i && left < boxes[i - 1].right - 0.5 && 'two buttons share a place'),
+                ...boxes.map(({ width, height }) => Math.min(width, height) < 44 && 'too small for a finger'),
+                boxes.at(-1)!.right > frame.right + 0.5 && 'a button leaves the window',
+              ].filter(Boolean);
+            });
+            expect(faults, job).toEqual([]);
+            if (job !== WORKS.at(-1)) await part(page, 'ahead').click();
+          }
+          await arrive(page);
+          expect((await seen(page)).sticksOut, 'the row reaches to the end of its last window').toBeLessThan(0.5);
+        });
+      });
+});
 
 for (const size of [PHONE, LAPTOP])
   test.describe(`${size.width} x ${size.height}`, () => {
-    test.use({ viewport: size, isMobile: !!size.touch, hasTouch: !!size.touch });
+    test.use(use(size));
 
-    for (const path of ['/', '/ar/'])
-      test(`the buttons lead through the whole row and back, on ${path}`, async ({ page }) => {
-        await open(page, path);
-        await expect(button(page, -1)).toHaveAttribute('aria-disabled', 'true');
-        for (let at = 1; at < COUNT - 1; at++) {
-          await button(page, 1).click();
-          await expect(count(page)).toHaveText(String(at + 1));
-          await expect.poll(() => fromMiddle(page, at)).toBeLessThan(2);
+    for (const { path, language } of HOMES)
+      test(`Next leads round and Back the other way, and everything follows, on ${path}`, async ({ page }) => {
+        await openPaused(page, `${path}#work`);
+        const { jobs } = messages(language);
+        const handle = () => part(page, 'line').evaluate((line) => Number(line.style.getPropertyValue('--at')));
+        let before = -1;
+        const check = async (job: Job) => {
+          await expectLit(page, job);
+          const { caption, detail } = jobText(language, job);
+          await expect(words(page)).toHaveText(`${caption} ${detail}`);
+          await expect(part(page, 'ask')).toHaveAttribute('href', whatsapp(jobs.message(caption)));
+          await expect(itemOf(page, job)).toBeInViewport({ ratio: 0.99 });
+        };
+        for (const job of WORKS) {
+          await check(job);
+          await expect.poll(handle).toBeGreaterThan(before);
+          before = await handle();
+          await part(page, 'ahead').click();
         }
-        await button(page, 1).click();
-        await expect(count(page)).toHaveText(String(COUNT));
-        await expect(button(page, 1)).toHaveAttribute('aria-disabled', 'true');
-        await expect(items(page).last()).toBeInViewport({ ratio: 0.99 });
-        for (let at = 1; at < COUNT; at++) await button(page, -1).click();
-        await expect(count(page)).toHaveText('1');
-        await expect(items(page).first()).toBeInViewport({ ratio: 0.99 });
+        await check(WORKS[0]);
+        await expect(part(page, 'status')).toHaveText(jobText(language, WORKS[0]).caption);
+        for (const job of WORKS.toReversed()) {
+          await part(page, 'back').click();
+          await check(job);
+          await expect(part(page, 'status')).toHaveText(jobText(language, job).caption);
+        }
       });
 
-    test('a photo opens large, whole and in its own shape', async ({ page }) => {
+    test('it goes on by itself, and after the last work the title and the first one come again', async ({ page }) => {
       await open(page);
-      const link = items(page).first().locator('a[data-photo]');
-      await link.click();
-      await expect(large(page)).toBeVisible();
-      const photo = large(page).locator('[data-large]').first();
-      await expect(photo).toBeInViewport({ ratio: 1 });
-      const [shown, own] = await photo.evaluate((element) => {
-        const image = element.querySelector<HTMLImageElement>('picture img')!;
-        const { width, height } = image.getBoundingClientRect();
-        return [width / height, Number(image.getAttribute('width')) / Number(image.getAttribute('height'))];
-      });
-      expect(shown).toBeCloseTo(own, 1);
-
-      // The row follows, so that nobody loses the place.
-      await large(page).locator('[data-step="1"]').click();
-      await expect(large(page).locator('[data-large]').nth(1)).toBeInViewport({ ratio: 1 });
-      await page.keyboard.press('Escape');
-      await expect(large(page)).toBeHidden();
-      await expect(items(page).nth(PHOTOS[1]).locator('a[data-photo]')).toBeFocused();
-      await expect(count(page)).toHaveText(String(PHOTOS[1] + 1));
+      await expect(work(page)).toHaveAttribute('data-titled');
+      await expectLit(page, WORKS[0]);
+      await expectGoingOn(page, 'from the beginning');
+      await expectLit(page, WORKS[1]);
+      await part(page, 'back').click();
+      await part(page, 'back').click();
+      await expectLit(page, WORKS.at(-1)!);
+      await expect(work(page)).toHaveAttribute('data-titled', '', { timeout: TURN });
+      await expect(page.locator('#work-title')).toBeInViewport({ ratio: 1 });
+      await expectLit(page, WORKS[0]);
     });
 
-    test('every large photo comes over its preview', async ({ page }) => {
+    test('Pause gives every picture its light, and Play takes it back', async ({ page }) => {
+      test.setTimeout(90_000);
       await open(page);
-      await items(page).first().locator('a[data-photo]').click();
-      const photos = large(page).locator('[data-large]');
-      await expect(photos).toHaveCount(PHOTOS.length);
-      for (let at = 0; at < PHOTOS.length; at++) {
-        if (at) await large(page).locator('[data-step="1"]').click();
-        const photo = photos.nth(at);
-        await expect(photo).toBeInViewport({ ratio: 1 });
-        await expect
-          .poll(
-            () =>
-              photo.evaluate((element) => {
-                const { left, top, width, height } = element.getBoundingClientRect();
-                const under = document.elementsFromPoint(left + width / 2, top + height / 2);
-                const seen = under.find((one) => one instanceof HTMLImageElement) as HTMLImageElement;
-                return seen === element.querySelector('picture img') && seen.complete && seen.naturalWidth > 0;
-              }),
-            `photo ${at + 1}`,
-          )
-          .toBe(true);
+      await expectLit(page, WORKS[0]);
+      // The first window in which several stand together.
+      while ((await seen(page)).jobs.length < 2) await part(page, 'ahead').click();
+      await expect.poll(async () => (await seen(page)).shades.filter((shade) => shade === 0)).toHaveLength(1);
+      const lit = await litNow(page);
+      await part(page, 'move').click();
+      await expect.poll(async () => Math.max(...(await seen(page)).shades)).toBe(0);
+      await page.waitForTimeout(9000);
+      expect(await litNow(page), 'nothing goes on').toBe(lit);
+      await part(page, 'move').click();
+      await expect.poll(async () => (await seen(page)).shades.filter((shade) => shade === 0)).toHaveLength(1);
+      await expectGoingOn(page, 'after Play');
+    });
+
+    test('a press on a waiting picture gives it the light, and one on the lit picture stops and goes on', async ({
+      page,
+    }) => {
+      await open(page);
+      await expectLit(page, WORKS[0]);
+      while ((await seen(page)).jobs.length < 2) await part(page, 'ahead').click();
+      await arrive(page);
+      const second = (await seen(page)).jobs[1] as Job;
+      const press = () => (size.touch ? itemOf(page, second).tap() : itemOf(page, second).click());
+      const answer = page.locator('#work [data-answer]');
+      await press();
+      await expectLit(page, second);
+      await expect(part(page, 'move')).toHaveAttribute('data-move', 'on');
+      await press();
+      await expect(answer).toHaveAttribute('data-answer', 'pause');
+      await expect(part(page, 'move')).toHaveAttribute('data-move', 'off');
+      await press();
+      await expect(answer).toHaveAttribute('data-answer', 'play');
+      await expectLit(page, second);
+      await expectGoingOn(page, 'after the second press');
+    });
+
+    test('the handle can be pulled to any work, and it goes on from there', async ({ page }) => {
+      await open(page);
+      const box = (await part(page, 'line').boundingBox())!;
+      const y = box.y + box.height / 2;
+      const under = (share: number) =>
+        part(page, 'line').evaluate((line, at) => {
+          const parts = [...line.children].slice(0, -1).map((one) => one.getBoundingClientRect());
+          const x = line.getBoundingClientRect().left + line.clientWidth * at;
+          return parts.findIndex(({ left, right }) => x >= left && x < right);
+        }, share);
+      await page.mouse.move(box.x + 2, y);
+      await page.mouse.down();
+      for (const share of [0.3, 0.72, 0.55]) {
+        await page.mouse.move(box.x + box.width * share, y, { steps: 6 });
+        await expectLit(page, WORKS[await under(share)]);
       }
+      await page.mouse.up();
+      await expect(part(page, 'line')).not.toHaveAttribute('data-pulled');
+      await expectGoingOn(page, 'after a pull');
     });
 
-    test('the arrows of the large view say where they lead, and keep the focus at the end', async ({ page }) => {
-      const { previous, next } = messages('en').jobs;
-      await open(page);
-      await items(page).first().locator('a[data-photo]').press('Enter');
-      const arrow = (name: string) => large(page).getByRole('button', { name, exact: true });
-      await expect(arrow(previous)).toBeHidden();
-      for (let at = 1; at < PHOTOS.length; at++) {
-        await arrow(next).press('Enter');
-        await expect(large(page).locator('[data-large]').nth(at)).toBeInViewport({ ratio: 1 });
-      }
-      await expect(arrow(next)).toBeHidden();
-      await expect(arrow(previous)).toBeFocused();
-    });
-  });
-
-test.describe('on a laptop', () => {
-  test.use({ viewport: LAPTOP });
-
-  test('the wheel of the mouse moves the page and never the row', async ({ page }) => {
-    await open(page, '/solar/');
-    const before = await page.evaluate(() => scrollY);
-    await row(page).hover();
-    await page.mouse.wheel(0, 300);
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 200);
-    expect(await row(page).evaluate((element) => element.scrollLeft)).toBe(0);
-  });
-
-  for (const path of ['/', '/ar/'])
-    test(`a link leads to the first work of a service, on ${path}`, async ({ page }) => {
-      await page.goto(`${path}#work-electrical`);
-      const item = page.locator('#work-electrical');
-      await expect(item).toBeInViewport({ ratio: 0.9 });
-      await expect(page.locator('#work-title'), 'the title can be read too').toBeInViewport({ ratio: 1 });
-      const at = await item.evaluate((element) => [...element.parentElement!.children].indexOf(element));
-      await expect(count(page)).toHaveText(String(at + 1));
-    });
-
-  test('only the pictures near the middle are loaded', async ({ page }) => {
-    const pictures = new Set<string>();
-    page.on('response', (response) => {
-      const { pathname } = new URL(response.url());
-      const name = jobsOf().find((job) => {
-        // Where the films cannot play, their last pictures stand in the row.
-        const end = hasFilms ? '' : '-last';
-        const files = photoOf(job) ? [job] : ['wide', 'tall'].map((shape) => `${filmOf(job)}-${shape}${end}`);
-        return files.some((file) => pathname.startsWith(`/_astro/${file}.`));
-      });
-      // The previews of the whole row together are smaller than one picture.
-      if (name && Number(response.headers()['content-length']) > 2000) pictures.add(name);
-    });
-    await page.goto('/');
-    await page.waitForTimeout(1000);
-    expect([...pictures], 'at the top of the page').toEqual([]);
-    await open(page);
-    await expect
-      .poll(() =>
-        jobsOf()
-          .slice(0, 3)
-          .filter((job) => !pictures.has(job)),
-      )
-      .toEqual([]);
-    await page.waitForTimeout(500);
-    // The browser itself may add the next one.
-    expect(
-      jobsOf()
-        .slice(4)
-        .filter((job) => pictures.has(job)),
-      'far away',
-    ).toEqual([]);
-  });
-
-  test('a film plays once it lies still in the middle, and stays in its place', async ({ page }) => {
-    test.skip(!hasFilms, 'the films are not on this computer');
-    const at = jobsOf().findIndex(filmOf);
-    await open(page);
-    for (let step = 0; step < at; step++) await button(page, 1).click();
-    const film = items(page).nth(at).locator('[data-film]');
-    await expect(film).toHaveAttribute('data-state', 'ended', { timeout: 20_000 });
-    expect(await fromMiddle(page, at)).toBeLessThan(2);
-    await expect(large(page)).toBeHidden();
-  });
-});
-
-test.describe('without scripts', () => {
-  test.use({ viewport: LAPTOP, javaScriptEnabled: false });
-
-  test('the row is there, every photo is a link to its file, and nothing looks like a button', async ({ page }) => {
-    await page.goto('/solar/');
-    await expect(items(page)).toHaveCount(jobsOf('solar').length);
-    await expect(button(page, 1)).toBeHidden();
-    for (const link of await items(page).locator('a[data-photo]').all())
-      expect((await page.request.get((await link.getAttribute('href'))!)).ok()).toBe(true);
-  });
-});
-
-test.describe('one always sees that there is more', () => {
-  for (const size of SIZES)
-    test.describe(`${size.width} x ${size.height}`, () => {
-      test.use({ viewport: size, isMobile: !!size.touch, hasTouch: !!size.touch });
-
-      test('the first photo is whole, and a piece of the second one shows', async ({ page }) => {
-        await open(page);
-        const { rest, piece, share } = await row(page).evaluate((element) => {
-          const [first, second] = [...element.children].map((item) => item.getBoundingClientRect());
-          const { height } = element.querySelector('[data-photo]')!.getBoundingClientRect();
-          const wide = document.documentElement.clientWidth;
-          return { rest: wide - first.right, piece: wide - second.left, share: height / innerHeight };
+    test('a photo that is larger than its place shows all of itself, from its strong side', async ({ page }) => {
+      await openPaused(page);
+      const large = await row(page).evaluate((element) =>
+        [...element.querySelectorAll<HTMLElement>('[data-job]')]
+          .filter((item) => !item.querySelector('video'))
+          .filter((item) => ['--wide', '--high'].some((name) => Number(item.style.getPropertyValue(name)) > 1.06))
+          .map((item) => item.id.replace('work-', '')),
+      );
+      expect(large.length, 'there is one in this window').toBeGreaterThan(0);
+      const job = large[0] as Job;
+      for (let at = 0; at < WORKS.indexOf(job); at++) await part(page, 'ahead').click();
+      await expectLit(page, job);
+      await arrive(page);
+      const place = () =>
+        itemOf(page, job).evaluate((item) => {
+          const [frame, image] = ['figure', 'picture img'].map((part) =>
+            item.querySelector(part)!.getBoundingClientRect(),
+          );
+          return [
+            frame.left - image.left,
+            image.right - frame.right,
+            frame.top - image.top,
+            image.bottom - frame.bottom,
+          ].map(Math.round);
         });
-        expect(rest).toBeGreaterThan(0);
-        expect(piece).toBeGreaterThan(20);
-        expect(share, 'the photo fits into the window').toBeLessThan(0.72);
-      });
+      const isTurned = photoOf(job)?.begins === 'bottom right';
+      const [left, right, top, bottom] = await place();
+      const [start, end] = left + right > top + bottom ? [left, right] : [top, bottom];
+      expect(isTurned ? end : start, 'nothing is hidden where it begins').toBeLessThanOrEqual(1);
+      const hidden = start + end;
+      expect(hidden).toBeGreaterThan(10);
+      await part(page, 'move').click();
+      const way: number[][] = [];
+      for (let i = 0; i < 26; i++) {
+        way.push(await place());
+        await page.waitForTimeout(200);
+      }
+      expect(Math.min(...way.flat()), 'no gap at any moment').toBeGreaterThanOrEqual(-1);
+      const other = way.map(([l, r, t, b]) => (left + right > top + bottom ? (isTurned ? l : r) : isTurned ? t : b));
+      expect(Math.min(...other), 'the other side is seen, too').toBeLessThan(0.06 * hidden + 2);
+    });
+
+    test('a film plays at its turn, silent and in its place, and gives its memory back', async ({ page }) => {
+      test.skip(!hasFilms, 'the films are not on this computer');
+      const first = WORKS.find(filmOf)!;
+      await open(page);
+      for (let at = 0; at < WORKS.indexOf(first); at++) await part(page, 'ahead').click();
+      const film = itemOf(page, first).locator('[data-film]');
+      const video = film.locator('video');
+      const picture = film.locator('picture img:visible');
+      const { alt, still } = jobText('en', first);
+      await expect(film).toHaveAttribute('data-state', 'moving', { timeout: TURN });
+      await expect(picture, 'the film is read aloud').toHaveAttribute('alt', alt);
+      await expect(video).toHaveJSProperty('muted', true);
+      expect(await video.boundingBox()).toEqual(await film.boundingBox());
+      const moving = () =>
+        row(page).evaluate(
+          (element) =>
+            [...element.querySelectorAll('video')].filter((one) => one.currentTime > 0 && !one.paused).length,
+        );
+      expect(await moving()).toBe(1);
+      await part(page, 'ahead').click();
+      await expect(film).toHaveAttribute('data-state', 'still');
+      await expect(picture, 'and now its last picture').toHaveAttribute('alt', still!);
+      await expect(video).toHaveJSProperty('readyState', 0);
+      expect(await moving()).toBeLessThanOrEqual(1);
+    });
+  });
+
+test.describe('with fingers', () => {
+  test.use(use(PHONE));
+
+  for (const [path, way] of [
+    ['/', -1],
+    ['/ar/', 1],
+  ] as const)
+    test(`a swipe leads to the next window and back, on ${path}`, async ({ page }) => {
+      await open(page, `${path}#work`);
+      await expectLit(page, WORKS[0]);
+      const fingers = await takeFingers(page);
+      const swipe = (by: number) => fingers([[195 - 110 * by, 300]], [[195 + 110 * by, 305]], 8);
+      const next = WORKS[(await seen(page)).jobs.length];
+      await swipe(way);
+      await expectLit(page, next);
+      await expect.poll(async () => (await seen(page)).sticksOut).toBeLessThan(1);
+      await swipe(-way);
+      await expectLit(page, WORKS[0]);
+      await expectGoingOn(page, 'after a swipe');
+    });
+
+  test('two of them enlarge a photo, one looks around in it, and nothing goes away meanwhile', async ({ page }) => {
+    await open(page, '/solar/#work');
+    const photo = 'roof';
+    await part(page, 'move').click();
+    while ((await litNow(page)) !== `work-${photo}`) await part(page, 'ahead').click();
+    await part(page, 'move').click();
+    await arrive(page);
+    const { x, y, width, height } = (await itemOf(page, photo).boundingBox())!;
+    const [middle, high] = [x + width / 2, y + height / 2];
+    const fingers = await takeFingers(page);
+    const pinch = (from: number, to: number) =>
+      fingers(
+        [
+          [middle - from, high],
+          [middle + from, high],
+        ],
+        [
+          [middle - to, high],
+          [middle + to, high],
+        ],
+      );
+    const view = () =>
+      page.evaluate(() => ({ scale: visualViewport!.scale, left: Math.round(visualViewport!.offsetLeft) }));
+    const place = () => row(page).evaluate((element) => element.scrollLeft);
+    const before = await place();
+    await pinch(40, 130);
+    await expect.poll(async () => (await view()).scale).toBeGreaterThan(1.8);
+    const { left } = await view();
+    await fingers([[middle + 60, high]], [[middle - 90, high]]);
+    await expect.poll(async () => (await view()).left, 'the page follows the finger').toBeGreaterThan(left + 30);
+    expect(await place(), 'and the row stays').toBe(before);
+    await page.waitForTimeout(8000);
+    await expectLit(page, photo);
+    // More pixels have come for it.
+    const pixels = await itemOf(page, photo)
+      .locator('picture img')
+      .evaluate((image: HTMLImageElement) => image.naturalWidth);
+    expect(pixels).toBeGreaterThan(width * 1.8);
+  });
+
+  test('a phone that is turned keeps the work, and a very low window shows it in the list', async ({ page }) => {
+    await openPaused(page);
+    for (let at = 0; at < 4; at++) await part(page, 'ahead').click();
+    await expectLit(page, WORKS[4]);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expectLit(page, WORKS[4]);
+    await expect(itemOf(page, WORKS[4])).toBeInViewport({ ratio: 0.99 });
+    await expect(row(page)).toBeInViewport({ ratio: 0.95 });
+    await page.setViewportSize({ width: 667, height: 300 });
+    await expect(part(page, 'move')).toBeHidden();
+    await expect(itemOf(page, WORKS[4]).locator('figure')).toBeInViewport({ ratio: 0.5 });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(row(page)).toBeInViewport({ ratio: 0.95 });
+    await expectLit(page, WORKS[4]);
+  });
+});
+
+test.describe('with the keyboard', () => {
+  test.use(use(LAPTOP));
+
+  for (const [path, key] of [
+    ['/', 'ArrowRight'],
+    ['/ar/', 'ArrowLeft'],
+  ] as const)
+    test(`the arrows bring the light, and it stays as long as the focus does, on ${path}`, async ({ page }) => {
+      test.setTimeout(90_000);
+      await open(page, `${path}#work`);
+      await part(page, 'back').focus();
+      await page.keyboard.press('Shift+Tab');
+      await expect(row(page)).toBeFocused();
+      const mark = () =>
+        page
+          .locator('#work [data-lit] figure')
+          .evaluate((picture) => parseFloat(getComputedStyle(picture, '::before').outlineWidth));
+      await page.keyboard.press(key);
+      await expectLit(page, WORKS[1]);
+      expect(await mark()).toBeGreaterThanOrEqual(2);
+      await page.waitForTimeout(8000);
+      await expectLit(page, WORKS[1]);
+      // On the question about this work it does not run away either.
+      for (let stop = 0; stop < 4; stop++) await page.keyboard.press('Tab');
+      await expect(part(page, 'ask')).toBeFocused();
+      await page.waitForTimeout(8000);
+      await expectLit(page, WORKS[1]);
+      await page.keyboard.press('Tab');
+      await expectGoingOn(page, 'as soon as the focus has gone on');
     });
 });
 
-test('nothing moves while the photos arrive', async ({ page }) => {
-  const shapes = () => items(page).evaluateAll((all) => all.map((item) => item.getBoundingClientRect().width));
+test.describe('links lead to a work', () => {
+  test.use(use(LAPTOP));
+
+  for (const { path } of HOMES)
+    test(`from outside, on ${path}`, async ({ page }) => {
+      await open(page, `${path}#work-electrical`);
+      await expectLit(page, jobsOf('electrical')[0]);
+      await open(page, `${path}#work-corner`);
+      await expectLit(page, 'corner');
+    });
+
+  test('from the day: the picture in the column and the word on a phone', async ({ page }) => {
+    await page.goto('/');
+    const door = page.locator('#electrical .door');
+    await door.evaluate((link: HTMLElement) => link.click());
+    await expect(work(page)).toHaveAttribute('data-works');
+    await expectLit(page, 'terminals');
+    await expect(row(page)).toBeInViewport({ ratio: 0.95 });
+    // The same link once more, although the address does not change.
+    await part(page, 'ahead').click();
+    await door.evaluate((link: HTMLElement) => link.click());
+    await expectLit(page, 'terminals');
+    await page.setViewportSize({ width: PHONE.width, height: PHONE.height });
+    await page.locator('#solar .photos').evaluate((link: HTMLElement) => link.click());
+    await expectLit(page, jobsOf('solar')[0]);
+  });
+});
+
+test('a busy browser says several things at once, and the show still starts', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Real = window.IntersectionObserver;
+    window.IntersectionObserver = class extends Real {
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        const news: IntersectionObserverEntry[] = [];
+        let timer = 0;
+        super((entries, observer) => {
+          news.push(...entries);
+          clearTimeout(timer);
+          timer = window.setTimeout(() => callback(news.splice(0), observer), 1000);
+        }, options);
+      }
+    };
+  });
+  await page.goto('/');
+  // First our work is far away, and before anybody has heard of that it is there.
+  await work(page).evaluate((section) => section.scrollIntoView({ behavior: 'instant' }));
+  await expect(work(page)).toHaveAttribute('data-works');
+  await expectGoingOn(page);
+});
+
+test('a page about a service shows its own work', async ({ page }) => {
+  await openPaused(page, '/electrical/#work');
+  await expect(page.locator('#work [data-job]')).toHaveCount(jobsOf('electrical').length);
+  await expectLit(page, jobsOf('electrical')[0]);
+});
+
+test('nothing of it is loaded before somebody comes near, and then only what comes next', async ({ page }) => {
+  await page.setViewportSize(LAPTOP);
+  const loaded = new Set<string>();
+  page.on('response', (response) => {
+    const { pathname } = new URL(response.url());
+    if (isFilm(response.url())) loaded.add('a film');
+    // The previews of all works together are smaller than one picture.
+    if (Number(response.headers()['content-length']) < 2000) return;
+    for (const job of WORKS) {
+      const names = photoOf(job) ? [job] : ['wide', 'tall'].map((shape) => `${filmOf(job)}-${shape}-last`);
+      if (names.some((name) => pathname.startsWith(`/_astro/${name}.`))) loaded.add(job);
+    }
+  });
+  await page.goto('/');
+  await page.waitForTimeout(1500);
+  // Two of them stand beside the day as doors.
+  const doors = ['roof', 'terminals'];
+  expect([...loaded].filter((name) => !doors.includes(name))).toEqual([]);
+  await open(page);
+  await part(page, 'move').click();
+  const { jobs } = await seen(page);
+  await expect.poll(() => jobs.filter((job) => !loaded.has(job))).toEqual([]);
+  await page.waitForTimeout(1000);
+  const next = WORKS.slice(jobs.length + 4);
+  expect(
+    next.filter((job) => loaded.has(job) && !doors.includes(job)),
+    'far away',
+  ).toEqual([]);
+});
+
+test('nothing moves while the pictures arrive', async ({ page }) => {
+  await page.setViewportSize(PHONE);
   await page.route(/\.(avif|webp)$/, async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await new Promise((resolve) => setTimeout(resolve, 1200));
     await route.continue().catch(() => undefined);
   });
-  await open(page, '/solar/');
-  const before = await shapes();
-  const image = items(page).first().locator('img').last();
+  await page.addInitScript(() => {
+    let moved = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & { value: number })[]) moved += entry.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+    Object.assign(window, { shifts: () => moved });
+  });
+  await open(page, '/solar/#work');
+  const image = itemOf(page, jobsOf('solar')[0]).locator('picture img:visible');
   await expect.poll(() => image.evaluate((one: HTMLImageElement) => one.complete && one.naturalWidth)).toBeTruthy();
-  // A small file has whole dots, so its shape is not quite that of the large one.
-  for (const [at, width] of (await shapes()).entries()) expect(Math.abs(width - before[at])).toBeLessThan(1);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as unknown as { shifts: () => number }).shifts())).toBeLessThan(0.01);
+});
+
+test.describe('the list', () => {
+  /** Every work stands there whole, with its words and its question, and nothing looks like a control. */
+  async function expectList(page: Page) {
+    await expect(part(page, 'move')).toBeHidden();
+    for (const job of WORKS) {
+      const { caption, detail, alt, still = alt } = jobText('en', job);
+      const item = itemOf(page, job);
+      await expect(item.locator('figcaption')).toHaveText(`${caption} ${detail}`);
+      await expect(item.locator('figcaption > *').last()).toBeVisible();
+      await expect(item.getByRole('link')).toHaveAttribute('href', whatsapp(messages('en').jobs.message(caption)));
+      const image = item.getByRole('img').filter({ visible: true });
+      await expect(image).toHaveAccessibleName(still);
+      const [shown, own] = await image.evaluate((one: HTMLImageElement) => {
+        const { width, height } = one.getBoundingClientRect();
+        return [width / height, Number(one.getAttribute('width')) / Number(one.getAttribute('height'))];
+      });
+      expect(shown, `${job} is whole`).toBeCloseTo(own, 1);
+    }
+    const moving = () =>
+      work(page)
+        .locator('video')
+        .evaluateAll(
+          (videos: HTMLVideoElement[]) => videos.filter((video) => !video.paused || video.currentSrc).length,
+        );
+    await expect.poll(moving, 'nothing moves').toBe(0);
+  }
+
+  for (const [when, options] of [
+    ['without scripts', { javaScriptEnabled: false }],
+    ['with less movement', { reducedMotion: 'reduce' }],
+    ['in a small window', { viewport: { width: 320, height: 256 } }],
+  ] as const)
+    test.describe(when, () => {
+      test.use(options);
+      test('every work is whole', async ({ page }) => {
+        await page.goto('/');
+        await expectList(page);
+      });
+    });
+
+  for (const [when, line] of [
+    ['with the data saver', { saveData: true, effectiveType: '4g' }],
+    ['on a very slow line', { saveData: false, effectiveType: '2g' }],
+  ] as const)
+    test(`${when} no film is asked for`, async ({ page }) => {
+      const films: string[] = [];
+      page.on('request', (request) => isFilm(request.url()) && films.push(request.url()));
+      await page.addInitScript((says) => {
+        const connection = Object.assign(new EventTarget(), says);
+        Object.defineProperty(Navigator.prototype, 'connection', { get: () => connection });
+      }, line);
+      await page.goto('/#work');
+      await expectList(page);
+      expect(films).toEqual([]);
+    });
+
+  test('comes back when somebody asks the device for less movement', async ({ page }) => {
+    await open(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expectList(page);
+  });
+
+  test.describe('when the script of the show gets lost', () => {
+    test.use({ allowed: /ERR_FAILED|Failed to fetch/ });
+
+    test('it comes back, too', async ({ page }) => {
+      await page.route(/\/show\.[^/]*\.js$/, (route) => route.abort('failed'));
+      await page.goto('/#work');
+      await expectList(page);
+    });
+  });
 });

@@ -1,4 +1,4 @@
-// The files of a photo: two formats in several widths, and a tiny one to begin with.
+// The files of a picture of our work: two formats in several widths, and a tiny one to begin with.
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import type { Job } from '../content/jobs.ts';
@@ -11,19 +11,11 @@ const FORMATS = [
   { format: 'webp', quality: 76, widths: [720, 1600] },
 ] as const;
 
-/** Phones show an upright part of a wide photo. */
-type Name = Job | `${Job}-upright`;
-
-const find = (name: Name) => FILES[`../assets/jobs/${name}.webp`]?.default;
-
 export function photo(job: Job) {
-  const found = find(job);
+  const found = FILES[`../assets/jobs/${job}.webp`]?.default;
   if (!found) throw new Error(`There is no photo "${job}" yet. Run: node tools/jobs.ts ${job}`);
   return found;
 }
-
-/** Only wide photos have it. */
-export const uprightPhoto = (job: Job) => find(`${job}-upright`);
 
 /** Every format with its widths, for a <source>. */
 export const sources = (src: ImageMetadata) =>

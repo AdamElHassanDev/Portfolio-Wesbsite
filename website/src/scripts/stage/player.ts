@@ -110,7 +110,7 @@ export class Player {
     this.attention = new Attention(chapters, control.element, wake, signal);
     this.awake = new Awake(signal);
     const options = { passive: true, signal };
-    window.addEventListener('wheel', (event) => this.turn(event), { passive: false, signal });
+    this.listen(signal);
     // A press on the scroll bar arrives as a press on the page itself.
     window.addEventListener('pointerdown', ({ target }) => target === root && this.take(), options);
     window.addEventListener('keydown', (event) => isScrolling(event) && this.take(), options);
@@ -143,7 +143,11 @@ export class Player {
     if (QUOTE) return this.quote(QUOTE);
     const { moment, present } = chapters;
     const isLink = Math.abs(moment - chapters.readable(present)) < TOP && !chapters.isPast;
-    if (isLink && !control.isPaused) return this.cut(() => this.land(chapters.landing(present)));
+    if (isLink && !control.isPaused) {
+      this.cut(() => this.land(chapters.landing(present)));
+      control.goal = present;
+      return;
+    }
     this.follow();
   }
 
@@ -293,6 +297,17 @@ export class Player {
   }
 
   // --- A hand on the page ---
+
+  /** Only while the day plays the page waits for this script before it moves with the wheel. */
+  private listen(signal: AbortSignal) {
+    const { control } = this.parts;
+    const turn = (event: WheelEvent) => this.turn(event);
+    control.onstate = () => {
+      window.removeEventListener('wheel', turn);
+      window.addEventListener('wheel', turn, { passive: control.state !== 'playing', signal });
+    };
+    control.onstate();
+  }
 
   /** The wheel gives the day a push. Where nothing plays it moves the page, as always. */
   private turn(event: WheelEvent) {

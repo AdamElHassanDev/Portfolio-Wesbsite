@@ -149,6 +149,19 @@ test.describe('the names on the line', () => {
         await expect(page.locator(HOOKS.move)).toHaveText(new RegExp(player.pause));
       });
 
+  test('at once the strong one is where somebody wants to go', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await openLiving(page, '/#solar', { plays: true });
+    const strong = page.locator(`.bar ${HOOKS.tab}[aria-current]`);
+    await expect(strong).toHaveText('Solar', { timeout: 100 });
+    // The day comes from a little before it. That is still on the way.
+    await expect(page.locator(HOOKS.back)).toHaveAttribute('href', '#top', { timeout: 100 });
+    await page.locator(`.bar ${HOOKS.tab}`, { hasText: 'Software' }).click();
+    await expect(strong).toHaveText('Software', { timeout: 100 });
+    await expect.poll(async () => Math.floor(await moment(page))).toBe(4);
+    await expect(strong).toHaveText('Software');
+  });
+
   test('after the day they come down to the bar, and go up again with it', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await openLiving(page, '/#contact');
@@ -390,6 +403,35 @@ test.describe('with a mouse', () => {
     expect(speed(2.5)).toBeGreaterThan(20);
   });
 
+  test('the page waits for a script before it moves with the wheel only while the day plays', async ({ page }) => {
+    await play(page, '/#solar');
+    /** Chrome says with the first turn after a rest whether the page waits for an answer. */
+    const waits = async () => {
+      await page.mouse.move(1000, 500);
+      await page.waitForTimeout(1000);
+      const answer = page.evaluate(
+        () =>
+          new Promise<boolean>((done) =>
+            addEventListener('wheel', ({ cancelable }) => done(cancelable), { passive: true, once: true }),
+          ),
+      );
+      // When this one is back, the page listens.
+      await page.evaluate(() => undefined);
+      await page.mouse.wheel(0, 40);
+      return answer;
+    };
+    expect(await waits(), 'while it plays').toBe(true);
+    await page.locator(HOOKS.move).click();
+    await expectState(page, 'paused');
+    expect(await waits(), 'while it is stopped').toBe(false);
+    await page.locator(HOOKS.move).click();
+    await expectState(page, 'playing');
+    expect(await waits(), 'when it plays again').toBe(true);
+    await page.locator(HOOKS.work).evaluate((work) => work.scrollIntoView({ behavior: 'instant' }));
+    await expectState(page, 'ended');
+    expect(await waits(), 'below the day').toBe(false);
+  });
+
   test('a click beside the words of the opening stops the day, and one on the words does not', async ({ page }) => {
     await open(page, '/');
     await expectOffer(page, 'Pause');
@@ -495,6 +537,18 @@ test.describe('with a finger', () => {
     expect(way.filter((y) => isNear(y, least)).length, 'it turns round without a stop').toBeLessThan(40);
     expect(way.at(-1)).toBeGreaterThan(least + 100);
     await expectOffer(page, 'Pause');
+  });
+
+  test('the day goes on after a touch that begins while one picture turns into another', async ({ page }) => {
+    await play(page, '/#solar');
+    const touch = await takeFinger(page);
+    await page.locator('.bar [data-to="software"]').click();
+    await expect(page.locator('[data-stage] canvas')).toHaveCount(2);
+    await touch('touchStart', 150);
+    for (let y = 150; y <= 420; y += 15) await touch('touchMove', y);
+    await expect(page.locator('[data-stage] canvas')).toHaveCount(1);
+    await touch('touchEnd');
+    await expectPlaying(page);
   });
 
   test('a tap on the picture or on a text stops the day, and the next one lets it go on', async ({ page }) => {
