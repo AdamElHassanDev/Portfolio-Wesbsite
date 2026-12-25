@@ -8,7 +8,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { SERVICES, type Service } from '../src/content/business.ts';
 import { LANGUAGES, type Language } from '../src/i18n/languages.ts';
 import { MOMENTS, motif, type Name, type Shape } from './draw/moments.ts';
 import { pieces } from './draw/pieces.ts';
@@ -37,7 +36,7 @@ function save(folder: string, name: string, text: string) {
 }
 
 if (wants('services'))
-  for (const service of (names?.split(',') ?? SERVICES) as Service[])
+  for (const service of (names?.split(',') ?? Object.keys(PLATES)) as (keyof typeof PLATES)[])
     save('services', service, plate(PLATES[service]()));
 
 if (wants('shop')) save('.', 'shop', pieces());
