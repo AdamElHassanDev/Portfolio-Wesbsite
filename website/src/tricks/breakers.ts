@@ -43,6 +43,9 @@ const FRONT: Box = [
   [WEST, BOARD.y + BOARD.height, BOARD.z + BOARD.width / 2],
 ];
 
+/** Breakers that stand closer than this part of the reach of a finger cannot be told apart by it. */
+const APART = 0.8;
+
 /** A spring throws the lever over, and it bounces a little at its end. */
 const snap = (seconds: number) =>
   seconds < SNAP
@@ -67,7 +70,7 @@ export class Breakers implements Trick {
     const depth = Math.hypot(...at.map((x, k) => x - aim.eye[k]));
     const [first, second] = BREAKERS.map(({ room }) => aim.place(room[0]));
     // From far away a finger covers several breakers, and the whole box is one switch.
-    const isFar = !first || !second || Math.abs(first.x - second.x) < aim.point.reach;
+    const isFar = !first || !second || Math.abs(first.x - second.x) < aim.point.reach * APART;
     const away = isFar ? [aim.to(FRONT)] : BREAKERS.map(({ room }) => aim.to(room));
     const nearest = Math.min(...away);
     if (nearest === Infinity) return null;

@@ -11,8 +11,8 @@ import { twitch, type Found, type Trick } from './trick.ts';
 type Block = NonNullable<Frame['block']>;
 type Cell = [column: number, row: number];
 
-/** Windows that are narrower on the screen, in pixels, are not seen as windows. */
-const LEAST = 4.5;
+/** Windows that are narrower on the screen, in pixels, are not seen as windows. On a low phone those of the word have 4.3. */
+const LEAST = 3.5;
 /** From here on a window counts as lit. Neighbours who are still awake have weaker lamps. */
 const LIT = 100;
 /** A window that the building leaves dark shines like those of the word. */
@@ -25,7 +25,7 @@ const SETTLED = 0.6;
 const [PATIENCE, PARTING] = [12, 3];
 
 /** An apartment has at most so many windows. They follow one after another, so many seconds apart. */
-const [ROOMS, LATER] = [3, 0.12];
+const [ROOMS, LATER] = [5, 0.12];
 /** A finger means a light that is so many windows beside it, or above or below it. */
 const NEAR: Cell = [2, 1];
 /** Seconds in which a window lights up for a mouse that passes. */

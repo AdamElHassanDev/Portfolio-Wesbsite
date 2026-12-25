@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { AT, windows } from '../../src/story/apartments.ts';
 import { CHAPTERS } from '../../src/story/index.ts';
-import type { Clock, Place } from '../../src/story/place.ts';
+import type { Area, Clock, Place } from '../../src/story/place.ts';
 import { FINGER } from '../../src/tricks/aim.ts';
 import { Tricks } from '../../src/tricks/index.ts';
 import { add, transform, type Vec } from '../../src/world/math.ts';
@@ -11,27 +11,47 @@ import { viewOf } from '../../src/world/render/renderer.ts';
 import { CELL } from '../../src/world/render/storey.ts';
 import { CLOCK } from './solar-screens.ts';
 
-/** The stage of six windows as the page lays it out, measured in a browser: the text takes a sheet below the picture, or a column beside it and the control a bar. */
+/**
+ * The stage of common windows as the page lays it out, measured in a browser. So many pixels of it are hidden: at the
+ * lower edge by the text of a phone and, in the second one, by the bars of the browser, or at the lower edge by the
+ * control and on one side by the column with the text. In Software the text of a phone has a field and is higher.
+ */
 const STAGES = [
-  { width: 390, height: 656, sheet: 354 },
-  { width: 360, height: 464, sheet: 288 },
-  { width: 320, height: 392, sheet: 208 },
-  { width: 768, height: 876, sheet: 344 },
-  { width: 1440, height: 820, column: 490, bar: 68 },
-  { width: 2560, height: 1176, column: 840, bar: 105 },
+  { width: 390, height: 476, below: 294, typing: 345 },
+  { width: 390, height: 557, below: 375, typing: 426 },
+  { width: 390, height: 656, below: 354, typing: 382 },
+  { width: 360, height: 464, below: 288, typing: 269 },
+  { width: 320, height: 392, below: 208, typing: 238 },
+  { width: 768, height: 884, below: 344, typing: 349 },
+  { width: 1366, height: 688, below: 60, column: 464 },
+  { width: 1440, height: 820, below: 60, column: 490 },
+  { width: 2560, height: 1176, below: 93, column: 840 },
 ];
 
-/** With all that `free` leaves, and nothing else, being seen. */
-export const SCREENS: Place[] = STAGES.flatMap(({ width, height, sheet = 0, column = 0, bar = 0 }) =>
+export interface Screen extends Place {
+  /** What is free in Software. */
+  typing?: Area;
+}
+
+/** With all that is free, and nothing else, being seen. */
+export const SCREENS: Screen[] = STAGES.flatMap(({ width, height, below, typing = below, column = 0 }) =>
   (['en', 'ar'] as const).map((language) => {
-    const [beside, below] = [(2 * column) / width, (2 * (sheet + bar)) / height];
-    const isRight = language === 'ar';
-    return { width, height, language, free: [isRight ? -1 : beside - 1, below - 1, isRight ? 1 - beside : 1, 1] };
+    const beside = (2 * column) / width;
+    const above = (hidden: number): Area =>
+      language === 'ar'
+        ? [-1, (2 * hidden) / height - 1, 1 - beside, 1]
+        : [beside - 1, (2 * hidden) / height - 1, 1, 1];
+    return { width, height, language, free: above(below), typing: above(typing) };
   }),
 );
+/** The part of the picture that nothing hides while the text of a chapter stands there. */
+export const freeIn = ({ free, typing }: Screen, chapter: keyof typeof CHAPTERS) =>
+  (chapter === 'software' && typing) || free;
 export const PHONES = SCREENS.filter(({ width }) => width < 600);
 export const LAPTOPS = SCREENS.filter(({ width }) => width > 1000);
-export const [PHONE, LAPTOP] = [PHONES[0], LAPTOPS[0]];
+export const [PHONE, LAPTOP] = [390, 1440].map((width) =>
+  SCREENS.findLast((screen) => screen.width === width && screen.language === 'en')!,
+);
 
 /** Where a point of the scene is on the screen, in pixels. */
 export function on(frame: Frame, place: Place, at: Vec, reach = FINGER) {
@@ -42,7 +62,7 @@ export function on(frame: Frame, place: Place, at: Vec, reach = FINGER) {
 /** One visitor in front of one screen. */
 export class Visitor {
   readonly tricks: Tricks;
-  readonly place: Place;
+  readonly place: Screen;
 
   constructor(place = PHONE) {
     this.place = place;
@@ -52,7 +72,8 @@ export class Visitor {
   /** The picture of a moment, with everything this visitor has changed. */
   see(chapter: keyof typeof CHAPTERS, t: number, clock: Partial<Clock> = {}) {
     const { width, height } = this.place;
-    return this.tricks.dress(CHAPTERS[chapter](t, this.place, { ...CLOCK, ...clock }), [width, height]);
+    const place = { ...this.place, free: freeIn(this.place, chapter) };
+    return this.tricks.dress(CHAPTERS[chapter](t, place, { ...CLOCK, ...clock }), [width, height]);
   }
 
   /** What lies under a finger there in the last picture. */

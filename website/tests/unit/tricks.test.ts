@@ -5,14 +5,17 @@ import { isDeepStrictEqual } from 'node:util';
 import { CHAPTERS } from '../../src/story/index.ts';
 import { ROUTER } from '../../src/story/router.ts';
 import { FINGER, MOUSE } from '../../src/tricks/aim.ts';
+import { BALL } from '../../src/tricks/ballShape.ts';
 import { PLATES } from '../../src/world/lettering/sign.ts';
-import { len, sub, transform, type Vec } from '../../src/world/math.ts';
+import { len, lerp, sub, transform, type Vec } from '../../src/world/math.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { RINGS } from '../../src/world/render/shaders/signal.ts';
 import { BOARD, WEST } from '../../src/world/scene/plan.ts';
+import { BREAKERS } from '../../src/world/scene/switchboard.ts';
 import { CLOCK, nameOf } from './solar-screens.ts';
-import { LAPTOP, LAPTOPS, PHONES, SCREENS, Visitor, lightIn, on, windowAt } from './touching.ts';
+import { LAPTOP, LAPTOPS, PHONES, SCREENS, Visitor, freeIn, lightIn, on, windowAt } from './touching.ts';
 
+const ROOFTOP: Vec = [-3, 6.3, 2];
 /** On the side of the car that one sees from the garden. */
 const CAR: Vec = [-12.1, 0.7, -10.1];
 
@@ -67,7 +70,7 @@ test('most of what a phone shows of the picture belongs to the day, where a tap 
       for (const t of moments) {
         const visitor = new Visitor(place);
         visitor.see(chapter, t);
-        const seen = ((1 - place.free[1]) / 2) * place.height;
+        const seen = ((1 - freeIn(place, chapter)[1]) / 2) * place.height;
         let [all, answering] = [0, 0];
         for (let x = 5; x < place.width; x += 10)
           for (let y = 5; y < seen; y += 10) {
@@ -77,6 +80,25 @@ test('most of what a phone shows of the picture belongs to the day, where a tap 
         const share = Math.round((100 * answering) / all);
         assert.ok(share < 40, `${chapter} ${t} on ${nameOf(place)}: ${share} %`);
       }
+});
+
+test('what one should find stands beside the text and above the control on every screen', () => {
+  for (const place of SCREENS) {
+    const visitor = new Visitor(place);
+    visitor.tricks.bring(BALL);
+    const expectFree = (chapter: keyof typeof CHAPTERS, t: number, placeOf: (frame: Frame) => Vec) => {
+      const frame = visitor.see(chapter, t);
+      const { x, y } = on(frame, place, placeOf(frame));
+      const [left, bottom, right, top] = freeIn(place, chapter);
+      const [across, up] = [(2 * x) / place.width - 1, 1 - (2 * y) / place.height];
+      const isFree = across > left && across < right && up > bottom && up < top;
+      assert.ok(isFree, `${chapter} ${t} at ${Math.round(x)}, ${Math.round(y)} on ${nameOf(place)}`);
+    };
+    expectFree('solar', 0.44, ({ bodies }) => bodies![0].joints[0].slice(12, 15));
+    for (const { room } of BREAKERS) expectFree('electrical', 0.76, () => lerp(...room, 0.5));
+    expectFree('networks', 0.5, () => ROOFTOP);
+    expectFree('software', 0.5, (frame) => windowAt(visitor, ...lightIn(frame)));
+  }
 });
 
 test('every chapter can give a hint, and changes nothing by it', () => {
@@ -182,7 +204,12 @@ test('a finger on a light switches a whole apartment, so that something of it is
       visitor.wait(1);
       return changedIn(see(), before);
     };
-    assert.deepEqual(press(), [i - 1, i, i + 1], nameOf(place));
+    const switched = press();
+    assert.ok([i - 1, i, i + 1].every((k) => switched.includes(k)) && switched.every((k) => Math.abs(k - i) < 3));
+    const [left, right] = [switched[0], switched.at(-1)! + 1].map(
+      (k) => on(before, place, windowAt(visitor, k % columns, row)).x,
+    );
+    assert.ok(right - left > 18, `${right - left} pixels on ${nameOf(place)}`);
     assert.deepEqual(press(), [], 'and back');
     assert.deepEqual(see().block, before.block, 'just as bright as before');
     assert.equal(visitor.find(see(), windowAt(visitor, columns / 2, rows - 2)), null, 'in the dark it stops the day');
@@ -212,7 +239,7 @@ test('the hint of the windows stays away from the word', () => {
     visitor.tap(visitor.see('software', READ), windowAt(visitor, column, row), 'the hint');
     visitor.wait(1);
     const switched = changedIn(visitor.see('software', READ), { block } as Frame);
-    assert.ok(switched.includes(changed[1]) && switched.every((i) => changed.includes(i)), nameOf(place));
+    assert.ok(switched.includes(changed[1]) && switched.every((i) => Math.abs(i - changed[1]) < 3), nameOf(place));
   }
 });
 
@@ -301,7 +328,6 @@ test('far away the windows are too small to be meant', () => {
 
 // --- The signal ---
 
-const ROOFTOP: Vec = [-3, 6.3, 2];
 const TERRACE: Vec = [-2, 3.2, 8];
 const GARDEN: Vec = [-12, 0, 14];
 
