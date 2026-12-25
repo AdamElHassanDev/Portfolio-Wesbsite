@@ -93,7 +93,7 @@ export const fr: Messages = {
     },
   },
   naming: {
-    label: 'Affichez le nom de votre entreprise',
+    label: 'Votre enseigne en lettres de lumière',
     clear: 'Effacer',
   },
   contact: {
@@ -101,7 +101,7 @@ export const fr: Messages = {
     title: 'Dites-nous ce qu’il vous faut.',
     text: [
       'Vous traitez directement avec la personne qui fait le travail. Nous répondons en arabe ou en anglais.',
-      'Du Liban-Nord, nous venons dans tout le pays, en équipe pour les grands chantiers.',
+      'Basés au Liban-Nord, nous intervenons partout, en équipe pour les gros chantiers.',
     ],
     photo: 'Une photo du toit, du tableau ou du routeur nous aide.',
     phone: 'Téléphone et WhatsApp',

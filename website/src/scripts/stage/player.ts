@@ -23,6 +23,8 @@ import type { Touch } from './touch.ts';
 const EARLY = 1;
 /** Closer to the beginning than this, somebody still sees the film. */
 const TOP = 0.02;
+/** Further than this the words of the opening are about to go. Whoever comes back from there sees the film again. */
+const AWAY = 0.2;
 /** So close to the end, Play begins once more. */
 const LAST = 0.1;
 /** Further than this, in seconds of the day, a press on the line leaves out what lies between. Nearer is the handle itself. */
@@ -95,6 +97,8 @@ export class Player {
   private searched = 0;
   /** Somebody was brought straight to the last chapter. They have come for the phone number, not for the day. */
   private isSent = true;
+  /** The day has left the beginning behind. */
+  private isAway = false;
   /** What happens when the day has come to the chapter somebody has asked for. */
   private arrive: (() => void) | null = null;
   /** Somebody holds the handle on the line. The finger came down at the first of these seconds of the day, and is at the second one. */
@@ -194,6 +198,7 @@ export class Player {
 
   /** From the beginning, with its film. */
   private restart() {
+    this.isAway = false;
     this.cut(() => this.tape.start(0));
     this.parts.movement.begin();
   }
@@ -228,6 +233,8 @@ export class Player {
     const plays = isPlaying && !isBusy && !(isFilm && tape.moment < TOP);
     const [wasMoving, wasWinding] = [this.isMoving, tape.isWinding];
     tape.step(seconds, press.side ? press.side * RUN : plays ? 1 : 0);
+    if (tape.moment > AWAY) this.isAway = true;
+    else if (this.isAway && isPlaying && !this.isPulled && !press.side && tape.moment < TOP) this.restart();
     if (wasMoving || tape.speed || this.hasCut) this.go();
     if (chapters.moment < chapters.sections.length - 1) this.isSent = false;
     else if (this.hasCut) this.isSent = true;
@@ -411,6 +418,12 @@ export class Player {
   private pull(second: number, isOver: boolean) {
     const { parts, tape } = this;
     const { chapters, control, wake } = parts;
+    // On the line the opening is so short that a press lands in the middle of it. It means the beginning, as Back does. So
+    // does a handle that is let go while the words of the opening still stand.
+    if (isOver && momentAfter(second) < (this.isPulling ? AWAY : 1)) {
+      this.isPulled = false;
+      return this.windTo(0, () => {});
+    }
     if (!this.isPulled) {
       this.leave();
       if (!this.isMoving) tape.start(chapters.moment);
