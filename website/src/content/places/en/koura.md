@@ -33,7 +33,7 @@ sources:
 
 ## Panels beside the salt pans
 
-At Anfeh sea water dries to salt in the largest group of salt pans in the country [1]. One salt works there now pumps with solar power instead of fuel [2]. The same salt reaches the roofs near the sea. One large maker wants its panels at least 50 m from the sea [3]. Up to 500 m, only stainless steel or aluminum may touch them [4]. The best screws are stainless steel of grade A4 [5].
+At Anfeh sea water dries to salt in the largest group of salt pans in the country [1]. One salt works there now pumps with solar power instead of fuel [2]. The same salt reaches the roofs near the sea. One large maker wants its panels at least 50 m from the sea [3]. Up to 500 m, only stainless steel or aluminum may touch them [4]. Ask for screws of grade 316, also called A4 [5].
 
 | Place and height | Day in December or January | Day from June to August | Whole year |
 |---|---:|---:|---:|
@@ -47,7 +47,7 @@ So the coast and the hills give almost the same. What differs is the metal under
 
 ## Electricity for house, well and olive press
 
-State electricity comes from EDL, which has an office in Amioun [7]. We [wire and repair](/electrical/) houses, and connect three-phase power for a well, an olive press or a workshop. A well pump can [run on solar without a battery](/guides/water-pump-three-phase-solar/): the tank keeps the water for the night.
+For state electricity, EDL has an office in Amioun [7]. We [wire and repair](/electrical/) houses, and connect three-phase power for a well, an olive press or a workshop. A well pump can [run on solar without a battery](/guides/water-pump-three-phase-solar/): the tank keeps the water for the night.
 
 ## Internet
 

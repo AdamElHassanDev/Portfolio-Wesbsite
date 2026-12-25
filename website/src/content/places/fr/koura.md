@@ -33,7 +33,7 @@ sources:
 
 ## Des panneaux près des salines
 
-À Anfé, l’eau de mer sèche et devient du sel dans le plus grand ensemble de salines du pays [1]. L’une de ces salines pompe aujourd’hui l’eau grâce au soleil, et non plus avec du carburant [2]. Le même sel arrive sur les toits proches de la mer. Un grand fabricant demande de placer ses panneaux à 50 m au moins de la mer [3]. Jusqu’à 500 m, tout métal qui les touche doit être de l’inox ou de l’aluminium [4], et les vis de préférence en inox A4 [5].
+À Anfé, l’eau de mer sèche et devient du sel dans le plus grand ensemble de salines du pays [1]. L’une de ces salines pompe aujourd’hui l’eau grâce au soleil, et non plus avec du carburant [2]. Le même sel arrive sur les toits proches de la mer. Un grand fabricant demande de placer ses panneaux à 50 m au moins de la mer [3]. Jusqu’à 500 m, tout métal qui les touche doit être de l’inox ou de l’aluminium [4]. Demandez des vis en inox 316, appelé aussi A4 [5].
 
 | Lieu et altitude | Un jour de décembre ou de janvier | Un jour de juin à août | Toute l’année |
 |---|---:|---:|---:|
@@ -47,7 +47,7 @@ La côte et les collines donnent donc presque la même chose. Ce qui change, c�
 
 ## La maison, le puits, le pressoir
 
-L’électricité de l’État vient d’EDL, qui a un bureau à Amioun [7]. Nous faisons [l’installation électrique et les réparations](/fr/electrical/) dans les maisons, et nous raccordons en triphasé un puits, un pressoir à olives ou un atelier. La pompe d’un puits peut [fonctionner au soleil, sans batterie](/fr/guides/water-pump-three-phase-solar/) : le réservoir garde l’eau pour la nuit.
+Pour l’électricité de l’État, EDL a un bureau à Amioun [7]. Nous faisons [l’installation électrique et les réparations](/fr/electrical/) dans les maisons, et nous raccordons en triphasé un puits, un pressoir à olives ou un atelier. La pompe d’un puits peut [fonctionner au soleil, sans batterie](/fr/guides/water-pump-three-phase-solar/) : le réservoir garde l’eau pour la nuit.
 
 ## Internet
 
