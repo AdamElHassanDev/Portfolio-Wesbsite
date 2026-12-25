@@ -134,6 +134,13 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
     }
   }
 
+  /* On a phone with just enough room the columns stand closer together. */
+  @container (min-width: 19.8rlh) and (max-width: 21rlh) {
+    .phone tr > :not(:last-child) {
+      padding-inline-end: var(--space-2);
+    }
+  }
+
   /* On a tablet the widest tables have smaller letters, so that nothing has to break. */
   @container (min-width: 36rlh) and (max-width: 44rlh) {
     .laptop table {
