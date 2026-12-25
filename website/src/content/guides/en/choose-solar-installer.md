@@ -91,7 +91,7 @@ Look at a finished job of the same installer, and talk to the people who live wi
 
 ## Pay in steps
 
-Let the payments follow the work: a part with the order, a part when the goods from the quote have arrived, the rest after the test. In the test the installer switches off one source after the other while you watch, and the house runs on. They also measure that the safety switch (RCD) trips while the house runs on the battery alone. After that you should hold the papers, the diagram, the warranties and the password of the app. Get a receipt for every payment.
+Let the payments follow the work: a part with the order, a part when the goods from the quote have arrived, the rest after the test. In the test the installer switches off one source after the other while you watch, and the house runs on. They also measure that the safety switch (RCD) trips while the house runs on the battery alone. After that you should hold the papers, the diagram, the warranties and the password of the app. Get a receipt for every payment. The same steps protect you when you order [a website](/guides/website-cost-lebanon/).
 
 ## The official list
 

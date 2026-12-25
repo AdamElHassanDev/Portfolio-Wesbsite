@@ -115,6 +115,8 @@ Vous devez pouvoir tout exporter, à tout moment, dans un format de fichier cour
 
 : Notre avis. Pour la plupart des commerces, un logiciel prêt à l’emploi est le bon choix.
 
+Pour un site web, voyez [ce qu’il coûte au Liban](/fr/guides/website-cost-lebanon/).
+
 ## Sept essais avant de payer
 
 1. Faites une facture en dollars et payez-en une partie en livres. Les deux montants et le taux figurent-ils sur le papier ?

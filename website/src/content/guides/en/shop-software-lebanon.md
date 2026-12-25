@@ -113,6 +113,8 @@ You must be able to export all of it into a common file at any time. Otherwise y
 
 : Our judgment. For most shops a ready-made program is the right choice.
 
+For a website, see [what it costs in Lebanon](/guides/website-cost-lebanon/).
+
 ## Seven tests before you pay
 
 1. Write an invoice in dollars and pay part of it in lira. Are both amounts and the rate on the paper?

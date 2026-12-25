@@ -94,7 +94,7 @@ Allez voir une installation déjà terminée par le même installateur, et parle
 
 ## Payer par étapes
 
-Les paiements doivent suivre les travaux : une partie à la commande, une partie quand le matériel prévu au devis est livré, le solde après l’essai. Pendant l’essai, l’installateur coupe les sources l’une après l’autre devant vous, et la maison reste alimentée. Il vérifie aussi, par une mesure, que l’interrupteur différentiel se déclenche quand la maison fonctionne sur la batterie seule. Vous devez ensuite avoir en main les documents, le schéma, les garanties et le mot de passe de l’application. Demandez un reçu pour chaque paiement.
+Les paiements doivent suivre les travaux : une partie à la commande, une partie quand le matériel prévu au devis est livré, le solde après l’essai. Pendant l’essai, l’installateur coupe les sources l’une après l’autre devant vous, et la maison reste alimentée. Il vérifie aussi, par une mesure, que l’interrupteur différentiel se déclenche quand la maison fonctionne sur la batterie seule. Vous devez ensuite avoir en main les documents, le schéma, les garanties et le mot de passe de l’application. Demandez un reçu pour chaque paiement. Les mêmes étapes vous protègent quand vous commandez [un site web](/fr/guides/website-cost-lebanon/).
 
 ## La liste officielle
 

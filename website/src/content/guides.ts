@@ -74,7 +74,12 @@ export const GUIDES = {
   'wifi-stone-house': { service: 'networks', related: ['hybrid-inverter', 'how-many-amps', 'shop-software-lebanon'] },
   'shop-software-lebanon': {
     service: 'software',
-    related: ['wifi-stone-house', 'hybrid-inverter', 'solar-or-generator'],
+    related: ['website-cost-lebanon', 'wifi-stone-house', 'hybrid-inverter'],
+  },
+  'website-cost-lebanon': {
+    service: 'software',
+    related: ['shop-software-lebanon', 'wifi-stone-house'],
+    othersPrices: true,
   },
 } satisfies Record<string, Entry>;
 
