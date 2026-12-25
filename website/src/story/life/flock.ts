@@ -55,7 +55,7 @@ let known: { setting: Setting; air: Air } | undefined;
  * the sun goes down, turn before the first letter, and leave again.
  */
 function airOf(place: Place): Air {
-  const setting = hillside(place, true);
+  const setting = hillside(place, Infinity, true);
   if (known?.setting !== setting) known = { setting, air: airIn(setting, place) };
   return known.air;
 }

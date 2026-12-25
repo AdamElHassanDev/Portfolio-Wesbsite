@@ -1,14 +1,22 @@
-// The dots of the letters on the west wall are lamps of dark red glass.
+// The dots of the letters on the west wall are lamps of red glass.
 import type { Route } from '../world/lettering/cableRoute.ts';
-import { add, mix, mul, norm, placed, sub, type Vec } from '../world/math.ts';
+import { add, lerp, mix, mul, norm, placed, smooth, sub, type Vec } from '../world/math.ts';
 import type { Dot, Flare, Wired } from '../world/render/frame.ts';
 import { WEST } from '../world/scene/plan.ts';
+
+const SHINING: Vec = [1.25, 0.15, 0.04];
+
+/** Without current a lamp has the red of the logo, as dark as everything around it. `height` is that of the sun. */
+export const unlit = (height: number): Vec => mul([0.557, 0.231, 0.133], mix(0.25, 1, smooth(-4, 3, height)));
+
+/** The day in which the lamps wait for their current. */
+const DAY = unlit(90);
 
 /** The lamps themselves. `out` is how far they have come out of the wall, `lit` how far each one is switched on. */
 export const lamps = ({ dots, size }: Route, out: number, lit: number[], strength: number): Dot[] =>
   dots.map(([, y, z], i) => ({
     matrix: placed([WEST + mix(0.12, -0.045, out) * size, y, z], -Math.PI / 2, 0.15 * size),
-    colour: [mix(0.16, 1.25, lit[i]), mix(0.02, 0.15, lit[i]), mix(0.008, 0.04, lit[i])].map((c) => c * strength),
+    colour: lerp(DAY, mul(SHINING, strength), lit[i]),
     paint: 0,
     horizon: -2,
     wired: 'word',

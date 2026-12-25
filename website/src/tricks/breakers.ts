@@ -1,7 +1,8 @@
 // The breakers in the box on the west wall. A tap flips a lever, and what hangs on it goes dead until somebody flips it
 // again. When nobody does, somebody in the house comes and switches everything on.
 import { start } from '../story/evening.ts';
-import { clamp, mix, mul, type Vec } from '../world/math.ts';
+import { unlit } from '../story/lamps.ts';
+import { clamp, lerp, mix, mul, type Vec } from '../world/math.ts';
 import type { Frame, Wired } from '../world/render/frame.ts';
 import { GROUP } from '../world/scene/scene.ts';
 import { BOARD, WEST } from '../world/scene/plan.ts';
@@ -132,7 +133,7 @@ export class Breakers implements Trick {
 
   dress(frame: Frame): Frame {
     if (!this.isMoving && this.levers.every(({ isOn }) => isOn)) return frame;
-    const { dots, flares, lamps, cable, board } = frame;
+    const { dots, flares, lamps, cable, board, sun } = frame;
     const word = this.live.word;
     // The current runs from the beginning of the cable again, and lights the lamps of the letters when it has passed.
     const run = word.isOn ? clamp((word.since - CONSUMERS.word.starts) / RUN) : 1;
@@ -147,7 +148,9 @@ export class Breakers implements Trick {
       ...frame,
       lamps: lamps.map((strength, i) => strength * this.power(LAMPS[i])),
       board: board * power.board,
-      dots: dots.map((dot) => (dot.wired ? { ...dot, colour: mul(dot.colour, mix(0.13, 1, power[dot.wired])) } : dot)),
+      dots: dots.map((dot) =>
+        dot.wired ? { ...dot, colour: lerp(unlit(sun.height), dot.colour, power[dot.wired]) } : dot,
+      ),
       flares: flares.map((flare) =>
         flare.wired ? { ...flare, colour: mul(flare.colour, power[flare.wired]) } : flare,
       ),

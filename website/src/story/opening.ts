@@ -28,7 +28,7 @@ import { hillside } from './hillside.ts';
 import type { Clock, Place } from './place.ts';
 
 function film(second: number, place: Place, clock: Clock, leaves: boolean): Frame {
-  const setting = hillside(place, leaves);
+  const setting = hillside(place, clock.intro, leaves);
   const { sign, sunset } = setting;
   const camera = glide(setting, clock.intro);
   const lights = evening(second, PLATES[place.language === 'ar' ? 'arabic' : 'latin']);

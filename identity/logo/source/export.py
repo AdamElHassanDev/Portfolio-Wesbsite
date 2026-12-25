@@ -13,13 +13,15 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from logo import BLACK, DOT_HEIGHT, DOT_WIDTH, ICONS, INK, MARKS, PARTS, TILE, WHITE, label, placed, svg
+from logo import BLACK, ICONS, INK, MARKS, PARTS, TILE, WHITE, label, placed, svg
 from sheet import Sheet, write_pdf
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSIONS = {"colour": (INK, TILE), "black": (BLACK, BLACK), "white": (WHITE, WHITE)}
 PRINT_WIDTH = 80  # millimetres. The PDF is made of shapes, so it can be used at any size
 LONG_FACTOR = 2  # the long version is wider than the rest, so it is exported wider
+LAMP = "#FFD8A1"  # the light in the window of the browser tab icon
+LIGHT_TILE = "#C2583A"  # its roof on a dark browser bar
 
 
 def write_mark(folder, name, mark, title, print_width, png_width):
@@ -41,16 +43,23 @@ def picture(content, ground=None):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{square}{content}</svg>'
 
 
-def tab_icon(style="", fill=f' fill="{TILE}"'):
-    """The dot on its own."""
-    width = 94
-    height = width * DOT_HEIGHT / DOT_WIDTH
-    return picture(f'{style}<rect x="3" y="{(100 - height) / 2:.3f}" width="{width}" height="{height:.3f}" rx="{height / 2:.3f}"{fill}/>')
+def tab_icon(style=""):
+    """There is no room for a name: the house with its light on, as on the website. Its window is the dot.
+
+    At 16, 32 and 48 pixels all straight edges fall on whole pixels.
+    """
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">{style}'
+        f'<path class="roof" d="M4 1h8l4 6H0z" fill="{TILE}"/>'
+        f'<path class="wall" d="M1 8h14v7H1z" fill="{INK}"/>'
+        f'<rect class="light" x="5" y="9.7" width="6" height="3.6" rx="1.8" fill="{LAMP}"/></svg>'
+    )
 
 
 def write_screen_pictures(folder, drafts):
-    follows_theme = f"<style>rect{{fill:{TILE}}}@media (prefers-color-scheme:dark){{rect{{fill:{WHITE}}}}}</style>"
-    (folder / "tab-icon.svg").write_text(tab_icon(follows_theme, ""), encoding="utf-8")
+    after_dark = f".roof{{fill:{LIGHT_TILE}}}.wall{{fill:{WHITE}}}.light{{fill:{TILE}}}"
+    follows_theme = f"<style>@media (prefers-color-scheme:dark){{{after_dark}}}</style>"
+    (folder / "tab-icon.svg").write_text(tab_icon(follows_theme), encoding="utf-8")
     name_on_tile = lambda name, width, y: picture(placed(MARKS[name], 50, y, width=width, letters=WHITE, align="centre", valign="middle"), TILE)
     sources = {
         "tab": tab_icon(),
