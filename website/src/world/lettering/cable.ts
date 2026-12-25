@@ -265,9 +265,10 @@ function strokeEnds(word: Float32Array, l: number, flat: number) {
   return found;
 }
 
-/** The same shapes with half the rings and half the sides. Rings where a stroke ends stay, or its light would end too early. */
-export function coarse({ vertices, index, round }: Cable) {
+/** The same shapes with half the rings and fewer sides. Rings where a stroke ends stay, or its light would end too early. */
+export function coarse({ vertices, index, round }: Cable, sides: 6 | 9 = 9) {
   const row = SIDES + 1;
+  const side = SIDES / sides;
   const [tubes, bands]: number[][] = [[], []];
   let flat = round;
   for (let lane = 0, first = 0; lane < 3; lane++) {
@@ -276,9 +277,9 @@ export function coarse({ vertices, index, round }: Cable) {
     for (; vertices[last * 3 + 2] === lane; last++) for (const way of [-1, 0, 1]) kept.add(vertices[last * 3] + way);
     const rings = [...kept].filter((ring) => ring >= 0 && ring < RINGS).sort((a, b) => a - b);
     for (let i = 1; i < rings.length; i++)
-      for (let k = 0; k < SIDES; k += 2) {
+      for (let k = 0; k < SIDES; k += side) {
         const [a, b] = [first + rings[i - 1] * row + k, first + rings[i] * row + k];
-        tubes.push(a, a + 2, b + 2, a, b + 2, b);
+        tubes.push(a, a + side, b + side, a, b + side, b);
         if (k % (SIDES / 2) < 2) {
           const [c, d] = [
             first + rings[i - 1] * row + (k ? SIDES / 2 : 0),
