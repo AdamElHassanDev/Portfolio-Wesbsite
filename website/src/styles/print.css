@@ -101,6 +101,11 @@
     block-size: 4.4cm;
   }
 
+  /* The breakers with their display. */
+  #work-cupboard img {
+    object-position: 50% 14%;
+  }
+
   #work figcaption {
     padding-inline: 0;
     font-size: var(--text-small);
