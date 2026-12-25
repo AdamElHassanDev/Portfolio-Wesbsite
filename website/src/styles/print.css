@@ -17,6 +17,7 @@
   [data-chapter] :is(.photos, .more),
   #work li > a,
   main > section:last-child:not(#work) > ul,
+  article nav,
   body > header > :not(.home),
   body::after {
     display: none !important;
@@ -44,8 +45,10 @@
 
   p,
   li,
+  tr,
   img,
   svg,
+  .figure,
   footer,
   [data-chapter] {
     break-inside: avoid;
@@ -151,6 +154,14 @@
 
   :root main > header > .window {
     block-size: 13cm;
+  }
+
+  /* A guide has the letters of a book. */
+  article {
+    --text-small: 0.8125rem;
+    --text: 0.9375rem;
+    --text-large: 1rem;
+    --title-small: 1.25rem;
   }
 
   /* The last words of a service page, which are red on the screen. */
