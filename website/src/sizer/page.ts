@@ -1,6 +1,5 @@
 // The calculator in the page: it reads what somebody chooses and says the result in the same moment. Nothing is kept or
 // sent. Only the link to WhatsApp takes the result along, when somebody presses it.
-import { whatsapp } from '../content/business.ts';
 import type { Language } from '../i18n/languages.ts';
 import { shown } from './picture.ts';
 import { report, type Report, type Words } from './say.ts';
@@ -19,6 +18,8 @@ export function startSizer(root: HTMLElement) {
   const language = document.documentElement.lang as Language;
   const form = root.querySelector('form')!;
   const ask = root.querySelector<HTMLAnchorElement>('[data-sizer-ask]')!;
+  /** The number is in the page already. */
+  const [chat] = ask.href.split('text=');
   const status = root.querySelector('[role="status"]')!;
   const say = [...root.querySelectorAll<HTMLElement>('[data-say]')];
   const parts = [...root.querySelectorAll<SVGElement>('[data-part]')];
@@ -54,7 +55,7 @@ export function startSizer(root: HTMLElement) {
     }
     for (const part of parts) part.dataset.shown = shown(part.dataset.part!, Number(part.dataset.nth), home, result);
     for (const row of rows) row.hidden = row.dataset.only === 'shop' ? home.kind !== 'shop' : !home.air;
-    ask.href = whatsapp(said.message);
+    ask.href = `${chat}text=${encodeURIComponent(said.message)}`;
     // A screen reader says the result once, when somebody has finished tapping.
     clearTimeout(pause);
     pause = window.setTimeout(() => {
