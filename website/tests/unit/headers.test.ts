@@ -81,7 +81,9 @@ test('the headers of the site', () => {
   const site = (path: string) => sent(file, `https://elhassanservices.com${path}`);
   const page = site('/ar/solar/');
   const policy = page['content-security-policy'].split('; ');
-  assert.ok(policy.includes("default-src 'none'") && policy.includes("frame-ancestors 'none'"));
+  // The drawings of the services need the first one in Firefox before version 132.
+  for (const rule of ["default-src 'self'", "object-src 'none'", "frame-src 'none'", "frame-ancestors 'none'"])
+    assert.ok(policy.includes(rule), rule);
   assert.doesNotMatch(page['content-security-policy'], /unsafe|\*|https?:/, 'nothing inline, nothing from elsewhere');
   for (const name of ['strict-transport-security', 'permissions-policy', 'cross-origin-opener-policy'])
     assert.ok(page[name], name);

@@ -1,8 +1,10 @@
 # Cloudflare Pages sends these headers with every file, and so does tools/preview.ts on this computer.
 # A path may hold one *. Every block that matches counts, from top to bottom. "! Name" first takes a header away.
 
+# Firefox before version 132 asks "default-src" about the drawings of the services, which stand in files of their own. So
+# it is open for this site, and what else it would open is shut again.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; object-src 'none'; frame-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin
