@@ -53,6 +53,7 @@
   /* Until the script has come, every picture has a window for itself, so that the browser loads the right ones. */
   [data-films='play'] [data-work] ul {
     display: flex;
+    gap: 0;
     block-size: 100%;
     padding: 0;
   }
@@ -117,9 +118,12 @@
     display: none;
   }
 
-  /* A screen reader finds the words of every picture in the row. For everybody else they stand outside of it. */
+  /* A screen reader finds the words of every picture in the row. For everybody else they stand outside of it.
+     A browser that goes to them for a search engine sets them in the middle between the bars. They stand just there
+     while the pictures fill the window, whatever place their own picture has. */
   [data-films='play'] [data-work] figcaption {
     position: absolute;
+    inset-block-start: calc((100svh - var(--header) - var(--bar)) / 2 - 100% * var(--y, 0) / var(--height, 1));
     inline-size: 1px;
     block-size: 1px;
     padding: 0;
@@ -173,6 +177,11 @@
 
   [data-films='play'] [data-work]:not([data-works]) ul {
     visibility: hidden;
+  }
+
+  /* Browsers do not look for a quoted sentence in what is hidden. */
+  [data-films='play'] [data-work]:not([data-works]) figcaption {
+    visibility: visible;
   }
 
   /* --- The words. Those of all works share one place, so it has room for the longest ones, and no picture changes its

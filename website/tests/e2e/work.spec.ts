@@ -534,6 +534,21 @@ test.describe('links lead to a work', () => {
       await expectLit(page, 'corner');
     });
 
+  for (const [path, language, size] of [
+    ['/', 'en', PHONE],
+    ['/ar/', 'ar', LAPTOP],
+    ['/fr/solar/', 'fr', PHONE],
+  ] as const)
+    test(`from a search engine to its words, on ${path}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      const job = jobsOf('solar').at(-1)!;
+      const { caption } = jobText(language, job);
+      await page.goto(`${path}#:~:text=${encodeURIComponent(caption).replaceAll('-', '%2D')}`);
+      await expectLit(page, job);
+      await expect(row(page)).toBeInViewport({ ratio: 0.95 });
+      await expect(words(page)).toContainText(caption);
+    });
+
   test('from the day: the picture in the column and the word on a phone', async ({ page }) => {
     await page.goto('/');
     const door = page.locator('#electrical .door');
