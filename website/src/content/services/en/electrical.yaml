@@ -37,7 +37,7 @@ questions:
     - question: Why does my breaker keep tripping?
       answer: 'The circuit is overloaded, or something on it is faulty. Leave the breaker off and call us. Do not fit a larger one: the cable can overheat and catch fire.'
     - question: When should I call an electrician?
-      answer: When a socket is warm, something smells burnt or an appliance gives a slight shock. Do not touch it again. Switch off its breaker and call us.
+      answer: When a socket is warm or smells burnt, or an appliance gives a slight shock. Do not touch it again. Switch off its breaker and call us. If the smell comes from the breaker box itself, touch nothing and call us.
     - question: How can I protect my appliances when the power returns?
       answer: With a voltage protector in the breaker box. It cuts the power while the voltage is too high or too low.
     - question: Can the house switch to the generator automatically?
