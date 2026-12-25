@@ -139,13 +139,20 @@ const isSaid = ahead ? 'true' : undefined;
     grid-template-columns: var(--parts);
     block-size: 0.5rem;
     margin-inline: var(--inset);
-    background: linear-gradient(to right, var(--ink) calc(100% * (var(--at, 0) + var(--behind, 0))), var(--line) 0);
     cursor: pointer;
     /* It is pulled sideways. The page must not take the finger away from it. */
     touch-action: none;
   }
 
-  :global([dir='rtl']) .line {
+  /* The names stand above it, so it is not their ground. */
+  .line::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, var(--ink) calc(100% * (var(--at, 0) + var(--behind, 0))), var(--line) 0);
+  }
+
+  :global([dir='rtl']) .line::before {
     background: linear-gradient(to left, var(--ink) calc(100% * (var(--at, 0) + var(--behind, 0))), var(--line) 0);
   }
 
@@ -225,7 +232,12 @@ const isSaid = ahead ? 'true' : undefined;
     grid-column: 1;
   }
 
+  /* Its word stays easy to read. */
   a.back:not([href]) {
+    color: var(--soft);
+  }
+
+  a.back:not([href]) > svg {
     color: var(--idle);
   }
 
