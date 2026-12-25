@@ -139,6 +139,14 @@ export function cut({ position, normal, index }: Pick<SolidArrays, 'position' | 
   return { index: sorted, from, boxes, turns, groups: Uint8Array.from(kinds) };
 }
 
+/**
+ * A chosen piece is one number: its group, how far away it is in steps of three centimetres, and which one it is. Numbers
+ * are sorted without a function, and that takes a phone much less time.
+ */
+const FAR = 2 ** 24;
+const NUMBER = 2 ** 16;
+const STEPS = 32;
+
 /** The triangles that one camera or one light can see, in an index of their own. */
 export class Selection extends Choice {
   private readonly gl: WebGL2RenderingContext;
@@ -147,7 +155,7 @@ export class Selection extends Choice {
   readonly mesh: Mesh;
   /** Where each group begins in the index, and at the end where the last one ends. */
   readonly starts: number[] = [];
-  private readonly far: Float32Array;
+  private readonly order: Float64Array;
 
   /** `vao` already knows the corners. */
   constructor(gl: WebGL2RenderingContext, pieces: Pieces, vao: WebGLVertexArrayObject, room: Uint32Array<ArrayBuffer>) {
@@ -155,7 +163,7 @@ export class Selection extends Choice {
     this.gl = gl;
     this.pieces = pieces;
     this.room = room;
-    this.far = new Float32Array(pieces.turns.length);
+    this.order = new Float64Array(pieces.turns.length);
     const buffer = gl.createBuffer();
     this.mesh = { vao, count: 0, buffers: [buffer] };
     gl.bindVertexArray(vao);
@@ -165,9 +173,9 @@ export class Selection extends Choice {
   }
 
   protected choose(sides: Vec[], [ex, ey, ez]: Vec, slack: number, turn: number) {
-    const { gl, room, mesh, far } = this;
+    const { gl, room, mesh, order } = this;
     const { index, from, boxes, turns, groups } = this.pieces;
-    const chosen: number[] = [];
+    let count = 0;
     for (let p = 0, o = 0; p < turns.length; p++, o += 9) {
       if (isOutside(boxes, o, sides, slack)) continue;
       const dx = ex - boxes[o];
@@ -185,17 +193,16 @@ export class Selection extends Choice {
         const towards = dx * nx + dy * ny + dz * nz + Math.abs(nx) * hx + Math.abs(ny) * hy + Math.abs(nz) * hz;
         if (towards + (turns[p] + turn) * (middle + size) <= 0) continue;
       }
-      far[p] = middle - size;
-      chosen.push(p);
+      order[count++] = (groups[p] * FAR + Math.floor(Math.max(0, middle - size) * STEPS)) * NUMBER + p;
     }
     // In every group what is near comes first and hides the rest, so that only its place is looked at.
-    chosen.sort((a, b) => groups[a] - groups[b] || far[a] - far[b]);
+    order.subarray(0, count).sort();
     let used = 0;
     this.starts.length = 0;
-    for (const p of chosen) {
+    for (let k = 0; k < count; k++) {
+      const p = order[k] % NUMBER;
       while (this.starts.length <= groups[p]) this.starts.push(used);
-      room.set(index.subarray(from[p], from[p + 1]), used);
-      used += from[p + 1] - from[p];
+      for (let i = from[p]; i < from[p + 1]; i++) room[used++] = index[i];
     }
     mesh.count = used;
     while (this.starts.length < 4) this.starts.push(used);
