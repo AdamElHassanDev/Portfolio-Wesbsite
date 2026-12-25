@@ -73,11 +73,6 @@ export const JOBS = {
     services: ['software'],
     film: 'village',
   },
-  office: {
-    services: ['software'],
-    film: { en: 'office', ar: 'office-ar', fr: 'office-fr' },
-    hasWords: true,
-  },
   flight: {
     services: ['solar'],
     film: 'roof',

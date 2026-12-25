@@ -27,8 +27,7 @@ export interface Film {
  * The name of the finished film without its shape: roof-wide.mp4 and roof-tall.mp4 are the film "roof". A film with words
  * to read has another one for every language: office-ar-tall.mp4 is the film "office-ar".
  */
-export type FilmName =
-  'roof' | 'house' | 'battery' | 'cupboard' | 'sunset' | 'village' | 'office' | 'office-ar' | 'office-fr';
+export type FilmName = 'roof' | 'house' | 'battery' | 'cupboard' | 'sunset' | 'village';
 
 /** The folder of every film, in media/. */
 export const foldersOfFilms = () =>
@@ -152,48 +151,6 @@ export const FILMS: Record<FilmName, Partial<Record<Shape, Film>>> = {
         { name: '806', width: 644, height: 806, peak: 119278 },
         { name: '1072', width: 858, height: 1072, peak: 233591 },
         { name: '1350', width: 1080, height: 1350, peak: 334248 },
-      ],
-    },
-  },
-  office: {
-    tall: {
-      folder: 'office-tall-50123ca9',
-      seconds: 9.6,
-      bytes: 1953243,
-      qualities: [
-        { name: '426', width: 240, height: 426, peak: 12265 },
-        { name: '640', width: 360, height: 640, peak: 21027 },
-        { name: '960', width: 540, height: 960, peak: 35579 },
-        { name: '1280', width: 720, height: 1280, peak: 63604 },
-        { name: '1920', width: 1080, height: 1920, peak: 100602 },
-      ],
-    },
-  },
-  'office-ar': {
-    tall: {
-      folder: 'office-ar-tall-84b9a9b5',
-      seconds: 9.6,
-      bytes: 1831514,
-      qualities: [
-        { name: '426', width: 240, height: 426, peak: 11147 },
-        { name: '640', width: 360, height: 640, peak: 20061 },
-        { name: '960', width: 540, height: 960, peak: 34243 },
-        { name: '1280', width: 720, height: 1280, peak: 59903 },
-        { name: '1920', width: 1080, height: 1920, peak: 98798 },
-      ],
-    },
-  },
-  'office-fr': {
-    tall: {
-      folder: 'office-fr-tall-2a8a549a',
-      seconds: 9.6,
-      bytes: 2166023,
-      qualities: [
-        { name: '426', width: 240, height: 426, peak: 12567 },
-        { name: '640', width: 360, height: 640, peak: 22442 },
-        { name: '960', width: 540, height: 960, peak: 40978 },
-        { name: '1280', width: 720, height: 1280, peak: 67245 },
-        { name: '1920', width: 1080, height: 1920, peak: 108480 },
       ],
     },
   },
