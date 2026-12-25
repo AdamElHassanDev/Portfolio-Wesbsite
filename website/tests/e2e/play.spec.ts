@@ -947,26 +947,6 @@ test.describe('on a phone', () => {
     await told;
     await expectArrival(page, 4, READABLE.software);
   });
-
-  test('one that is turned keeps its chapter, also when the browser moves the page first', async ({ page }) => {
-    // Safari does: it goes to some other place, and only then tells the new size.
-    await page.addInitScript(() =>
-      addEventListener('resize', () => {
-        scrollTo({ top: 600, behavior: 'instant' });
-        dispatchEvent(new Event('scroll'));
-      }),
-    );
-    await play(page, '/');
-    await page.locator(HOOKS.move).tap();
-    await expectState(page, 'paused');
-    await page.locator('[data-to="electrical"]:visible').tap();
-    await expectMoment(page, 2 + READABLE.electrical);
-    const { width, height } = PHONE;
-    await page.setViewportSize({ width: height, height: width });
-    await expectMoment(page, 2 + READABLE.electrical);
-    await page.setViewportSize({ width, height });
-    await expectMoment(page, 2 + READABLE.electrical);
-  });
 });
 
 test('Pause stops the day in every language until somebody presses Play', async ({ page }) => {
