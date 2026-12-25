@@ -67,11 +67,13 @@ const above = [
     transform: rotate(18deg);
   }
 
+  /* A little wider than its word, because "Home" is too small for a finger. */
   nav a {
     display: inline-flex;
     align-items: center;
-    min-inline-size: var(--touch);
     min-block-size: var(--touch);
+    margin-inline: -0.25rem;
+    padding-inline: 0.25rem;
     text-decoration: none;
   }
 

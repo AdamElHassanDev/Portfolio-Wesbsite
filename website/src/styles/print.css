@@ -157,7 +157,8 @@
   }
 
   /* A guide has the letters of a book. */
-  article {
+  article,
+  article ~ section {
     --text-small: 0.8125rem;
     --text: 0.9375rem;
     --text-large: 1rem;
