@@ -54,12 +54,16 @@ const percent = (share: number) => `${Number((share * 100).toFixed(1))}%`;
 const sheets = FORMS.map(({ name, left, right, labels }) => ({
   name,
   width: (right - left) * METRE,
-  labels: labels.map(([word, x, y, anchor]) => ({
-    lines: words[word].split('|'),
-    x: percent((mirrored ? right - x : x - left) / (right - left)),
-    y: percent((TOP - y) / HIGH),
-    anchor,
-  })),
+  // Every line is a text of its own: within one text, Safari mixes up the letters of Arabic lines.
+  labels: labels.flatMap(([word, x, y, anchor]) =>
+    words[word].split('|').map((line, i) => ({
+      line,
+      x: percent((mirrored ? right - x : x - left) / (right - left)),
+      y: percent((TOP - y) / HIGH),
+      dy: `${0.35 + i * 1.25}em`,
+      'text-anchor': anchor,
+    })),
+  ),
 }));
 ---
 
@@ -73,14 +77,8 @@ const sheets = FORMS.map(({ name, left, right, labels }) => ({
         </g>
       </svg>
       <svg class="words">
-        {labels.map(({ lines, x, y, anchor }) => (
-          <text y={y} text-anchor={anchor}>
-            {lines.map((line, i) => (
-              <tspan x={x} dy={i ? '1.25em' : '0.35em'}>
-                {line}
-              </tspan>
-            ))}
-          </text>
+        {labels.map(({ line, ...place }) => (
+          <text {...place}>{line}</text>
         ))}
       </svg>
     </div>
