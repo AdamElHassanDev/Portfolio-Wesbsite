@@ -1,5 +1,6 @@
 import { pen, section, type Section } from '../services/section.ts';
 import type { Sheet } from '../view.ts';
+import { SOURCES } from './day.ts';
 import { floors } from './floors.ts';
 
 /** Units of the drawing for one metre. */
@@ -20,6 +21,10 @@ function drawn(name: string, what: Section, high: number, [wide, small]: [number
 export const GUIDES: Record<string, () => string> = {
   floors: () =>
     [false, true].map((reaches) => drawn(reaches ? 'after' : 'before', floors(reaches), 10.1, [430, 164])).join(''),
+  day: () =>
+    Object.entries(SOURCES)
+      .map(([name, what]) => drawn(name, what, (what.frame.right - what.frame.left) * 0.8, [60]))
+      .join(''),
 };
 
 export const guide = (name: string) => `<svg xmlns="http://www.w3.org/2000/svg">${GUIDES[name]()}</svg>\n`;

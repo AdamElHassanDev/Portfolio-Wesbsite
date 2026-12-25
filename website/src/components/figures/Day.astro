@@ -1,0 +1,267 @@
+---
+// One day of a house with a hybrid inverter: what is there at every hour, and which of it feeds the house.
+import file from '../../assets/drawings/guides/day.svg?url';
+import { direction, type Language } from '../../i18n/index.ts';
+
+interface Props {
+  language: Language;
+  /** Describes the figure to somebody who cannot see it. */
+  alt: string;
+  words: Record<Source | 'feeds', string>;
+}
+const { language, alt, words } = Astro.props;
+
+/** In the order in which the inverter takes them. */
+const SOURCES = ['sun', 'battery', 'state', 'generator'] as const;
+type Source = (typeof SOURCES)[number];
+/** How wide each of them is in its drawing. */
+const WIDTHS: Record<Source, number> = { sun: 280, battery: 180, state: 190, generator: 200 };
+/** How large they stand beside their names. */
+const [THING, SIDE] = [0.8, 58];
+
+/** Hours, counted on past midnight. */
+const [START, END] = [7.5, 32.5];
+const HOURS = [12, 18, 24, 30];
+
+/** An hour, and how much there is then, from 0 to 1. */
+type Step = [hour: number, level: number];
+const every = (from: number, to: number, level: (hour: number) => number) =>
+  Array.from({ length: (to - from) * 2 + 1 }, (_, i): Step => [from + i / 2, level(from + i / 2)]);
+const shine = (sunrise: number, from: number, to: number) =>
+  every(from, to, (hour) => Math.max(0, Math.sin(((hour - sunrise) / 11) * Math.PI)) ** 1.3);
+const block = (from: number, to: number): Step[] => [
+  [from, 0],
+  [from, 0.62],
+  [to, 0.62],
+  [to, 0],
+];
+
+/** An example. The state gives its power at other hours every day. */
+const THERE: Record<Source, Step[][]> = {
+  sun: [shine(6.5, START, 17.5), shine(30.5, 30.5, END)],
+  // It is full by noon and never emptied below a fifth.
+  battery: [
+    [
+      ...every(START, 14, (hour) => 0.6 - 0.4 * Math.cos((Math.max(0, hour - 8) / 6) * Math.PI)),
+      ...every(16, 27, (hour) => 1 - 0.8 * ((hour - 16) / 11) ** 0.9),
+      [END, 0.2],
+    ],
+  ],
+  state: [block(10, 11.5), block(19.5, 21.5), block(26, 29)],
+  generator: [block(29, 31.5)],
+};
+/** From when on which of them feeds the house. */
+const TURNS: [from: number, source: Source][] = [
+  [START, 'sun'],
+  [16, 'battery'],
+  [27, 'state'],
+  [29, 'generator'],
+  [31.5, 'sun'],
+];
+
+interface Form {
+  name: string;
+  width: number;
+  /** Where the day begins; the names stand before it, or above their rows. */
+  left: number;
+  /** The height of a row, and the air above it. */
+  row: number;
+  air: number;
+  /** Between two of the thin lines, and in the corners of the thick one. */
+  step: number;
+  radius: number;
+}
+const FORMS: Form[] = [
+  { name: 'wide', width: 768, left: 190, row: 42, air: 28, step: 4, radius: 12 },
+  { name: 'small', width: 300, left: 0, row: 36, air: 24, step: 4, radius: 7 },
+];
+
+const mirrored = direction(language) === 'rtl';
+const n = (value: number) => Number(value.toFixed(1));
+
+const sheets = FORMS.map(({ name, width, left, row, air, step, radius }) => {
+  const x = (t: number) => left + ((t - START) / (END - START)) * (width - left);
+  const floor = (source: Source) => (SOURCES.indexOf(source) + 1) * (row + air);
+  const height = SOURCES.length * (row + air) + 30;
+
+  // Thin upright lines, as high as there is something, and the edge around them.
+  const comb: string[] = [];
+  const edge: string[] = [];
+  for (const source of SOURCES)
+    for (const steps of THERE[source]) {
+      const points = steps.map(([hour, level]) => [x(hour), floor(source) - level * row]);
+      edge.push(`M${points.map(([px, py]) => `${n(px)} ${n(py)}`).join('L')}`);
+      for (let at = left + step / 2; at < width; at += step) {
+        const i = points.findIndex(([px], k) => k && at >= points[k - 1][0] && at < px);
+        if (i < 0) continue;
+        const [[ax, ay], [bx, by]] = [points[i - 1], points[i]];
+        const top = ay + ((by - ay) * (at - ax)) / (bx - ax);
+        if (floor(source) - top > 2) comb.push(`M${at} ${floor(source)}V${n(top)}`);
+      }
+    }
+
+  // The thick line goes to the next source where the last one ends.
+  const corners = TURNS.flatMap(([from, source], i) => [
+    [x(from), floor(source)],
+    [x(TURNS[i + 1]?.[0] ?? END), floor(source)],
+  ]);
+  const way = corners
+    .map(([px, py], i) => {
+      if (!i) return `M${n(px)} ${n(py)}`;
+      const [before, after] = [corners[i - 1], corners[i + 1]];
+      if (!after) return `L${n(px)} ${n(py)}`;
+      const towards = ([qx, qy]: number[]) => {
+        const long = Math.hypot(qx - px, qy - py);
+        const k = Math.min(radius, long / 2) / long;
+        return `${n(px + (qx - px) * k)} ${n(py + (qy - py) * k)}`;
+      };
+      return `L${towards(before)}Q${n(px)} ${n(py)} ${towards(after)}`;
+    })
+    .join('');
+
+  const share = (value: number, all: number) => `${n((value / all) * 100)}%`;
+  const place = (px: number, py: number) => ({ x: share(mirrored ? width - px : px, width), y: share(py, height) });
+  return {
+    name,
+    width,
+    height,
+    comb: comb.join(''),
+    edge: edge.join(''),
+    things: left
+      ? SOURCES.map((source) => ({ source, y: floor(source) - SIDE * THING, scale: SIDE / WIDTHS[source] }))
+      : [],
+    floors: SOURCES.map((source) => `M0 ${floor(source)}H${width}`).join(''),
+    way,
+    names: SOURCES.map((source) => ({
+      text: words[source],
+      ...place(left && SIDE + 12, floor(source) - (left ? 0 : row)),
+      dy: '-0.45em',
+    })),
+    feeds: place((x(16) + x(27)) / 2, floor('battery')),
+    hours: HOURS.map((t) => ({ text: `${t % 24}:00`, ...place(x(t), floor('generator')) })),
+  };
+});
+---
+
+<div role="img" aria-label={alt}>
+  {sheets.map(({ name, width, height, comb, edge, floors, things, way, names, feeds, hours }) => (
+    <div class={name}>
+      <svg viewBox={`0 0 ${width} ${height}`}>
+        <g transform={mirrored ? `translate(${width} 0)scale(-1 1)` : undefined}>
+          <path class="comb" d={comb} />
+          <path d={edge} />
+          <path d={floors} />
+          {things.map(({ source, y, scale }) => (
+            <use href={`${file}#${source}`} transform={`translate(0 ${n(y)})scale(${scale.toFixed(3)})`} />
+          ))}
+          <path class="air" d={way} />
+          <path class="way" d={way} />
+        </g>
+      </svg>
+      <svg class="words">
+        {names.map(({ text, ...at }) => (
+          <text class="name" {...at}>
+            {text}
+          </text>
+        ))}
+        <text class="feeds" {...feeds} dy="1.3em">
+          {words.feeds}
+        </text>
+        {hours.map(({ text, ...at }) => (
+          <text class="hour" {...at} dy="1.5em">
+            {text}
+          </text>
+        ))}
+      </svg>
+    </div>
+  ))}
+</div>
+
+<style>
+  [role='img'] {
+    container-type: inline-size;
+    /* A browser that darkens light pages by itself leaves the lines black. So the paper has to stay light too. */
+    color-scheme: only light;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .wide,
+  .small {
+    display: grid;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  svg {
+    grid-area: 1 / 1;
+    inline-size: 100%;
+  }
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .comb {
+    stroke: var(--line);
+  }
+
+  .air {
+    stroke: var(--paper);
+    stroke-width: 9;
+  }
+
+  .way {
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .words {
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  text {
+    fill: currentColor;
+    font-size: var(--text-small);
+  }
+
+  .feeds,
+  .hour {
+    text-anchor: middle;
+  }
+
+  .feeds {
+    font-weight: var(--bold);
+  }
+
+  .hour {
+    fill: var(--soft);
+  }
+
+  @container (min-width: 34rem) {
+    .wide {
+      display: grid;
+    }
+
+    .small {
+      display: none;
+    }
+
+    .name {
+      font-size: var(--text);
+    }
+  }
+
+  @media (forced-colors: active) {
+    [role='img'] {
+      --paper: Canvas;
+      --line: GrayText;
+    }
+  }
+</style>
