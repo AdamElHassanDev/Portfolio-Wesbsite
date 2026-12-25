@@ -1,6 +1,6 @@
 // Plays the day by moving the page. Whoever turns the wheel, holds a side of the picture or pulls the line changes how
 // fast it goes and where to, and it goes on from there. Whoever moves the page with a finger has it in their hand.
-// Only Pause and the end of the day stop it. It waits for somebody who writes, chooses, or reads with the keyboard.
+// Only Pause stops it. It waits for somebody who writes, chooses, or reads with the keyboard. At its end the page goes on.
 import { EVENING } from '../../story/evening.ts';
 import { USUAL } from '../../story/journey.ts';
 import { momentAfter, secondOf } from '../../story/pace.ts';
@@ -14,6 +14,7 @@ import { vanish } from './cut.ts';
 import { heightOf, isNear, momentAt } from './day.ts';
 import { Press, type Place, type Side } from './press.ts';
 import { indexOfQuote, isBrought, QUOTE } from './quote.ts';
+import { Rest } from './rest.ts';
 import { groundOf, isClear, type Room } from './room.ts';
 import { Hand, RUN, Tape } from './tape.ts';
 import type { Touch } from './touch.ts';
@@ -79,6 +80,7 @@ export class Player {
   private readonly press: Press;
   private readonly tape = new Tape();
   private readonly hand = new Hand();
+  private readonly rest: Rest;
   /** The visitor moves the page themselves. The last sign of it came at this second. */
   private isHeld = false;
   private turned = 0;
@@ -89,6 +91,8 @@ export class Player {
   private free = 0;
   /** Until this second a movement that nobody has made is the browser on its way to a quoted sentence. */
   private searched = 0;
+  /** Somebody was brought straight to the last chapter. They have come for the phone number, not for the day. */
+  private isSent = true;
   /** What happens when the day has come to the chapter somebody has asked for. */
   private arrive: (() => void) | null = null;
   /** Somebody holds the handle on the line. The finger came down at the first of these seconds of the day, and is at the second one. */
@@ -111,6 +115,7 @@ export class Player {
     this.press = new Press(day, [chapters.stage, ...chapters.sections], signal);
     this.attention = new Attention(chapters, control.element, wake, signal);
     this.awake = new Awake(signal);
+    this.rest = new Rest(control, (isDisturbed) => this.passOn(isDisturbed), signal);
     const options = { passive: true, signal };
     this.listen(signal);
     // A press on the scroll bar arrives as a press on the page itself.
@@ -221,6 +226,8 @@ export class Player {
     const [wasMoving, wasWinding] = [this.isMoving, tape.isWinding];
     tape.step(seconds, press.side ? press.side * RUN : plays ? 1 : 0);
     if (wasMoving || tape.speed || this.hasCut) this.go();
+    if (chapters.moment < chapters.sections.length - 1) this.isSent = false;
+    else if (this.hasCut) this.isSent = true;
     if ((wasWinding || this.hasCut) && !tape.isWinding) {
       this.arrive?.();
       this.leave();
@@ -246,9 +253,27 @@ export class Player {
     if (!('lit' in root.dataset)) root.dataset.lit = '';
   }
 
+  /** The day is over. Whoever has seen it sees the phone number for a while, and nothing has stopped yet. */
   private end() {
-    const { control } = this.parts;
-    if (control.state === 'playing') control.state = 'ended';
+    const { attention, parts, rest } = this;
+    const { chapters, control } = parts;
+    if (control.state !== 'playing' || rest.isOn) return;
+    if (this.isSent || chapters.isPast) control.state = 'ended';
+    else if (!attention.isPressed) rest.begin();
+  }
+
+  /** Then the page goes on to the photos, unless somebody has shown that they want to stay. */
+  private passOn(isDisturbed: boolean) {
+    const { attention, parts } = this;
+    const { chapters, control } = parts;
+    const photos = chapters.sections[chapters.sections.length - 1].nextElementSibling;
+    const isBusy = attention.isAiming || attention.look() || !!document.querySelector(':focus-visible');
+    if (!photos || !chapters.live || isDisturbed || isBusy) {
+      control.state = 'ended';
+      return;
+    }
+    this.giveWay(photos);
+    photos.scrollIntoView();
   }
 
   private get isAtEnd() {
@@ -349,7 +374,7 @@ export class Player {
   private notice() {
     const { attention, hand, parts, press, tape } = this;
     const { chapters } = parts;
-    if (chapters.moment >= chapters.sections.length && !tape.isWinding) this.end();
+    if (chapters.isPast && !tape.isWinding) this.end();
     if (chapters.isOwn) return;
     if (this.isHeld) {
       this.turned = now();
@@ -382,6 +407,7 @@ export class Player {
   private leave() {
     this.arrive = null;
     this.parts.control.goal = null;
+    this.rest.stop();
   }
 
   /** Somebody pulls the line, or has let go of it. The day comes along, and goes on from there. */

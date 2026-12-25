@@ -4,7 +4,7 @@
 
 The website of a company in Lebanon for solar, electrical work, networks and software.
 
-It shows one house on one full day. The day plays by itself, and scrolling winds it forward or back. **Each service writes its own name.**
+It shows one house on one full day. The day plays by itself, and scrolling winds it forward or back. **Each service writes its own name.** The village around it lives, and some things answer a touch. Try the breakers.
 
 <table>
   <tr>
@@ -27,7 +27,7 @@ It shows one house on one full day. The day plays by itself, and scrolling winds
 
 ## How it is made
 
-- **Drawn by code.** WebGL 2 without a 3D library and without a single downloaded model. The house, the trees, the cables and the letters are calculated in the browser. Only the soft light on the walls is worked out beforehand. It comes along as two small pictures.
+- **Drawn by code.** WebGL 2 without a 3D library and without a single downloaded model. The house with every stone, the trees, the cars, the cables and the letters are calculated in the browser. Only the soft light on the walls is worked out beforehand. It comes along as two small pictures.
 - **Made for slow phone lines.** Text, photos and the WhatsApp button come first, the scene follows. The limits are 400 kB for the first view on a phone, 70 kB of scripts before the first touch and 300 kB for the 3D scene. Photo scans of grass, plaster, stone, earth and wood make its surfaces finer. They come last, and only over a good line.
 - **Made for every screen and everybody.** From 320 to 3840 pixels, in a light and a dark theme, with a finger, a mouse, a keyboard or a screen reader. Without scripts, without a graphics card or with movement switched off, still pictures tell the same story.
 - **Three languages.** English, Arabic from right to left, and French.

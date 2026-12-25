@@ -103,6 +103,11 @@ export class Control {
     return this.element.contains(element);
   }
 
+  /** Tells whether this is the button for Pause and Play. */
+  isButton(element: Node) {
+    return this.button.contains(element);
+  }
+
   /** Tells a screen reader where somebody has come by a press on this control. The focus stays on it. */
   announce(chapter: number) {
     this.status.textContent = this.chapters.sections[chapter].querySelector('h1, h2')?.textContent ?? '';
