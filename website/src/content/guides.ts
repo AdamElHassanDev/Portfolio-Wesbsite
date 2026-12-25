@@ -59,7 +59,11 @@ export const GUIDES = {
   },
   'solar-roof-rules-lebanon': {
     service: 'solar',
-    related: ['choose-solar-installer', 'sun-snow-salt-north-lebanon', 'how-many-solar-panels'],
+    related: ['choose-solar-installer', 'net-metering-lebanon', 'sun-snow-salt-north-lebanon'],
+  },
+  'net-metering-lebanon': {
+    service: 'solar',
+    related: ['electricity-bill-lebanon', 'solar-or-generator', 'hybrid-inverter'],
   },
   'sun-snow-salt-north-lebanon': {
     service: 'solar',
@@ -75,7 +79,7 @@ export const GUIDES = {
   },
   'electricity-bill-lebanon': {
     service: 'electrical',
-    related: ['how-many-amps', 'solar-or-generator', 'how-many-solar-panels'],
+    related: ['how-many-amps', 'solar-or-generator', 'net-metering-lebanon'],
   },
   'breaker-keeps-tripping': {
     service: 'electrical',
