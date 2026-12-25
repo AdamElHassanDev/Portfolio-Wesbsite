@@ -32,6 +32,12 @@ Then paste these addresses one by one into the field at the top and press "Test 
 - `https://elhassanservices.com/ar/`
 - `https://elhassanservices.com/fr/`
 
+Do the same with the pages that answer a search for a service and a place. Google takes only some addresses a day, so go on tomorrow if it says that there were too many:
+
+- `https://elhassanservices.com/ar/solar/` and `https://elhassanservices.com/solar/`
+- `https://elhassanservices.com/ar/electrical/` and `https://elhassanservices.com/electrical/`
+- `https://elhassanservices.com/ar/networks/` and `https://elhassanservices.com/networks/`
+
 _Why: the sitemap gives Google all pages with their languages and dates. The home pages lead to all others, so they go first. It takes a few days to a few weeks until a new site is listed, and asking twice makes nothing faster._
 
 ## 4. Bing
@@ -53,7 +59,7 @@ _Why: Bing and others hear of a change at once instead of finding it some day. G
 
 ## 6. Brave
 
-Open [search.brave.com/submit-url](https://search.brave.com/submit-url) and hand in the three addresses of step 3.
+Open [search.brave.com/submit-url](https://search.brave.com/submit-url) and hand in the three home pages of step 3.
 
 _Why: Brave has an index of its own, and some assistants search with it. This form is all it offers to owners of websites._
 
@@ -73,7 +79,7 @@ Then search Google for the name and the town, with the same account. The entry c
 - **"Edit profile", description:** the text below, in both languages. Google allows 750 letters and no links.
 - **"Edit profile", opening hours:** only if they are really kept. Who comes by appointment should leave them out.
 - **"Edit profile", chat:** WhatsApp, with `https://wa.me/9613601360`. Not every country has it.
-- **"Edit services" > "Add custom service":** Solar panels and batteries. House wiring. Distribution boards. Three-phase pumps. Fiber, DSL and Wi-Fi. Custom software and websites.
+- **"Edit services" > "Add custom service":** Solar panels and batteries. Repair of inverters and solar systems. House wiring. Distribution boards. Three-phase power. Fiber, DSL and Wi-Fi. Cash register and accounting software. Custom software and websites.
 - **"Photos" > "Add photos":** Google takes JPG and PNG, ours are WebP. The command below puts copies into the folder Pictures. Never upload an original: it says where the house stands.
 
 ```
@@ -112,13 +118,13 @@ The numbers start small. Change one thing at a time and give it a month, because
 
 - `pnpm live` and `node tools/announce.ts` find nothing wrong.
 - [llms.txt](https://elhassanservices.com/llms.txt) shows proper Arabic letters.
-- Send yourself the three addresses of step 3 on WhatsApp. Each shows a picture, a title and a sentence in its language. Arabic speakers get the link with `/ar/`.
+- Send yourself the three home pages on WhatsApp. Each shows a picture, a title and a sentence in its language. Arabic speakers get the link with `/ar/`.
 - [Rich Results Test](https://search.google.com/test/rich-results) with the home page and with `https://elhassanservices.com/solar/`: no errors. Remarks about a missing street, prices or hours are right, because we do not state them.
 
 **After three days**
 
 - Search Console > Sitemaps: "Success" and as many pages as `pnpm check` names.
-- Search Console, the three addresses of step 3 in the field at the top: "URL is on Google". If not yet, wait. Only a fault that Google names needs work.
+- Search Console, the addresses of step 3 in the field at the top: "URL is on Google". If not yet, wait. Only a fault that Google names needs work.
 
 **After two weeks**
 
