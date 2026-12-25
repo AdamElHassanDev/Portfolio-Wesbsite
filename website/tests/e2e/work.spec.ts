@@ -578,25 +578,31 @@ test('nothing of it is loaded before somebody comes near, and then only what com
   ).toEqual([]);
 });
 
-test('nothing moves while the pictures arrive', async ({ page }) => {
-  await page.setViewportSize(PHONE);
-  await page.route(/\.(avif|webp)$/, async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-    await route.continue().catch(() => undefined);
+for (const size of [PHONE, LAPTOP])
+  test(`${size.width} x ${size.height}: nothing moves while the script and the pictures arrive`, async ({ page }) => {
+    await page.setViewportSize(size);
+    // The script comes first, and it knows which pictures stand in the window together.
+    for (const [files, time] of [
+      [/\/show\.[^/]*\.js$/, 700],
+      [/\.(avif|webp)$/, 1400],
+    ] as const)
+      await page.route(files, async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, time));
+        await route.continue().catch(() => undefined);
+      });
+    await page.addInitScript(() => {
+      let moved = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as (PerformanceEntry & { value: number })[]) moved += entry.value;
+      }).observe({ type: 'layout-shift', buffered: true });
+      Object.assign(window, { shifts: () => moved });
+    });
+    await open(page, '/solar/#work');
+    const image = itemOf(page, jobsOf('solar')[0]).locator('picture img:visible');
+    await expect.poll(() => image.evaluate((one: HTMLImageElement) => one.complete && one.naturalWidth)).toBeTruthy();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => (window as unknown as { shifts: () => number }).shifts())).toBeLessThan(0.01);
   });
-  await page.addInitScript(() => {
-    let moved = 0;
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries() as (PerformanceEntry & { value: number })[]) moved += entry.value;
-    }).observe({ type: 'layout-shift', buffered: true });
-    Object.assign(window, { shifts: () => moved });
-  });
-  await open(page, '/solar/#work');
-  const image = itemOf(page, jobsOf('solar')[0]).locator('picture img:visible');
-  await expect.poll(() => image.evaluate((one: HTMLImageElement) => one.complete && one.naturalWidth)).toBeTruthy();
-  await page.waitForTimeout(500);
-  expect(await page.evaluate(() => (window as unknown as { shifts: () => number }).shifts())).toBeLessThan(0.01);
-});
 
 test.describe('the list', () => {
   /** Every work stands there whole, with its words and its question, and nothing looks like a control. */
