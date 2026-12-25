@@ -6,6 +6,7 @@ import { CURRENT, TUBE } from './cable.ts';
 import { COMMON, CORNERS } from './common.ts';
 import { SPILL } from './sign.ts';
 import { SIGNAL } from './signal.ts';
+import { ASHLAR_PLAIN } from './stonePlain.ts';
 
 // The same scene for weak graphics cards, most of them in phones. The light, the colours and the shapes are those of the
 // other programs, for a small part of the work: what changes slowly is calculated for the corners only, a surface reads
@@ -28,12 +29,12 @@ vec3 shaded(vec3 p, vec3 n) { return (uShadowView * vec4(p + n * (.02 + 60. * uS
 /** The baked light, and one look into the shadow map. The lamps are only asked when one of them is on. */
 const LIGHT = `
 uniform sampler2D uLight0, uLight1, uLight2, uNoise; uniform sampler2DShadow uShadow;
-uniform vec3 uAmbient, uGlow, uLampColour; uniform vec4 uLamps, uSides;
+uniform vec3 uAmbient, uGlow, uLampColour; uniform vec4 uLamps, uSides; vec3 gWarm = vec3(1.);
 vec3 open3(vec3 s) { return (exp(s * 6.21660610) - 1.) * (20. / 500.); }
 vec3 gathered(vec2 at) {
   vec3 a = open3(texture(uLight0, at).rgb), c = open3(texture(uLight2, at).rgb);
-  vec3 light = a.x * uAmbient + (a.y * uSides.x + a.z * uSides.y) * uGlow + (c.y * uSides.z + c.z * uSides.w) * uSunColour * vec3(1., .93, .82) + c.x * uLamps.w * uLampColour;
-  if (uLamps.x + uLamps.y + uLamps.z > 0.) light += dot(open3(texture(uLight1, at).rgb), uLamps.xyz) * uLampColour;
+  vec3 light = a.x * uAmbient + (a.y * uSides.x + a.z * uSides.y) * uGlow + (c.y * uSides.z + c.z * uSides.w) * uSunColour * vec3(1., .93, .82) + c.x * uLamps.w * uLampColour * gWarm;
+  if (uLamps.x + uLamps.y + uLamps.z > 0.) light += dot(open3(texture(uLight1, at).rgb), uLamps.xyz) * uLampColour * gWarm;
   return light;
 }
 float sunlit(vec3 s) { vec2 edge = abs(s.xy - .5); return max(texture(uShadow, s), smoothstep(.44, .497, max(edge.x, edge.y))); }
@@ -46,7 +47,7 @@ bool sunny() { return dot(uSunColour, uSunColour) > 1e-6; }`;
  * surfaces, and small parts of one colour.
  */
 export const GROUPS = ['laid', 'rough', 'bare'] as const;
-const LAID = [3, 4, 5];
+const LAID = [3, 4, 5, 16];
 const ROUGH = [1, 2, 7, 8, 13];
 /** The group of a material from scene/materials.ts, as a place in the list above. */
 export const groupOf = (material: number) => (LAID.includes(material) ? 0 : ROUGH.includes(material) ? 1 : 2);
@@ -88,7 +89,8 @@ out vec4 vP;
 #endif
 void main() {
   gl_Position = uView * vec4(aPosition, 1.); vL = aLight / uLightSize;
-  int m = int(aNormal.w + .5); vec3 n = aNormal.xyz / 127., a = abs(n), v = normalize(uEye - aPosition), c = pow(aColour.rgb, vec3(2.2)), shine = vec3(0.); float extra = aColour.a * 255., sun = daylight(); vec4 far = air(aPosition), paint = PAINT[m < 14 ? m : 0];
+  int m = int(aNormal.w + .5); vec3 n = aNormal.xyz / 127., a = abs(n), v = normalize(uEye - aPosition), c = pow(aColour.rgb, vec3(2.2)), shine = vec3(0.); float extra = aColour.a * 255., sun = daylight(); vec4 far = air(aPosition), paint = m == 16 ? vec4(.86, .13, .16, .061) : PAINT[m < 14 ? m : 0];
+  if (m == 5 || m == 16 || m == 18) c *= mix(vec3(1.13, 1.08, 1.01), vec3(1.), sun); // in the evening stone keeps a little of the day's warmth
   vec2 q = a.y >= .7 ? aPosition.xz : a.x > a.z ? aPosition.zy : aPosition.xy;
 #ifdef IS_bare
   c *= paint.x;
@@ -128,7 +130,7 @@ in vec3 vBase, vAdd; in vec2 vL; out vec4 o;
 in vec4 vQ; flat in vec4 vTone;
 #endif
 #ifdef IS_laid
-flat in int vM;
+flat in int vM; ${ASHLAR_PLAIN}
 #endif
 #ifdef IS_day
 in vec3 vS; flat in vec3 vSun; ${SOFT}
@@ -145,7 +147,8 @@ void main() {
   base *= 1. - vTone.w * smoothstep(.49, .55, wide.b * .74 + fine.b * .26);
 #endif
 #ifdef IS_laid
-  vec2 q = vQ.zw; float pixel = fwidth(q.x) + fwidth(q.y);
+  vec2 q = vQ.zw, size = fwidth(q); float pixel = size.x + size.y;
+  if (vM == 5 || vM == 16) gWarm = vec3(1.5, 1.34, 1.14); // rough stone catches the light of a lamp beside it
   if (vM == 3) {
     vec2 t = q / .4, d = .5 - abs(fract(t) - .5);
     base *= (1. + .16 * (hash(floor(t)) - .5) * (1. - smoothstep(.4, 1.2, pixel))) * (1. - .52 * clamp((.010 + pixel * .5 - min(d.x, d.y)) / pixel, 0., 1.) * min(1., .020 / pixel));
@@ -155,7 +158,7 @@ void main() {
   } else if (vM == 5) {
     float row = floor(q.y / .23), x = q.x / .44 + hash(vec2(row, 3.)) * 9., near = 1. - smoothstep(.05, .22, pixel); vec2 d = (.5 - abs(fract(vec2(x, q.y / .23)) - .5)) * vec2(.44, .23);
     base *= mix(.96, .84 + .32 * hash(vec2(floor(x), row)), near) * (1. - .5 * near * smoothstep(.012 + pixel, .0, min(d.x, d.y)));
-  }
+  } else if (vM == 16) base *= ashlarPlain(q, size, vTone.w, fine);
 #endif
   vec3 light = gathered(vL);
 #ifdef IS_day
