@@ -556,6 +556,55 @@ test.describe('with fingers', () => {
   });
 });
 
+// An iPhone does this to save its battery: a film may start when a finger has asked for it, and remembers that.
+test.describe('on a phone that leaves the start of a film to a finger', () => {
+  test.use(use(PHONE));
+
+  const film = (page: Page, job: Job) => itemOf(page, job).locator('[data-film]');
+  const [first, second] = WORKS.filter((job) => filmOf(job));
+
+  test.beforeEach(({ page }) =>
+    page.addInitScript(() => {
+      const { load, play } = HTMLMediaElement.prototype;
+      const asked = new WeakSet<HTMLMediaElement>();
+      let isPressed = false;
+      const press = () => {
+        isPressed = true;
+        setTimeout(() => (isPressed = false));
+      };
+      addEventListener('click', press, true);
+      HTMLMediaElement.prototype.load = function () {
+        if (isPressed) asked.add(this);
+        load.call(this);
+      };
+      HTMLMediaElement.prototype.play = function () {
+        if (asked.has(this)) return play.call(this);
+        return Promise.reject(new DOMException('No finger', 'NotAllowedError'));
+      };
+    }),
+  );
+
+  test('a sign asks for one, and one press is enough for all films', async ({ page }) => {
+    await open(page);
+    await expect(film(page, first)).toHaveAttribute('data-state', 'refused');
+    const sign = () => film(page, first).evaluate((element) => getComputedStyle(element, '::after').content);
+    expect(await sign(), 'the sign is there').toBe('""');
+    await itemOf(page, first).tap();
+    await expect(film(page, first)).toHaveAttribute('data-state', 'moving');
+    expect(await sign(), 'and gone').toBe('none');
+    await expect(part(page, 'move'), 'the press did not mean Pause').toHaveAttribute('data-move', 'on');
+    for (let at = WORKS.indexOf(first); at < WORKS.indexOf(second); at++) await part(page, 'ahead').tap();
+    await expect(film(page, second)).toHaveAttribute('data-state', 'moving');
+  });
+
+  test('a press on the page before is enough, too', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-to="solar"]:visible').tap();
+    await work(page).evaluate((section) => section.scrollIntoView({ behavior: 'instant' }));
+    await expect(film(page, first)).toHaveAttribute('data-state', 'moving');
+  });
+});
+
 test.describe('with the keyboard', () => {
   test.use(use(LAPTOP));
 

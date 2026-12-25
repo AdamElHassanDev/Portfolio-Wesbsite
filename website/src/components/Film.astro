@@ -81,6 +81,26 @@ const plays = pictures.every(({ shape }) => media.includes(FILMS[name][shape]!.f
     opacity: 1;
   }
 
+  /* The phone leaves the start to a finger. It is the sign of components/Answer.astro, and here it stays. */
+  .film[data-state='refused']::before,
+  .film[data-state='refused']::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    margin: auto;
+    inline-size: 4.25rem;
+    block-size: 4.25rem;
+    background: var(--night);
+  }
+
+  .film[data-state='refused']::after {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    background: var(--on-picture);
+    clip-path: polygon(25% 14.6%, 87.5% 50%, 25% 85.4%);
+  }
+
   /* Browsers round the edges of a film in their own way, and a line of the picture would look out from below it. */
   @media screen {
     .film[data-state='moving'] :global(img) {

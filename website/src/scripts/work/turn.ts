@@ -1,5 +1,7 @@
 // The time of one work: how long the light stays on it, and when its film begins once more.
 
+import type { State } from '../film/control.ts';
+
 /** Seconds for a photo. */
 const PHOTO = 5.5;
 /** Seconds in which the last picture of a film stands still, before it begins again or gives way to the next work. */
@@ -14,7 +16,7 @@ const PATIENCE = 3;
 
 /** What it needs to know about a film: see film/control.ts. */
 interface Moving {
-  readonly state: 'still' | 'loading' | 'moving' | 'over' | 'broken';
+  readonly state: State;
   readonly length: number;
   readonly second: number;
   again(): void;
