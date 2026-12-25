@@ -10,7 +10,7 @@
 @media print {
   /* Whatever a component says. */
   .skip,
-  .bar,
+  body > .bar,
   .whatsapp,
   .call,
   [data-next],

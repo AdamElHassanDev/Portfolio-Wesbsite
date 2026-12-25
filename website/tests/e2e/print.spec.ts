@@ -1,7 +1,7 @@
 // What comes out of a printer, or what a phone keeps as a PDF. See src/styles/print.css.
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { HOMES } from './site.ts';
+import { HOMES, PAGES } from './site.ts';
 
 const MARGIN = '1cm';
 /** What the margins leave of A4, in pixels. */
@@ -65,3 +65,24 @@ for (const path of ['/', '/ar/', '/solar/', '/guides/wifi-stone-house/', '/priva
       expect(outside, `${size.width}`).toEqual([]);
     }
   });
+
+/** The lines, the areas and the words of the drawings that one can see. */
+const drawn = (page: Page) =>
+  page
+    .locator('article [role="img"] :is(p, text, line, rect, path)')
+    .evaluateAll((all) => all.filter((one) => one.checkVisibility()).length);
+
+test('the drawings of the guides are complete on paper', async ({ page }) => {
+  await page.setViewportSize(SHEET);
+  const guides = PAGES.filter(({ page: name, language }) => language === 'en' && name.startsWith('guides/'));
+  let drawings = 0;
+  for (const { path } of guides) {
+    await page.emulateMedia({ media: 'screen' });
+    await page.goto(path);
+    const parts = await drawn(page);
+    if (parts) drawings += 1;
+    await page.emulateMedia({ media: 'print' });
+    expect(await drawn(page), path).toBe(parts);
+  }
+  expect(drawings).toBeGreaterThan(0);
+});
