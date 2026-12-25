@@ -38,7 +38,7 @@ export const ROOF: Style = { colour: '#a4644a', material: M.roof };
 export const ASPHALT: Style = { colour: '#696763', material: M.road };
 /** The limestone of the house: rough stones, those of the wall that the cables write on, large ones at the corners, smooth ones. */
 export const ASHLAR = { colour: '#d6cbb6', material: M.ashlar } satisfies Style;
-export const BLEACHED = { ...ASHLAR, colour: '#ebe3d2' } satisfies Style;
+export const BLEACHED = { ...ASHLAR, colour: '#dccfb6' } satisfies Style;
 export const CORNER_STONE = { ...ASHLAR, colour: '#d2c3a6' } satisfies Style;
 export const DRESSED = { colour: '#e2d8c4', material: M.dressed } satisfies Style;
 export const STONE: Style = { colour: '#c2b496', material: M.stone };

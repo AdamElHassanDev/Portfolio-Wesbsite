@@ -34,14 +34,14 @@ void stone(Stone s, vec2 q, vec4 fine, vec4 wide, inout vec3 base, out vec2 lean
   if (house) stain += vec3(.11, .127, .154) * clamp(texture(uNoise, vec2(q.x * .43, q.y * .028)).g * 4.2 - 2.35, 0., 1.) + vec3(.24, .29, .38) * (clamp(1. - q.y * 1.25, 0., 1.) * fine.b);
   base = mix(vC, s.paint.rgb, near); base -= base * stain;
 
-  // Pale mortar lies a little deeper than the stones, along edges cut by hand.
-  vec2 to = min(s.edge.xz, s.edge.yw) + .007 * rough.rg - .0035; float thick = house ? .0025 + .003 * soft : .009;
+  // Mortar lies a little deeper than the stones, along edges cut by hand. From far the joints grow a little, so that they can still be seen.
+  vec2 to = min(s.edge.xz, s.edge.yw) + .007 * rough.rg - .0035; float thick = house ? .0025 + .003 * soft + .15 * min(size, .04) : .009;
   vec2 lines = mix(thick * vec2(5.4, 8.9), vec2(line(to.x, thick, w.x), line(to.y, thick, w.y)), clamp(2. - w * vec2(11.7, 19.3), 0., 1.));
   joint = lines.x + lines.y - lines.x * lines.y;
 
   // Behind a narrow smooth edge the face rises, and the chisel has left planes that lean in any direction.
   vec2 rise = clamp(.32 - abs(to - .036) * 12., 0., .2);
   lean = (vec2(s.edge.x < s.edge.y ? -rise.x : rise.x, s.edge.z < s.edge.w ? -rise.y : rise.y) + clamp(min(to.x, to.y) * 6. - .07, 0., .24) * clamp(rough.ra * 5. - 2.5, -.5, .5) + .07 * seed - .035) * clamp(1.4 - size * 18., 0., 1.);
-  lean *= soft - soft * joint; base *= tone - tone * joint * (house ? vec3(.23, .20, .15) : vec3(.5));
+  lean *= soft - soft * joint; base *= tone - tone * joint * (house ? vec3(.34, .31, .26) : vec3(.5));
   base *= mix(vec3(1.13, 1.08, 1.01), vec3(1.), daylight()); // in the evening the stone keeps a little of the day's warmth
 }`;
