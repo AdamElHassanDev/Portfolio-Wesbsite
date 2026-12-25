@@ -151,6 +151,12 @@ const names = columns.map((column) => column.replace(/<[^>]*>/g, '').replaceAll(
   }
 
   /* On a phone with just enough room the columns stand closer together. */
+  @container (min-width: 17.3rlh) and (max-width: 18.5rlh) {
+    .small tr > :not(:last-child) {
+      padding-inline-end: var(--space-2);
+    }
+  }
+
   @container (min-width: 19.8rlh) and (max-width: 21rlh) {
     .phone tr > :not(:last-child) {
       padding-inline-end: var(--space-2);
