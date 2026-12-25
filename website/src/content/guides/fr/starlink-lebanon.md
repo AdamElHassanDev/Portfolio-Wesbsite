@@ -1,9 +1,9 @@
 ---
 service: networks
-title: 'Starlink au Liban : prix, et qui peut s’abonner (2026)'
-description: 'Au Liban, Starlink s’adresse aux entreprises, pas encore aux particuliers. Prix chez Alfa et sur le site de Starlink, règles, solutions pour la maison.'
-heading: 'Starlink est-il disponible au Liban, combien coûte-t-il, et à qui sert-il ?'
-answer: 'Starlink est disponible au Liban pour les entreprises et certaines institutions, pas pour les particuliers. Chez Alfa, distributeur officiel, le kit coûte 550 dollars, et 500 Go par mois 2 100 dollars par an, payés d’avance, plus 11 % de TVA. Le site de Starlink affiche 500 Go à 118 dollars par mois. La fibre ou le DSL coûtent environ 30 dollars. Starlink est utile là où aucune bonne ligne n’arrive, ou comme seconde ligne.'
+title: 'Starlink au Liban : qui peut s’abonner ?'
+description: 'Au Liban, Starlink s’adresse aux entreprises, pas encore aux particuliers. Qui peut le commander, le vendre et l’installer, et que faire à la maison.'
+heading: 'Starlink est-il disponible au Liban, qui peut s’abonner, et à qui sert-il ?'
+answer: 'Starlink est disponible au Liban pour les entreprises et certaines institutions, pas pour les particuliers. Personne ne peut le vendre ou l’installer sans avoir été désigné par Starlink. Le seul distributeur que l’autorité de régulation nomme à ce jour est Alfa. Starlink et ses vendeurs désignés indiquent le prix actuel. Starlink est utile là où aucune bonne ligne n’arrive, ou comme seconde ligne. Là où la fibre marche, il est inutile.'
 sources:
   - name: 'Autorité de régulation des télécommunications (TRA), questions fréquentes sur Starlink au Liban (en anglais)'
     url: https://www.tra.gov.lb/FAQs-Starlink
@@ -20,7 +20,7 @@ sources:
   - name: 'SMEX, extension de la licence de Starlink au Liban (en anglais)'
     url: https://smex.org/lebanese-government-expands-starlink-licensing-grants-telecom-minister-special-authority/
     date: 2026-03-12
-  - name: 'Alfa, Starlink pour les entreprises, prix et conditions (en anglais)'
+  - name: 'Alfa, Starlink pour les entreprises, conditions (en anglais)'
     url: https://www.alfa.com.lb/en/business/starlink
     date: 2026-12-25
   - name: 'Starlink, forfaits pour les entreprises au Liban'
@@ -78,53 +78,41 @@ Sur la carte de Starlink, le Liban apparaît comme disponible [3]. Cela ne vaut 
 
 Les règles ont déjà changé. En septembre 2025, le Conseil des ministres a ouvert Starlink aux seules sociétés commerciales, puis le décret d’octobre 2025 lui a accordé une licence de deux ans [4]. En mars 2026, les organismes publics, les ambassades et les associations s’y sont ajoutés [1][5]. Des fournisseurs d’internet ont attaqué la décision du gouvernement en justice. Le Conseil d’État a refusé de la suspendre, et en mai 2026 l’affaire était encore ouverte [17]. Nous n’avons pas trouvé de jugement depuis. La page de l’autorité donne l’état le plus récent [1].
 
-## Le prix de Starlink au Liban
+## Où commander, et qui fixe le prix
 
-Une entreprise peut commander chez Alfa ou sur le site de Starlink [1][2].
+Une entreprise peut commander chez Alfa ou sur le site de Starlink [1][2]. Starlink et ses vendeurs désignés indiquent le prix actuel. Ce sont leurs prix, pas les nôtres. Demandez le prix du kit, de l’abonnement et de la pose, avec la TVA, et comparez pour un même volume de données.
 
-| Ce que vous payez | Chez Alfa | Sur le site de Starlink |
-|---|---:|---:|
-| 500 Go par mois | 194 | 118 |
-| 1 000 Go par mois | 332 | 213 |
-| 2 000 Go par mois | non proposé | 403 |
-| 500 Go de plus | 167 | 95 |
-| Le kit, une seule fois | 611 | 442 |
-
-: En dollars, avec 11 % de TVA, au 25 décembre 2026 [6][7][8]. Alfa affiche 175, 299, 150 et 550 hors TVA. Les pages de Starlink ne parlent pas de TVA, mais leurs données montrent qu’elle est comprise.
-
-Ce sont les prix d’autres entreprises, pas les nôtres.
-
-- **Alfa demande une année d’avance** [6]. Avec 500 Go par mois, la première année coûte (550 + 2 100) × 1,11 = 2 941,50 dollars. La pose n’est pas comprise [9]. Il faut aussi un extrait du registre du commerce de moins d’un an [10].
-- **Starlink propose des contrats mensuels** [8]. La première année y coûte 442 + 12 × 118 = 1 858 dollars. Avant de commander, demandez quels documents il faut et comment le kit passe la douane.
+- **Alfa demande une année d’avance** [6]. La pose n’est pas comprise [9]. Il faut aussi un extrait du registre du commerce de moins d’un an [10].
+- **Starlink propose des contrats mensuels** [8]. Avant de commander, demandez quels documents il faut et comment le kit passe la douane.
 - **Une fois le volume épuisé,** la ligne devient lente : 1 Mbit/s au plus avec les forfaits de Starlink [7]. Chez Alfa, ce qui reste à la fin du mois est perdu [6].
-- **À moins de 100 dollars par mois,** une offre n’est pas officielle : la licence fixe ce minimum [1].
+- **Une offre très bon marché** n’est pas officielle : la licence fixe un prix minimum par mois [1].
 
 ## Starlink, fibre, DSL ou 4G
 
-| Ligne | Pour qui | Mbit/s au plus | Dollars par mois |
-|---|---|---:|---:|
-| Fibre d’Ogero | Tous, là où elle existe | 300 | 43,40 |
-| DSL d’Ogero | Tous, avec une ligne fixe | 50 | 43,40 |
-| Routeur 4G d’Alfa | Tous, là où il y a du réseau | non indiqué | 109,90 |
-| Starlink | Entreprises | 400 | 213 à 332 |
+| Ligne | Pour qui | Mbit/s au plus |
+|---|---|---:|
+| Fibre d’Ogero | Tous, là où elle existe | 300 |
+| DSL d’Ogero | Tous, avec une ligne fixe | 50 |
+| Routeur 4G d’Alfa | Tous, là où il y a du réseau | non indiqué |
+| Starlink | Entreprises | 400 |
 
-: Pour 1 000 Go par mois, avec 11 % de TVA, au 25 décembre 2026 [6][7][9][11][12]. La ligne fixe et le routeur 4G (89 dollars) s’ajoutent.
+: Débits indiqués au 25 décembre 2026 [9][11][12].
 
 Alfa annonce 300 à 400 Mbit/s en réception et, en envoi, 10 à 50 [9]. Starlink ne garantit aucun débit [13].
 
 - **Il vaut son prix** pour une ferme, un chantier ou un atelier en montagne où n’arrive aucune ligne utilisable. C’est aussi une bonne seconde ligne pour une entreprise qui perd de l’argent à chaque heure sans internet, car il ne dépend pas des câbles de la rue [13].
-- **Il est inutile** là où la fibre marche. En secours, pour une caisse et des messages, un routeur 4G suffit : chez Alfa, 25 Go coûtent 11,10 dollars par mois [12].
+- **Il est inutile** là où la fibre marche. En secours, pour une caisse et des messages, un routeur 4G suffit.
 
 ## Ce qu’il faut sur place
 
 - **Un ciel dégagé.** L’antenne voit le ciel sous un angle de 110 degrés [14]. Les arbres, les murs et l’immeuble voisin la gênent.
 - **Un chemin court jusqu’au routeur.** Le câble fourni mesure 15 m [14], et un câble plus long doit être approuvé par Starlink [9]. Après le routeur, c’est un réseau ordinaire, avec [une borne Wi-Fi à chaque étage](/fr/guides/wifi-stone-house/).
-- **Du courant jour et nuit.** Le kit consomme 75 à 100 W en moyenne [14], soit 1,8 à 2,4 kWh en 24 heures. C’est cinq à sept fois ce que consomment le boîtier de la fibre et le routeur réunis. Une nuit de 12 heures prend environ un quart d’une batterie de 5 kWh. En décembre, le kit consomme la plus grande partie de ce que produisent [deux panneaux de 600 W](/fr/guides/how-many-solar-panels/). Branchez-le sur une prise alimentée par l’[onduleur](/fr/guides/hybrid-inverter/).
+- **Du courant jour et nuit.** Le kit consomme plusieurs fois ce que consomment le boîtier de la fibre et le routeur réunis, la nuit aussi [14]. Cela pèse sur la batterie d’une installation solaire : signalez-le quand on étudie la vôtre. Branchez-le sur une prise alimentée par l’[onduleur](/fr/guides/hybrid-inverter/).
 - **Un routeur à deux entrées internet,** si Starlink est la seconde ligne. Il peut basculer tout seul quand la première tombe en panne [9].
 
 ## Ce qu’un particulier peut faire aujourd’hui
 
 1. [Vérifiez si la fibre arrive chez vous](/fr/guides/fiber-internet-lebanon/). Sinon, demandez le VDSL.
-2. Là où le signal mobile est bon, essayez un routeur 4G. Chez Alfa, 150 Go coûtent 27,75 dollars par mois, TVA comprise, et 300 Go 54,40 [12]. Touch a des forfaits semblables [15].
+2. Là où le signal mobile est bon, essayez un routeur 4G. Alfa [12] et touch [15] ont des forfaits pour cela.
 3. Si internet est rapide près du routeur et lent dans les pièces, [le problème vient du Wi-Fi](/fr/guides/wifi-stone-house/). Starlink n’y changerait rien.
 4. Faites savoir que le service vous intéresse. Starlink invite les particuliers à écrire à l’autorité de régulation ou à appeler le ministère au 1516 [2].

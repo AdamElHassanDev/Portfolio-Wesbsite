@@ -98,7 +98,7 @@ It usually stands where the line enters the house, often in a corner beside the 
 
 A repeater is enough for one room and for messages. It belongs halfway between the router and that room [7]: where there is no signal, it has nothing to repeat.
 
-Mesh only means that several devices form one network. Connected by cables they are as good as access points. Without cables they are a chain of repeaters. Here is [which of them fits which home, and what it costs in Lebanon](/guides/best-wifi-router-lebanon/).
+Mesh only means that several devices form one network. Connected by cables they are as good as access points. Without cables they are a chain of repeaters. Here is [which of them fits which home](/guides/best-wifi-router-lebanon/).
 
 ## A cable to each floor
 
@@ -106,7 +106,7 @@ Mesh only means that several devices form one network. Connected by cables they 
 
 Every access point gets its own cable from the router, not from the access point below it. The standard allows up to 100 meters, more than any house needs. Often the way exists already: the pipe of an old telephone or antenna line, the stairwell, or the outside wall, with a cable made for sun and rain. The pipes of the electrical wiring are not meant for it.
 
-Cheap cables are often aluminum with a thin skin of copper. They do not meet the standard for network cables [8], so ask for pure copper. If walls are open for a renovation, have an empty pipe laid to every floor. What else to plan while the walls are open is in [the cost of wiring a home](/guides/electrical-wiring-cost-lebanon/).
+Cheap cables are often aluminum with a thin skin of copper. They do not meet the standard for network cables [8], so ask for pure copper. If walls are open for a renovation, have an empty pipe laid to every floor. What else to plan while the walls are open is in the guide to [wiring a home](/guides/electrical-wiring-cost-lebanon/).
 
 ## Guests and customers
 
@@ -114,10 +114,10 @@ A guest network has its own name and password. Visitors reach the internet, but 
 
 ## When the power goes out
 
-The router and the fiber box together need about 14 W [9], which is about 0.3 kWh in 24 hours. On a circuit that your [inverter](/guides/hybrid-inverter/) supplies, they simply stay on. Without an inverter, a small battery for routers helps. One with 37 Wh, sold as 10,000 mAh, lasts about two hours: 37 Wh, less a fifth for losses, divided by 14 W. Its voltage must be the one on the router’s power supply, often 12 V. A wrong one can destroy the router.
+The router and the fiber box need little power [9]. On a circuit that your [inverter](/guides/hybrid-inverter/) supplies, they simply stay on. Without an inverter, a small battery for routers helps. Its voltage must be the one on the router’s power supply, often 12 V. A wrong one can destroy the router.
 
 Access points can receive their electricity through the network cable (PoE). Then one battery at the router can supply all floors, as long as your provider has power too.
 
 ## When the line itself is slow
 
-If a computer on a cable beside the router is slow as well, no access point will help. DSL loses speed with the distance from the telephone exchange, fiber does not. In October 2026 work on fiber had begun in nine areas of the country, and 16 more were planned by the end of the year [10]. Here is [how to check your address, and what fiber costs](/guides/fiber-internet-lebanon/). Starlink is no way out for a home yet: the regulator allows it only to companies and institutions [11]. Here is [who may order it, and what it costs](/guides/starlink-lebanon/).
+If a computer on a cable beside the router is slow as well, no access point will help. DSL loses speed with the distance from the telephone exchange, fiber does not. In October 2026 work on fiber had begun in nine areas of the country, and 16 more were planned by the end of the year [10]. Here is [how to check your address](/guides/fiber-internet-lebanon/). Starlink is no way out for a home yet: the regulator allows it only to companies and institutions [11]. Here is [who may order it](/guides/starlink-lebanon/).

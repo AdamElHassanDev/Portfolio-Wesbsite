@@ -1,9 +1,9 @@
 ---
 service: networks
-title: 'Fibre optique au Liban : zones couvertes, prix, installation'
-description: 'La fibre au Liban-Nord (El-Mina, Bahsas) : comment vérifier votre adresse. Prix d’Ogero et d’autres entreprises, dès 12,40 dollars par mois environ.'
-heading: 'Puis-je avoir la fibre optique à mon adresse au Liban, à quel prix, et que préparer chez moi ?'
-answer: 'Au Liban, la fibre de l’État passe devant un logement sur huit environ. Dans le Nord, elle dessert une partie d’El-Mina et de Bahsas, à Tripoli. Pour votre adresse, appelez Ogero au 1515 avec le numéro d’une ligne fixe de l’immeuble. L’abonnement commence à 1 110 000 livres par mois, TVA comprise (environ 12,40 dollars), comme le DSL à volume égal, plus la ligne fixe. Il faut un câble depuis le boîtier de l’immeuble.'
+title: 'Fibre optique au Liban : vérifier votre adresse'
+description: 'Où est la fibre de l’État au Liban-Nord, comment faire vérifier votre adresse par Ogero, comment comparer les forfaits et que préparer chez vous.'
+heading: 'Puis-je avoir la fibre optique à mon adresse au Liban, et que faut-il préparer chez moi ?'
+answer: 'Au Liban, la fibre de l’État passe devant un logement sur huit environ. Dans le Nord, elle dessert une partie d’El-Mina et de Bahsas, à Tripoli. Pour votre adresse, appelez Ogero au 1515 avec le numéro d’une ligne fixe de l’immeuble. Le coût par mois dépend de la société, du débit et du volume, plus la ligne fixe. Il faut un câble depuis le boîtier de l’immeuble et une bonne place pour le routeur.'
 sources:
   - name: 'Autorité de régulation des télécommunications (TRA), FTTH Access Network Licensing and Deployment Policy, document de consultation'
     url: https://www.tra.gov.lb/Library/Files/Uploaded%20files/FTTH_Access_Network_Licensing_and_Deployment_Policy_Final.pdf
@@ -48,9 +48,6 @@ sources:
   - name: 'Ogero, abonnements et forfaits (en anglais)'
     url: https://ogero.gov.lb/service.php?type=personal&id=46
     date: 2026-12-25
-  - name: 'Institut des Finances et ministère des Finances, budget citoyen 2026 (en anglais)'
-    url: https://www.finance.gov.lb/en-us/Finance/BI/ABDP/Annual%20Budget%20Documents%20and%20Process/Citizen%20Budget%202026-Apr26-En-final.pdf
-    date: 2026-04-14
   - name: 'Ministère des Télécommunications, décret 11883 sur les tarifs du téléphone et d’internet (en arabe)'
     url: https://cms.mpt.gov.lb/uploads/2025/1/10/17365289453276ee16530b4e14cb5a2fe8f2cd75ac7c3.pdf
     date: 2023-08-08
@@ -96,42 +93,31 @@ Demandez-lui le nom de la société. Si c’est Ogero, ou une société sous lic
 
 Il peut aussi s’agir d’un distributeur local. L’autorité de régulation estime que plus de 3 000 d’entre eux n’ont pas de licence [1]. Dans les dix zones, leurs abonnés passent en ce moment à des sociétés sous licence [13]. Vous choisissez laquelle, et ce passage ne doit pas, à lui seul, faire monter le prix [2]. Ogero annonce que l’accès à internet par les réseaux sans licence sera bloqué [9]. Consultez donc la liste [12] avant de payer une ligne.
 
-## Le prix de la fibre par mois
+## Comment comparer les forfaits de la fibre
 
-Ogero n’a qu’une seule liste de prix, pour le DSL comme pour la fibre [14]. La fibre peut fournir le débit du forfait. Le DSL plafonne à environ 50 Mbit/s, et à beaucoup moins loin du central [14][10].
+Ogero n’a qu’une seule liste, pour le DSL comme pour la fibre [14] : à forfait égal, la fibre n’y coûte pas plus cher que le DSL. La fibre peut fournir le débit du forfait. Le DSL plafonne à environ 50 Mbit/s, et à beaucoup moins loin du central [14][10].
 
-| Go par mois | Mbit/s au plus | Livres, TVA comprise | Dollars |
-|---|---:|---:|---:|
-| 80, DSL seulement | 4 | 466 200 | 5,20 |
-| 100, DSL seulement | 50 | 699 300 | 7,80 |
-| 160 | 50 | 1 110 000 | 12,40 |
-| 300 | 50 | 1 942 500 | 21,70 |
-| 400 | 300 | 2 331 000 | 26,00 |
-| 1 000 | 300 | 3 885 000 | 43,40 |
-| Illimité | 6 | 1 387 500 | 15,50 |
-| Illimité | 50 | 2 497 500 | 27,90 |
+Les prix changent, et les plus récents sont sur les pages des sociétés elles-mêmes. Comparez ces points :
 
-: Huit des 14 forfaits d’Ogero au 25 décembre 2026 [14], avec 11 % de TVA, à 89 500 livres pour un dollar [15]. Un droit de timbre s’y ajoute.
+- **Le débit et le volume ensemble :** pour 300 Go par mois, Ogero promet jusqu’à 50 Mbit/s [14], et deux sociétés privées jusqu’à 300 [17][18].
+- **Ce que veut dire « illimité » :** chez Ogero, à 6 Mbit/s, le débit tombe à 2 après 400 Go. À 50 Mbit/s, il tombe à 4 après 800 Go [14].
+- **Ce qui se passe à la limite :** dépasser le forfait coûte cher. Une recharge de volume, une fois par mois, revient moins cher [16]. Sur demande, Ogero réduit le débit une fois la limite atteinte, au lieu de facturer le dépassement [14].
+- **La ligne fixe s’ajoute,** et il en faut une aussi avec une société privée [15]. Pour en ouvrir une, apportez une pièce d’identité et une copie du titre de propriété ou du bail, certifiée conforme par la municipalité ou par un notaire [7].
+- **Ce que le prix comprend :** demandez si la TVA y est déjà.
 
-Ce sont les prix d’autres entreprises, pas les nôtres. Ils n’ont pas changé depuis le décret d’août 2023 [16]. Les plus récents sont toujours sur la page d’Ogero [14].
+## Ce qu’il faut demander avant de signer
 
-- **La ligne fixe s’ajoute :** 200 000 livres par mois hors TVA, environ 2,20 dollars [7]. Il en faut une aussi avec une société privée [16]. L’ouverture d’une ligne coûte 160 000 livres, TVA comprise, à payer une seule fois. Apportez une pièce d’identité et une copie du titre de propriété ou du bail, certifiée conforme par la municipalité ou par un notaire [7].
-- **L’illimité a sa limite :** à 6 Mbit/s, le débit tombe à 2 après 400 Go. À 50 Mbit/s, il tombe à 4 après 800 Go [14].
-- **Dépasser le forfait coûte cher :** 100 Go de trop reviennent à 2 500 000 livres, environ 28 dollars [14]. Une recharge de 100 Go, une fois par mois, coûte 500 000 livres, environ 5,60 dollars [17]. Ces prix sont hors TVA. Sur demande, Ogero réduit le débit une fois la limite atteinte, au lieu de facturer le dépassement [14].
-
-Les sociétés privées demandent presque autant : pour 400 et pour 1 000 Go, trois d’entre elles dépassaient Ogero de 100 000 livres au plus, hors TVA [6][18][19]. Mais comparez le débit : pour 300 Go, Ogero promet jusqu’à 50 Mbit/s, et deux d’entre elles jusqu’à 300 [18][19].
-
-## Ce que vous payez une seule fois
-
-- **Ogero sans engagement :** 750 000 livres hors TVA, environ 8,40 dollars, plus le modem et le câblage dans l’immeuble [14].
-- **Ogero avec un contrat de deux ans :** le modem est gratuit [9]. Selon le décret, la mise en service et même le câblage dans l’immeuble le sont aussi [16], mais le site d’Ogero n’en dit rien. Demandez une réponse écrite avant de commander le câblage.
-- **Sociétés privées :** nous n’avons trouvé que deux prix publics, tous deux hors TVA : 68 dollars pour une offre à durée limitée, avec le câblage, le modem et un mois gratuit [6], et 120 dollars [11].
+- **Y a-t-il un engagement ?** Avec un contrat de deux ans, le modem d’Ogero est gratuit [9]. Sans engagement, vous payez la mise en service, le modem et le câblage dans l’immeuble [14].
+- **Qui paie le câblage dans l’immeuble ?** Selon le décret, il est gratuit avec un contrat de deux ans [15], mais le site d’Ogero n’en dit rien. Demandez une réponse écrite avant de commander le câblage.
+- **Que comprend l’offre d’une société privée ?** Demandez ce qu’il en est de la mise en service, du câblage et du modem, et ce que vous payez après la fin d’une offre à durée limitée.
 
 ## Ce qu’il faut préparer chez vous
 
-- **Le câble entre le boîtier de l’immeuble et votre logement.** Ogero demande qu’il soit prêt, avec votre nom et votre numéro dessus [7], et recommande des sociétés pour cela [20]. Si quelqu’un d’autre le pose, demandez d’abord à Ogero ce qui est exigé. Ce câble est en verre et ne doit pas être plié : prévoyez une gaine pour lui seul.
+- **Le câble entre le boîtier de l’immeuble et votre logement.** Ogero demande qu’il soit prêt, avec votre nom et votre numéro dessus [7], et recommande des sociétés pour cela [19]. Si quelqu’un d’autre le pose, demandez d’abord à Ogero ce qui est exigé. Ce câble est en verre et ne doit pas être plié : prévoyez une gaine pour lui seul.
 - **Le modem, au bout du câble.** La fibre ne ralentit pas avec la longueur du câble. Faites-la donc venir jusqu’à la place du routeur, au centre du logement, et pas seulement derrière la porte d’entrée.
 - **Le courant et le Wi-Fi.** Branchez le modem et le routeur sur un circuit alimenté par l’[onduleur](/fr/guides/hybrid-inverter/). Dans une maison en pierre ou en béton, chaque étage supplémentaire a quand même besoin d’[une borne reliée par son propre câble](/fr/guides/wifi-stone-house/).
+
+Nous étudions le réseau de chaque logement : envoyez-nous sur WhatsApp un plan ou un croquis des étages, et une photo de l’endroit où la ligne arrive. Nous vous disons ensuite où placer le routeur, les câbles et les bornes Wi-Fi.
 
 ## Si l’immeuble vous appartient
 

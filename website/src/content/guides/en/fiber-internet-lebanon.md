@@ -1,9 +1,9 @@
 ---
 service: networks
-title: 'Fiber optic in Lebanon: coverage, price per month, setup'
-description: 'Fiber in the North: in parts of El Mina and Bahsas (Tripoli), from about 12.40 dollars a month. Ogero and other companies, and how to check your address.'
-heading: 'Can I get fiber internet at my address in Lebanon, what does it cost, and what do I need at home?'
-answer: 'The state’s fiber passes about one home in eight in Lebanon. In the North it serves parts of El Mina and Bahsas in Tripoli. To check your address, call Ogero on 1515 with a landline number of the building. Ogero’s fiber costs from 1,110,000 LBP a month with VAT, about 12.40 dollars, plus the landline, like DSL with the same data. At home you need a cable from the building’s fiber box.'
+title: 'Fiber internet in Lebanon: is it at your address?'
+description: 'Where the state’s fiber is in the North of Lebanon, how to check your own address with Ogero, how plans differ, and what has to be ready at home.'
+heading: 'Can I get fiber internet at my address in Lebanon, and what has to be ready at home?'
+answer: 'The state’s fiber passes about one home in eight in Lebanon. In the North it serves parts of El Mina and Bahsas in Tripoli. To check your address, call Ogero on 1515 with a landline number of the building. The monthly cost depends on the company, the speed and the data, plus the landline. At home you need a cable from the building’s fiber box and a good place for the router.'
 sources:
   - name: 'Telecommunications Regulatory Authority (TRA), FTTH Access Network Licensing and Deployment Policy, document for consultation'
     url: https://www.tra.gov.lb/Library/Files/Uploaded%20files/FTTH_Access_Network_Licensing_and_Deployment_Policy_Final.pdf
@@ -47,9 +47,6 @@ sources:
   - name: 'Ogero, Subscribing and Plans'
     url: https://ogero.gov.lb/service.php?type=personal&id=46
     date: 2026-12-25
-  - name: 'Institut des Finances and Ministry of Finance, Citizen Budget 2026'
-    url: https://www.finance.gov.lb/en-us/Finance/BI/ABDP/Annual%20Budget%20Documents%20and%20Process/Citizen%20Budget%202026-Apr26-En-final.pdf
-    date: 2026-04-14
   - name: 'Ministry of Telecommunications, decree 11883 on telephone and internet fees (in Arabic)'
     url: https://cms.mpt.gov.lb/uploads/2025/1/10/17365289453276ee16530b4e14cb5a2fe8f2cd75ac7c3.pdf
     date: 2023-08-08
@@ -95,42 +92,31 @@ Ask for the name of the company. If it is Ogero, or a licensed company on the st
 
 It may also be a local distributor. The regulator estimates that more than 3,000 of them have no license [1]. In the ten areas their customers are being moved to licensed companies [13]: you choose which one, and the move alone must not raise the price [2]. Ogero announces that internet over unlicensed networks will be blocked [9], so check the list [12] before you pay for a line.
 
-## Fiber price per month
+## How to compare fiber plans
 
-Ogero has one list for DSL and fiber [14]. Fiber can deliver the speed of the plan. DSL ends at about 50 Mbps, and far from the exchange much earlier [14][10].
+Ogero has one list for DSL and fiber [14]: with the same plan, fiber costs no more than DSL. Fiber can deliver the speed of the plan. DSL ends at about 50 Mbps, and far from the exchange much earlier [14][10].
 
-| GB per month | Mbps up to | LBP with VAT | Dollars |
-|---|---:|---:|---:|
-| 80, DSL only | 4 | 466,200 | 5.20 |
-| 100, DSL only | 50 | 699,300 | 7.80 |
-| 160 | 50 | 1,110,000 | 12.40 |
-| 300 | 50 | 1,942,500 | 21.70 |
-| 400 | 300 | 2,331,000 | 26.00 |
-| 1,000 | 300 | 3,885,000 | 43.40 |
-| Unlimited | 6 | 1,387,500 | 15.50 |
-| Unlimited | 50 | 2,497,500 | 27.90 |
+Prices change, and the newest are on the pages of the companies themselves. Compare these points:
 
-: Eight of Ogero’s 14 plans on 25 December 2026 [14], with 11% VAT, at 89,500 LBP for a dollar [15]. A stamp fee is added.
+- **Speed and data together:** for 300 GB a month Ogero promises up to 50 Mbps [14], two private companies up to 300 [17][18].
+- **What “unlimited” means:** at Ogero, after 400 GB, 6 Mbps become 2, and after 800 GB, 50 become 4 [14].
+- **What happens at the limit:** going over it is expensive. A voucher for more data, once a month, costs less [16]. On request, Ogero lowers the speed at the limit instead [14].
+- **The landline is extra,** and you need one with a private company too [15]. For a new one, bring an identity document and a copy of your title deed or rent contract, certified by the municipality or a notary [7].
+- **What the price includes:** ask whether VAT is already in it.
 
-These are the prices of others, not ours. They have not changed since the decree of August 2023 [16]. The newest are always on Ogero’s page [14].
+## What to ask before you sign
 
-- **The landline is extra:** 200,000 LBP a month before VAT, about 2.20 dollars [7]. You need one with a private company too [16]. A new one costs 160,000 LBP once, VAT included. Bring an identity document and a copy of your title deed or rent contract, certified by the municipality or a notary [7].
-- **Unlimited has its limit:** after 400 GB, 6 Mbps become 2, and after 800 GB, 50 become 4 [14].
-- **Going over the limit is expensive:** 100 GB more cost 2,500,000 LBP, about 28 dollars [14]. A voucher for 100 GB, once a month, costs 500,000, about 5.60 dollars [17]. Both are before VAT. On request, Ogero lowers the speed at the limit instead [14].
-
-Private companies charge almost the same: for 400 and for 1,000 GB, three of them were at most 100,000 LBP above Ogero, before VAT [6][18][19]. But compare the speed: with 300 GB Ogero promises up to 50 Mbps, two of them up to 300 [18][19].
-
-## What you pay once
-
-- **Ogero without a fixed term:** 750,000 LBP before VAT, about 8.40 dollars, plus the modem and the wiring in the building [14].
-- **Ogero for two years:** the modem is free [9]. Under the decree, the connection and even the wiring in the building are free too [16], but Ogero’s website does not say so. Get the answer in writing before you order the wiring.
-- **Private companies:** we found only two public prices, both before VAT: 68 dollars as a limited offer, with wiring, modem and a free month [6], and 120 dollars [11].
+- **Is there a fixed term?** With a contract for two years, the modem from Ogero is free [9]. Without one, you pay for the connection, the modem and the wiring in the building [14].
+- **Who pays for the wiring in the building?** Under the decree it is free with a contract for two years [15], but Ogero’s website does not say so. Get the answer in writing before you order the wiring.
+- **What does the offer of a private company include?** Ask about the connection, the wiring and the modem, and what you pay when a limited offer ends.
 
 ## What has to be ready at home
 
-- **The cable from the building’s fiber box to your home.** Ogero expects it to be ready, with your name and number on it [7], and recommends companies for it [20]. If somebody else does it, first ask Ogero how it has to be done. The cable is made of glass and must not be kinked, so give it a pipe of its own.
+- **The cable from the building’s fiber box to your home.** Ogero expects it to be ready, with your name and number on it [7], and recommends companies for it [19]. If somebody else does it, first ask Ogero how it has to be done. The cable is made of glass and must not be kinked, so give it a pipe of its own.
 - **The modem, where the cable ends.** Fiber does not get slower with the length. So have it brought to where the router belongs, to the middle of the home, not only behind the front door.
 - **Power and Wi-Fi.** Put modem and router on the circuit that your [inverter](/guides/hybrid-inverter/) supplies. Behind stone and concrete, each further floor still needs [an access point with its own cable](/guides/wifi-stone-house/).
+
+We study the network of every home: send us on WhatsApp a plan or a sketch of the floors, and a photo of the place where the line comes in. Then we tell you where the router, the cables and the access points belong.
 
 ## For the owner of a building
 
