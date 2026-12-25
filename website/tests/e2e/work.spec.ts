@@ -385,7 +385,7 @@ for (const size of [PHONE, LAPTOP])
 
     test('a film plays at its turn, silent and in its place, and gives its memory back', async ({ page }) => {
       test.skip(!hasFilms, 'the films are not on this computer');
-      const first = WORKS.find(filmOf)!;
+      const first = WORKS.find((job) => filmOf(job))!;
       await open(page);
       for (let at = 0; at < WORKS.indexOf(first); at++) await part(page, 'ahead').click();
       const film = itemOf(page, first).locator('[data-film]');
@@ -652,6 +652,23 @@ test('a busy browser says several things at once, and the show still starts', as
   await expect(work(page)).toHaveAttribute('data-works');
   await expectGoingOn(page);
 });
+
+for (const { path, language } of HOMES)
+  test(`${path}: the app speaks the language of the page, and every word in it can be read`, async ({ page }) => {
+    await openPaused(page, `${path}#work`);
+    const film = itemOf(page, 'office').locator('[data-film]');
+    await expect(film).toHaveAttribute('data-film', filmOf('office', language)!);
+    for (const { width, height } of [LAPTOP, PHONE]) {
+      await page.setViewportSize({ width, height });
+      const missing = async () => {
+        const [place, whole] = [(await film.boundingBox())!, (await row(page).boundingBox())!];
+        // At its sides, as a share of its width. On a phone it has to be as wide as the row.
+        return Math.max(1 - place.width / place.height / (9 / 16), width < height ? 1 - place.width / whole.width : 0);
+      };
+      // Between two pictures there is a thin line.
+      await expect.poll(missing, `in ${width} x ${height}`).toBeLessThan(0.01);
+    }
+  });
 
 test('a page about a service shows its own work', async ({ page }) => {
   await openPaused(page, '/electrical/#work');
