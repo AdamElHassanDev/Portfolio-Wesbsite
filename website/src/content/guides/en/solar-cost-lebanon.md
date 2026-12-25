@@ -44,6 +44,12 @@ sources:
   - name: 'Ghaddar, shop for solar batteries'
     url: https://shop.ghaddar.com/product-category/solar-energy/solar-batteries/
     date: 2026-12-25
+  - name: 'Ghaddar, shop for solar inverters'
+    url: https://shop.ghaddar.com/product-category/solar-energy/solar-inverters/
+    date: 2026-12-25
+  - name: 'Active Tech Solutions, shop for solar inverters'
+    url: https://active-techs.com/product-category/solar-products/solar-inverters/
+    date: 2026-12-25
 ---
 
 ## Four examples with prices
@@ -70,13 +76,13 @@ For the shop and the large house we found no ready offer. We took three offers w
 | Part | Dollars | Seen in |
 |---|---:|---|
 | Solar panel, 590 to 650 W | 100–130 | 3 shops [1][5][7] |
-| Inverter, 5 to 6.6 kW | 370–990 | 3 shops [1][5][6] |
-| Inverter, 10 to 12.6 kW | 850–1,850 | 2 shops [1][5] |
+| Inverter, 5 to 6.6 kW | 360–990 | 5 shops [1][5][6][14][15] |
+| Inverter, 10 to 12.6 kW | 450–1,850 | 4 shops [1][5][14][15] |
 | Lithium battery, 5 kWh | 650–1,000 | 4 shops [5][6][12][13] |
 | Lithium battery, 10 kWh | 1,250–1,550 | 4 shops [5][6][12][13] |
 | Lithium battery, 14 to 16 kWh | 1,650–2,200 | 5 shops [1][5][6][12][13] |
 
-: In stock on 25 December 2026, without installation.
+: In stock on 25 December 2026, without installation. One shop’s pages from 2024 and before are left out [15].
 
 None of these shops shows a price for a whole frame or for the work. If you subtract the shop prices of the parts from the offers with eight panels, about 500 to 1,200 dollars are left for frame, cables, protection and work.
 

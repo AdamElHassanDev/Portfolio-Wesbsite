@@ -45,6 +45,12 @@ sources:
   - name: 'Ghaddar, magasin de batteries solaires (en anglais)'
     url: https://shop.ghaddar.com/product-category/solar-energy/solar-batteries/
     date: 2026-12-25
+  - name: 'Ghaddar, magasin d’onduleurs solaires (en anglais)'
+    url: https://shop.ghaddar.com/product-category/solar-energy/solar-inverters/
+    date: 2026-12-25
+  - name: 'Active Tech Solutions, magasin d’onduleurs solaires (en anglais)'
+    url: https://active-techs.com/product-category/solar-products/solar-inverters/
+    date: 2026-12-25
 ---
 
 ## Quatre exemples de prix
@@ -71,13 +77,13 @@ Pour le petit commerce et la grande maison, nous n’avons trouvé aucune offre 
 | Matériel | Dollars | Vu dans |
 |---|---:|---|
 | Panneau solaire, 590 à 650 W | 100–130 | 3 magasins [1][5][7] |
-| Onduleur, 5 à 6,6 kW | 370–990 | 3 magasins [1][5][6] |
-| Onduleur, 10 à 12,6 kW | 850–1 850 | 2 magasins [1][5] |
+| Onduleur, 5 à 6,6 kW | 360–990 | 5 magasins [1][5][6][14][15] |
+| Onduleur, 10 à 12,6 kW | 450–1 850 | 4 magasins [1][5][14][15] |
 | Batterie au lithium, 5 kWh | 650–1 000 | 4 magasins [5][6][12][13] |
 | Batterie au lithium, 10 kWh | 1 250–1 550 | 4 magasins [5][6][12][13] |
 | Batterie au lithium, 14 à 16 kWh | 1 650–2 200 | 5 magasins [1][5][6][12][13] |
 
-: Matériel en stock le 25 décembre 2026, sans la pose.
+: Matériel en stock le 25 décembre 2026, sans la pose. Nous avons laissé de côté les pages d’un magasin qui datent de 2024 ou d’avant [15].
 
 Aucun de ces magasins n’affiche le prix d’une structure complète ni celui de la pose. Si l’on retire du prix des offres à huit panneaux ce que coûtent les panneaux, l’onduleur et la batterie en magasin, il reste environ 500 à 1 200 dollars pour la structure, les câbles, les protections et la pose.
 
