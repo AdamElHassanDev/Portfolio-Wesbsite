@@ -77,7 +77,7 @@ const [DARKEST, COLD, HOT] = [
  * On how many days of the typical year do panels give less than 0, 0.2, 0.4 … times as much as on an average day in
  * December and January? The mean of the 14 towns below the snow. In a single town it is up to 16 days more or less.
  */
-const DARK = [0, 13, 25, 35, 46, 60, 76, 97, 126, 169, 233, 327, 363, 365];
+const DARK = [0, 13, 25, 35, 46, 60, 76, 96, 126, 170, 232, 327, 363, 365];
 
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
 
