@@ -139,8 +139,11 @@ test('every chapter can give a hint, and changes nothing by it', () => {
 
 test('every letter of the sign goes out under a finger, tries a few times and burns again', () => {
   for (const place of SCREENS) {
-    const { letters } = PLATES[place.language === 'ar' ? 'arabic' : 'latin'];
+    const isArabic = place.language === 'ar';
+    const { letters } = PLATES[isArabic ? 'arabic' : 'latin'];
     letters.forEach(([x, y], i) => {
+      // An Arabic word goes out as a whole: without its first letters it could be read as another one.
+      const together = [...letters.keys()].filter((k) => (isArabic ? letters[k][1] === y : k === i));
       const visitor = new Visitor(place);
       const before = visitor.see('open', 0);
       visitor.tap(before, transform(before.sign!.matrix, [x, y, 0]).slice(0, 3), `letter ${i}`);
@@ -149,7 +152,7 @@ test('every letter of the sign goes out under a finger, tries a few times and bu
       const dark = lit().map((v, k) => v < before.sign!.lit[k] / 10);
       assert.deepEqual(
         [...dark.keys()].filter((k) => dark[k] && before.sign!.lit[k] > 0),
-        [i],
+        together,
         `on ${nameOf(place)}`,
       );
       visitor.wait(2);
