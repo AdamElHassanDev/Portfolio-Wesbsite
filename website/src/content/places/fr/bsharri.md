@@ -15,7 +15,7 @@ sources:
     url: https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-33634.pdf
     date: 2022-10-01
     language: en
-  - name: 'Société Kadicha, appel d’offres qui cite sa zone, article 20, sur le site de l’Autorité des achats publics (en arabe)'
+  - name: 'Société Kadicha, appel d’offres qui cite sa zone, article 20, sur le site de l’Autorité des marchés publics (en arabe)'
     url: https://pe.ppa.gov.lb/storage/tenders/files/OSfIqHcs6uit7dfbCXKGil9rLvLWAclKsNcq-1772450673.doc
     date: 2026-03-02
   - name: 'Ogero, FTTx Deployment 2026-2028, liste et carte (en anglais)'
@@ -28,7 +28,7 @@ sources:
 
 ## 45 cm de neige, 250 kg
 
-Le 28 janvier 2016, des chercheurs ont mesuré la neige à 1 650 m, juste au-dessus de la ville. Elle n’avait que 45 cm d’épaisseur, mais elle pesait environ 250 kg par mètre carré [1]. Le toit et la structure doivent porter ce poids. À Bcharré, tout commence donc par elle : calculée avec la neige et le vent, inclinée de 35 à 45 degrés, le bord inférieur au-dessus de la neige la plus haute que vous ayez vue. Les chiffres sont dans le guide [soleil, neige, vent et sel](/fr/guides/sun-snow-salt-north-lebanon/).
+Le 28 janvier 2016, des chercheurs ont mesuré la neige à 1 650 m, juste au-dessus de la ville. Elle n’avait que 45 cm d’épaisseur, mais elle pesait environ 250 kg par mètre carré [1]. Le toit et la structure doivent porter ce poids. À Bcharré, tout commence donc par la structure : calculée pour la neige et le vent, inclinée de 35 à 45 degrés, le bord inférieur au-dessus de la neige la plus haute que vous ayez vue. Les chiffres sont dans le guide [soleil, neige, vent et sel](/fr/guides/sun-snow-salt-north-lebanon/).
 
 | Lieu et altitude | Un jour de décembre ou de janvier | Un jour de juin à août | Toute l’année |
 |---|---:|---:|---:|
