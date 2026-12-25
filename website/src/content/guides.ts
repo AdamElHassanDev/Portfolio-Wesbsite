@@ -11,8 +11,18 @@ interface Entry {
 }
 
 export const GUIDES = {
-  'how-many-solar-panels': { service: 'solar', related: ['lithium-or-lead-acid', 'hybrid-inverter', 'how-many-amps'] },
-  'solar-or-generator': { service: 'solar', related: ['how-many-solar-panels', 'hybrid-inverter', 'how-many-amps'] },
+  'how-many-solar-panels': {
+    service: 'solar',
+    related: ['solar-cost-lebanon', 'lithium-or-lead-acid', 'hybrid-inverter'],
+  },
+  'solar-cost-lebanon': {
+    service: 'solar',
+    related: ['how-many-solar-panels', 'choose-solar-installer', 'solar-or-generator'],
+  },
+  'solar-or-generator': {
+    service: 'solar',
+    related: ['how-many-solar-panels', 'solar-cost-lebanon', 'hybrid-inverter'],
+  },
   'hybrid-inverter': {
     service: 'solar',
     related: ['lithium-or-lead-acid', 'solar-or-generator', 'breaker-keeps-tripping'],
@@ -23,7 +33,7 @@ export const GUIDES = {
   },
   'choose-solar-installer': {
     service: 'solar',
-    related: ['solar-roof-rules-lebanon', 'how-many-solar-panels', 'lithium-or-lead-acid'],
+    related: ['solar-cost-lebanon', 'solar-roof-rules-lebanon', 'how-many-solar-panels'],
   },
   'solar-roof-rules-lebanon': {
     service: 'solar',

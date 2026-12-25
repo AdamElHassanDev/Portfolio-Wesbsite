@@ -40,6 +40,7 @@ questions:
   items:
     - question: How much does a solar system cost?
       answer: That depends on the number of panels and the size of the battery. Send us your latest electricity and generator bills, and we will prepare a quote.
+      guide: solar-cost-lebanon
     - question: Can I cancel my generator subscription?
       answer: Yes, if the system is large enough. A small subscription remains useful on cloudy winter days.
       guide: solar-or-generator

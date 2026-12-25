@@ -40,6 +40,7 @@ questions:
   items:
     - question: Combien coûte une installation solaire ?
       answer: Le prix dépend du nombre de panneaux et de la taille de la batterie. Envoyez-nous vos dernières factures d’électricité et de générateur, et nous vous préparerons un devis.
+      guide: solar-cost-lebanon
     - question: Puis-je résilier mon abonnement au générateur ?
       answer: Oui, si l’installation est assez puissante. Un petit abonnement reste utile en hiver, par temps couvert.
       guide: solar-or-generator
