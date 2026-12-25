@@ -666,13 +666,19 @@ test.describe('the list', () => {
     await expectList(page);
   });
 
-  test.describe('when the script of the show gets lost', () => {
-    test.use({ allowed: /ERR_FAILED|Failed to fetch/ });
+  for (const [what, script, isLost] of [
+    ['that starts the show gets lost', /\/Jobs\.[^/]*\.js$/, true],
+    ['of the show gets lost', /\/show\.[^/]*\.js$/, true],
+    ['of the show never comes', /\/show\.[^/]*\.js$/, false],
+  ] as const)
+    test.describe(`when the script ${what}`, () => {
+      test.use({ allowed: /ERR_FAILED|Failed to fetch/ });
 
-    test('it comes back, too', async ({ page }) => {
-      await page.route(/\/show\.[^/]*\.js$/, (route) => route.abort('failed'));
-      await page.goto('/#work');
-      await expectList(page);
+      test('it comes back, too', async ({ page }) => {
+        await page.route(script, (route) => (isLost ? route.abort('failed') : undefined));
+        await page.goto('/#work');
+        await expect(page.locator('html')).toHaveAttribute('data-films', 'still');
+        await expectList(page);
+      });
     });
-  });
 });

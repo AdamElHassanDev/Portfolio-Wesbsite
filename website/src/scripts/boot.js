@@ -63,6 +63,16 @@
     // An old browser: the page stays as it is.
   }
 
+  // The show of our work brings its pictures to light. When the script that starts it gets lost, they stay a list.
+  addEventListener(
+    'error',
+    function (event) {
+      var lost = event.target;
+      if (lost.localName === 'script' && lost.closest('[data-work]')) data.films = 'still';
+    },
+    true,
+  );
+
   // Until somebody touches the page only the browser can have moved it: see scripts/stage/quote.ts.
   var touch = function () {
     data.touched = '';

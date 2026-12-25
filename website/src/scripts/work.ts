@@ -3,6 +3,8 @@
 
 /** So far away, in heights of the window, it begins to load. */
 const NEAR = '100% 0px';
+/** A line on which nothing comes for so many milliseconds hangs. */
+const PATIENCE = 8000;
 
 const { dataset } = document.documentElement;
 const isCalm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -35,8 +37,12 @@ for (const section of document.querySelectorAll<HTMLElement>('[data-work]')) {
       (entries) => {
         if (!entries.at(-1)!.isIntersecting) return;
         near.disconnect();
-        // When the line fails, the list needs no script.
-        import('./work/show.ts').then(({ Show }) => signal.aborted || new Show(section, signal), toList);
+        // When the line fails or hangs, the list needs no script.
+        const hanging = setTimeout(toList, PATIENCE);
+        import('./work/show.ts')
+          .then(({ Show }) => signal.aborted || new Show(section, signal))
+          .catch(toList)
+          .finally(() => clearTimeout(hanging));
       },
       { rootMargin: NEAR },
     );
