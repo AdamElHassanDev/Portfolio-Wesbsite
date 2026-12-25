@@ -1,0 +1,118 @@
+// Puts a result into words: for the page, for the four examples and for the first message on WhatsApp.
+import type { Language } from '../i18n/languages.ts';
+import type { SizerMessages } from '../i18n/messages.ts';
+import { AMPERE, PANEL, size, sunOf, type Home } from './size.ts';
+import { PLACES, SNOW } from './sun.ts';
+import { HEATER } from './use.ts';
+
+/** What the browser needs of the texts. */
+const USED = [
+  ...['kinds', 'towns', 'where', 'always', 'things', 'hours', 'several', 'running', 'billed', 'pair'],
+  ...['range', 'kWh', 'kW', 'panels', 'battery', 'inverter', 'generator', 'energy'],
+  ...['reasons', 'sun', 'heater', 'cooker', 'message'],
+] as const satisfies (keyof SizerMessages)[];
+export type Words = Pick<SizerMessages, (typeof USED)[number]>;
+export const wordsOf = (texts: SizerMessages) =>
+  Object.fromEntries(USED.map((name) => [name, texts[name]])) as unknown as Words;
+
+/** Puts numbers and names in the place of the letters in braces. */
+export const fill = (text: string, values: Record<string, string>) =>
+  text.replace(/\{(\w)\}/g, (_, letter: string) => values[letter]);
+
+export function report(home: Home, words: Words, language: Language, result = size(home)) {
+  const sun = sunOf(home.town);
+  const format = new Intl.NumberFormat(language === 'fr' ? 'fr' : 'en', { maximumFractionDigits: 1 });
+  /** Behind the point there is nothing worth knowing once a number is large. */
+  const number = (value: number) => format.format(value < 10 ? value : Math.round(value));
+  const range = ([from, to]: readonly [number, number]) =>
+    from === to ? number(from) : fill(words.range, { a: number(from), b: number(to) });
+  const pair = (a: string, b: string) => fill(words.pair, { a, b });
+  /** Nobody can promise a day more or less. */
+  const [helped, alone] = result.dark.map((days) => Math.round(days / 5) * 5);
+
+  const { energy, generator, reasons, running, things } = words;
+  const comma = language === 'ar' ? '، ' : ', ';
+  const several = (thing: keyof typeof things) => {
+    const count = Number(home[thing]);
+    return count > 1 ? fill(words.several, { a: things[thing], n: number(count) }) : count ? things[thing] : '';
+  };
+  const hours = (['byDay', 'byNight', 'heating'] as const)
+    .flatMap((time) => (home[time] ? fill(running[time], { a: number(home[time]) }) : []))
+    .join(comma);
+  const list = [
+    several('fridges'),
+    home.kind === 'shop' ? several('showcases') : '',
+    several('washer'),
+    several('pump'),
+    several('heater'),
+    several('cooker'),
+    home.air && hours ? fill(running.all, { a: several('air'), h: hours }) : several('air'),
+    home.bill ? fill(words.billed, { a: number(home.bill) }) : '',
+  ].filter(Boolean);
+  /** Names in a list, of which only the first begins with a large letter. */
+  const inOneLine = (names: string[]) =>
+    names.map((name, i) => (i ? name[0].toLocaleLowerCase(language) + name.slice(1) : name)).join(comma);
+  const runs = inOneLine([words.always, ...list]);
+
+  const [least, most] = result.panels;
+  const panels = range([least, most]);
+  const battery = fill(words.kWh, { a: number(result.battery) });
+  const inverter = fill(words.kW, { a: number(result.inverter) });
+  const sentences = (...all: (string | false)[]) => all.filter(Boolean).join(' ');
+  return {
+    panels,
+    battery,
+    inverter,
+    /** The large numbers, which stand above their units. */
+    stored: number(result.battery),
+    carried: number(result.inverter),
+    aboutPanels: sentences(
+      reasons[result.season],
+      least < most && fill(reasons.range, { a: number(least), b: number(most) }),
+      result.mean < least && fill(reasons.mean, { a: number(result.mean) }),
+      fill(words.panels.note, { a: number(result.roof[0]), b: number(result.roof[1]) }),
+    ),
+    // In full, because it stands beside the size of the battery: 10.4 is too much for one of 10.
+    aboutBattery: fill(words.battery.note, { a: format.format(result.night) }),
+    aboutInverter: fill(words.inverter.note, {
+      a: number(Math.round(result.power * 2) / 2),
+      b: number(Math.round(result.power / AMPERE)),
+    }),
+    aboutGenerator: sentences(
+      helped > 0 && fill(helped > 10 ? generator.many : generator.few, { a: number(helped) }),
+      fill(helped ? (home.state ? generator.note : generator.alone) : generator.never, { b: number(alone) }),
+      PLACES[home.town].height > SNOW && generator.snow,
+    ),
+    aboutEnergy: sentences(
+      fill(energy.value, { a: number(result.energy.mild) }),
+      home.air > 0 && fill(energy.note, { b: number(result.energy.hot), c: number(result.energy.cold) }),
+    ),
+    aboutHeater: home.heater
+      ? fill(words.heater, { a: number(Math.round(HEATER.energy / sun.dark / PANEL.power)) })
+      : '',
+    aboutCooker: home.cooker ? words.cooker : '',
+    sun: fill(words.sun, { t: words.towns[home.town], a: number(sun.dark), b: number(sun.hot), c: number(sun.year) }),
+    runs,
+    /** Without what every home has. */
+    things: inOneLine(list),
+    /** The three numbers in one line. */
+    short: [
+      pair(words.panels.name, panels),
+      pair(words.battery.name, battery),
+      pair(words.inverter.name, inverter),
+    ].join('. '),
+    message: [
+      words.message,
+      '',
+      words.kinds[home.kind],
+      pair(words.where, words.towns[home.town]),
+      runs,
+      pair(words.hours.state, number(home.state)),
+      '',
+      pair(words.panels.name, `${panels} ${words.panels.unit}`),
+      pair(words.battery.name, battery),
+      pair(words.inverter.name, inverter),
+    ].join('\n'),
+  };
+}
+export type Report = ReturnType<typeof report>;
