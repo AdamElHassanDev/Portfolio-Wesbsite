@@ -3,7 +3,7 @@ import { RAD, type Vec } from '../../../src/world/math.ts';
 import { rounded, type Model, type Point } from '../model.ts';
 import { seen } from './eye.ts';
 import { device } from './gear.ts';
-import type { Layer } from './plate.ts';
+import type { Layer } from './section.ts';
 import { loop, upright } from './things.ts';
 
 const STRONG = { weight: 'outline', rank: 2 } as const;
@@ -33,12 +33,17 @@ export function router(m: Model, [x, y, z]: Vec): Layer[] {
   ];
 }
 
-/** A flat black dome under the ceiling, and its signal as three quiet arcs. Gives the place where its cable ends. */
-export function wifiPoint(m: Model, [x, y, z]: Vec): { end: Point; layer: Layer } {
-  const dome = Array.from({ length: 17 }, (_, i): Point => {
+/** A flat black dome under the ceiling, and the place where its cable ends. */
+export function dome([x, y, z]: Vec): { end: Point; layer: Layer } {
+  const shape = Array.from({ length: 17 }, (_, i): Point => {
     const a = (i / 16) * Math.PI;
     return seen([x + Math.cos(a) * 0.42, y - Math.sin(a) ** 0.6 * 0.2, z]);
   });
+  return { end: seen([x, y - 0.02, z]), layer: { shape, ink: true } };
+}
+
+/** The same with its signal as three quiet arcs. */
+export function wifiPoint(m: Model, [x, y, z]: Vec) {
   for (const r of [0.38, 0.66, 0.94])
     m.line(
       Array.from({ length: 21 }, (_, i): Vec => {
@@ -47,7 +52,7 @@ export function wifiPoint(m: Model, [x, y, z]: Vec): { end: Point; layer: Layer 
       }),
       { ...FINE, round: true },
     );
-  return { end: seen([x, y - 0.02, z]), layer: { shape: dome, ink: true } };
+  return dome([x, y, z]);
 }
 
 /** Stands on a low sideboard in front of the wall. From the middle of the floor below it. */
