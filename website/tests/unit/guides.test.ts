@@ -202,6 +202,14 @@ test('a table stays a table on a phone when it is narrow enough', () => {
     ]),
     'phone',
   );
+  // It would be 2 px too wide on the smallest phone.
+  assert.equal(
+    fits([
+      ['Place and height', 'Day in December or January', 'Day from June to August', 'Whole year'],
+      ['Batroun, 10\u00A0m, south of Anfeh', '2.6', '5.4', '1,560'],
+    ]),
+    'phone',
+  );
   // Digits are wider than many letters, and a line ends at no space of an amount.
   const battery = (size: string, price: string) =>
     fits([
