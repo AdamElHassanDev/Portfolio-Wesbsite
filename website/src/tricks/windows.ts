@@ -75,7 +75,10 @@ export class Windows implements Trick {
       away: 0,
       depth: aim.eye[2] - block.at[2],
       thing: i,
-      tap: () => this.rooms(aim, block, cell).forEach((room, k) => this.set(block, room, isOn, k * LATER)),
+      tap: () => {
+        this.rooms(aim, block, cell).forEach((room, k) => this.set(block, room, isOn, k * LATER));
+        this.say('window', cell[0]);
+      },
       lean: () => this.glances.set(i, 0),
     };
   }
@@ -129,21 +132,24 @@ export class Windows implements Trick {
     if (cell) {
       const from = (!isFirst && this.last) || cell;
       const steps = Math.max(1, ...cell.map((x, k) => Math.abs(x - from[k])));
+      let isNew = false;
       for (let i = 0; i <= steps; i++) {
         const [column, row] = cell.map((x, k) => Math.round(mix(from[k], x, i / steps)));
-        this.set(block, row * block.columns + column, true);
+        isNew = this.set(block, row * block.columns + column, true) || isNew;
       }
+      // Many windows at once are one sound.
+      if (isNew) this.say('window', cell[0]);
     }
     this.last = cell ?? null;
     return !!cell || !isFirst;
   }
 
+  /** Tells whether that changes anything. */
   private set(block: Block, i: number, isOn: boolean, after = 0) {
     this.idle = 0;
-    if (this.isLit(block, i) === isOn) return;
+    if (this.isLit(block, i) === isOn) return false;
     this.lamps.set(i, { isOn, since: -after, isBack: false });
-    // Under a finger several go on together, and that is one switch.
-    if (!after) this.say('window', i % block.columns);
+    return true;
   }
 
   private cellAt(aim: Aim, { columns, rows, at, isFixed }: Block): Cell | null {

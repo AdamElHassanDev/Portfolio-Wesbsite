@@ -59,7 +59,8 @@ export function invite(signal: AbortSignal) {
   function begin() {
     if (!button || !('ready' in root.dataset)) return;
     watcher.disconnect();
-    if (button.hidden || !isWelcome()) return;
+    // Whoever goes through the page with the keyboard needs the names that it would cover.
+    if (button.hidden || document.querySelector(':focus-visible') || !isWelcome()) return;
     root.dataset.inviting = '';
     say(words);
     button.animate({ opacity: [0, 1] }, LEAVING);

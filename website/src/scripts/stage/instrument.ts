@@ -48,6 +48,11 @@ export class Instrument {
     };
   }
 
+  /** Nobody listens any more, or somebody does again. */
+  hush(isSilent: boolean) {
+    this.waves.hush(isSilent);
+  }
+
   play(noise: Noise, step = 0, loud = 1) {
     NOISES[noise](this.waves, step, loud);
   }

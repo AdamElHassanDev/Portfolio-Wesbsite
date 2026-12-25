@@ -2,7 +2,7 @@
 import type { Chapters } from './chapters.ts';
 import type { Movement } from './clock.ts';
 import type { Instrument } from './instrument.ts';
-import { airAt, between, DAY, FILM } from './moments.ts';
+import { airAt, between, DAY, FILM, type Noise } from './moments.ts';
 import type { Player } from './player.ts';
 import type { Touch } from './touch.ts';
 
@@ -53,17 +53,23 @@ export function listen({ chapters, movement, player, touch }: Parts, signal: Abo
   let frame = 0;
   let [moment, second] = [0, 0];
 
+  /** While the browser holds the sounds back, nothing waits, or all of it would come at once. */
+  const play = (noise: Noise, step = 0, loud = 1) => {
+    if (isOn && context?.state === 'running') instrument?.play(noise, step, loud);
+  };
+
   /** With every picture, and only while somebody listens. */
   function follow() {
     frame = requestAnimationFrame(follow);
     const [from, since] = [moment, second];
     [moment, second] = [chapters.moment, movement.intro];
-    const isStill = movement.isStopped || chapters.isOver;
+    // Where nothing moves any more, or nobody sees it, nothing is heard either.
+    const isStill = movement.isStopped || !movement.runs || !chapters.live || chapters.isOver;
     instrument?.air(isStill ? null : airAt(moment), touch.seen);
     if (isStill || player.isRunning) return;
     const heard = between(FILM, since, second, LEAP);
     if (player.isMoving) heard.push(...between(DAY, from, moment, CUT));
-    for (const [, noise, step] of heard) instrument?.play(noise, step);
+    for (const [, noise, step] of heard) play(noise, step);
   }
 
   /** Asks the browser at once, as long as it knows of the touch. The instrument may come later. */
@@ -74,6 +80,7 @@ export function listen({ chapters, movement, player, touch }: Parts, signal: Abo
     const { Instrument } = await import('./instrument.ts');
     if (!isOn || signal.aborted) return;
     instrument ??= new Instrument(context);
+    instrument.hush(false);
     cancelAnimationFrame(frame);
     [moment, second] = [chapters.moment, movement.intro];
     follow();
@@ -82,8 +89,14 @@ export function listen({ chapters, movement, player, touch }: Parts, signal: Abo
   function stop() {
     cancelAnimationFrame(frame);
     instrument?.air(null, null);
+    instrument?.hush(true);
     beHeard('auto');
-    setTimeout(() => !isOn && void context?.suspend(), FADING);
+    // What is still to come goes with it: next time everything begins anew.
+    setTimeout(() => {
+      if (isOn) return;
+      void context?.close();
+      context = instrument = null;
+    }, FADING);
   }
 
   const show = () => button.setAttribute('aria-pressed', String(isOn));
@@ -91,7 +104,8 @@ export function listen({ chapters, movement, player, touch }: Parts, signal: Abo
     isOn = !isOn;
     remember(isOn);
     show();
-    if (!isOn) stop();
+    if (isOn) void start().catch(() => {});
+    else stop();
   };
   button.addEventListener('click', press, { signal });
   // Also when a telephone call has taken the sound away.
@@ -99,7 +113,7 @@ export function listen({ chapters, movement, player, touch }: Parts, signal: Abo
   for (const kind of TOUCHES) window.addEventListener(kind, begin, { passive: true, signal });
   const look = () => context && isOn && void (document.hidden ? context.suspend() : context.resume());
   document.addEventListener('visibilitychange', look, { signal });
-  touch.onnoise = (...noise) => isOn && instrument?.play(...noise);
+  touch.onnoise = play;
   signal.addEventListener('abort', () => {
     cancelAnimationFrame(frame);
     button.hidden = true;

@@ -27,14 +27,18 @@ export interface Stream {
 export class Waves {
   readonly context: AudioContext;
   private readonly out: AudioNode;
+  private readonly end: GainNode;
+  private readonly loud: number;
   private readonly hills: AudioNode;
   private readonly rustling: AudioBuffer;
 
   constructor(context: AudioContext, loud: number) {
     this.context = context;
+    this.loud = loud;
     // Nothing is ever loud, whatever comes together.
     this.out = new DynamicsCompressorNode(context, { threshold: -26, ratio: 8, attack: 0.002, release: 0.2 });
-    this.out.connect(new GainNode(context, { gain: loud })).connect(context.destination);
+    this.end = new GainNode(context, { gain: loud });
+    this.out.connect(this.end).connect(context.destination);
     this.hills = new DelayNode(context, { delayTime: 0.31 });
     const answer = new BiquadFilterNode(context, { type: 'lowpass', frequency: 1300 });
     const less = new GainNode(context, { gain: 0.32 });
@@ -47,6 +51,11 @@ export class Waves {
       Float32Array.from({ length }, () => Math.random() * 2 - 1),
       0,
     );
+  }
+
+  /** Also for notes that have already begun. */
+  hush(isSilent: boolean) {
+    this.end.gain.setTargetAtTime(isSilent ? 0 : this.loud, this.now, 0.15);
   }
 
   get now() {
