@@ -49,7 +49,7 @@ function building(scene: Scene, h: Home, seed: number) {
     arches: h.roof === 'red',
     railing: r() < 0.6 ? 'iron' : 'wall',
   };
-  const built = r() < 0.5;
+  const built = r() < 0.4;
   const walls: Style = {
     colour: r.pick(built ? LIMESTONE : PLASTER),
     material: built ? MATERIAL.stone : MATERIAL.plaster,

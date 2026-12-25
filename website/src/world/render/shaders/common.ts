@@ -47,9 +47,10 @@ uniform sampler2D uLight0, uLight1, uLight2, uNoise; uniform sampler2DShadow uSh
 uniform mat4 uShadowView; uniform vec2 uLightSize; uniform float uShadowSoft;
 uniform vec3 uAmbient, uGlow, uLampColour; uniform vec4 uLamps, uSides;
 vec3 open3(vec3 s) { return (exp(s * 6.21660610) - 1.) * (20. / 500.); }
+vec3 gWarm = vec3(1.); // how much a surface makes of the light of the lamps
 vec3 gathered(vec2 at) {
   vec2 uv = at / uLightSize; vec3 a = open3(texture(uLight0, uv).rgb), b = open3(texture(uLight1, uv).rgb), c = open3(texture(uLight2, uv).rgb);
-  return a.x * uAmbient + (a.y * uSides.x + a.z * uSides.y) * uGlow + (dot(b, uLamps.xyz) + c.x * uLamps.w) * uLampColour + (c.y * uSides.z + c.z * uSides.w) * uSunColour * vec3(1., .93, .82);
+  return a.x * uAmbient + (a.y * uSides.x + a.z * uSides.y) * uGlow + (dot(b, uLamps.xyz) + c.x * uLamps.w) * uLampColour * gWarm + (c.y * uSides.z + c.z * uSides.w) * uSunColour * vec3(1., .93, .82);
 }
 float look(vec3 s, vec2 slope, vec2 step) { return texture(uShadow, vec3(s.xy + step, s.z + dot(step, slope))); }
 // 1 in the sun or moon, 0 in the shadow. Five looks tell whether a point lies near the edge of a shadow; only there twelve more make it soft.
