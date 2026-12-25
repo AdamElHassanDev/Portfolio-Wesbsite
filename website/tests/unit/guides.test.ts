@@ -229,6 +229,7 @@ test('names, numbers and sources are set the way they are read', () => {
       '<span class="whole">5–10</span>\u00A0A, not 5\u00A0Apples\u202F<a class="cite" href="#source-1" aria-label="Source 1"><sup>[1]</sup></a>.</p>',
   );
   assert.equal(finish('على 2.4 GHz', 'ar', source), 'على <bdi dir="ltr">2.4\u00A0GHz</bdi>');
+  assert.equal(finish('عنوان .com.lb في لبنان.', 'ar', source), 'عنوان <bdi dir="ltr">.com.lb</bdi> في لبنان.');
   assert.equal(finish('IEC 62619 وRCD', 'ar', source), '<span class="whole">IEC 62619</span> وRCD');
   assert.equal(finish('Où passe-t-il demain ?', 'fr', source), 'Où <span class="whole">passe-t-il</span> demain ?');
   assert.equal(
