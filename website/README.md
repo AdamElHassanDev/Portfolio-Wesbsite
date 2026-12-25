@@ -77,7 +77,7 @@ The page is ordinary HTML: a header, one `<section data-chapter>` for the openin
 
 Once the scene stands and the browser has time, photo scans of grass, plaster, stone, earth and wood make its surfaces clearer, and a strong graphics card draws finer shadows and edges (`scripts/stage/sharpen.ts`). Slow lines, data savers and busy graphics cards go without. `assets/surfaces/sources.json` names the scans, and `tools/surfaces.ts` makes the pictures from them.
 
-The house is clad in limestone. `world/scene/masonry.ts` lays its stones as a mason does: corners first, then the frames of windows and doors, then the stones between them, and no joint above a joint. The shader reads this plan from a small picture made in the browser, so the walls are no download.
+The house is clad in limestone. `world/scene/masonry.ts` lays its stones as a mason does: corners first, then the frames of windows and doors, then the stones between them, and no joint above a joint. The shader (`render/shaders/stone.ts`, and `stonePlain.ts` for weak graphics cards) reads this plan from a small picture made in the browser, so the walls are no download.
 
 ## Rules of the code
 

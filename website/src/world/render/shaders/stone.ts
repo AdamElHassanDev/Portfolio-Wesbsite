@@ -26,9 +26,9 @@ Stone laid(vec2 q) {
 /** lean: how the surface tilts. joint: how much of a pixel is mortar. seed: a number of its own for every stone. */
 void stone(Stone s, vec2 q, vec4 fine, vec4 wide, inout vec3 base, out vec2 lean, out float joint, out vec2 seed) {
   bool house = vM > 5; vec2 w = fwidth(q) + 1e-4; float size = max(w.x, w.y), near = clamp(1.5 - size * 9., 0., 1.), soft = min(s.paint.a * 1.25, 1.);
-  // The pieces of noise begin anywhere, so the card has to be told how fine it may read them.
-  float tone = .95 + .16 * wide.g + soft * (.12 * fine.r - .13), level = log2(size) + 8., raw = 1. - uFine[2]; seed = fract(s.paint.rg * 37.);
-  vec4 rough = textureLod(uNoise, q * 2.3 + seed, level + 1.2); tone += soft * .14 * rough.b;
+  // Every stone has its own piece of the noise, so the card has to be told how fine it may read it.
+  seed = fract(s.paint.rg * 37.); vec4 rough = textureLod(uNoise, q * 2.3 + seed, log2(size) + 9.2);
+  float tone = .95 + .16 * wide.g + soft * (.12 * fine.r + .14 * rough.b - .13);
   // Few stones have veins of rust. Rain runs down in dark marks, and splashes earth against the foot of the wall.
   vec3 stain = vec3(.07, .15, .24) * (max(s.paint.a * 5. - 4., 0.) * clamp(rough.r * 3.75 + fine.g * 2.5 - 3.1, 0., 1.));
   if (house) stain += vec3(.11, .127, .154) * clamp(texture(uNoise, vec2(q.x * .43, q.y * .028)).g * 4.2 - 2.35, 0., 1.) + vec3(.24, .29, .38) * (clamp(1. - q.y * 1.25, 0., 1.) * fine.b);
@@ -42,10 +42,6 @@ void stone(Stone s, vec2 q, vec4 fine, vec4 wide, inout vec3 base, out vec2 lean
   // Behind a narrow smooth edge the face rises, and the chisel has left planes that lean in any direction.
   vec2 rise = clamp(.32 - abs(to - .036) * 12., 0., .2);
   lean = (vec2(s.edge.x < s.edge.y ? -rise.x : rise.x, s.edge.z < s.edge.w ? -rise.y : rise.y) + clamp(min(to.x, to.y) * 6. - .07, 0., .24) * clamp(rough.ra * 5. - 2.5, -.5, .5) + .07 * seed - .035) * clamp(1.4 - size * 18., 0., 1.);
-  if (raw > 0.) { // the noise stands for the pores until the photo scan is there
-    vec4 marks = textureLod(uNoise, mat2(5.84, -4.38, 4.38, 5.84) * q + seed.yx + rough.rg * .55, level + 2.9);
-    lean += raw * (.4 * marks.rg - .2); tone += raw * soft * (.20 * marks.b - .1 - .9 * max(marks.a - .66, 0.));
-  }
   lean *= soft - soft * joint; base *= tone - tone * joint * (house ? vec3(.23, .20, .15) : vec3(.5));
   base *= mix(vec3(1.13, 1.08, 1.01), vec3(1.), daylight()); // in the evening the stone keeps a little of the day's warmth
 }`;
