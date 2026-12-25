@@ -413,4 +413,13 @@ const isSaid = ahead ? 'true' : undefined;
       inset-inline: auto 0;
     }
   }
+
+  /* The contrast themes of a device would take the line away, because it is painted. */
+  @media (forced-colors: active) {
+    .line::before {
+      --ink: CanvasText;
+      --line: GrayText;
+      forced-color-adjust: none;
+    }
+  }
 </style>
