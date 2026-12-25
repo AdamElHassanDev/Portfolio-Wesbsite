@@ -335,6 +335,8 @@ for (const size of [PHONE, LAPTOP])
       const { x, y, width, height } = (await part(page, 'line').boundingBox())!;
       await page.mouse.move(x + width / 2, y + height / 2);
       await page.mouse.down();
+      // Only with the next movement the line has the mouse for itself.
+      await page.mouse.move(x + width / 2 + 2, y + height / 2);
       // The system takes the mouse away, for example with a window of its own. Nobody hears of the end then.
       await part(page, 'line').evaluate((line: HTMLElement) => {
         line.addEventListener('pointerup', (event) => event.stopImmediatePropagation(), true);

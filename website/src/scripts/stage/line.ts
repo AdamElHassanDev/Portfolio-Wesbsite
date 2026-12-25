@@ -55,7 +55,12 @@ export class Line {
     // At the edge of the window Safari would go back to the page before.
     const stay = (event: TouchEvent) => event.cancelable && event.preventDefault();
     element.addEventListener('touchstart', stay, { passive: false, signal });
-    element.addEventListener('pointermove', (event) => this.pulled !== null && this.pull(event), { signal });
+    // A mouse that comes back with no button down was let go somewhere else.
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse' && !event.buttons) this.release();
+      else this.pull(event);
+    };
+    element.addEventListener('pointermove', (event) => this.pulled !== null && move(event), { signal });
     // The last one comes after the others, and alone when the system takes a mouse away.
     for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])
       element.addEventListener(name, () => this.release(), { signal });
