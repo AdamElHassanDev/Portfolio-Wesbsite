@@ -221,6 +221,12 @@ export const fr: Messages = {
     text: 'L’adresse est peut-être incorrecte, ou la page a été déplacée.',
     home: 'Retour à l’accueil',
   },
+  assistants: {
+    abroad:
+      'Si vous vivez à l’étranger, nous organisons tout avec vous sur WhatsApp et vous envoyons des photos une fois les travaux terminés.',
+    languages: 'Nous répondons en arabe ou en anglais.',
+    never: 'Nous ne proposons ni chauffe-eau solaires ni paiement en plusieurs fois.',
+  },
   sizer: {
     what: 'De quel type de lieu s’agit-il\u202F?',
     kinds: {

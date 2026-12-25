@@ -206,6 +206,12 @@ export const en: Messages = {
     text: 'The address may be wrong, or the page may have moved.',
     home: 'Go to the home page',
   },
+  assistants: {
+    abroad:
+      'If you live abroad, we arrange everything with you on WhatsApp and send you photos when the work is finished.',
+    languages: 'We answer in Arabic and English.',
+    never: 'We do not offer solar water heaters or payment in installments.',
+  },
   sizer: {
     what: 'What kind of place is it?',
     kinds: {

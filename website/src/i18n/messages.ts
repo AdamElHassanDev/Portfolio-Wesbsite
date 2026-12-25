@@ -181,6 +181,8 @@ export interface Messages {
   };
   footer: { area: string; privacy: string; rights: (year: number) => string };
   missing: { title: string; text: string; home: string };
+  /** Only in llms.txt. `never` names what we do not offer, so that no assistant promises it. It stands on no page. */
+  assistants: { abroad: string; languages: string; never: string };
   /** The calculator in the guide about panels and batteries. It fills the letters in braces with its numbers. */
   sizer: SizerMessages;
 }
