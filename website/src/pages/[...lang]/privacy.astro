@@ -12,12 +12,12 @@ interface Props {
   language: Language;
 }
 const { language } = Astro.props;
-const { title, description, html } = await pageText(language, 'privacy');
+const { title, description, sections } = await pageText(language, 'privacy');
 ---
 
 <Page {language} page="privacy" title={`${title} | ${siteName(language)}`} {description}>
   <main>
-    <Prose {title} {html} />
+    <Prose {title} {sections} />
     <AskAgain {language} />
   </main>
 </Page>

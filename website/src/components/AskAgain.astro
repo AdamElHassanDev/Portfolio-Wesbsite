@@ -10,8 +10,10 @@ interface Props {
   language: Language;
   /** The service this page is about. The others are offered as the next step. */
   service?: Service;
+  /** Another first message than that of the service. */
+  first?: string;
 }
-const { language, service } = Astro.props;
+const { language, service, first } = Astro.props;
 const { contact, services } = messages(language);
 const others = SERVICES.filter((other) => other !== service);
 /** Software has nothing to photograph. */
@@ -27,7 +29,7 @@ const lines = service && service !== 'software' ? [...contact.text, contact.phot
       </p>
     ))}
     <div class="ways">
-      <WhatsApp {language} {service} place="picture" />
+      <WhatsApp {language} {service} {first} place="picture" />
       <Call {language} number />
     </div>
   </div>

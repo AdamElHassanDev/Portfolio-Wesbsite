@@ -67,7 +67,15 @@ async function walk(page: Page) {
 }
 
 /** One of each kind, and the calculator, which has the most controls of all. */
-const PLACES = ['', 'solar', 'software', 'guides/wifi-stone-house', 'guides/how-many-solar-panels', '404'];
+const PLACES = [
+  '',
+  'solar',
+  'software',
+  'area/batroun',
+  'guides/wifi-stone-house',
+  'guides/how-many-solar-panels',
+  '404',
+];
 
 for (const size of [PHONE, LAPTOP])
   test.describe(`${size.width} x ${size.height}`, () => {

@@ -4,6 +4,7 @@ import { z } from 'astro/zod';
 import { SERVICES } from './content/business.ts';
 import { GUIDES, type Guide } from './content/guides.ts';
 import { JOBS, type Job } from './content/jobs.ts';
+import { DISTRICTS } from './content/places.ts';
 import { LANGUAGES } from './i18n/languages.ts';
 
 const line = z.string().trim().min(1);
@@ -75,36 +76,46 @@ const between = (least: number, most: number) =>
 /** A narrow space stands inside of a number or before a sign: neither of the two begins a word there. */
 const countWords = (text: string) => text.split(/[^\S\u202f]+/).length;
 
+/** The whole answer. Search engines and assistants quote it. */
+const answer = (most: number) =>
+  line.refine(
+    (text) => countWords(text) >= 30 && countWords(text) <= most,
+    `An answer has 30 to ${most} words. Less is no answer, and more is not read.`,
+  );
+
+/** What a guide and the page about a district have in common. */
+const article = {
+  /** What people type, for search engines. Without the name of the business. */
+  title: between(20, 60),
+  description: between(70, 155),
+  /** The question. */
+  heading: line.max(100, 'is longer than 100 letters'),
+  figures: z.record(z.string(), figure).default({}),
+  sources: z
+    .array(
+      z.strictObject({
+        /** The publisher and the title. */
+        name: line,
+        url: z.url({ protocol: /^https?$/ }),
+        /** Of the source, or of the day on which we read it. */
+        date: z.coerce.date().max(new Date(), 'lies in the future'),
+        /** Of its name, when that is not the language of the text. */
+        language: z.enum(LANGUAGES).optional(),
+      }),
+    )
+    .min(1, 'A text needs at least one source'),
+};
+
 /** One question and its answer: src/content/guides/en/wifi-stone-house.md. The list stands in content/guides.ts. */
 const guides = defineCollection({
   loader: glob({ pattern: '*/*.md', base: './src/content/guides' }),
-  schema: z.strictObject({
-    service: z.enum(SERVICES),
-    /** What people type, for search engines. Without the name of the business. */
-    title: between(20, 60),
-    description: between(70, 155),
-    /** The question. */
-    heading: line.max(100, 'is longer than 100 letters'),
-    /** The whole answer. Search engines and assistants quote it. */
-    answer: line.refine(
-      (text) => countWords(text) >= 30 && countWords(text) <= 75,
-      'An answer has 40 to 70 words. Less is no answer, and more is not read.',
-    ),
-    figures: z.record(z.string(), figure).default({}),
-    sources: z
-      .array(
-        z.strictObject({
-          /** The publisher and the title. */
-          name: line,
-          url: z.url({ protocol: /^https?$/ }),
-          /** Of the source, or of the day on which we read it. */
-          date: z.coerce.date().max(new Date(), 'lies in the future'),
-          /** Of its name, when that is not the language of the guide. */
-          language: z.enum(LANGUAGES).optional(),
-        }),
-      )
-      .min(1, 'A guide needs at least one source'),
-  }),
+  schema: z.strictObject({ service: z.enum(SERVICES), ...article, answer: answer(75) }),
 });
 
-export const collections = { services, pages, guides };
+/** What we do in one district: src/content/places/en/akkar.md. The list stands in content/places.ts. */
+const places = defineCollection({
+  loader: glob({ pattern: '*/*.md', base: './src/content/places' }),
+  schema: z.strictObject({ place: z.enum(DISTRICTS), ...article, answer: answer(60) }),
+});
+
+export const collections = { services, pages, guides, places };

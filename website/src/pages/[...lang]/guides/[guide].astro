@@ -27,7 +27,7 @@ const { service, title, description, heading, answer, sections, figures, sources
 <Page {language} {page} {title} {description}>
   <main>
     <article>
-      <Question {language} question={heading} {answer} />
+      <Question {language} question={heading} {answer} list="guides" />
       {sections.map((section) => (
         <Passage {language} {section} {figures} />
       ))}

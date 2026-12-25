@@ -1,0 +1,40 @@
+---
+import AskAgain from '../../../components/AskAgain.astro';
+import Passage from '../../../components/Passage.astro';
+import Places from '../../../components/Places.astro';
+import Question from '../../../components/Question.astro';
+import Sources from '../../../components/Sources.astro';
+import { modified } from '../../../content/dates.ts';
+import { near, placePage, PLACES, type Place } from '../../../content/places.ts';
+import { placeText } from '../../../content/texts.ts';
+import { languagePaths, messages, type Language } from '../../../i18n/index.ts';
+import Page from '../../../layouts/Page.astro';
+
+export const getStaticPaths = () =>
+  languagePaths().flatMap(({ params, props }) =>
+    PLACES.map((place) => ({ params: { ...params, place }, props: { ...props, place } })),
+  );
+
+interface Props {
+  language: Language;
+  place: Place;
+}
+const { language, place } = Astro.props;
+const page = placePage(place);
+const { title, description, heading, answer, sections, figures, sources } = await placeText(language, place);
+const { names, others, message } = messages(language).places;
+---
+
+<Page {language} {page} {title} {description}>
+  <main>
+    <article>
+      <Question {language} question={heading} {answer} list="area" />
+      {sections.map((section) => (
+        <Passage {language} {section} {figures} />
+      ))}
+      <Sources {language} {sources} reviewed={modified(language, page)} />
+    </article>
+    <Places {language} title={others} places={near(place)} />
+    <AskAgain {language} first={message(names[place])} />
+  </main>
+</Page>

@@ -196,6 +196,20 @@ export const en: Messages = {
     ask: 'Ask on WhatsApp',
     message: (heading) => `Hello, I have a question about this guide: ${heading}`,
   },
+  places: {
+    names: {
+      tripoli: 'Tripoli',
+      akkar: 'Akkar',
+      'minieh-danniyeh': 'Minieh-Danniyeh',
+      zgharta: 'Zgharta',
+      koura: 'Koura',
+      batroun: 'Batroun',
+      bsharri: 'Bsharri',
+    },
+    others: 'Other areas',
+    all: 'All of Lebanon',
+    message: (name) => `Hello, I have a question. The place is in ${name}.`,
+  },
   footer: {
     area: 'Where we work',
     privacy: 'Privacy',

@@ -12,6 +12,8 @@ const PLACES = [
   '/ar/',
   '/solar/',
   '/software/',
+  '/area/',
+  '/area/batroun/',
   '/guides/',
   '/guides/how-many-solar-panels/',
   '/guides/wifi-stone-house/',

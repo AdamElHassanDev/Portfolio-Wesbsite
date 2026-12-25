@@ -1,5 +1,5 @@
-// The guides: a text that reads in the direction of its language, tables that fit on every phone, and sources that one
-// finds. That all of it can be read, in both themes and without scripts, is the matter of layout.spec.ts.
+// The guides and the districts: a text that reads in the direction of its language, tables that fit on every phone, and
+// sources that one finds. That all of it can be read, in both themes and without scripts, is the matter of layout.spec.ts.
 import type { Page } from '@playwright/test';
 import { direction, LANGUAGES, messages } from '../../src/i18n/index.ts';
 import { LAPTOP, PHONE, SIZES } from './contract.ts';
@@ -55,9 +55,9 @@ const broken = (page: Page) =>
   });
 
 for (const language of LANGUAGES)
-  test.describe(`every guide in ${language}`, () => {
+  test.describe(`every guide and every district in ${language}`, () => {
     test.use({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true });
-    const pages = PAGES.filter((one) => one.language === language && one.page.startsWith('guides'));
+    const pages = PAGES.filter((one) => one.language === language && /^(guides|area)/.test(one.page));
 
     test('keeps ranges, sums and tables in one piece on every screen', async ({ page }) => {
       const faults: string[] = [];
@@ -72,7 +72,7 @@ for (const language of LANGUAGES)
     });
 
     test('shows the beginning of the answer on a low phone at once', async ({ page }) => {
-      for (const { path } of pages.filter((one) => one.page !== 'guides')) {
+      for (const { path } of pages.filter((one) => one.page.includes('/'))) {
         await page.goto(path);
         const lines = await page.locator('#answer + p').evaluate((answer) => {
           const { top } = answer.getBoundingClientRect();
