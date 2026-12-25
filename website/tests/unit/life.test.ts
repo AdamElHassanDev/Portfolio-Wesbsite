@@ -65,7 +65,7 @@ function visit(second: number, place: Place, lively = 1, inhabit = everybody): F
   const { chapter, t } = split(momentAfter(second - EVENING.end + 1), NAMES.length);
   const [name, at] = NAMES[chapter] === 'contact' ? (['software', 1 + t] as const) : ([NAMES[chapter], t] as const);
   const clock = { ...CLOCK, time: second, intro: second, lively };
-  return inhabit(CHAPTERS[name as keyof typeof CHAPTERS](at, place, clock), name as Now['chapter'], at, place, clock);
+  return inhabit(CHAPTERS[name as keyof typeof CHAPTERS](at, place, clock), place, clock);
 }
 const [LAPTOP] = PLACES;
 const numbers = ({ bodies = [], glints = [], beams = [] }: Frame) => [
@@ -215,9 +215,7 @@ test('the pigeons fly over every screen, and never in front of the name', () => 
       );
       const [left, right] = [Math.min, Math.max].map((end) => end(...corners.map(([x]) => x)));
       const [top, bottom] = [Math.min, Math.max].map((end) => end(...corners.map(([, y]) => y)));
-      const birds = flock({ chapter: 'open', t: 0, frame, place, time, lively: 1 }).bodies.map(({ joints: [m] }) =>
-        on(m.slice(12, 15)),
-      );
+      const birds = flock({ frame, place, time, lively: 1 }).bodies.map(({ joints: [m] }) => on(m.slice(12, 15)));
       const hidden = birds.filter(([x, y]) => x > left && x < right && y > top && y < bottom).length;
       if (hidden) wrong.push(`${place.name}: ${hidden} birds after ${time} s`);
       most = Math.max(most, birds.filter(([x, y]) => x > 0 && x < place.width && y > 0 && y < place.height).length);

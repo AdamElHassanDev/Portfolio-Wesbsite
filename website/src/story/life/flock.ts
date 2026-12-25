@@ -107,9 +107,9 @@ function on({ middle, across, ahead, spread }: Air, time: number, { out, up, own
   ];
 }
 
-export function flock({ chapter, frame, place, time, lively }: Now): Life {
+export function flock({ frame, place, time, lively }: Now): Life {
   const home = smooth(-6.4, -7.6, frame.sun.height);
-  if (chapter !== 'open' || home >= 1) return { bodies: [] };
+  if (!frame.sign || home >= 1) return { bodies: [] };
   const air = airOf(place);
   const bodies = BIRDS.map((bird) => {
     const now = time - bird.late;

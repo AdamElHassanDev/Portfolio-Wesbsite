@@ -76,7 +76,8 @@ export class Picture {
 
   /** Draws the part `seen` of the stage, or all of it. */
   draw(moment: number, clock: Clock, seen?: Box) {
-    this.repeat = () => this.paint(this.frameAt(moment, clock), seen);
+    // Whoever lives there goes by what the finished picture shows: its light, the sign, the windows.
+    this.repeat = () => this.paint(this.inhabit(this.frameAt(moment, clock), placeAt(this.room, moment), clock), seen);
     this.watch.measure(this.repeat);
   }
 
@@ -85,8 +86,7 @@ export class Picture {
     const name = this.names[chapter];
     const place = placeAt(this.room, moment);
     // The building of the software goes on, from 1 to 2, and writes the phone number beside the contact details.
-    const [drawn, at] = name === 'contact' ? (['software', 1 + t] as const) : ([name, t] as const);
-    return this.inhabit(CHAPTERS[drawn](at, place, clock), drawn, at, place, clock);
+    return name === 'contact' ? CHAPTERS.software(1 + t, place, clock) : CHAPTERS[name](t, place, clock);
   }
 
   /** Brings the animals, the cars and the people. The first picture does not wait for them. */

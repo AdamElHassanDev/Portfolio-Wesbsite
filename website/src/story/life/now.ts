@@ -1,13 +1,9 @@
 import type { Body } from '../../world/render/bodies.ts';
 import type { Beam, Flare, Frame } from '../../world/render/frame.ts';
-import type { CHAPTERS } from '../index.ts';
 import type { Place } from '../place.ts';
 
 /** What everything that lives knows about the picture it is going to be in. */
 export interface Now {
-  chapter: keyof typeof CHAPTERS;
-  /** The moment of the chapter. */
-  t: number;
   frame: Frame;
   place: Place;
   /** Seconds, and how much of all movement is there: 0 is rest. */

@@ -2,7 +2,7 @@
 // between the two, so there is always somebody on the way.
 import type { Car } from '../../world/life/cars.ts';
 import { rolling } from '../../world/life/cars.ts';
-import { add, placed, smooth, type Vec } from '../../world/math.ts';
+import { add, len, placed, smooth, sub, type Vec } from '../../world/math.ts';
 import type { Body } from '../../world/render/bodies.ts';
 import type { Flare } from '../../world/render/frame.ts';
 import { CELL } from '../../world/render/storey.ts';
@@ -30,8 +30,10 @@ const FOLLOWING: [car: number, metres: number][][] = [
 /** The way of a car before it comes again, as in the shader of the block. */
 const ROUND = 520;
 
-export function street(cars: Car[], { chapter, frame, place, time }: Now): Life {
-  if (chapter !== 'software' || !frame.block) return { bodies: [] };
+export function street(cars: Car[], { frame, place, time }: Now): Life {
+  // From the house, across the valley, nobody can see the street.
+  const close = frame.block ? smooth(212, 190, len(sub(frame.eye, AT))) : 0;
+  if (close <= 0) return { bodies: [] };
   const half = (windows(place)[0] * CELL[0]) / 2;
   const bodies: Body[] = [];
   const glints: Flare[] = [];
@@ -40,7 +42,7 @@ export function street(cars: Car[], { chapter, frame, place, time }: Now): Life 
     for (const [car, behind] of following) {
       const metres = time * (8.6 + way * 0.7) + 262 + way * 41 + behind;
       const x = way * ((metres % ROUND) - ROUND / 2);
-      const lit = smooth(18, 6, Math.abs(x) - half);
+      const lit = close * smooth(18, 6, Math.abs(x) - half);
       if (lit <= 0) continue;
       const at = add(AT, [x, STREET, way > 0 ? EAST_LANE : WEST_LANE]);
       const matrix = placed(at, way > 0 ? 0 : Math.PI, 1);

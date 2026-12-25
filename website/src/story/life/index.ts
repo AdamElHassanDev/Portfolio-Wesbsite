@@ -21,8 +21,8 @@ import { PEOPLE, people } from './people.ts';
 import { street } from './street.ts';
 import { createTraffic } from './traffic.ts';
 
-/** Adds life to the picture of a moment `t` of a chapter. */
-export type Inhabit = (frame: Frame, chapter: Now['chapter'], t: number, place: Place, clock: Clock) => Frame;
+/** Adds life to a picture, whichever moment of the day it shows, and also on the way from one to another. */
+export type Inhabit = (frame: Frame, place: Place, clock: Clock) => Frame;
 
 /** Seconds in which life appears in a picture that is already there. */
 const ARRIVING = 1.2;
@@ -50,10 +50,10 @@ export async function settle(renderer: Renderer, born: () => number): Promise<In
     all.flatMap(([shapes]) => shapes),
   );
   const start = born();
-  return (frame, chapter, t, place, { time, lively = 1 }) => {
+  return (frame, place, { time, lively = 1 }) => {
     const here = time < start + ARRIVING ? smooth(start, start + ARRIVING, time) : 1;
     if (here <= 0) return frame;
-    const now: Now = { chapter, t, frame, place, time, lively };
+    const now: Now = { frame, place, time, lively };
     const present = all.filter(([[shape]]) => isWanted(renderer, shape));
     const life = present.flatMap(([, ...ways]) => ways.map((way) => way(now)));
     const bodies = life.flatMap(({ bodies }) => bodies);

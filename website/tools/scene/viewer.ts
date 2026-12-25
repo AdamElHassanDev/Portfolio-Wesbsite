@@ -74,7 +74,7 @@ console.log(`parts ${Math.round(made - start)} ms, graphics ${Math.round(perform
 
 function draw({ chapter, t, clock, frame, text: shown }: Shot) {
   const now: Clock = { time: 5, intro: 99, pointer: [0, 0], writing: { text: '', since: 99 }, ...clock };
-  renderer!.draw(inhabit({ ...CHAPTERS[chapter](t, place(), now), ...frame }, chapter, t, place(), now));
+  renderer!.draw(inhabit({ ...CHAPTERS[chapter](t, place(), now), ...frame }, place(), now));
   renderer!.gl.finish();
   const box = textBox();
   text.hidden = !shown;
