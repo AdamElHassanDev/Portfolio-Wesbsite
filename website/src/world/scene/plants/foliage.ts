@@ -2,12 +2,13 @@
 import { TAU, add, clamp, cross, lerp, mix, mul, norm, sub, type Random, type Vec } from '../../math.ts';
 import type { Scene } from '../scene.ts';
 
-/** One kind of twig: its drawing, half of its width and height in metres, and how much it moves in the wind. */
+/** One kind of twig: its drawing, half of its width and height in metres, how much it trembles in the wind, and how far it bends. */
 export interface Twig {
   sprite: number;
   wide: number;
   tall: number;
   sway: number;
+  bend?: number;
 }
 
 /** The colour of the leaves deep inside the crown, and out in the light. */
@@ -57,6 +58,7 @@ export function leaf(scene: Scene, twig: Twig, { at, grow, side, normal, colour,
     sprite: twig.sprite,
     chart,
     sway: twig.sway,
+    bend: twig.bend,
   });
 }
 

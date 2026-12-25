@@ -22,6 +22,7 @@ import { TABLE, coarse, pose } from '../lettering/cable.ts';
 import type { Parts } from '../parts.ts';
 import { SKY, skyAt } from '../sky.ts';
 import { createBlock, spread, type BlockShape } from './block.ts';
+import type { Bodies, Body, Rank } from './bodies.ts';
 import type { Camera, Frame } from './frame.ts';
 import {
   breathe,
@@ -239,7 +240,7 @@ export interface RendererOptions {
 
 export class Renderer {
   readonly gl: WebGL2RenderingContext;
-  private readonly parts: Parts;
+  readonly parts: Parts;
   /** The part of the canvas that can be seen: left, bottom, width and height in pixels. Nothing else is drawn. */
   window: [number, number, number, number] | null = null;
   /** Pixels of the canvas for one of the screen, along one side, and at least one. Stars and far lamps need it to keep their size. */
@@ -250,10 +251,18 @@ export class Renderer {
   softest = 0;
   /** How much of every fine surface is in the picture, from 0 to 1. They come later, see finer.ts. */
   readonly fine = LAYERS.map(() => 0);
+  /** What moves, as soon as it is prepared. It comes later, see bodies.ts. */
+  bodies: Bodies | null = null;
+  /** What moves is shown up to this rank. Who is far away goes together with some of the leaves. */
+  get rank(): Rank {
+    return this.isPlain ? 1 : this.leaves < 1 ? 2 : 3;
+  }
   private readonly programs: Partial<Record<Name, Program>>;
   private readonly meshes: Record<string, Mesh>;
   private shadowSize = 0;
-  private shadowState: number[] = [];
+  /** The light of the shadows, and what moved then. */
+  private shadowLight: number[] = [];
+  private shadowBodies: number[] = [];
   /** What the light sees. A weak card works on the next picture of it, in shares, while this one is in use. */
   private shadow: Shadow | null = null;
   private nextShadow: Shadow | null = null;
@@ -381,7 +390,7 @@ export class Renderer {
     const { gl } = this;
     if (size === this.shadowSize) return;
     this.shadowSize = size;
-    this.shadowState = [];
+    this.shadowLight = [];
     for (const old of [this.shadow, this.nextShadow]) {
       gl.deleteTexture(old?.picture ?? null);
       gl.deleteFramebuffer(old?.frame ?? null);
@@ -419,19 +428,23 @@ export class Renderer {
   private drawShadow(direction: Vec, f: Frame) {
     const { middle, reach } = f.shadow;
     const leaves = Math.min(this.parts.leaves.casting, Math.ceil(this.parts.leaves.count * this.leaves));
-    const state = [...direction, ...middle, reach, leaves, ...(f.word ?? []), f.cable?.pull ?? -1];
-    const isSame = (most: number) =>
-      state.length === this.shadowState.length && state.every((x, i) => Math.abs(x - this.shadowState[i]) < most);
-    if (!this.share && isSame(1e-5)) return;
-    const inShares = this.nextShadow && isSame(LEAP);
+    const light = [...direction, ...middle, reach, leaves, ...(f.word ?? []), f.cable?.pull ?? -1];
+    const inShares = this.nextShadow && isAlike(light, this.shadowLight, LEAP);
     if (!inShares) this.share = 0;
     const map = (inShares ? this.nextShadow : this.shadow)!;
+    const up = Math.abs(direction[1]) > 0.95 ? [0, 0, -1] : [0.45, 1, 0];
+    const view = this.share
+      ? map.view
+      : multiply(orthographic(reach, 1, 130), lookAt(add(middle, mul(direction, 70)), middle, up));
+    const bodies = this.bodies?.casting(f.bodies ?? [], view) ?? [];
     if (!this.share) {
-      this.shadowState = state;
-      const up = Math.abs(direction[1]) > 0.95 ? [0, 0, -1] : [0.45, 1, 0];
-      map.view = multiply(orthographic(reach, 1, 130), lookAt(add(middle, mul(direction, 70)), middle, up));
+      const moving = bodies.flatMap(({ joints }) => joints.flat());
+      if (isAlike(light, this.shadowLight, 1e-5) && isAlike(moving, this.shadowBodies, 1e-5)) return;
+      this.shadowLight = light;
+      this.shadowBodies = moving;
+      map.view = view;
     }
-    this.cast(map, f, leaves, direction, inShares ? this.share : -1);
+    this.cast(map, inShares ? this.share : -1, f, direction, leaves, bodies);
     if (!inShares) return;
     this.share = (this.share + 1) % SHARES;
     if (this.share) return;
@@ -441,7 +454,7 @@ export class Renderer {
   }
 
   /** Draws one share of what throws a shadow, or everything with -1: the solid things, the leaves, and what moves. */
-  private cast({ frame, view }: Shadow, f: Frame, leaves: number, direction: Vec, share: number) {
+  private cast({ frame, view }: Shadow, share: number, f: Frame, direction: Vec, leaves: number, bodies: Body[]) {
     const { gl, meshes, shadowSize: size } = this;
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     gl.viewport(0, 0, size, size);
@@ -472,6 +485,7 @@ export class Renderer {
           this.triangles(meshes.dot);
         }
       }
+      this.bodies?.cast(bodies, view);
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -624,7 +638,10 @@ export class Renderer {
       uTown: [f.village[0], f.village[1], 0, 0],
       uBoard: f.board,
       ...this.signal(f),
-      uWind: 1,
+      uBeamAt: [...(f.beams ?? []).flatMap(({ at, power }) => [...at, power]), ...Array<number>(8).fill(0)].slice(0, 8),
+      uBeamAim: [...(f.beams ?? []).flatMap(({ aim }) => aim), ...Array<number>(6).fill(0)].slice(0, 6),
+      // The simple programs bend nothing. There the glow of a lamp on a string has to stay with its bulb.
+      uWind: this.rank > 1 ? 1 : 0,
       uPixel: (2 * Math.tan((f.fov * RAD) / 2) * this.samples) / this.gl.drawingBufferHeight,
     };
   }
@@ -706,8 +723,10 @@ export class Renderer {
       use('dot', { uPlace: dot.matrix, uDotColour: dot.colour, uPaint: dot.paint, uHorizon: dot.horizon });
       this.triangles(meshes.dot);
     }
+    const garden = parts.lamps.map((x, i) => (i % 4 < 3 ? x : x * f.lamps[3]));
+    if (f.bodies) this.bodies?.show(f.bodies, common, garden);
     gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-    use('leaves', { uCalm: 3 });
+    use('leaves', { uCalm: 3, uWind: 1 });
     this.cards(meshes.leaves, Math.ceil(parts.leaves.count * this.leaves));
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
 
@@ -763,8 +782,9 @@ export class Renderer {
       this.quad();
     }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    for (const flare of f.flares) {
-      use('flare', { uAt: flare.at, uReach: flare.reach, uFlare: flare.colour, uHorizon: flare.horizon });
+    use('flare');
+    for (const flare of [...f.flares, ...(f.glints ?? [])]) {
+      this.use('flare', { uAt: flare.at, uReach: flare.reach, uFlare: flare.colour, uHorizon: flare.horizon });
       this.quad();
     }
     gl.bindVertexArray(null);
@@ -778,6 +798,10 @@ export class Renderer {
     release(this.gl);
   }
 }
+
+/** Whether two lists have the same length, and no numbers further apart than this. */
+const isAlike = (a: number[], b: number[], most: number) =>
+  a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < most);
 
 function createShadow(gl: WebGL2RenderingContext, size: number): Shadow {
   const picture = texture(gl, UNIT.uShadow, {

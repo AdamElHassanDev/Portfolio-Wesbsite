@@ -7,6 +7,7 @@ import { unfold } from '../../src/world/light.ts';
 import { createParts } from '../../src/world/parts.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { Renderer } from '../../src/world/render/renderer.ts';
+import { settle, type Inhabit } from '../../src/story/life/index.ts';
 
 export interface Shot {
   chapter: keyof typeof CHAPTERS;
@@ -68,11 +69,12 @@ if (!isFirst)
     rest: () => Promise.resolve(),
     arrived: (show) => show(1),
   });
+const inhabit: Inhabit = isFirst ? (frame) => frame : await settle(renderer, () => -Infinity);
 console.log(`parts ${Math.round(made - start)} ms, graphics ${Math.round(performance.now() - made)} ms`);
 
 function draw({ chapter, t, clock, frame, text: shown }: Shot) {
   const now: Clock = { time: 5, intro: 99, pointer: [0, 0], writing: { text: '', since: 99 }, ...clock };
-  renderer!.draw({ ...CHAPTERS[chapter](t, place(), now), ...frame });
+  renderer!.draw(inhabit({ ...CHAPTERS[chapter](t, place(), now), ...frame }, place(), now));
   renderer!.gl.finish();
   const box = textBox();
   text.hidden = !shown;

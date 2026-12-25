@@ -6,10 +6,12 @@ import { createCable, type Cable } from './lettering/cable.ts';
 import { createSign, type Sign } from './lettering/sign.ts';
 import { pebble, thinWord, type Solid } from './lettering/solid.ts';
 import { RAD, add, cross, mul, norm, random } from './math.ts';
+import type { Shape } from './render/shapes.ts';
 import { haloPicture, leafPicture, noisePicture, wordPicture, type Box, type Picture } from './render/pictures.ts';
 import { createScene } from './scene/index.ts';
 import { bondPicture } from './scene/masonry.ts';
 import { GROUP, SPRITE, type Card, type Glow, type Quad, type Scene } from './scene/scene.ts';
+import { packed } from './scene/wind.ts';
 import { createSky, type Sky } from './sky.ts';
 
 export type { Language };
@@ -47,6 +49,10 @@ export interface Parts {
   glass: QuadArrays;
   leaves: CardArrays;
   glows: { at: Float32Array<ArrayBuffer>; style: Float32Array<ArrayBuffer>; count: number };
+  /** Place and power of the lamps in the garden and on the terrace, for what moves there. */
+  lamps: Float32Array<ArrayBuffer>;
+  /** The family car around its own origin, for the cars on the road. */
+  car: Shape;
   sign: Sign;
   shadowWord: Solid & { width: number };
   dot: Solid;
@@ -92,6 +98,10 @@ export function createBase(language: Language): Base {
     glass: quads(scene, scene.glass),
     leaves: cards(scene),
     glows: glows(scene.glows),
+    lamps: new Float32Array(
+      scene.lamps.filter(({ group }) => group === GROUP.garden).flatMap(({ at, power }) => [...at, power]),
+    ),
+    car: scene.car,
     sign,
     shadowWord: thinWord(spell(words.shadow, 120)),
     dot: pebble(),
@@ -152,11 +162,8 @@ function cards(scene: Scene): CardArrays {
     out.centre.set([...c.at, c.sway], i * 4);
     out.right.set(c.right, i * 3);
     out.up.set(c.up, i * 3);
-    out.normal.set(
-      c.normal.map((x) => x * 127),
-      i * 4,
-    );
-    out.colour.set([...c.colour, c.sprite], i * 4);
+    out.normal.set([c.normal[0] * 127, c.normal[1] * 127, c.normal[2] * 127, packed(c.bend ?? 0, 127)], i * 4);
+    out.colour.set([...c.colour, c.sprite + 8 * (c.rhythm ?? 0)], i * 4);
     out.light.set(scene.solid.lightPosition(c.chart, 0, 0), i * 2);
   });
   return out;
@@ -168,7 +175,7 @@ function glows(lamps: Glow[]) {
   const style: number[] = [];
   for (const g of lamps) {
     at.push(...g.at, g.size);
-    style.push(g.group, g.seed);
+    style.push(g.group, Math.sqrt(g.bend));
   }
   const r = random(77);
   for (let village = 0; village < 24; village++) {

@@ -1,4 +1,5 @@
 import type { Matrix, Vec } from '../math.ts';
+import type { Body } from './bodies.ts';
 
 export interface Camera {
   eye: Vec;
@@ -25,6 +26,14 @@ export interface Flare {
   horizon: number;
 }
 
+/** The light that a car throws ahead of itself. */
+export interface Beam {
+  /** The middle between its two lamps, and where they point. */
+  at: Vec;
+  aim: Vec;
+  power: number;
+}
+
 /** Everything the renderer needs to know to draw one picture. */
 export interface Frame extends Camera {
   time: number;
@@ -44,6 +53,10 @@ export interface Frame extends Camera {
   sign?: { matrix: Matrix; front: Vec; lit: number[] };
   dots: Dot[];
   flares: Flare[];
+  /** Shapes that move, the glow of their lamps, and the light in front of cars, of which the first two are drawn. */
+  bodies?: Body[];
+  glints?: Flare[];
+  beams?: Beam[];
   /** The thin word that throws a shadow. It is not visible itself. */
   word?: Matrix;
   /** What the shadow map looks at: a middle and a reach in metres. */

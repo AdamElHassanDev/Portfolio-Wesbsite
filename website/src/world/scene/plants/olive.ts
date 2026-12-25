@@ -3,6 +3,7 @@ import { TAU, add, mix, norm, random, smooth, type Vec } from '../../math.ts';
 import { ground } from '../terrain.ts';
 import { BARK } from '../materials.ts';
 import { SPRITE, type Scene } from '../scene.ts';
+import { bending } from '../wind.ts';
 import { clump, tint, tones } from './foliage.ts';
 import type { Tree } from './pine.ts';
 
@@ -10,7 +11,9 @@ const LEAVES = tones('#3f4a38', '#979f83');
 const GREY_BARK: Style = { ...BARK, colour: '#857c6f' };
 
 /** An old olive tree: a short trunk, hollow and turned around itself, under a light crown of silver twigs. */
-export function olive(scene: Scene, { x, z, tall: size, seed, fine = false }: Tree) {
+export const olive = bending(grow, 0.085, 1.2);
+
+function grow(scene: Scene, { x, z, tall: size, seed, fine = false }: Tree) {
   const b = scene.solid;
   const r = random(seed);
   const base = ground(x, z) - 0.15;

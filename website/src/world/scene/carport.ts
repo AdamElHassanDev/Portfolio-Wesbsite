@@ -20,7 +20,8 @@ export function carport(scene: Scene) {
     b.bar([x, HIGH + 0.07, Z0 - 0.3], [x, HIGH + 0.07, Z1 + 0.3], 0.05, steel);
   // The end of the drive is a slab of its own. It keeps its light so finely that the car stands in a soft shadow.
   b.box(PLOT.x0 + 0.4, 0, DRIVE.from, DRIVE.end - 0.005, 0.04, DRIVE.to, { ...CONCRETE, light: LIGHT.map }, 'y-');
-  car(scene, [-12.1, 0.04, -10.9], 0, '#66727a');
+  const place: Vec = [-12.1, 0.04, -10.9];
+  scene.car = b.copied(() => car(scene, place, 0, '#66727a'), place);
   climber(scene);
 }
 

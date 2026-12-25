@@ -67,7 +67,11 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
       arrange();
       root.dataset.ready = '';
       wake();
-      void sharpen({ picture, room, wake, arrange, signal: mine.signal });
+      // Who comes to life takes a little time too, so the scene becomes sharper afterwards.
+      const lives = picture.enliven(movement, mine.signal).then(wake, (reason: unknown) => {
+        if (!mine.signal.aborted) console.info('Nobody lives in the scene:', reason);
+      });
+      void lives.then(() => sharpen({ picture, room, wake, arrange, signal: mine.signal }));
     } catch (reason) {
       broken(reason);
     }

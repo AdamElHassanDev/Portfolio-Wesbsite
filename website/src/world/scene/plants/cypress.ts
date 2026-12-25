@@ -2,13 +2,16 @@ import { TAU, add, mix, norm, random, type Vec } from '../../math.ts';
 import { ground } from '../terrain.ts';
 import { BARK, MATERIAL } from '../materials.ts';
 import { SPRITE, type Scene } from '../scene.ts';
+import { bending } from '../wind.ts';
 import { across, between, leaf, tint, tones, type Twig } from './foliage.ts';
 import type { Tree } from './pine.ts';
 
 const SPRAYS = tones('#26321f', '#66734a');
 
 /** A cypress: a narrow flame of upright sprays around a dark core. */
-export function cypress(scene: Scene, { x, z, tall, seed, fine = false }: Tree) {
+export const cypress = bending(grow, 0.12, 2.3);
+
+function grow(scene: Scene, { x, z, tall, seed, fine = false }: Tree) {
   const b = scene.solid;
   const r = random(seed);
   const base = ground(x, z);
