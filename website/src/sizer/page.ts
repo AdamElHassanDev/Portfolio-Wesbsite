@@ -98,8 +98,8 @@ export function startSizer(root: HTMLElement) {
   form.addEventListener('keydown', (event) => {
     const input = event.target as HTMLInputElement;
     if (!input.dataset.most) return;
-    // This closes the keyboard of a phone.
-    if (event.key === 'Enter') input.blur();
+    // This closes the keyboard of a phone. Whoever has a real one keeps their place.
+    if (event.key === 'Enter' && matchMedia('(hover: none)').matches) input.blur();
     const by = { ArrowUp: 1, ArrowDown: -1 }[event.key];
     if (!by) return;
     event.preventDefault();

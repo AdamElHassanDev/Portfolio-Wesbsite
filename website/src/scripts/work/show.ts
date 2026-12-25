@@ -90,6 +90,9 @@ export class Show {
 
     const items = this.works.map(({ item }) => item);
     this.row = new Row(find('row'), items, signal);
+    // The keyboard reaches everything that can be moved sideways. So it has to say what it is.
+    find('row').setAttribute('role', 'group');
+    find('row').setAttribute('aria-labelledby', 'work-title');
     this.row.onturn = (at) => this.light(at);
     this.row.onarrange = () => this.arrange();
     items.forEach((item, at) => item.addEventListener('click', () => this.press(at), { signal }));

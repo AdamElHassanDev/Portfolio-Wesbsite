@@ -9,6 +9,7 @@ import { example, KINDS } from '../../src/sizer/starts.ts';
 import { HOOKS, LAPTOP, PHONE } from './contract.ts';
 import { expect, test } from './fixtures.ts';
 import { PAGES } from './site.ts';
+import { still } from './visit.ts';
 
 const PLACES = PAGES.filter(({ page }) => page === 'guides/how-many-solar-panels');
 const LARGE = ['panels', 'stored', 'carried'] as const;
@@ -164,22 +165,40 @@ for (const { path, language } of PLACES) {
         await expectResult(page, example('house'));
       });
 
-      test('what the Tab key reaches does not lie behind the numbers at the bottom', async ({ page }) => {
-        await page.goto(path);
-        await page.locator('summary', { hasText: sizer.uses }).focus();
-        await page.keyboard.press('Enter');
-        for (let i = 0; i < 24; i++) {
+      // The other two are a phone on its side, and a laptop page enlarged to 400 %.
+      for (const size of [LAPTOP, { width: 640, height: 360 }, { width: 320, height: 200 }])
+        test(`what the Tab key reaches can be seen whole at ${size.width} x ${size.height}`, async ({ page }) => {
+          await page.setViewportSize(size);
+          await page.goto(path);
+          await page.locator('summary', { hasText: sizer.uses }).click();
+          await page.getByRole('radio', { name: sizer.kinds.house, exact: true }).focus();
+          const [first, last] = ['#sizer-town', '#sizer-bill'].map((id) => page.locator(id));
           await page.keyboard.press('Tab');
-          const covered = await page.evaluate(() => {
-            const it = document.activeElement!;
-            const [{ top, bottom }, strip] = [it, document.querySelector('[data-only="result"]')!.parentElement!].map(
-              (element) => element.getBoundingClientRect(),
-            );
-            const isBehind = it.closest('details') && bottom > strip.top && top < strip.bottom;
-            return isBehind ? it.getAttribute('aria-label') || it.id : '';
-          });
-          expect(covered).toBe('');
-        }
+          await expect(first).toBeFocused();
+          for (let i = 0; i < 40 && !(await last.evaluate((it) => it.matches(':focus'))); i++) {
+            await still(page);
+            const covered = await page.evaluate(() => {
+              const it = document.activeElement!;
+              const { left, right, top, bottom } = it.getBoundingClientRect();
+              const isSeen = [top + 2, bottom - 2].every((y) =>
+                it.contains(document.elementFromPoint((left + right) / 2, y)),
+              );
+              return isSeen ? '' : it.getAttribute('aria-label') || it.id || it.localName;
+            });
+            expect(covered).toBe('');
+            await page.keyboard.press('Tab');
+          }
+          await expect(last).toBeFocused();
+          await expect(last).toBeInViewport({ ratio: 1 });
+        });
+
+      test('Enter takes a number and leaves the focus where it is', async ({ page }) => {
+        await page.goto(path);
+        const state = page.getByRole('textbox', { name: sizer.hours.state });
+        await state.fill('99');
+        await state.press('Enter');
+        await expect(state).toHaveValue('24');
+        await expect(state).toBeFocused();
       });
 
       test('a town in the mountains, and nothing leaves the page', async ({ page }) => {
