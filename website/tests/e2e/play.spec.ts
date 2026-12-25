@@ -894,6 +894,26 @@ test.describe('with the keyboard', () => {
   });
 });
 
+test('Back and Forward of the browser lead to the chapter in the address', async ({ page }) => {
+  await play(page, '/');
+  await page.locator(HOOKS.move).click();
+  await expectState(page, 'paused');
+  await page.locator('[data-to="electrical"]:visible').click();
+  await expectMoment(page, 2 + READABLE.electrical);
+  await page.locator('[data-to="software"]:visible').click();
+  await expectMoment(page, 4 + READABLE.software);
+  await expect(page).toHaveURL(/#software$/);
+  await page.goBack();
+  await expectMoment(page, 2 + READABLE.electrical);
+  await expect(page).toHaveURL(/#electrical$/);
+  await page.goForward();
+  await expectMoment(page, 4 + READABLE.software);
+  await page.goBack();
+  await page.goBack();
+  await expectMoment(page, 0);
+  await expect(page).not.toHaveURL(/#/);
+});
+
 test('Pause stops the day in every language until somebody presses Play', async ({ page }) => {
   await play(page, '/#solar');
   await page.locator(HOOKS.move).click();

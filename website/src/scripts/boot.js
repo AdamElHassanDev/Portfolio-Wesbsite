@@ -42,6 +42,8 @@
     // the address, and only another address keeps the browser from going there.
     if (isHome && way.type === 'reload' && location.hash) {
       sessionStorage.removeItem('play');
+      // Safari would lead the new page to the old place.
+      history.scrollRestoration = 'manual';
       location.replace(location.pathname + location.search);
     }
 
@@ -121,6 +123,8 @@
       });
     };
     addEventListener('pageshow', stay);
+    // In Safari every chapter in the address begins anew with the habit of the browser.
+    addEventListener('hashchange', stay);
     document.addEventListener('visibilitychange', stay);
     addEventListener(
       'click',
