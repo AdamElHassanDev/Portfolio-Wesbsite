@@ -27,14 +27,15 @@ export const PLENTY = 5;
 
 /**
  * All levels for a screen, from the finest to the quickest, in even steps of about a quarter of the pixels. With `plenty`,
- * the pixels a card draws in that time, there are finer shadows and up to two by two pixels for every one of the page.
+ * the pixels a card draws in that time, there are finer shadows, all pixels of the screen, and at least two by two for
+ * every one of the page.
  * The last level saves on the leaves, which the plain programs choose themselves. These keep their shadow map: a word of
  * the story is a shadow, and a new map stops a weak card for five turns of the screen.
  */
 export function levels(width: number, height: number, density: number, plenty = 0, isPlain = false): Quality[] {
   const area = width * height;
   const screen = Math.min(area * Math.min(density, 2) ** 2, MOST);
-  const more = Math.min(area * 4, MOST, plenty);
+  const more = Math.min(area * Math.max(density, 2) ** 2, MOST, plenty);
   const most = more > screen * WORTH ? more : screen;
   const soft = isPlain && area < PHONE ? SOFT : 1;
   const least = Math.min(most, Math.max(Math.min(area * soft, LEAST), most / 6));
