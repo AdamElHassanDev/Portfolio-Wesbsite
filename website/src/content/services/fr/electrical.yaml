@@ -2,7 +2,7 @@ service: electrical
 title: Électricien à Tripoli et au Liban-Nord | ElHassan Services
 description: Installation électrique, tableaux, triphasé et réparations pour maisons, commerces et industrie, à Tripoli, au Akkar, dans tout le Liban-Nord et au-delà.
 heading: Des installations sûres, de la maison à l’industrie
-intro: 'ElHassan Services réalise des travaux d’électricité au Liban-Nord et dans tout le pays, pour les maisons, les commerces et l’industrie : câblage, tableaux électriques, triphasé et réparations. Chaque câble et chaque disjoncteur est calculé pour le courant qu’il doit supporter.'
+intro: 'ElHassan Services réalise des travaux d’électricité à Tripoli, au Akkar, dans tout le Liban-Nord et le reste du pays, pour les maisons, les commerces et l’industrie : câblage, tableaux électriques, triphasé et réparations. Chaque câble et chaque disjoncteur est calculé pour le courant qu’il doit supporter.'
 
 work:
   title: Nos prestations
@@ -35,10 +35,10 @@ questions:
   title: Questions fréquentes
   items:
     - question: Pourquoi mon disjoncteur saute-t-il sans cesse ?
-      answer: 'Soit le circuit est surchargé, soit un appareil ou un câble est défectueux. Laissez le disjoncteur coupé et appelez-nous. Ne le remplacez pas par un modèle plus fort : le câble pourrait surchauffer et prendre feu.'
+      answer: 'Soit le circuit est surchargé, soit un appareil ou un câble est défectueux. S’il n’y a ni odeur de brûlé ni eau, débranchez tout sur ce circuit et relevez le disjoncteur une seule fois. S’il saute encore, laissez-le coupé et appelez-nous. Ne le remplacez jamais par un modèle plus fort : le câble pourrait surchauffer et prendre feu.'
       guide: breaker-keeps-tripping
     - question: Quand faut-il appeler un électricien ?
-      answer: Quand une prise est chaude ou sent le brûlé, ou qu’un appareil donne de petites décharges. N’y touchez plus, coupez son disjoncteur et appelez-nous. Si l’odeur vient du tableau lui-même, ne touchez à rien et appelez-nous.
+      answer: 'Quand une prise est chaude ou sent le brûlé : n’y touchez plus, coupez son disjoncteur et appelez-nous. Quand un appareil ou un robinet donne une décharge, même légère : coupez tous les disjoncteurs, ne touchez ni à l’appareil ni aux robinets, et appelez-nous. Si l’odeur vient du tableau lui-même, ne touchez à rien et appelez-nous.'
     - question: Comment protéger mes appareils au retour du courant ?
       answer: Avec un protecteur de tension dans le tableau électrique. Il coupe le courant tant que la tension est trop haute ou trop basse.
     - question: La maison peut-elle passer automatiquement au générateur ?
