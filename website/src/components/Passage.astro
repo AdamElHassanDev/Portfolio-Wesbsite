@@ -45,6 +45,10 @@ const { id, title, blocks } = section;
     font-size: var(--text-large);
   }
 
+  .text :global(:where(ol)) {
+    margin: 0;
+  }
+
   /* Tables and figures bring their own distances. */
   .text > :global(* + :where(:not(.table, .figure))) {
     margin-block-start: var(--space-3);
@@ -82,7 +86,6 @@ const { id, title, blocks } = section;
   }
 
   .text :global(ol) {
-    margin: 0;
     padding: 0;
     list-style: none;
     counter-reset: step;
