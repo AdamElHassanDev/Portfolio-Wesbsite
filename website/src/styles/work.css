@@ -310,23 +310,11 @@
     }
   }
 
-  /* A phone on its side: the strip is low, and there is room beside every sign. */
+  /* A phone on its side: the strip is low, and the sign stands beside the words, as in components/Strip.astro. */
   @media (orientation: landscape) and (max-width: 62.49rem) {
-    [data-films='play'] [data-control] > :is(a, button),
-    [data-films='play'] [data-control] [data-when] {
+    [data-films='play'] [data-ask] {
       flex-direction: row;
-      gap: 0.5rem;
-    }
-
-    [data-films='play'] [data-control] > [data-back] {
-      justify-content: end;
-      padding-inline-end: 1.25rem;
-    }
-
-    [data-films='play'] [data-control] > [data-ahead] {
-      flex-direction: row-reverse;
-      justify-content: start;
-      padding-inline-start: 1.25rem;
+      gap: 0.625rem;
     }
 
     [data-films='play'] [data-word] {

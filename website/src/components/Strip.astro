@@ -244,6 +244,8 @@ const isSaid = ahead ? 'true' : undefined;
   .move {
     grid-column: 2;
     display: grid;
+    /* Many versions of Chrome put what is in a button at its upper edge. */
+    align-items: stretch;
     padding-inline: 1.375rem;
     background: var(--play);
     color: var(--play-ink);
@@ -285,6 +287,27 @@ const isSaid = ahead ? 'true' : undefined;
       text-decoration: underline;
       text-decoration-thickness: 0.0625em;
       text-underline-offset: 0.25em;
+    }
+  }
+
+  /* Low and narrow windows, such as a phone on its side: every sign stands beside its word, and Back and Next close to
+     Pause. */
+  @media (orientation: landscape) and (max-width: 62.49rem) {
+    .step,
+    [data-when] {
+      flex-direction: row;
+      gap: 0.625rem;
+    }
+
+    .back {
+      justify-content: end;
+      padding-inline-end: 1.25rem;
+    }
+
+    .ahead {
+      flex-direction: row-reverse;
+      justify-content: start;
+      padding-inline-start: 1.25rem;
     }
   }
 
