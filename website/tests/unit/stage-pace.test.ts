@@ -81,6 +81,17 @@ test('a finer level that is only a little too slow is given up at the first late
   assert.ok(late < 40, `${late} late pictures in a minute`);
 });
 
+test('a finer level is given up as well when every picture takes two turns of the screen with it', () => {
+  const pace = new StrongPace(1, 6);
+  let isTried = false;
+  for (let i = 0; i < 1000; i++) {
+    isTried ||= !pace.level;
+    pace.note(pace.level ? 1000 / 60 : 2000 / 60);
+  }
+  assert.ok(isTried);
+  assert.equal(pace.level, 1);
+});
+
 test('a finer level that fails is tried less and less often', () => {
   const pace = new StrongPace(0, 6);
   const changes = play(pace, 20_000, (level) => (level < 2 ? 26 : 10)).length;

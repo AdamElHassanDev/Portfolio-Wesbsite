@@ -132,7 +132,7 @@ export class StrongPace extends Pace {
     // A card that tells its time speaks for itself.
     if (work < Infinity) return late >= NOTICED && work > (late < LATE ? this.good : this.good / 2);
     // Every second turn from the start: a phone that saves its battery shows 30 pictures a second, whatever is drawn.
-    const isHalf = late === GROUP && lateness < 2.2 && !this.began;
+    const isHalf = late === GROUP && lateness < 2.2 && !this.began && !this.isTrying;
     return late >= (this.isTrying ? NOTICED : LATE) && !isHalf;
   }
 
