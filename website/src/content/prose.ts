@@ -51,9 +51,15 @@ const MEASURE = new RegExp(`(\\d) (?=${UNIT})`, 'gu');
 /** In Arabic text these would be read from the wrong end: 220 V, 2.4 GHz. */
 const FOREIGN = new RegExp(`\\d[\\d.,]*\\u00A0${UNIT}`, 'gu');
 
-/** A number and its unit never stand on two lines. Only French has a space before the sign for percent. */
+/**
+ * A number and its unit never stand on two lines, and a line of a calculation begins with its sign. Only French has a
+ * space before the sign for percent.
+ */
 export const measured = (text: string, language: Language) =>
-  text.replace(/(\d)[ \u00A0\u202F]?%/g, language === 'fr' ? '$1 %' : '$1%').replace(MEASURE, '$1\u00A0');
+  text
+    .replace(/(\d)[ \u00A0\u202F]?%/g, language === 'fr' ? '$1 %' : '$1%')
+    .replace(MEASURE, '$1\u00A0')
+    .replace(/([×÷+=−]) (?=[\d(])/g, '$1\u00A0');
 
 /** [1] leads to the first source. In brackets, because a small 2 after a measure would make square metres of it. */
 const mark = (number: string, name: string) =>

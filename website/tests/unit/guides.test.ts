@@ -161,6 +161,7 @@ test('a number stays with its unit, and percent is written as the language does 
   assert.equal(measured('20 cm leave 3 % of 5 GHz, 7 mice', 'en'), '20\u00A0cm leave 3% of 5\u00A0GHz, 7 mice');
   assert.equal(measured('3%, 4 % et 5\u202F%', 'fr'), '3\u00A0%, 4\u00A0% et 5\u00A0%');
   assert.equal(measured('نحو 90 % أو 20%', 'ar'), 'نحو 90% أو 20%');
+  assert.equal(measured('3 × 200 = 600', 'en'), '3 ×\u00A0200 =\u00A0600');
 });
 
 test('a link stays in its language, and a guide may be named before it is there', () => {
