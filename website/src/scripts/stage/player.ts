@@ -45,6 +45,8 @@ const BLINK = 0.3;
 const PATIENCE = 5;
 /** The place is alive for so many seconds more, also at the end of the day. Then the device can rest. */
 const ALIVE = 45;
+/** Marks the entries in the history of the browser that lead to a chapter. */
+const SIGN = { isOfTheDay: true };
 /** These keys move the page, unless something else needs them. */
 const KEYS = /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/;
 
@@ -136,6 +138,8 @@ export class Player {
     const notice = () => this.notice();
     chapters.onmove.add(notice);
     signal.addEventListener('abort', () => chapters.onmove.delete(notice));
+    if (this.chapterInAddress >= 0) this.sign();
+    window.addEventListener('popstate', ({ state }) => this.travel(state), { signal });
   }
 
   /** The page moves by itself, so it needs every picture. */
@@ -483,8 +487,33 @@ export class Player {
       // The browser writes the address, and its reading goes on there. It also moves the page to where the word can be
       // read, but the day is on its way.
       location.hash = hash;
+      this.sign();
       chapters.go(this.tape.moment);
     });
+  }
+
+  /** The chapter that the address names. Without a name it is the opening, and -1 stands for any other place. */
+  private get chapterInAddress() {
+    const { hash } = location;
+    return hash ? this.parts.chapters.sections.findIndex(({ id }) => hash === `#${id}`) : 0;
+  }
+
+  /** Signs an entry in the history of the browser, so that `travel` knows it again. */
+  private sign() {
+    history.replaceState(SIGN, '');
+  }
+
+  /**
+   * Back and Forward of the browser lead to the chapter in the address, as the link to it did. The browser also tells of
+   * a link that has just been followed, but that entry is not signed yet.
+   */
+  private travel(state: unknown) {
+    const { chapterInAddress: chapter, parts, tape } = this;
+    if (chapter < 0 || (state as typeof SIGN | null)?.isOfTheDay !== true) return;
+    root.style.scrollBehavior = 'auto';
+    this.isHeld = false;
+    this.searched = 0;
+    this.windTo(chapter, () => parts.chapters.go(tape.moment));
   }
 
   /**
