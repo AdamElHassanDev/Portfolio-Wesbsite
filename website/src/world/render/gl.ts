@@ -5,6 +5,8 @@ export interface Uniform {
   at: WebGLUniformLocation | null;
   type: number;
   size: number;
+  /** What the program knows already. */
+  last?: number | number[];
 }
 
 export interface Program {
@@ -98,11 +100,34 @@ export async function ready(gl: GL, programs: Program[]) {
   }
 }
 
+/** Whether a program has this value already. If not, it is noted. */
+function isKnown(uniform: Uniform, value: Value) {
+  const { last } = uniform;
+  if (typeof value === 'number') {
+    uniform.last = value;
+    return last === value;
+  }
+  if (typeof last !== 'object' || last.length !== value.length) {
+    uniform.last = Array.from(value);
+    return false;
+  }
+  let isSame = true;
+  for (let i = 0; i < value.length; i++)
+    if (last[i] !== value[i]) {
+      last[i] = value[i];
+      isSame = false;
+    }
+  return isSame;
+}
+
 /** Sets the uniforms a program has; the others are ignored, so one list can serve many programs. */
-export function set(gl: GL, program: Program, values: Record<string, Value>) {
-  for (const [name, { at, type, size }] of Object.entries(program.uniforms)) {
+export function set(gl: GL, { uniforms }: Program, values: Record<string, Value>) {
+  for (const name in uniforms) {
     const v = values[name];
     if (v === undefined) continue;
+    const uniform = uniforms[name];
+    if (isKnown(uniform, v)) continue;
+    const { at, type, size } = uniform;
     const list = v as number[];
     if (type === gl.FLOAT && size > 1) gl.uniform1fv(at, list);
     else if (type === gl.FLOAT) gl.uniform1f(at, v as number);
