@@ -65,6 +65,33 @@ for (const size of SIZES) {
   });
 }
 
+/** What browsers leave of the usual screens of laptops, and of tablets that lie on their side. */
+const WINDOWS = [
+  [1920, 945],
+  [1536, 730],
+  [1440, 789],
+  [1366, 768],
+  [1366, 625],
+  [1280, 720],
+  [1180, 752],
+];
+
+test.describe('beside the moving pictures', () => {
+  // Without the scene the still pictures would come after a while, whatever the texts need.
+  test.use({ living: true });
+  for (const { path } of HOMES)
+    test(`every text of ${path} has room on laptops and tablets`, async ({ page }) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      for (const [width, height] of WINDOWS) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(150);
+        // A text that needs more would bring the still pictures: see scripts/stage.ts.
+        await expect(page.locator('html'), `${width} x ${height}`).toHaveAttribute(MODE, 'live');
+      }
+    });
+});
+
 /** As wide as WCAG 1.4.12 lets every reader set the letters. */
 const WIDE = `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
   p { margin-block-end: 2em !important; }`;
