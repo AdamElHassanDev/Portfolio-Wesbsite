@@ -16,6 +16,12 @@ export const test = base.extend<{ allowed: RegExp; living: boolean; quiet: undef
 
   line: [
     async ({ page, living }, use) => {
+      // Chrome finds out by itself how good a line is, and on a busy computer it takes ours for a very slow one. A test about
+      // a poor line says so.
+      await page.addInitScript(() => {
+        const { connection } = navigator as Navigator & { connection: object };
+        Object.defineProperty(connection, 'effectiveType', { get: () => '4g' });
+      });
       // The files stay on their way until the end of the test.
       if (!living)
         await page.route(
