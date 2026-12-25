@@ -107,11 +107,13 @@ const { id, title, blocks } = section;
     white-space: nowrap;
   }
 
-  /* The small number of a source stands above the line, without pushing the lines apart. */
+  /* The small number of a source stands above the line, without pushing the lines apart. In Arabic it would become part
+     of a Latin name before it, and stand on its wrong side. */
   .text :global(.cite) {
     padding-block: 0.4em;
     color: var(--soft);
     text-decoration: none;
+    unicode-bidi: isolate;
     white-space: nowrap;
   }
 
