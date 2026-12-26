@@ -4,7 +4,7 @@ export const en: Messages = {
   meta: {
     title: 'ElHassan Services, North Lebanon: solar, electrical, Wi-Fi, software',
     description:
-      'Solar panels, electrical work, internet and Wi-Fi, custom software and websites, in Tripoli, Akkar, all of North Lebanon and beyond.',
+      'Solar installer, electrical contractor, network and software company in Tripoli, Akkar, all of North Lebanon and beyond.',
   },
   skip: 'Skip to content',
   header: {

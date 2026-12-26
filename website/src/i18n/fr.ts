@@ -6,7 +6,7 @@ export const fr: Messages = {
   meta: {
     title: 'ElHassan Services, Liban-Nord : solaire, électricité, Wi-Fi, logiciels',
     description:
-      'Panneaux solaires, travaux d’électricité, internet et Wi-Fi, logiciels et sites web sur mesure, à Tripoli, au Akkar, dans tout le Liban-Nord et au-delà.',
+      'Installateur solaire, électricien, entreprise de réseaux et de logiciels à Tripoli, au Akkar, dans tout le Liban-Nord et au-delà.',
   },
   skip: 'Aller au contenu',
   header: {
