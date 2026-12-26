@@ -1,5 +1,7 @@
 // Arithmetic with boxes: which part of the stage the text leaves free, and which part it hides.
 import type { Area } from '../../story/place.ts';
+import { mix, smooth } from '../../world/math.ts';
+import { split } from './day.ts';
 
 export interface Box {
   left: number;
@@ -52,6 +54,33 @@ export function toArea(box: Box, stage: Box): Area {
   const x = (px: number) => ((px - stage.left) / (stage.right - stage.left)) * 2 - 1;
   const y = (px: number) => 1 - ((px - stage.top) / (stage.bottom - stage.top)) * 2;
   return [x(box.left), y(box.bottom), x(box.right), y(box.top)];
+}
+
+/** A text goes and a sheet comes: from this progress of the chapter until that one, and as far as `most` the picture opens. */
+export type Gap = [from: number, to: number, most: number];
+
+/** What the texts leave free in the course of the day. */
+export interface Texts {
+  /** For every chapter while its text stands, and for the end of the day. */
+  free: Area[];
+  /** The stage above the control. Before a sheet comes, all of it is picture. */
+  open: Area;
+  /** The progress of every chapter at which its end enters the stage from below. */
+  turns: number[];
+  gaps: (Gap | null)[];
+}
+
+/**
+ * The part without text at a moment. While a chapter leaves, it turns into that of the next one. When a text has gone and
+ * the next sheet is still to come, it is the whole stage.
+ */
+export function freeAt({ free, open, turns, gaps }: Texts, moment: number): Area {
+  const { chapter, t } = split(moment, turns.length);
+  const [turn, next, gap] = [turns[chapter], free[chapter + 1], gaps[chapter]];
+  const k = smooth(turn, 1, t);
+  const opened = gap ? gap[2] * smooth(gap[0], turn, t) * (1 - smooth(turn, gap[1], t)) : 0;
+  const [left, bottom, right, top] = free[chapter].map((edge, i) => mix(mix(edge, next[i], k), open[i], opened));
+  return [left, bottom, right, top];
 }
 
 export const covers = (a: Box, b: Box, slack = 2) =>

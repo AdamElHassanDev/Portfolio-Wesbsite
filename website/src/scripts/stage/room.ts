@@ -2,10 +2,9 @@
 import { SHEET } from '../../story/leaving.ts';
 import { LEAVES } from '../../story/opening.ts';
 import type { Area } from '../../story/place.ts';
-import { clamp, mix, smooth } from '../../world/math.ts';
+import { clamp } from '../../world/math.ts';
 import type { Chapters } from './chapters.ts';
-import { split } from './day.ts';
-import { atLeast, beside, covers, freeOf, toArea, type Box } from './place.ts';
+import { atLeast, beside, covers, freeAt, freeOf, toArea, type Box, type Gap, type Texts } from './place.ts';
 
 /** Part of the page, from one height to another, in which a panel hides everything of the stage except `seen`. */
 interface Quiet {
@@ -16,6 +15,11 @@ interface Quiet {
 
 /** How far a quick finger moves the page before the next picture is there, in windows. */
 const FLICK = 0.3;
+/**
+ * The words of the opening go late, and on a tablet the next sheet follows them soon. With less than this part of the
+ * chapter in between, the picture opens only as far as there is time for it. Otherwise it would swing up and down.
+ */
+const CALM = 0.18;
 
 /** The box of a panel while it stands still in a window of this height, seen from the corner of the stage. */
 function standing(panel: HTMLElement, stage: DOMRect, height: number): Box {
@@ -47,13 +51,7 @@ export class Room {
   height = 1;
   private readonly chapters: Chapters;
   private readonly control: HTMLElement;
-  /** For every chapter, and for the end of the day. */
-  private free: Area[] = [];
-  private turns: number[] = [];
-  /** The stage above the control. Before a sheet comes, all of it is picture. */
-  private open: Area = [-1, -1, 1, 1];
-  /** Where a text goes and a sheet comes: progress of the chapter when it begins to go, and when the next one stands. */
-  private gaps: ([from: number, to: number] | null)[] = [];
+  private texts: Texts = { free: [], open: [-1, -1, 1, 1], turns: [], gaps: [] };
   private quiet: Quiet[] = [];
 
   constructor(chapters: Chapters, control: HTMLElement) {
@@ -71,29 +69,30 @@ export class Room {
     const panels = sections.map((section) => section.querySelector<HTMLElement>(':scope > [data-panel]'));
 
     [this.left, this.top, this.width, this.height] = [box.left, box.top, box.width, box.height];
-    this.free = panels.map((panel) => {
+    const free = panels.map((panel) => {
       if (!panel) return toArea(shown, whole);
       const text = standing(panel, box, small);
       return toArea(atLeast(freeOf(shown, isClear(groundOf(panel)) ? wordsOf(panel, text) : text), shown), whole);
     });
-    this.free.push(this.free[this.free.length - 1]);
-    this.open = toArea(shown, whole);
+    free.push(free[free.length - 1]);
     // The end of a chapter enters the stage from below at this progress.
     const ends = [...tops.slice(1, -1), bottom];
     const lengths = ends.map((_, i) => Math.max(1, tops[i + 1] - tops[i]));
-    this.turns = ends.map((end, i) => clamp((end - shown.bottom - tops[i]) / lengths[i], 0, 0.99));
+    const turns = ends.map((end, i) => clamp((end - shown.bottom - tops[i]) / lengths[i], 0, 0.99));
 
     // The lowest place a panel can have hides the least, so nothing is missing when the bars of the browser slide away.
     const seen = panels.map(
       (panel) => panel && !isClear(groundOf(panel)) && beside(whole, standing(panel, box, large)),
     );
     const isColumn = (part: Box | false | null | undefined) => !!part && part.bottom - part.top > box.height - 2;
-    this.gaps = this.turns.map((turn, i) => {
+    const gaps = turns.map((turn, i): Gap | null => {
       const [own, next] = [seen[i], seen[i + 1]];
       if (own === null || !next || isColumn(own) || isColumn(next)) return null;
       const from = own ? turn - (SHEET * small) / lengths[i] : LEAVES;
-      return from < turn ? [from, turn + (shown.bottom - next.bottom) / lengths[i]] : null;
+      const most = own ? 1 : clamp((turn - from) / CALM);
+      return from < turn ? [from, turn + (shown.bottom - next.bottom) / lengths[i], most] : null;
     });
+    this.texts = { free, open: toArea(shown, whole), turns, gaps };
     // Columns of the same width follow each other without a gap.
     const goesOn = (i: number) => {
       const [a, b] = [seen[i], seen[i + 1]];
@@ -108,19 +107,9 @@ export class Room {
     });
   }
 
-  /**
-   * The part without text at a moment. While a chapter leaves, it turns into that of the next one. When a text has gone
-   * and the next sheet is still to come, it is the whole stage.
-   */
+  /** The part without text at a moment. */
   freeAt(moment: number): Area {
-    const { chapter, t } = split(moment, this.turns.length);
-    const [turn, next, gap] = [this.turns[chapter], this.free[chapter + 1], this.gaps[chapter]];
-    const k = smooth(turn, 1, t);
-    const open = gap ? smooth(gap[0], turn, t) * (1 - smooth(turn, gap[1], t)) : 0;
-    const [left, bottom, right, top] = this.free[chapter].map((edge, i) =>
-      mix(mix(edge, next[i], k), this.open[i], open),
-    );
-    return [left, bottom, right, top];
+    return freeAt(this.texts, moment);
   }
 
   /** The part of the stage that no panel hides at a height of the page, as far as that is certain. */
