@@ -31,14 +31,24 @@ const POINTS: Vec[] = [
   ...[-10, 10, 34, 58, 78].flatMap((x) => [5, 30, 60].map((y): Vec => [x, y, -200])),
 ];
 
+/** Many more of them on the roof, the terrace and the panels. Close to them a phone shows hardly anything else. */
+export const CLOSE: Vec[] = [
+  ...POINTS,
+  ...[-7, -5, -3, -1, 1, 3, 5, 7].flatMap((x) => [
+    ...[-6, -4, -2, 0].map((z): Vec => [x, 8.8, z]),
+    ...[-7, -5, -3, -1, 1].map((z): Vec => [x, ROOF, z]),
+    ...[3.5, 5, 6.5, 8, 9.5].map((z): Vec => [x, TERRACE, z]),
+  ]),
+];
+
 /** For every point its place on the screen, or how that changes. Null when the point is not in the picture. */
-type Arrows = ([right: number, up: number] | null)[];
+export type Arrows = ([right: number, up: number] | null)[];
 
 /** Where the points stand, in heights of the part without text. */
-export function seen(frame: Frame, { width, height, free: [, bottom, , top] }: Place): Arrows {
+export function seen(frame: Frame, { width, height, free: [, bottom, , top] }: Place, points = POINTS): Arrows {
   const view = viewOf(frame, width / height);
   const ahead = sub(frame.target, frame.eye);
-  return POINTS.map((point) => {
+  return points.map((point) => {
     if (dot(sub(point, frame.eye), ahead) <= 0) return null;
     const [x, y] = transform(view, point);
     return Math.max(Math.abs(x), Math.abs(y)) > 1 ? null : [(x * width) / height / (top - bottom), y / (top - bottom)];

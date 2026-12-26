@@ -7,11 +7,13 @@ import type { Place } from '../../src/story/place.ts';
 import { transform } from '../../src/world/math.ts';
 import type { Frame } from '../../src/world/render/frame.ts';
 import { viewOf } from '../../src/world/render/renderer.ts';
-import { NAMES, at, change, middle, seen } from './moving.ts';
-import { PLACES, nameOf } from './screens.ts';
+import { CLOSE, NAMES, at, change, middle, seen, type Arrows } from './moving.ts';
+import { MOVING, PLACES, nameOf } from './screens.ts';
 
 /** A laptop, a tablet and a phone, each in three languages. */
 const SCREENS = PLACES.filter(({ width }) => [1440, 768, 390].includes(width));
+/** Here the text stands beside the picture and leaves it the same part all day. */
+const WIDE = PLACES.filter(({ width, height }) => width > height);
 /** Seconds between two pictures of the walk. */
 const STEP = 0.05;
 
@@ -21,19 +23,31 @@ function nameAt(second: number) {
   return `${second.toFixed(2)} s, ${NAMES[chapter]} at ${t.toFixed(3)}`;
 }
 
+/** Lets the day play, and looks after every `step`. No picture may be quicker than `fastest`, and none may change that by `most`. */
+function play(look: (second: number) => Arrows, name: string, step: number, fastest: number, most: number) {
+  const first = look(0);
+  let [last, speed] = [first, change(first, first)];
+  for (let second = step; second <= LENGTH; second += step) {
+    const now = look(second);
+    const next = change(last, now, step);
+    const [fast, jolt] = [middle(next), middle(change(speed, next))];
+    const message = `${name}, ${nameAt(second)}`;
+    assert.ok(fast < fastest, `${message}: ${fast.toFixed(2)} heights a second are a jump`);
+    assert.ok(jolt < most, `${message}: the speed changes by ${jolt.toFixed(2)} at once`);
+    [last, speed] = [now, next];
+  }
+}
+
 test('nothing in the picture jumps or starts with a jolt, from the first second of the day to the last', () => {
-  for (const place of SCREENS) {
-    const first = seen(at(0, place), place);
-    let [last, speed] = [first, change(first, first)];
-    for (let second = STEP; second <= LENGTH; second += STEP) {
-      const now = seen(at(second, place), place);
-      const next = change(last, now, STEP);
-      const [fast, jolt] = [middle(next), middle(change(speed, next))];
-      const message = `${nameOf(place)}, ${nameAt(second)}`;
-      assert.ok(fast < 1.2, `${message}: ${fast.toFixed(2)} heights a second are a jump`);
-      assert.ok(jolt < 0.12, `${message}: the speed changes by ${jolt.toFixed(2)} at once`);
-      [last, speed] = [now, next];
-    }
+  for (const place of WIDE) play((second) => seen(at(second, place), place), nameOf(place), STEP, 1.2, 0.12);
+});
+
+test('nor does it on upright screens, where the texts go and come meanwhile', () => {
+  for (const placeAt of MOVING) {
+    // The free part changes, so everything is measured by the height of the whole stage.
+    const whole: Place = { ...placeAt(0), free: [-1, -1, 1, 1] };
+    const look = (second: number) => seen(at(second, placeAt(momentAfter(second))), whole, CLOSE);
+    play(look, nameOf(whole), 1 / 60, 1.2, 0.06);
   }
 });
 
