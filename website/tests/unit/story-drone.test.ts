@@ -12,6 +12,9 @@ function windowOf({ width, height, free: [left, bottom, right, top] }: Place) {
   return { x, y, w: ((right - left) / 2) * width, h: ((top - bottom) / 2) * height };
 }
 
+/** Above a text the picture has the whole width of the screen. */
+const isAbove = ({ free: [left, , right] }: Place) => right - left === 2;
+
 /** Where the film of the drone would show a point if it lay in the free part with object-fit: cover, in CSS pixels. */
 function inFilm(point: Vec, place: Place) {
   const { eye, target } = droneView(place);
@@ -23,8 +26,8 @@ function inFilm(point: Vec, place: Place) {
   const py = LENS.y - (LENS.focal * dot(way, up)) / dot(way, ahead);
 
   const { x, y, w, h } = windowOf(place);
-  const [left, top, width, height] = w / h < TALL_BELOW ? CUTS.tall : CUTS.wide;
-  const scale = Math.max(w / width, h / height);
+  const [left, top, width, height] = isAbove(place) || w / h < TALL_BELOW ? CUTS.tall : CUTS.wide;
+  const scale = isAbove(place) ? w / width : Math.max(w / width, h / height);
   return [x + (w - width * scale) / 2 + (px - left) * scale, y + (h - height * scale) / 2 + (py - top) * scale];
 }
 
@@ -50,12 +53,20 @@ test('the drawing shows the roof just as the drone did, on every screen', () => 
 });
 
 test('the screens of the test need the whole picture of the drone and its middle', () => {
-  const shapes = PLACES.map(windowOf).map(({ w, h }) => w / h < TALL_BELOW);
+  const shapes = PLACES.filter((place) => !isAbove(place))
+    .map(windowOf)
+    .map(({ w, h }) => w / h < TALL_BELOW);
   assert.deepEqual(new Set(shapes), new Set([true, false]));
 });
 
-test('a picture that fills a whole wide screen keeps the lens of the drone', () => {
-  const { fov, shift } = droneView({ width: 1920, height: 1080, free: [-1, -1, 1, 1], language: 'en' });
+test('a free part as large as the film keeps the lens of the drone', () => {
+  const { fov, shift } = droneView({ width: 2400, height: 1080, free: [-0.6, -1, 1, 1], language: 'en' });
   assert.ok(Math.abs(fov - 39.99) < 0.01);
-  for (const side of shift ?? []) assert.ok(Math.abs(side) < 1e-12);
+  [-0.2, 0].forEach((side, i) => assert.ok(Math.abs(shift![i] - side) < 1e-12));
+});
+
+test('while a text below the picture goes and comes, the lens stays the same', () => {
+  const phone = { width: 393, height: 471, language: 'en' } as const;
+  const lenses = [-1, -0.6, -0.2, 0.2].map((bottom) => droneView({ ...phone, free: [-1, bottom, 1, 1] }).fov);
+  assert.equal(new Set(lenses).size, 1);
 });
