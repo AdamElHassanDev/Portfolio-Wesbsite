@@ -1,5 +1,6 @@
 // At the beginning of a visit the button for the sounds is large and says what it is good for. Then it goes to its place, so
 // everybody has seen where it is.
+import { remember, wasWanted } from './sound.ts';
 
 /** Milliseconds for reading it, and for the way to its place. */
 const [READING, LEAVING] = [7000, 500];
@@ -8,18 +9,23 @@ const DEEDS = ['pointerdown', 'wheel', 'keydown'];
 
 const root = document.documentElement;
 
-/** Once in a visit, and never when the sounds are on. Without storage it would come on every page, so it does not come. */
+/**
+ * Once in a visit. Once more when the sounds were on, but this browser wants a new press for them, as a phone does after a
+ * refresh. Whoever does not press then has heard enough. Without storage it would come on every page, so it does not come.
+ */
 function isWelcome() {
+  const wasOn = wasWanted();
+  remember(false);
   try {
-    if (sessionStorage.getItem('sound') === 'on' || sessionStorage.getItem('sound-invited')) return false;
+    const isKnown = !!sessionStorage.getItem('sound-invited');
     sessionStorage.setItem('sound-invited', 'yes');
-    return true;
+    return wasOn || !isKnown;
   } catch {
     return false;
   }
 }
 
-/** Begins when the scene can be seen. The button is there by then, if this browser has sounds at all. */
+/** Begins when the scene can be seen. The sounds are off, and the button is there if this browser has any. */
 export function invite(signal: AbortSignal) {
   const button = document.querySelector<HTMLElement>('[data-sound]');
   const [icon, word] = [button?.querySelector('svg'), button?.querySelector('span')];
@@ -59,8 +65,10 @@ export function invite(signal: AbortSignal) {
   function begin() {
     if (!button || !('ready' in root.dataset)) return;
     watcher.disconnect();
+    // Somebody has been quicker.
+    if (button.hidden || button.getAttribute('aria-pressed') === 'true') return;
     // Whoever goes through the page with the keyboard needs the names that it would cover.
-    if (button.hidden || document.querySelector(':focus-visible') || !isWelcome()) return;
+    if (document.querySelector(':focus-visible') || !isWelcome()) return;
     root.dataset.inviting = '';
     say(words);
     button.animate({ opacity: [0, 1] }, LEAVING);

@@ -10,7 +10,7 @@ import { Picture } from './picture.ts';
 import { Player } from './player.ts';
 import { Room } from './room.ts';
 import { sharpen } from './sharpen.ts';
-import { listen } from './sound.ts';
+import { fetchInstrument, listen } from './sound.ts';
 import { Touch } from './touch.ts';
 
 /** After so many milliseconds without anybody looking, the memory goes back to the device. */
@@ -43,8 +43,7 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
   const answer = new Answer(document.querySelector<HTMLElement>('[data-answer]')!, chapters, room);
   const touch = new Touch(chapters, room, wake, signal);
   const player = new Player({ chapters, control, movement, room, answer, touch, wake }, signal);
-  listen({ chapters, movement, player, touch }, signal);
-  invite(signal);
+  void listen({ chapters, movement, player, touch }, signal).then((isOn) => isOn || invite(signal));
 
   async function open() {
     const mine = (life = new AbortController());
@@ -80,6 +79,7 @@ export function show(chapters: Chapters, control: Control, fail: (reason: unknow
       const lives = picture.enliven(movement, mine.signal).then(wake, (reason: unknown) => {
         if (!mine.signal.aborted) console.info('Nobody lives in the scene:', reason);
       });
+      void lives.then(() => fetchInstrument().catch(() => {}));
       void lives.then(() => sharpen({ picture, room, wake, arrange, signal: mine.signal }));
     } catch (reason) {
       broken(reason);

@@ -1,5 +1,5 @@
 // Makes the sounds of the day: the air with everybody who lives in it, and whatever moves or is touched. There are no
-// recordings. Loaded when somebody switches the sound on.
+// recordings. Fetched when the scene lives, and silent until somebody switches the sounds on.
 import { smooth } from '../../world/math.ts';
 import type { Voice } from '../../world/render/bodies.ts';
 import type { Frame } from '../../world/render/frame.ts';
