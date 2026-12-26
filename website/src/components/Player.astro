@@ -111,9 +111,31 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), actions.photos];
     fill: currentColor;
   }
 
+  /* Small phones: the handle of the line above it leaves the sign whole. */
+  @media (orientation: portrait) and (max-height: 40rem) {
+    .sound svg {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+    }
+  }
+
   .sound:not([aria-pressed='true']) .on,
   .sound[aria-pressed='true'] .off {
     display: none;
+  }
+
+  /* As in the names beside it, whatever is on has the colour of the dot. */
+  .sound {
+    --wave: var(--dot);
+  }
+
+  .sound .on {
+    stroke: var(--wave);
+  }
+
+  /* On a slow line the sounds are still on their way. */
+  .sound[data-waits] .on {
+    opacity: 0.25;
   }
 
   /* At the beginning of a visit it has the whole row for itself, and the names of the navigation wait. */
@@ -125,7 +147,6 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), actions.photos];
     font-size: calc(1.0625rem - 0.5 * var(--grown));
     font-weight: var(--bold);
     line-height: 1.2;
-    --wave: var(--dot);
   }
 
   :global([data-inviting]) .sound .off {
@@ -134,16 +155,17 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), actions.photos];
 
   :global([data-inviting]) .sound .on {
     display: inline;
-    stroke: var(--wave);
   }
 
   /* The waves of the sign light up one after the other. In steps, so the page is not painted with every picture. */
   @media (prefers-reduced-motion: no-preference) {
-    :global([data-inviting]) .sound .on {
+    :global([data-inviting]) .sound .on,
+    .sound[data-waits] .on {
       animation: wave 2.4s steps(8) infinite;
     }
 
-    :global([data-inviting]) .sound .on + .on {
+    :global([data-inviting]) .sound .on + .on,
+    .sound[data-waits] .on + .on {
       animation-delay: 0.4s;
     }
   }
@@ -170,6 +192,7 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), actions.photos];
       background: rgb(var(--picture-shade) / 0.64);
       color: var(--on-picture);
       --focus: var(--on-picture);
+      --wave: var(--picture-dot);
     }
 
     /* A tab that is longer at first. */
@@ -183,7 +206,6 @@ const ahead = [...chapters.slice(1).map(({ name }) => name), actions.photos];
     :global([data-inviting]) .sound:not([hidden]) {
       inset-inline-end: auto;
       font-size: 0.9375rem;
-      --wave: var(--picture-dot);
     }
   }
 
