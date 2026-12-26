@@ -1,5 +1,5 @@
 // Finds the camera for any screen: the subject of a chapter always fits into the part without text.
-import { RAD, add, lookAt, mix, mul, norm, transform, type Vec } from '../world/math.ts';
+import { RAD, add, larger, lookAt, mix, mul, norm, transform, type Vec } from '../world/math.ts';
 import type { Camera } from '../world/render/frame.ts';
 import type { Place } from './place.ts';
 
@@ -19,7 +19,11 @@ export interface View {
 /** The middle between the least and the greatest of some numbers. */
 const centre = (list: number[]) => mix(Math.min(...list), Math.max(...list), 0.5);
 
-/** Moves the camera back until every point fits, then shifts the picture so that they stand in the middle of the free part. */
+/**
+ * Moves the camera back until every point fits, then shifts the picture so that they stand in the middle of the free part.
+ * On upright screens that part becomes higher and lower while the texts go and come. Where its height has decided how far
+ * away the camera stands and its width does so next, one takes over from the other softly.
+ */
 export function fit({ points, from, fov, margin = 0.08, nearest = 2 }: View, place: Place): Camera {
   const [left, bottom, right, top] = place.free;
   const middle = [0, 1, 2].map((k) => centre(points.map((p) => p[k])));
@@ -44,17 +48,23 @@ export function fit({ points, from, fov, margin = 0.08, nearest = 2 }: View, pla
     return [x0, y0, x1, y1];
   };
 
-  let [near, far] = [nearest, 400];
-  for (let i = 0; i < 28; i++) {
-    const distance = (near + far) / 2;
-    const [x0, y0, x1, y1] = edges(distance);
-    const fits = x1 - x0 < (right - left) * (1 - margin) && y1 - y0 < (top - bottom) * (1 - margin);
-    if (fits) far = distance;
-    else near = distance;
-  }
-  const [x0, y0, x1, y1] = edges(far);
+  /** From here on every point is in front of the camera. */
+  const front = 1 + Math.max(...seen.map((point) => point[2]));
+  /** The least distance from which the points fit between two edges: 0 stands for left and right, 1 for bottom and top. */
+  const least = (side: 0 | 1, room: number) => {
+    let [near, far] = [front, 400];
+    for (let i = 0; i < 28; i++) {
+      const distance = (near + far) / 2;
+      const box = edges(distance);
+      if (box[side + 2] - box[side] < room * (1 - margin)) far = distance;
+      else near = distance;
+    }
+    return far;
+  };
+  const distance = larger(larger(least(0, right - left), least(1, top - bottom)), nearest);
+  const [x0, y0, x1, y1] = edges(distance);
   return {
-    eye: add(middle, mul(direction, far)),
+    eye: add(middle, mul(direction, distance)),
     target: middle,
     fov,
     shift: [(x0 + x1 - left - right) / 2, (y0 + y1 - bottom - top) / 2],

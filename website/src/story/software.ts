@@ -3,7 +3,7 @@
 import { BUSINESS } from '../content/business.ts';
 import type { Language } from '../i18n/languages.ts';
 import { setText, switchWindows, typeWindows, type WindowText } from '../world/lettering/windows.ts';
-import { RAD, add, lerp, mix, placed, type Vec } from '../world/math.ts';
+import { RAD, add, larger, lerp, mix, placed, type Vec } from '../world/math.ts';
 import type { Camera, Frame } from '../world/render/frame.ts';
 import { CELL } from '../world/render/storey.ts';
 import { ahead, aimOf } from './aim.ts';
@@ -29,7 +29,7 @@ const COMING = [0.9, 1.8];
  */
 function look(place: Place, [x0, y0, x1, y1]: number[], margin: number, distance: number, from: Vec): Camera {
   const [left, bottom, right, top] = place.free;
-  const wide = Math.max((x1 - x0) / (right - left), ((y1 - y0) / (top - bottom)) * (place.width / place.height));
+  const wide = larger((x1 - x0) / (right - left), ((y1 - y0) / (top - bottom)) * (place.width / place.height));
   const fov = (2 * Math.atan(((wide / (1 - margin)) * place.height) / place.width / distance)) / RAD;
   const points = [x0, x1].flatMap((x) => [y0, y1].map((y) => add(AT, [x, y, 0])));
   return fit({ points, from, fov, margin }, place);

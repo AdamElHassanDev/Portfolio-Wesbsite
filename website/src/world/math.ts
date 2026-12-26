@@ -12,6 +12,17 @@ export const smooth = (from: number, to: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** Two numbers whose difference is less than this share of them count as nearly the same. */
+const NEARLY = 0.25;
+/**
+ * The larger one of two numbers above 0. Where they are nearly the same it goes softly from one to the other, a little above
+ * both of them. So whatever follows it never changes its speed at once.
+ */
+export function larger(a: number, b: number) {
+  const width = (NEARLY * (a + b)) / 2;
+  return Math.max(a, b) + (width / 4) * clamp(1 - Math.abs(a - b) / width) ** 2;
+}
+
 export const add = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const mul = (a: Vec, s: number): Vec => [a[0] * s, a[1] * s, a[2] * s];
