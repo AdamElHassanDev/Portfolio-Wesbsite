@@ -3,6 +3,8 @@
 export const BUSINESS = {
   name: 'ElHassan Services',
   arabicName: 'خدمات الحسن',
+  /** How people also write the name in Latin letters. The page about the area says so too. */
+  spellings: ['El Hassan Services', 'Al Hassan Services'],
   site: 'https://elhassanservices.com',
   phone: '+9613601360',
   phoneShown: '+961 3 601 360',

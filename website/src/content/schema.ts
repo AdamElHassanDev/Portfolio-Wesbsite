@@ -103,7 +103,7 @@ function business(language: Language): Thing {
     '@type': 'Electrician',
     '@id': BUSINESS_ID,
     name: BUSINESS.name,
-    alternateName: BUSINESS.arabicName,
+    alternateName: [BUSINESS.arabicName, ...BUSINESS.spellings],
     url: HOME,
     logo: absolute('/icon-512.png'),
     telephone: BUSINESS.phone,

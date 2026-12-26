@@ -103,6 +103,15 @@ test('the site has its other names too, the best one first', () => {
   assert.deepEqual(find(make('ar', ''), 'WebSite')!.alternateName, ['خدمات الحسن', 'elhassanservices.com']);
 });
 
+test('the business has its Arabic name and the spellings that people use, on every page', () => {
+  for (const { language, page, data } of everyPage)
+    assert.deepEqual(
+      find(data, 'Electrician')!.alternateName,
+      ['خدمات الحسن', 'El Hassan Services', 'Al Hassan Services'],
+      `${language}/${page}`,
+    );
+});
+
 test('a service is described in the words of its own page', () => {
   assert.equal(find(make('en', 'solar', { intro: 'We plan it.' }), 'Service')!.description, 'We plan it.');
 });

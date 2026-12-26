@@ -61,7 +61,7 @@ export async function GET() {
     `# ${BUSINESS.name}`,
     `> ${open.text}`,
     contact.text.join(' '),
-    `- ${contact.phone}: ${BUSINESS.phoneShown}\n- ${contact.email}: ${BUSINESS.email}`,
+    `- Name in Arabic: ${BUSINESS.arabicName}\n- Also written: ${BUSINESS.spellings.join(', ')}\n- ${contact.phone}: ${BUSINESS.phoneShown}\n- ${contact.email}: ${BUSINESS.email}`,
     ...(await Promise.all(SERVICES.map(works))),
     ...(await Promise.all(LANGUAGES.map(list))),
   ];

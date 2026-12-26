@@ -21,6 +21,8 @@ There is no shop to visit. Send us the name of your town and a photo of the roof
 
 [Software and websites](/software/) need no visit: we develop them for businesses in any country.
 
+In Arabic our name is خدمات الحسن. Some people write it El Hassan Services or Al Hassan Services.
+
 ## If you live abroad
 
 Your house, or your parents’ house, is in Lebanon and you are not? We arrange the work with you on WhatsApp and send you photos when it is finished.

@@ -42,6 +42,7 @@ export const WHATSAPP_ADDRESS = `https://wa.me/${BUSINESS.phone.slice(1)}`;
 /** Names and terms that stay in Latin letters, also in Arabic. Anything else there is a forgotten translation. */
 export const NAMES = [
   BUSINESS.name,
+  ...BUSINESS.spellings,
   BUSINESS.email,
   'English',
   'Français',

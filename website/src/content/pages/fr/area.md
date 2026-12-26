@@ -21,6 +21,8 @@ Nous n’avons pas de magasin. Envoyez-nous le nom de votre ville ou de votre vi
 
 Pour les [logiciels et les sites web](/fr/software/), aucune visite n’est nécessaire : nous les développons pour des entreprises de tous les pays.
 
+En arabe, notre nom est خدمات الحسن. Certains l’écrivent El Hassan Services ou Al Hassan Services.
+
 ## Si vous vivez à l’étranger
 
 Votre maison, ou celle de vos parents, est au Liban et vous êtes à l’étranger ? Nous organisons les travaux avec vous sur WhatsApp et vous envoyons des photos une fois qu’ils sont terminés.
