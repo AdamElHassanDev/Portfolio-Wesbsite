@@ -2,7 +2,7 @@
 
 # ElHassan Services
 
-The website of a company in Lebanon for solar, electrical work, networks and software.
+**[elhassanservices.com](https://elhassanservices.com/)** is the website of ElHassan Services (خدمات الحسن), a company in North Lebanon for [solar](https://elhassanservices.com/solar/), [electrical work](https://elhassanservices.com/electrical/), [internet and Wi-Fi](https://elhassanservices.com/networks/) and [software](https://elhassanservices.com/software/), in Tripoli, Akkar and across the country.
 
 It shows one house on one full day. The day plays by itself, and scrolling winds it forward or back. **Each service writes its own name.** The village around it lives, and some things answer a touch. Try the breakers.
 
